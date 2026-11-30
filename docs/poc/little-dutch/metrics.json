@@ -1,0 +1,132 @@
+{
+ "metrics": {
+  "brand": "Little Dutch",
+  "startedAt": "2026-11-30T21:57:59.496Z",
+  "permutationsGenerated": 2042,
+  "permutationsRegistered": 44,
+  "dnsErrors": 0,
+  "nrdDaysScanned": 7,
+  "nrdNamesScanned": 490000,
+  "nrdMatches": 0,
+  "searchSkipped": "no DATAFORSEO_LOGIN/PASSWORD configured",
+  "searchHits": 0,
+  "skippedAlreadyInspected": 0,
+  "aiSkipped": "no AI_API_KEY/AI_MODEL configured",
+  "aiCalls": 0,
+  "uniqueCandidates": 44,
+  "uniqueRegistrableDomains": 44,
+  "retrieved": 15,
+  "unavailable": 29,
+  "notInspected": 0,
+  "reviewQueue": 2,
+  "byCategory": "{\"unrelated_business\":3,\"authorized_or_brand_owned\":9,\"insufficient_evidence\":24,\"official\":2,\"inactive_or_suspended\":3,\"no_website\":3}",
+  "durationSec": 72
+ },
+ "usage": [
+  {
+   "provider": "archive.org",
+   "kind": "free",
+   "requests": 33,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "dns.google",
+   "kind": "free",
+   "requests": 2354,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "iana-bootstrap",
+   "kind": "free",
+   "requests": 6,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "page-fetch",
+   "kind": "free",
+   "requests": 112,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap-ip",
+   "kind": "free",
+   "requests": 2,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.centralnic.com",
+   "kind": "free",
+   "requests": 1,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.dns.pl",
+   "kind": "free",
+   "requests": 1,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.gmoregistry.net",
+   "kind": "free",
+   "requests": 1,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.nic.fr",
+   "kind": "free",
+   "requests": 1,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.nominet.uk",
+   "kind": "free",
+   "requests": 2,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.publicinterestregistry.org",
+   "kind": "free",
+   "requests": 1,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.radix.host",
+   "kind": "free",
+   "requests": 4,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.sidn.nl",
+   "kind": "free",
+   "requests": 6,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.verisign.com",
+   "kind": "free",
+   "requests": 15,
+   "estUsd": 0,
+   "errors": 0
+  },
+  {
+   "provider": "rdap:rdap.zdnsgtld.com",
+   "kind": "free",
+   "requests": 1,
+   "estUsd": 0,
+   "errors": 0
+  }
+ ]
+}

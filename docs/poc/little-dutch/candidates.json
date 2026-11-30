@@ -1,0 +1,3648 @@
+[
+ {
+  "id": "0eaeec9b73637491ea12f9c85e723b70",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.com/",
+  "normalizedUrl": "https://littledutch.com/",
+  "host": "littledutch.com",
+  "registrableDomain": "littledutch.com",
+  "firstSeen": "2026-11-30T21:58:21.413Z",
+  "lastSeen": "2026-11-30T21:59:58.852Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.com",
+    "at": "2026-11-30T21:58:21.413Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:21.576Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "209.17.116.160"
+   ],
+   "mx": true,
+   "registeredAt": "2006-04-07T17:07:20Z",
+   "registrar": "Network Solutions, LLC",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20100514115713/http://littledutch.com/",
+    "timestamp": "20100514115713"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutch.com/",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.com/"
+   ],
+   "title": "Little Dutch Landscaping",
+   "description": "Little Dutch Landscaping, Inc. proudly serves the southern Pennsylvania and northern Maryland areas. We are your hardscape specialists.",
+   "bytes": 3500,
+   "contentHash": "0333b364d5bb4353e364530765a3abe3be9dd683863b6b0b223fa5d60f8c222e",
+   "brandMentions": 3,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [
+    "https://littledutch.com/images/header.jpg",
+    "https://littledutch.com/images/header_links.png",
+    "https://littledutch.com/images/home.jpg",
+    "https://littledutch.com/images/hardscapes_specialist.png",
+    "https://littledutch.com/images/fb_follow.jpg"
+   ]
+  },
+  "title": "Little Dutch Landscaping",
+  "description": "Little Dutch Landscaping, Inc. proudly serves the southern Pennsylvania and northern Maryland areas. We are your hardscape specialists.",
+  "assessment": {
+   "category": "unrelated_business",
+   "score": 10,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "registered 20.7 years ago",
+    "public archive snapshot exists (20100514)",
+    "same/similar name but no product-category overlap in title/description, no shop markers"
+   ],
+   "missingEvidence": [],
+   "nextStep": "Likely unrelated business with a similar name; dismiss unless content changes."
+  }
+ },
+ {
+  "id": "373af58aed6e0baa2bb670fd5d8b0c70",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.de/",
+  "normalizedUrl": "https://littledutch.de/",
+  "host": "littledutch.de",
+  "registrableDomain": "littledutch.de",
+  "firstSeen": "2026-11-30T21:58:21.414Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.de",
+    "at": "2026-11-30T21:58:21.414Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:21.577Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/de-de",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.de/",
+    "https://www.little-dutch.com/de/",
+    "https://little-dutch.com/de",
+    "https://little-dutch.com/de-de"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch opfert moderne Kindergarten essentials, Accessoires und Spielzeug für Babys und Kinder.",
+   "lang": "de",
+   "bytes": 866852,
+   "contentHash": "063f81969bf91ebf33f70a866e7c934639e6d8616297d214dfc1ed4f492876bf",
+   "brandMentions": 9,
+   "officialLinks": 537,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "winkelwagen",
+    "\\bcheckout\\b",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart",
+    "in den warenkorb"
+   ],
+   "discountSignals": [
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/christmas-collection-2025-129_f7305856-5dc8-40be-9d47-18836854994d.jpg?v=1789037989&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch opfert moderne Kindergarten essentials, Accessoires und Spielzeug für Babys und Kinder.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "89b6cc001cbbcd002abf25a10287627f",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.net/",
+  "normalizedUrl": "https://littledutch.net/",
+  "host": "littledutch.net",
+  "registrableDomain": "littledutch.net",
+  "firstSeen": "2026-11-30T21:58:21.414Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.net",
+    "at": "2026-11-30T21:58:21.414Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:21.577Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "76.223.54.146",
+    "13.248.169.48"
+   ],
+   "mx": true,
+   "registeredAt": "2006-09-22T00:23:52Z",
+   "registrar": "GoDaddy.com, LLC",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20070702114607/http://www.littledutch.net:80/",
+    "timestamp": "20070702114607"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutch.net/",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.net/"
+   ],
+   "bytes": 114,
+   "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": []
+  },
+  "assessment": {
+   "category": "unrelated_business",
+   "score": 10,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "registered 20.2 years ago",
+    "public archive snapshot exists (20070702)",
+    "page does not mention the brand"
+   ],
+   "missingEvidence": [],
+   "nextStep": "Dismiss unless content changes."
+  }
+ },
+ {
+  "id": "da82c8aa51f3f09625fe575026f8fbde",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.site/",
+  "normalizedUrl": "https://littledutch.site/",
+  "host": "littledutch.site",
+  "registrableDomain": "littledutch.site",
+  "firstSeen": "2026-11-30T21:58:21.414Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.site",
+    "at": "2026-11-30T21:58:21.414Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:21.578Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "209.17.116.163"
+   ],
+   "mx": false,
+   "registeredAt": "2022-08-21T23:05:54.000Z",
+   "registrar": "Network Solutions, LLC",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.site/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "registered 4.3 years ago",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "04091710b14ab8304198f989b893a9cc",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.xyz/",
+  "normalizedUrl": "https://littledutch.xyz/",
+  "host": "littledutch.xyz",
+  "registrableDomain": "littledutch.xyz",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.xyz",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:21.578Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "13.248.169.48",
+    "76.223.54.146"
+   ],
+   "mx": true,
+   "rdapStatus": "error",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20250710025325/http://littledutch.xyz/",
+    "timestamp": "20250710025325"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutch.xyz/",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.xyz/"
+   ],
+   "bytes": 114,
+   "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": []
+  },
+  "assessment": {
+   "category": "unrelated_business",
+   "score": 10,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "public archive snapshot exists (20250710)",
+    "page does not mention the brand"
+   ],
+   "missingEvidence": [],
+   "nextStep": "Dismiss unless content changes."
+  }
+ },
+ {
+  "id": "16e482da83561b022c7f49c5e6b62151",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.shop/",
+  "normalizedUrl": "https://littledutch.shop/",
+  "host": "littledutch.shop",
+  "registrableDomain": "littledutch.shop",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.shop",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:21.578Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.110"
+   ],
+   "mx": false,
+   "rdapStatus": "error"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.shop/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "0fcfa6bb3e2ffce4f2e7a0b7b8fbafae",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.store/",
+  "normalizedUrl": "https://littledutch.store/",
+  "host": "littledutch.store",
+  "registrableDomain": "littledutch.store",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.store",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:23.085Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.112"
+   ],
+   "mx": false,
+   "registeredAt": "2020-07-15T14:39:18.000Z",
+   "registrar": "Tucows Domains Inc.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.store/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "registered 6.4 years ago",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "78accd6e78c643cf02e29d6538bc13ea",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.es/",
+  "normalizedUrl": "https://littledutch.es/",
+  "host": "littledutch.es",
+  "registrableDomain": "littledutch.es",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.es",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:23.155Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.106"
+   ],
+   "mx": false,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.es/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "801e50cc7825c515bda53f2810a76a06",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.pl/",
+  "normalizedUrl": "https://littledutch.pl/",
+  "host": "littledutch.pl",
+  "registrableDomain": "littledutch.pl",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.pl",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:23.314Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "46.242.246.231"
+   ],
+   "mx": true,
+   "rdapStatus": "error",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20211216011059/http://littledutch.pl/",
+    "timestamp": "20211216011059"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutch.pl/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: ERR_TLS_CERT_ALTNAME_INVALID; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "public archive snapshot exists (20211216)",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: ERR_TLS_CERT_ALTNAME_INVALID; http dns: not found"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "ccbd26ec5009a5fcc1c02eda90da72d8",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.nl/",
+  "normalizedUrl": "https://littledutch.nl/",
+  "host": "littledutch.nl",
+  "registrableDomain": "littledutch.nl",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.858Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.nl",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:24.406Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "23.227.38.65"
+   ],
+   "mx": true,
+   "registeredAt": "2009-03-25T17:35:13Z",
+   "registrar": "Internationale Domeinregistratie Nederland",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/nl-nl",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.nl/",
+    "https://little-dutch.com/",
+    "https://little-dutch.com/nl-nl"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+   "lang": "nl",
+   "bytes": 873152,
+   "contentHash": "3e5b3ca6b2b63cf73a5c786c872f62cf5a42bcf344788bd1305f3ae5d8fa1206",
+   "brandMentions": 10,
+   "officialLinks": 539,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "in (de )?winkel(wagen|mand)",
+    "winkelwagen",
+    "\\bcheckout\\b",
+    "afrekenen",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/toddler-safari-friends-clothing-collection-162_-_Shopify.jpg?v=1788518148&amp;width=2048",
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/christmas-collection-2025-129_f7305856-5dc8-40be-9d47-18836854994d.jpg?v=1789037989&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+  "assessment": {
+   "category": "official",
+   "score": 0,
+   "signals": [
+    "listed as official domain"
+   ],
+   "missingEvidence": [],
+   "nextStep": "none"
+  }
+ },
+ {
+  "id": "40defca72320c110082cc9a4068484bb",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.be/",
+  "normalizedUrl": "https://littledutch.be/",
+  "host": "littledutch.be",
+  "registrableDomain": "littledutch.be",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.be",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:25.342Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/nl-nl",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.be/",
+    "https://www.little-dutch.com/nl/",
+    "https://little-dutch.com/nl",
+    "https://little-dutch.com/",
+    "https://little-dutch.com/nl-nl"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+   "lang": "nl",
+   "bytes": 873152,
+   "contentHash": "3e5b3ca6b2b63cf73a5c786c872f62cf5a42bcf344788bd1305f3ae5d8fa1206",
+   "brandMentions": 10,
+   "officialLinks": 539,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "in (de )?winkel(wagen|mand)",
+    "winkelwagen",
+    "\\bcheckout\\b",
+    "afrekenen",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/toddler-safari-friends-clothing-collection-162_-_Shopify.jpg?v=1788518148&amp;width=2048",
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/christmas-collection-2025-129_f7305856-5dc8-40be-9d47-18836854994d.jpg?v=1789037989&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "19b7cdc4560f04651456e05ffca76526",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.eu/",
+  "normalizedUrl": "https://littledutch.eu/",
+  "host": "littledutch.eu",
+  "registrableDomain": "littledutch.eu",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.eu",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:25.723Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/en-eu",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.eu/",
+    "https://www.little-dutch.com/en/",
+    "https://little-dutch.com/en",
+    "https://little-dutch.com/en-eu"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+   "lang": "en",
+   "bytes": 860122,
+   "contentHash": "ba808df932f776b073a68edaf296e840803d064d2acd60f310934b53902cd6a7",
+   "brandMentions": 10,
+   "officialLinks": 535,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "\\bcheckout\\b",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "\\b[5-9]\\d\\s?% (korting|off|rabatt)",
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "4d9374b4b2e3fb9666ab95a6a727b334",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.it/",
+  "normalizedUrl": "https://littledutch.it/",
+  "host": "littledutch.it",
+  "registrableDomain": "littledutch.it",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.it",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:25.735Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.106"
+   ],
+   "mx": false,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.it/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "f71522f75cc7b48e03ade9fe38141d97",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.org/",
+  "normalizedUrl": "https://littledutch.org/",
+  "host": "littledutch.org",
+  "registrableDomain": "littledutch.org",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.org",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:25.877Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "registeredAt": "2011-11-29T19:16:03.489Z",
+   "registrar": "Key-Systems GmbH",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/en-eu",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.org/",
+    "https://www.little-dutch.com/en/",
+    "https://little-dutch.com/en",
+    "https://little-dutch.com/en-eu"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+   "lang": "en",
+   "bytes": 860122,
+   "contentHash": "ba808df932f776b073a68edaf296e840803d064d2acd60f310934b53902cd6a7",
+   "brandMentions": 10,
+   "officialLinks": 535,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "\\bcheckout\\b",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "\\b[5-9]\\d\\s?% (korting|off|rabatt)",
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "1518cd37dfd3d30a83cc3bec392c1352",
+  "brandId": "little-dutch",
+  "url": "https://littledutchoutlet.online/",
+  "normalizedUrl": "https://littledutchoutlet.online/",
+  "host": "littledutchoutlet.online",
+  "registrableDomain": "littledutchoutlet.online",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchoutlet.online",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:27.040Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "103.224.212.142"
+   ],
+   "mx": true,
+   "registeredAt": "2025-10-31T00:05:59.000Z",
+   "registrar": "Dynadot Inc",
+   "rdapStatus": "ok",
+   "ipNetwork": "TRELLIAN-AU",
+   "ipCountry": "AU"
+  },
+  "page": {
+   "finalUrl": "https://littledutchoutlet.online/",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutchoutlet.online/"
+   ],
+   "bytes": 122,
+   "contentHash": "7f7f77b7a0482e72c212f86143af5a4c3b97c1ae42d6ddd95d081405153c1fbd",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [
+    "page cannot be displayed"
+   ],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": []
+  },
+  "assessment": {
+   "category": "inactive_or_suspended",
+   "score": 30,
+   "signals": [
+    "domain contains brand name",
+    "commerce/discount word in domain (littledutchoutlet)",
+    "campaign: 3 lookalikes via Dynadot Inc within 12 months",
+    "registered 1.1 years ago",
+    "inactive/suspended page: page cannot be displayed"
+   ],
+   "missingEvidence": [
+    "historical content (check archive snapshot)"
+   ],
+   "nextStep": "Historical, not currently active: keep on watchlist; check archive for past abuse."
+  },
+  "clusterHints": [
+   "campaign: 3 lookalikes via Dynadot Inc within 12 months"
+  ]
+ },
+ {
+  "id": "101fbee2c394b812edaab342861aaed4",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.fr/",
+  "normalizedUrl": "https://littledutch.fr/",
+  "host": "littledutch.fr",
+  "registrableDomain": "littledutch.fr",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.fr",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:27.310Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "registeredAt": "2011-12-01T08:40:18Z",
+   "registrar": "KEY-SYSTEMS GmbH",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/fr-fr",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.fr/",
+    "https://www.little-dutch.com/fr/",
+    "https://little-dutch.com/fr",
+    "https://little-dutch.com/fr-fr"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch sacrifie la pépinière moderne essentials, Accessoires et jouets pour bébés et enfants.",
+   "lang": "fr",
+   "bytes": 863768,
+   "contentHash": "741438fd322d2ecb00e974feed0d65c81ba1ced9f4738bc5b7f01b1c638c085d",
+   "brandMentions": 10,
+   "officialLinks": 535,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "\\bcheckout\\b",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart",
+    "ajouter au panier"
+   ],
+   "discountSignals": [
+    "\\b[5-9]\\d\\s?% (korting|off|rabatt)",
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch sacrifie la pépinière moderne essentials, Accessoires et jouets pour bébés et enfants.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "e56597ad64990306b0a84e0dca28304b",
+  "brandId": "little-dutch",
+  "url": "https://littledutchoutlet.com/",
+  "normalizedUrl": "https://littledutchoutlet.com/",
+  "host": "littledutchoutlet.com",
+  "registrableDomain": "littledutchoutlet.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchoutlet.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:28.091Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "103.224.212.142"
+   ],
+   "mx": true,
+   "registeredAt": "2025-10-31T00:05:59Z",
+   "registrar": "Dynadot Inc",
+   "rdapStatus": "ok",
+   "ipNetwork": "TRELLIAN-AU",
+   "ipCountry": "AU"
+  },
+  "page": {
+   "finalUrl": "https://littledutchoutlet.com/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https timeout; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 30,
+   "signals": [
+    "domain contains brand name",
+    "commerce/discount word in domain (littledutchoutlet)",
+    "campaign: 3 lookalikes via Dynadot Inc within 12 months",
+    "registered 1.1 years ago",
+    "fetch: https timeout; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  },
+  "clusterHints": [
+   "campaign: 3 lookalikes via Dynadot Inc within 12 months"
+  ]
+ },
+ {
+  "id": "de87566d27779ed6cd3aded71c0ce1f5",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.online/",
+  "normalizedUrl": "https://littledutch.online/",
+  "host": "littledutch.online",
+  "registrableDomain": "littledutch.online",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.online",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:28.188Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.112"
+   ],
+   "mx": false,
+   "registeredAt": "2020-07-15T14:40:33.000Z",
+   "registrar": "Tucows Domains Inc.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.online/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "registered 6.4 years ago",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "796c643c9cc1a399cc521f62dfc6fe2f",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.ch/",
+  "normalizedUrl": "https://littledutch.ch/",
+  "host": "littledutch.ch",
+  "registrableDomain": "littledutch.ch",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.ch",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:28.361Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.105"
+   ],
+   "mx": false,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.ch/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "b1d805c57ac0be20ccc4ff7ec85431a0",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.at/",
+  "normalizedUrl": "https://littledutch.at/",
+  "host": "littledutch.at",
+  "registrableDomain": "littledutch.at",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.at",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:28.792Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.108"
+   ],
+   "mx": false,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://littledutch.at/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "b943822af68aa10c98d734a8f49364e4",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.co/",
+  "normalizedUrl": "https://littledutch.co/",
+  "host": "littledutch.co",
+  "registrableDomain": "littledutch.co",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.co",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:29.273Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "23.227.38.65"
+   ],
+   "mx": true,
+   "rdapStatus": "unsupported",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20190722122758/https://www.littledutch.co/",
+    "timestamp": "20190722122758"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutch.co/",
+   "httpStatus": 423,
+   "redirectChain": [
+    "https://littledutch.co/"
+   ],
+   "title": "This store is unavailable",
+   "lang": "en",
+   "bytes": 4671,
+   "contentHash": "f6c09dcdcaffbf31aeace6d4aae226a44c0080207415a063862a2f31f4303961",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [
+    "\\bshopify\\b"
+   ],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [
+    "this store is unavailable",
+    "store is (closed|unavailable)",
+    "this (shop|store) is (currently )?(close"
+   ],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": []
+  },
+  "title": "This store is unavailable",
+  "assessment": {
+   "category": "inactive_or_suspended",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "public archive snapshot exists (20190722)",
+    "inactive/suspended page: this store is unavailable, store is (closed|unavailable)"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "historical content (check archive snapshot)"
+   ],
+   "nextStep": "Historical, not currently active: keep on watchlist; check archive for past abuse."
+  }
+ },
+ {
+  "id": "248b2c99dd1f9fee1dac119fcb832f07",
+  "brandId": "little-dutch",
+  "url": "https://littledutch.co.uk/",
+  "normalizedUrl": "https://littledutch.co.uk/",
+  "host": "littledutch.co.uk",
+  "registrableDomain": "littledutch.co.uk",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.859Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch.co.uk",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:30.238Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "registeredAt": "2019-10-29T09:34:24Z",
+   "registrar": "Key-Systems GmbH",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/en-eu",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://littledutch.co.uk/",
+    "https://www.little-dutch.com/en/",
+    "https://little-dutch.com/en",
+    "https://little-dutch.com/en-eu"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+   "lang": "en",
+   "bytes": 860122,
+   "contentHash": "ba808df932f776b073a68edaf296e840803d064d2acd60f310934b53902cd6a7",
+   "brandMentions": 10,
+   "officialLinks": 535,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "\\bcheckout\\b",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "\\b[5-9]\\d\\s?% (korting|off|rabatt)",
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "bda381ec6b912cddd8ebe0b222f0b110",
+  "brandId": "little-dutch",
+  "url": "https://littledutchshop.com/",
+  "normalizedUrl": "https://littledutchshop.com/",
+  "host": "littledutchshop.com",
+  "registrableDomain": "littledutchshop.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchshop.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:30.562Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "185.104.28.238"
+   ],
+   "mx": false,
+   "registeredAt": "2024-04-16T05:56:14Z",
+   "registrar": "Key-Systems GmbH",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20250712052550/http://littledutchshop.com/",
+    "timestamp": "20250712052550"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutchshop.com/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: DEPTH_ZERO_SELF_SIGNED_CERT; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 2.6 years ago",
+    "public archive snapshot exists (20250712)",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: DEPTH_ZERO_SELF_SIGNED_CERT; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "727fe3fff295e4fa68866677f8d01137",
+  "brandId": "little-dutch",
+  "url": "https://littledutchshop.nl/",
+  "normalizedUrl": "https://littledutchshop.nl/",
+  "host": "littledutchshop.nl",
+  "registrableDomain": "littledutchshop.nl",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchshop.nl",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:30.699Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "185.104.28.238"
+   ],
+   "mx": false,
+   "registeredAt": "2024-04-16T05:55:14Z",
+   "registrar": "ZXCS",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20180831122636/https://littledutchshop.nl/",
+    "timestamp": "20180831122636"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutchshop.nl/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: DEPTH_ZERO_SELF_SIGNED_CERT; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 2.6 years ago",
+    "public archive snapshot exists (20180831)",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: DEPTH_ZERO_SELF_SIGNED_CERT; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "4a81c088ff713ec10f7c24f3e1fb8c93",
+  "brandId": "little-dutch",
+  "url": "https://littledutchbe.com/",
+  "normalizedUrl": "https://littledutchbe.com/",
+  "host": "littledutchbe.com",
+  "registrableDomain": "littledutchbe.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchbe.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:31.134Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "104.21.89.187",
+    "172.67.191.5"
+   ],
+   "mx": false,
+   "registeredAt": "2025-12-20T04:28:28Z",
+   "registrar": "Gname.com Pte. Ltd.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://littledutchbe.com/",
+   "httpStatus": 403,
+   "redirectChain": [
+    "https://littledutchbe.com/"
+   ],
+   "title": "403 Forbidden",
+   "bytes": 915,
+   "contentHash": "dac0a9bf68a19446e53ee5495a4f925eb598ef8feb0918f2ab802069ce053ea6",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": []
+  },
+  "title": "403 Forbidden",
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain contains brand name",
+    "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months",
+    "registered 0.9 years ago",
+    "http 403"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  },
+  "clusterHints": [
+   "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months"
+  ]
+ },
+ {
+  "id": "2b781c9817906bd75b93a38725d2b119",
+  "brandId": "little-dutch",
+  "url": "https://littledutcheu.com/",
+  "normalizedUrl": "https://littledutcheu.com/",
+  "host": "littledutcheu.com",
+  "registrableDomain": "littledutcheu.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutcheu.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:31.227Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "162.4.84.247"
+   ],
+   "mx": true,
+   "registeredAt": "2025-11-06T08:15:11Z",
+   "registrar": "NameSilo, LLC",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://littledutcheu.com/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: UNABLE_TO_GET_ISSUER_CERT_LOCALLY; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 1.1 years ago",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: UNABLE_TO_GET_ISSUER_CERT_LOCALLY; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "a56d5399c3a5c148f2add520f00e8527",
+  "brandId": "little-dutch",
+  "url": "https://littledutch-eu.com/",
+  "normalizedUrl": "https://littledutch-eu.com/",
+  "host": "littledutch-eu.com",
+  "registrableDomain": "littledutch-eu.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch-eu.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:32.568Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "104.18.12.234"
+   ],
+   "mx": false,
+   "registeredAt": "2026-05-20T10:34:49Z",
+   "registrar": "Cloudflare, Inc.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://littledutch-eu.com/",
+   "httpStatus": 403,
+   "redirectChain": [
+    "https://littledutch-eu.com/"
+   ],
+   "title": "DNS points to prohibited IP | littledutch-eu.com | Cloudflare",
+   "lang": "en-US",
+   "bytes": 14277,
+   "contentHash": "a111d2b30743123e26c4310804707f88393b3db2fe43259fbb209cc3717b90ac",
+   "brandMentions": 3,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [
+    "dns points to prohibited ip",
+    "error 10\\d\\d"
+   ],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": []
+  },
+  "title": "DNS points to prohibited IP | littledutch-eu.com | Cloudflare",
+  "assessment": {
+   "category": "inactive_or_suspended",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 0.5 years ago",
+    "inactive/suspended page: dns points to prohibited ip, error 10\\d\\d"
+   ],
+   "missingEvidence": [
+    "historical content (check archive snapshot)"
+   ],
+   "nextStep": "Historical, not currently active: keep on watchlist; check archive for past abuse."
+  }
+ },
+ {
+  "id": "346789e8c9e21afb232e48ab424f519f",
+  "brandId": "little-dutch",
+  "url": "https://littledutch-eu.top/",
+  "normalizedUrl": "https://littledutch-eu.top/",
+  "host": "littledutch-eu.top",
+  "registrableDomain": "littledutch-eu.top",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutch-eu.top",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:32.681Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "172.67.164.134",
+    "104.21.10.211"
+   ],
+   "mx": false,
+   "registeredAt": "2026-07-29T08:25:42.0Z",
+   "registrar": "成都西维数码科技有限公司",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20250422233531/http://www.littledutch-eu.top/",
+    "timestamp": "20250422233531"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutch-eu.top/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https The operation was aborted due to timeout; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 25,
+   "signals": [
+    "domain contains brand name",
+    "registered 125 days ago",
+    "public archive snapshot exists (20250422)",
+    "fetch: https The operation was aborted due to timeout; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "a2bbb4f68f1cc857a277c545de8ede0a",
+  "brandId": "little-dutch",
+  "url": "https://littledutchfr.com/",
+  "normalizedUrl": "https://littledutchfr.com/",
+  "host": "littledutchfr.com",
+  "registrableDomain": "littledutchfr.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchfr.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:33.164Z",
+  "domain": {
+   "resolves": false,
+   "a": [],
+   "mx": false,
+   "registeredAt": "2025-10-18T03:35:59Z",
+   "registrar": "Gname.com Pte. Ltd.",
+   "rdapStatus": "ok"
+  },
+  "assessment": {
+   "category": "no_website",
+   "score": 20,
+   "signals": [
+    "domain contains brand name",
+    "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months",
+    "registered 1.1 years ago",
+    "no A record"
+   ],
+   "missingEvidence": [],
+   "nextStep": "Watchlist: re-check later; no action possible."
+  },
+  "clusterHints": [
+   "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months"
+  ]
+ },
+ {
+  "id": "f396b0a5f5a9586ac0e3347fcf5e6a4c",
+  "brandId": "little-dutch",
+  "url": "https://littledutchkids.com/",
+  "normalizedUrl": "https://littledutchkids.com/",
+  "host": "littledutchkids.com",
+  "registrableDomain": "littledutchkids.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchkids.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:33.671Z",
+  "domain": {
+   "resolves": false,
+   "a": [],
+   "mx": false,
+   "registeredAt": "2025-03-27T11:48:03Z",
+   "registrar": "Gname.com Pte. Ltd.",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20240416132234/https://www.littledutchkids.com/",
+    "timestamp": "20240416132234"
+   }
+  },
+  "assessment": {
+   "category": "no_website",
+   "score": 20,
+   "signals": [
+    "domain contains brand name",
+    "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months",
+    "registered 1.7 years ago",
+    "no A record"
+   ],
+   "missingEvidence": [],
+   "nextStep": "Watchlist: re-check later; no action possible."
+  },
+  "clusterHints": [
+   "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months"
+  ]
+ },
+ {
+  "id": "6e4c549051e60e3c035e5d9aba645584",
+  "brandId": "little-dutch",
+  "url": "https://littledutchbaby.com/",
+  "normalizedUrl": "https://littledutchbaby.com/",
+  "host": "littledutchbaby.com",
+  "registrableDomain": "littledutchbaby.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "littledutchbaby.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:33.677Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "54.215.31.113"
+   ],
+   "mx": false,
+   "registeredAt": "2025-10-23T14:49:59Z",
+   "registrar": "Dynadot Inc",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20240718105026/https://www.littledutchbaby.com/",
+    "timestamp": "20240718105026"
+   }
+  },
+  "page": {
+   "finalUrl": "https://littledutchbaby.com/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https timeout; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain contains brand name",
+    "campaign: 3 lookalikes via Dynadot Inc within 12 months",
+    "registered 1.1 years ago",
+    "public archive snapshot exists (20240718)",
+    "fetch: https timeout; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  },
+  "clusterHints": [
+   "campaign: 3 lookalikes via Dynadot Inc within 12 months"
+  ]
+ },
+ {
+  "id": "719df2594b0bbd7cae4f01cbbd9e5b9b",
+  "brandId": "little-dutch",
+  "url": "https://shoplittledutch.com/",
+  "normalizedUrl": "https://shoplittledutch.com/",
+  "host": "shoplittledutch.com",
+  "registrableDomain": "shoplittledutch.com",
+  "firstSeen": "2026-11-30T21:58:21.415Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "shoplittledutch.com",
+    "at": "2026-11-30T21:58:21.415Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:33.860Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "196.199.7.153"
+   ],
+   "mx": false,
+   "registeredAt": "2025-03-21T07:34:59Z",
+   "registrar": "Gname.com Pte. Ltd.",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20250321134547/https://www.shoplittledutch.com/",
+    "timestamp": "20250321134547"
+   }
+  },
+  "page": {
+   "finalUrl": "https://shoplittledutch.com/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https read ECONNRESET; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain contains brand name",
+    "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months",
+    "registered 1.7 years ago",
+    "public archive snapshot exists (20250321)",
+    "fetch: https read ECONNRESET; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  },
+  "clusterHints": [
+   "campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months"
+  ]
+ },
+ {
+  "id": "20ffd766a1db18be328eac84878d8dff",
+  "brandId": "little-dutch",
+  "url": "https://mylittledutch.com/",
+  "normalizedUrl": "https://mylittledutch.com/",
+  "host": "mylittledutch.com",
+  "registrableDomain": "mylittledutch.com",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "mylittledutch.com",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:34.186Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.111"
+   ],
+   "mx": false,
+   "registeredAt": "2021-09-20T07:09:15Z",
+   "registrar": "Tucows Domains Inc.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://mylittledutch.com/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 5.2 years ago",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "3167cc87bd716ee40baaed2d4dd52a28",
+  "brandId": "little-dutch",
+  "url": "https://mylittledutch.nl/",
+  "normalizedUrl": "https://mylittledutch.nl/",
+  "host": "mylittledutch.nl",
+  "registrableDomain": "mylittledutch.nl",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "mylittledutch.nl",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:34.284Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.200"
+   ],
+   "mx": false,
+   "registeredAt": "2021-10-07T08:48:11Z",
+   "registrar": "Hostnet B.V.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://mylittledutch.nl/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https read ECONNRESET; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 5.2 years ago",
+    "fetch: https read ECONNRESET; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "bd243f753f8d5a4e78bf44d9651bbd93",
+  "brandId": "little-dutch",
+  "url": "https://litledutch.com/",
+  "normalizedUrl": "https://litledutch.com/",
+  "host": "litledutch.com",
+  "registrableDomain": "litledutch.com",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "litledutch.com",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "typo"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:36.263Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "registeredAt": "2020-09-09T07:04:15Z",
+   "registrar": "Key-Systems GmbH",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/en-eu",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://litledutch.com/",
+    "https://www.little-dutch.com/en",
+    "https://little-dutch.com/en",
+    "https://little-dutch.com/en-eu"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+   "lang": "en",
+   "bytes": 860122,
+   "contentHash": "ba808df932f776b073a68edaf296e840803d064d2acd60f310934b53902cd6a7",
+   "brandMentions": 10,
+   "officialLinks": 535,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "\\bcheckout\\b",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "\\b[5-9]\\d\\s?% (korting|off|rabatt)",
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 15,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch sacrifices modern nursery essentials, Accessories and Toys for Babies and Children.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "a7d6ea315aef1ccd8fb66a37c7f683b0",
+  "brandId": "little-dutch",
+  "url": "https://litledutch.nl/",
+  "normalizedUrl": "https://litledutch.nl/",
+  "host": "litledutch.nl",
+  "registrableDomain": "litledutch.nl",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "litledutch.nl",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "typo"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:39.002Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "registeredAt": "2020-09-09T07:05:37Z",
+   "registrar": "Internationale Domeinregistratie Nederland",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/nl-nl",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://litledutch.nl/",
+    "https://www.little-dutch.com/nl",
+    "https://little-dutch.com/nl",
+    "https://little-dutch.com/",
+    "https://little-dutch.com/nl-nl"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+   "lang": "nl",
+   "bytes": 874325,
+   "contentHash": "3e5b3ca6b2b63cf73a5c786c872f62cf5a42bcf344788bd1305f3ae5d8fa1206",
+   "brandMentions": 10,
+   "officialLinks": 539,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "in (de )?winkel(wagen|mand)",
+    "winkelwagen",
+    "\\bcheckout\\b",
+    "afrekenen",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/toddler-safari-friends-clothing-collection-162_-_Shopify.jpg?v=1788518148&amp;width=2048",
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/christmas-collection-2025-129_f7305856-5dc8-40be-9d47-18836854994d.jpg?v=1789037989&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "5ef1c70ddee6197249742cd47200fe57",
+  "brandId": "little-dutch",
+  "url": "https://little-dutch.be/",
+  "normalizedUrl": "https://little-dutch.be/",
+  "host": "little-dutch.be",
+  "registrableDomain": "little-dutch.be",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "little-dutch.be",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "typo"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:39.838Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "217.160.0.116"
+   ],
+   "mx": true,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.be/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR; http dns: not found"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "4145faf1f9e492bd942c505aa8120900",
+  "brandId": "little-dutch",
+  "url": "https://little-dutch.com/",
+  "normalizedUrl": "https://little-dutch.com/",
+  "host": "little-dutch.com",
+  "registrableDomain": "little-dutch.com",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "little-dutch.com",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "typo"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:41.317Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "23.227.38.65"
+   ],
+   "mx": true,
+   "registeredAt": "2019-09-26T12:55:22Z",
+   "registrar": "Key-Systems GmbH",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/nl-nl",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://little-dutch.com/",
+    "https://little-dutch.com/nl-nl"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+   "lang": "nl",
+   "bytes": 873152,
+   "contentHash": "3e5b3ca6b2b63cf73a5c786c872f62cf5a42bcf344788bd1305f3ae5d8fa1206",
+   "brandMentions": 10,
+   "officialLinks": 539,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "in (de )?winkel(wagen|mand)",
+    "winkelwagen",
+    "\\bcheckout\\b",
+    "afrekenen",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/toddler-safari-friends-clothing-collection-162_-_Shopify.jpg?v=1788518148&amp;width=2048",
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/christmas-collection-2025-129_f7305856-5dc8-40be-9d47-18836854994d.jpg?v=1789037989&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+  "assessment": {
+   "category": "official",
+   "score": 0,
+   "signals": [
+    "listed as official domain"
+   ],
+   "missingEvidence": [],
+   "nextStep": "none"
+  }
+ },
+ {
+  "id": "578d2ce0cc2da31316f218e943e2e2fd",
+  "brandId": "little-dutch",
+  "url": "https://little-dutch.nl/",
+  "normalizedUrl": "https://little-dutch.nl/",
+  "host": "little-dutch.nl",
+  "registrableDomain": "little-dutch.nl",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "little-dutch.nl",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "typo"
+   }
+  ],
+  "retrieval": "retrieved",
+  "inspectedAt": "2026-11-30T21:58:41.909Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "86.105.244.1"
+   ],
+   "mx": true,
+   "registeredAt": "2011-11-29T19:22:31Z",
+   "registrar": "Internationale Domeinregistratie Nederland",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.com/nl-nl",
+   "httpStatus": 200,
+   "redirectChain": [
+    "https://little-dutch.nl/",
+    "https://www.little-dutch.com/nl/",
+    "https://little-dutch.com/nl",
+    "https://little-dutch.com/",
+    "https://little-dutch.com/nl-nl"
+   ],
+   "title": "Little Dutch: Enjoy the little things",
+   "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+   "lang": "nl",
+   "bytes": 873152,
+   "contentHash": "3e5b3ca6b2b63cf73a5c786c872f62cf5a42bcf344788bd1305f3ae5d8fa1206",
+   "brandMentions": 10,
+   "officialLinks": 539,
+   "shopSignals": [
+    "add[ -]to[ -]cart",
+    "in (de )?winkel(wagen|mand)",
+    "winkelwagen",
+    "\\bcheckout\\b",
+    "afrekenen",
+    "cdn\\.shopify\\.com",
+    "\\bshopify\\b",
+    "\\/cart\\b",
+    "add_to_cart"
+   ],
+   "discountSignals": [
+    "-\\s?[5-9]\\d\\s?%",
+    "black friday"
+   ],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 20,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 50,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    },
+    {
+     "amount": 90,
+     "currency": "EUR"
+    }
+   ],
+   "imageUrls": [
+    "https://little-dutch.com/cdn/shop/files/toddler-safari-friends-clothing-collection-162_-_Shopify.jpg?v=1788518148&amp;width=2048",
+    "https://little-dutch.com/cdn/shop/files/0034286_cuddle-giraffe-yellow-ld8354-1-shopify-square.jpg?v=1778230520&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/newborn-noos-clothing-2025-ss-fairy-garden-forest-friends-48_-_Shopify.jpg?v=1739438400&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/toddler-ss-2025-clothing-collection-forest-friends-fairy-garden-115_-_Shopify.jpg?v=1741189029&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/activity-cube-newborn-naturals-ld8409-8_-_Large_703bbd16-a048-4142-b7b9-cefeeb1c3e19.jpg?v=1763978722&amp;width=800",
+    "https://little-dutch.com/cdn/shop/files/christmas-collection-2025-129_f7305856-5dc8-40be-9d47-18836854994d.jpg?v=1789037989&amp;width=800",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/bg.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/cz.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/dk.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ee.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/hu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ie.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lv.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/lu.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pt.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/ro.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/si.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/es.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/mc.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/li.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/it.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/pl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/nl.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/de.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/fr.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/be.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/gb.svg?width=20",
+    "https://cdn.shopify.com/static/images/flags/at.svg?width=20"
+   ]
+  },
+  "title": "Little Dutch: Enjoy the little things",
+  "description": "Little Dutch offers modern nursery essentials, accessories and toys for babies and children.",
+  "assessment": {
+   "category": "authorized_or_brand_owned",
+   "score": 2,
+   "signals": [
+    "redirects to official site (little-dutch.com)"
+   ],
+   "missingEvidence": [
+    "confirm with brand that this is their defensive registration"
+   ],
+   "nextStep": "Ask brand to confirm ownership; add to authorized list."
+  }
+ },
+ {
+  "id": "c436e872ecbddc95a508974948e50487",
+  "brandId": "little-dutch",
+  "url": "https://little-dutch.de/",
+  "normalizedUrl": "https://little-dutch.de/",
+  "host": "little-dutch.de",
+  "registrableDomain": "little-dutch.de",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "little-dutch.de",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:42.488Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "78.46.86.91"
+   ],
+   "mx": true,
+   "rdapStatus": "unsupported"
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.de/",
+   "httpStatus": 403,
+   "redirectChain": [
+    "https://little-dutch.de/"
+   ],
+   "title": "403 Forbidden",
+   "bytes": 561,
+   "contentHash": "d9572385776564101a93f18fd4b091ac589210c721808e84974cb931b89f82ed",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "inactiveSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": []
+  },
+  "title": "403 Forbidden",
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "http 403"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)",
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "dd96348936008c4835d4b5a6e0aa6c49",
+  "brandId": "little-dutch",
+  "url": "https://little-dutch.at/",
+  "normalizedUrl": "https://little-dutch.at/",
+  "host": "little-dutch.at",
+  "registrableDomain": "little-dutch.at",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "little-dutch.at",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:43.855Z",
+  "domain": {
+   "resolves": false,
+   "a": [],
+   "mx": false,
+   "rdapStatus": "unsupported",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20211216004401/http://little-dutch.at/",
+    "timestamp": "20211216004401"
+   }
+  },
+  "assessment": {
+   "category": "no_website",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "no A record"
+   ],
+   "missingEvidence": [
+    "registration date (RDAP unavailable for this TLD or redacted)"
+   ],
+   "nextStep": "Watchlist: re-check later; no action possible."
+  }
+ },
+ {
+  "id": "acd6c8f74abd49a7276bdb5bf20078a4",
+  "brandId": "little-dutch",
+  "url": "https://little-dutch.co.uk/",
+  "normalizedUrl": "https://little-dutch.co.uk/",
+  "host": "little-dutch.co.uk",
+  "registrableDomain": "little-dutch.co.uk",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "little-dutch.co.uk",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "exact_tld"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:43.961Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "44.233.250.75",
+    "52.38.196.63"
+   ],
+   "mx": false,
+   "registeredAt": "2025-11-13T14:37:39.54723Z",
+   "registrar": "Namecheap, Inc. t/a Spaceship",
+   "rdapStatus": "ok",
+   "archivedSnapshot": {
+    "url": "http://web.archive.org/web/20240824010228/https://little-dutch.co.uk/",
+    "timestamp": "20240824010228"
+   }
+  },
+  "page": {
+   "finalUrl": "https://little-dutch.co.uk/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https read ECONNRESET; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 20,
+   "signals": [
+    "domain label equals brand name on another TLD",
+    "registered 1.0 years ago",
+    "public archive snapshot exists (20240824)",
+    "fetch: https read ECONNRESET; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "c171e48e322d5b47e505e56292dca6c5",
+  "brandId": "little-dutch",
+  "url": "https://mylittle-dutch.com/",
+  "normalizedUrl": "https://mylittle-dutch.com/",
+  "host": "mylittle-dutch.com",
+  "registrableDomain": "mylittle-dutch.com",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "mylittle-dutch.com",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:44.180Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.112"
+   ],
+   "mx": false,
+   "registeredAt": "2021-09-20T07:09:30Z",
+   "registrar": "Tucows Domains Inc.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://mylittle-dutch.com/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 5.2 years ago",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ },
+ {
+  "id": "ce52f5f36ebd06de8fb6aac3785efee1",
+  "brandId": "little-dutch",
+  "url": "https://mylittle-dutch.nl/",
+  "normalizedUrl": "https://mylittle-dutch.nl/",
+  "host": "mylittle-dutch.nl",
+  "registrableDomain": "mylittle-dutch.nl",
+  "firstSeen": "2026-11-30T21:58:21.416Z",
+  "lastSeen": "2026-11-30T21:59:58.860Z",
+  "provenance": [
+   {
+    "source": "permutation_dns",
+    "query": "mylittle-dutch.nl",
+    "at": "2026-11-30T21:58:21.416Z",
+    "detail": "affix"
+   }
+  ],
+  "retrieval": "unavailable",
+  "inspectedAt": "2026-11-30T21:58:44.485Z",
+  "domain": {
+   "resolves": true,
+   "a": [
+    "91.184.0.111"
+   ],
+   "mx": false,
+   "registeredAt": "2021-10-07T08:16:11Z",
+   "registrar": "Hostnet B.V.",
+   "rdapStatus": "ok"
+  },
+  "page": {
+   "finalUrl": "https://mylittle-dutch.nl/",
+   "httpStatus": 0,
+   "redirectChain": [],
+   "bytes": 0,
+   "contentHash": "",
+   "brandMentions": 0,
+   "officialLinks": 0,
+   "shopSignals": [],
+   "discountSignals": [],
+   "parkedSignals": [],
+   "otherBrandsHint": 0,
+   "prices": [],
+   "imageUrls": [],
+   "inactiveSignals": [],
+   "error": "https tls: CERT_HAS_EXPIRED; http dns: not found"
+  },
+  "assessment": {
+   "category": "insufficient_evidence",
+   "score": 10,
+   "signals": [
+    "domain contains brand name",
+    "registered 5.2 years ago",
+    "TLS certificate invalid (expired, mismatched or self-signed)",
+    "fetch: https tls: CERT_HAS_EXPIRED; http dns: not found"
+   ],
+   "missingEvidence": [
+    "page content (fetch failed or blocked)"
+   ],
+   "nextStep": "Open in isolated browser / urlscan.io and capture screenshot."
+  }
+ }
+]
