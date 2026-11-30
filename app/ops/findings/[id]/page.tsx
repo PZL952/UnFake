@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Button, Card, CategoryBadge, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import type { Candidate } from "@/discovery/types";
+import { requireStaff } from "@/lib/auth";
+import { createCase, reviewFinding } from "../../actions";
+
+function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
+  return (
+    <dl className="grid grid-cols-[10rem_1fr] gap-x-3 gap-y-1 text-sm">
+      {rows.filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => (
+        <div key={k} className="contents"><dt className="text-stone-500">{k}</dt><dd className="break-words">{v}</dd></div>
+      ))}
+    </dl>
+  );
+}
+
+export default async function FindingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+  const { id } = await params;
+  const { error } = await searchParams;
+  const { db } = await requireStaff();
+  const { data: f } = await db.from("findings").select("*, brands(id, name), cases(id, status)").eq("id", id).maybeSingle();
+  if (!f) notFound();
+  const c = f.facts as Partial<Candidate>;
+  const a = f.assessment as Candidate["assessment"] | null;
+  const d = c.domain;
+  const p = c.page;
+  return (
+    <>
+      <p className="text-sm"><Link className="link" href={`/ops/brands/${f.brands?.id}`}>{f.brands?.name}</Link> · <Link className="link" href="/ops/findings">Review queue</Link></p>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1>{f.registrable_domain}</h1>
+        <CategoryBadge category={f.category} />
+        <span className="text-sm text-stone-500">priority {f.score}/100 (not a probability of infringement)</span>
+      </div>
+      <Defanged url={f.url} />
+      {error && <Notice tone="red">{error}</Notice>}
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card title="Observed facts">
+          <Facts rows={[
+            ["Found via", (c.provenance ?? []).map((pr) => `${pr.source}${pr.query ? `: ${pr.query}` : ""}`).join("; ")],
+            ["First / last seen", `${fmtDate(f.first_seen)} / ${fmtDate(f.last_seen)}`],
+            ["Retrieval", `${f.retrieval}${p?.error ? ` (${p.error})` : ""}`],
+            ["Inspected", fmtDate(f.inspected_at)],
+            ["Registered", d?.registeredAt?.slice(0, 10)],
+            ["Registrar", d?.registrar],
+            ["IP / network", d ? `${d.a.join(", ")}${d.ipNetwork ? ` · ${d.ipNetwork}` : ""}${d.ipCountry ? ` (${d.ipCountry})` : ""}` : undefined],
+            ["Mail (MX)", d ? (d.mx ? "yes" : "no") : undefined],
+            ["Archived since", d?.archivedSnapshot?.timestamp?.slice(0, 8)],
+            ["Page title", p?.title ?? c.title],
+            ["HTTP", p?.httpStatus ? `${p.httpStatus} → ${p.finalUrl}` : undefined],
+            ["Redirects", p?.redirectChain?.length ? p.redirectChain.join(" → ") : undefined],
+            ["Brand mentions", p?.brandMentions],
+            ["Shop markers", p?.shopSignals?.join(", ")],
+            ["Discount words", p?.discountSignals?.join(", ")],
+            ["Parked / inactive", [...(p?.parkedSignals ?? []), ...(p?.inactiveSignals ?? [])].join(", ")],
+            ["Seller", c.seller],
+            ["Price", c.price !== undefined ? `${c.price} ${c.currency ?? ""}` : undefined],
+            ["Cluster", c.clusterHints?.join("; ")],
+          ]} />
+        </Card>
+        <div className="space-y-6">
+          <Card title="Deterministic assessment">
+            {a ? (
+              <div className="space-y-2 text-sm">
+                <p className="font-medium">Signals</p>
+                <ul className="list-disc pl-5">{a.signals.map((s) => <li key={s}>{s}</li>)}</ul>
+                {a.missingEvidence.length > 0 && (<><p className="font-medium">Missing evidence</p><ul className="list-disc pl-5 text-stone-600">{a.missingEvidence.map((s) => <li key={s}>{s}</li>)}</ul></>)}
+                <p><span className="font-medium">Next step:</span> {a.nextStep}</p>
+              </div>
+            ) : <p className="text-sm text-stone-500">Not assessed.</p>}
+          </Card>
+          <Card title="AI second opinion (advisory)">
+            {f.ai ? <pre className="overflow-x-auto text-xs">{JSON.stringify(f.ai, null, 2)}</pre> : <p className="text-sm text-stone-500">None.</p>}
+          </Card>
+          <Card title="Your conclusion">
+            <form action={reviewFinding} className="space-y-3">
+              <input type="hidden" name="id" value={f.id} />
+              <label>Status
+                <select name="review_status" defaultValue={f.review_status}>
+                  <option value="new">new</option>
+                  <option value="watch">watch</option>
+                  <option value="confirmed_threat">confirmed threat</option>
+                  <option value="dismissed">dismissed</option>
+                </select>
+              </label>
+              <label>Note<textarea name="review_note" rows={3} defaultValue={f.review_note ?? ""} /></label>
+              <label className="flex items-center gap-2 font-normal"><input type="checkbox" name="visible_to_customer" defaultChecked={f.visible_to_customer} /> Show to customer</label>
+              <Button type="submit" variant="secondary">Save review</Button>
+              {f.reviewed_at && <p className="text-xs text-stone-500">Last reviewed {fmtDate(f.reviewed_at)}</p>}
+            </form>
+          </Card>
+          <Card title="Case">
+            {(f.cases ?? []).length ? (
+              <ul className="text-sm">{f.cases.map((x) => <li key={x.id}><Link className="link" href={`/ops/cases/${x.id}`}>Open case</Link> <StatusBadge status={x.status} /></li>)}</ul>
+            ) : (
+              <form action={createCase} className="space-y-2">
+                <input type="hidden" name="finding_id" value={f.id} />
+                <label>Title<input name="title" defaultValue={`${f.registrable_domain}: ${f.category?.replaceAll("_", " ") ?? "review"}`} /></label>
+                <Button type="submit">Open case</Button>
+              </form>
+            )}
+          </Card>
+        </div>
+      </div>
+    </>
+  );
+}

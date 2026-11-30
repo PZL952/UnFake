@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { Budget, BudgetExceeded } from "../src/discovery/budget.js";
-import { inspectHtml } from "../src/discovery/inspect.js";
-import { generatePermutations, matchesBrandToken, typoVariants } from "../src/discovery/permutations.js";
-import { assessDomainCandidate } from "../src/discovery/score.js";
-import { BrandProfileSchema, type Candidate } from "../src/discovery/types.js";
+import { Budget, BudgetExceeded } from "../src/discovery/budget";
+import { inspectHtml } from "../src/discovery/inspect";
+import { generatePermutations, matchesBrandToken, typoVariants } from "../src/discovery/permutations";
+import { assessDomainCandidate } from "../src/discovery/score";
+import { BrandProfileSchema, type Candidate } from "../src/discovery/types";
 
 // Test fixture brand (clearly fictional).
 const brand = BrandProfileSchema.parse({

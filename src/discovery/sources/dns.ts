@@ -1,5 +1,5 @@
-import type { Budget } from "../budget.js";
-import { getJson } from "../net.js";
+import type { Budget } from "../budget";
+import { getJson } from "../net";
 
 interface DohAnswer {
   Status: number;

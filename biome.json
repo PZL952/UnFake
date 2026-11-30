@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "formatter": { "enabled": false },
-  "linter": { "enabled": true }
+  "linter": { "enabled": true },
+  "css": { "parser": { "tailwindDirectives": true } }
 }

@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Badge, Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import { requireStaff } from "@/lib/auth";
+import { authorizationValid } from "@/ops/caseFlow";
+import { addAuthorization, revokeAuthorization, startScan, updateBrand } from "../../actions";
+
+const join = (a: string[]) => a.join(", ");
+
+export default async function BrandPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+  const { id } = await params;
+  const { error } = await searchParams;
+  const { db } = await requireStaff();
+  const { data: b } = await db.from("brands").select("*, organizations(id, name, stage)").eq("id", id).maybeSingle();
+  if (!b) notFound();
+  const [{ data: auths }, { data: scans }, { data: stats }] = await Promise.all([
+    db.from("authorizations").select("*").eq("brand_id", id).order("created_at", { ascending: false }),
+    db.from("scans").select("id, status, kind, created_at, metrics").eq("brand_id", id).order("created_at", { ascending: false }).limit(5),
+    db.from("findings").select("review_status, score").eq("brand_id", id),
+  ]);
+  const toReview = (stats ?? []).filter((f) => f.review_status === "new" && f.score >= 30).length;
+  const products = Array.isArray(b.products) ? (b.products as { name: string; gtin?: string }[]) : [];
+  const searchReady = !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD);
+  return (
+    <>
+      <p className="text-sm"><Link className="link" href={`/ops/orgs/${b.organizations?.id}`}>{b.organizations?.name}</Link></p>
+      <div className="flex items-center gap-3">
+        <h1>{b.name}</h1>
+        {b.monitoring_enabled && <Badge tone="blue">monitoring every {b.monitoring_interval_hours} h</Badge>}
+      </div>
+      {error && <Notice tone="red">{error}</Notice>}
+      <div className="grid gap-6 md:grid-cols-3">
+        <Card title="Run a scan">
+          <form action={startScan} className="space-y-2 text-sm">
+            <input type="hidden" name="brand_id" value={id} />
+            <label className="flex items-center gap-2 font-normal"><input type="checkbox" name="typos" defaultChecked /> Lookalike domains incl. typos (free)</label>
+            <label className="flex items-center gap-2 font-normal"><input type="checkbox" name="search" defaultChecked={searchReady} disabled={!searchReady} /> Google, Shopping, Amazon search (paid, max ${String(b.max_usd_per_run)})</label>
+            {!searchReady && <p className="text-xs text-amber-700">Search needs DataForSEO credentials on the server.</p>}
+            <label className="font-normal">New-domain feed days<input name="nrd_days" type="number" min={0} max={7} defaultValue={2} /></label>
+            <Button type="submit">Queue scan</Button>
+          </form>
+          <ul className="mt-4 space-y-1 text-sm">
+            {(scans ?? []).map((s) => (
+              <li key={s.id}><Link className="link" href={`/ops/scans/${s.id}`}>{fmtDate(s.created_at)}</Link> <StatusBadge status={s.status} /></li>
+            ))}
+          </ul>
+        </Card>
+        <Card title="Findings">
+          <p className="text-3xl font-semibold tabular-nums">{toReview}</p>
+          <p className="text-sm text-stone-500">to review (score ≥ 30) of {stats?.length ?? 0} total</p>
+          <p className="mt-3 text-sm"><Link className="link" href={`/ops/findings?brand=${id}`}>Open review queue</Link> · <Link className="link" href={`/ops/findings?brand=${id}&status=all&min=0`}>All findings</Link></p>
+        </Card>
+        <Card title="Authorization">
+          {(auths ?? []).map((a) => (
+            <div key={a.id} className="mb-3 text-sm">
+              <div className="flex items-center gap-2">
+                {authorizationValid(a) ? <Badge tone="green">valid</Badge> : <Badge tone="red">{a.revoked_at ? "revoked" : "not valid now"}</Badge>}
+                <span className="font-medium">{a.signatory_name}</span>
+              </div>
+              <p className="text-stone-600">{a.valid_from} – {a.valid_until ?? "open-ended"} · {a.scope}</p>
+              {!a.revoked_at && (
+                <form action={revokeAuthorization}><input type="hidden" name="id" value={a.id} /><button type="submit" className="text-xs text-red-700">Revoke</button></form>
+              )}
+            </div>
+          ))}
+          {!auths?.length && <Notice tone="amber">No written authorization yet. Cases can&apos;t go to enforcement without one.</Notice>}
+          <details className="mt-3">
+            <summary className="cursor-pointer text-sm font-medium text-brand">Record authorization</summary>
+            <form action={addAuthorization} className="mt-2 space-y-2">
+              <input type="hidden" name="brand_id" value={id} />
+              <label>Signed by<input name="signatory_name" required /></label>
+              <label>Role<input name="signatory_role" placeholder="Director" /></label>
+              <label>Scope<input name="scope" required placeholder="Fake webshops, marketplaces, social" /></label>
+              <label>IP rights<input name="ip_rights" placeholder="EUTM 012345678, Benelux 1234567" /></label>
+              <label>Valid from<input name="valid_from" type="date" required /></label>
+              <label>Valid until<input name="valid_until" type="date" /></label>
+              <label>Signed document (PDF)<input name="document" type="file" accept="application/pdf" /></label>
+              <Button type="submit">Save</Button>
+            </form>
+          </details>
+        </Card>
+      </div>
+      <Card title="Brand profile and monitoring">
+        <form action={updateBrand} className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <input type="hidden" name="id" value={id} />
+          <label>Name<input name="name" defaultValue={b.name} required /></label>
+          <label>Official domains<input name="official_domains" defaultValue={join(b.official_domains)} /></label>
+          <label>Authorized resellers (domains)<input name="authorized_domains" defaultValue={join(b.authorized_domains)} /></label>
+          <label>Domain tokens<input name="domain_tokens" defaultValue={join(b.domain_tokens)} /></label>
+          <label>Aliases<input name="aliases" defaultValue={join(b.aliases)} /></label>
+          <label>Countries<input name="countries" defaultValue={join(b.countries)} /></label>
+          <label className="md:col-span-3">Category terms<input name="category_terms" defaultValue={join(b.category_terms)} /></label>
+          <label className="md:col-span-3">Extra search keywords<input name="keywords" defaultValue={join(b.keywords)} /></label>
+          <label className="md:col-span-3">Products (one per line, optional <code>| GTIN</code>)<textarea name="products" rows={3} defaultValue={products.map((p) => (p.gtin ? `${p.name} | ${p.gtin}` : p.name)).join("\n")} /></label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="monitoring_enabled" defaultChecked={b.monitoring_enabled} /> Scheduled monitoring (customers only)</label>
+          <label>Interval (hours)<input name="monitoring_interval_hours" type="number" min={6} defaultValue={b.monitoring_interval_hours} /></label>
+          <label>Max paid searches per run<input name="max_paid_requests_per_run" type="number" min={0} max={200} defaultValue={b.max_paid_requests_per_run} /></label>
+          <label>Max AI calls per run<input name="max_ai_calls_per_run" type="number" min={0} max={100} defaultValue={b.max_ai_calls_per_run} /></label>
+          <label>Max USD per run<input name="max_usd_per_run" type="number" step="0.01" min={0} max={20} defaultValue={String(b.max_usd_per_run)} /></label>
+          <div className="md:col-span-3"><Button type="submit" variant="secondary">Save</Button></div>
+        </form>
+      </Card>
+    </>
+  );
+}

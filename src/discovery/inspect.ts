@@ -1,5 +1,5 @@
-import { isWithinDomains, sha256 } from "./normalize.js";
-import type { BrandProfile, PageFacts } from "./types.js";
+import { isWithinDomains, sha256 } from "./normalize";
+import type { BrandProfile, PageFacts } from "./types";
 
 /**
  * Deterministic, script-free extraction of observable facts from an HTML document.

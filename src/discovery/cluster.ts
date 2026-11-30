@@ -1,4 +1,4 @@
-import type { Candidate } from "./types.js";
+import type { Candidate } from "./types";
 
 const net24 = (ip: string) => ip.split(".").slice(0, 3).join(".");
 

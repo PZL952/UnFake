@@ -2,8 +2,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { fetch } from "undici";
-import type { Budget } from "../budget.js";
-import { trustedDispatcher, UA } from "../net.js";
+import type { Budget } from "../budget";
+import { trustedDispatcher, UA } from "../net";
 
 /**
  * WhoisDS free "newly registered domains" daily list (~70k names/day, a sample of all gTLD + some ccTLD
