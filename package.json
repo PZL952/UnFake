@@ -10,19 +10,46 @@
     "poc": "tsx scripts/poc.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check src scripts tests"
+    "lint": "biome check src scripts tests app proxy.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:start": "supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,supavisor",
+    "db:reset": "supabase db reset",
+    "worker": "tsx scripts/worker.ts",
+    "ops:add-staff": "tsx scripts/add-staff.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "tldts": "^7.6.4",
     "undici": "^8.14.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postgres": "4.2.0",
+    "supabase": "3.4.0",
+    "tailwindcss": "4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "supabase",
+      "esbuild",
+      "sharp",
+      "@biomejs/biome"
+    ]
   }
 }

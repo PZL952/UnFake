@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "../src/discovery/normalize.js";
+import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "../src/discovery/normalize";
 
 describe("normalizeUrl", () => {
   it("canonicalises scheme, www, trailing slash, tracking params and param order", () => {

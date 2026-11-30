@@ -3,10 +3,10 @@ import { join } from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import type { Budget } from "./budget.js";
-import { getJson } from "./net.js";
-import { sha256 } from "./normalize.js";
-import type { BrandProfile, Candidate } from "./types.js";
+import type { Budget } from "./budget";
+import { getJson } from "./net";
+import { sha256 } from "./normalize";
+import type { BrandProfile, Candidate } from "./types";
 
 /**
  * Optional AI triage for candidates the deterministic rules could not settle.

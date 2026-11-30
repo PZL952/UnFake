@@ -1,6 +1,6 @@
-import { hostOf, isWithinDomains } from "./normalize.js";
-import { matchesBrandToken } from "./permutations.js";
-import type { Assessment, BrandProfile, Candidate } from "./types.js";
+import { hostOf, isWithinDomains } from "./normalize";
+import { matchesBrandToken } from "./permutations";
+import type { Assessment, BrandProfile, Candidate } from "./types";
 
 const DAY = 86_400_000;
 

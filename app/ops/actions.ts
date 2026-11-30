@@ -1,0 +1,433 @@
+"use server";
+import { createHash, randomUUID } from "node:crypto";
+import { redirect } from "next/navigation";
+import { Budget } from "@/discovery/budget";
+import { inspectHtml } from "@/discovery/inspect";
+import { fetchErrorReason, safeFetch } from "@/discovery/safeFetch";
+import { requireStaff } from "@/lib/auth";
+import type { Database } from "@/lib/database.types";
+import { serviceDb } from "@/lib/supabase";
+import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
+import { draftComplaint, observationsFromFacts } from "@/ops/complaint";
+import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
+import { enqueueScan } from "@/ops/jobs";
+import { brandProfile } from "@/ops/mapping";
+
+const s = (f: FormData, k: string) => {
+  const v = f.get(k);
+  return typeof v === "string" ? v.trim() : "";
+};
+const opt = (f: FormData, k: string) => s(f, k) || null;
+const list = (f: FormData, k: string) =>
+  s(f, k)
+    .split(/[\n,]+/)
+    .map((x) => x.trim())
+    .filter(Boolean);
+const domains = (f: FormData, k: string) =>
+  list(f, k)
+    .map((d) => d.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, ""))
+    .filter((d) => d.includes("."));
+
+/** Navigate back to the clean page (drops any stale ?error= from an earlier failed action). */
+function done(path: string): never {
+  redirect(path);
+}
+
+function fail(path: string, msg: string): never {
+  redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`);
+}
+
+// ------------------------------------------------------------------ organizations / prospects
+export async function createOrg(form: FormData) {
+  const { db, user } = await requireStaff();
+  const name = s(form, "name");
+  if (!name) fail("/ops/orgs?stage=prospect", "name is required");
+  const rawSite = s(form, "website");
+  const website = rawSite ? normalizeWebsite(rawSite) : null;
+  if (rawSite && !website) fail("/ops/orgs?stage=prospect", "invalid website");
+  const { data, error } = await db
+    .from("organizations")
+    .insert({ name, website, contact_name: opt(form, "contact_name"), contact_email: opt(form, "contact_email"), country: opt(form, "country"), notes: opt(form, "notes"), source: "manual", created_by: user.id })
+    .select("id")
+    .single();
+  if (error) fail("/ops/orgs?stage=prospect", error.code === "23505" ? "an organization with this website already exists" : error.message);
+  redirect(`/ops/orgs/${data.id}`);
+}
+
+export async function importProspects(form: FormData) {
+  const { db, user } = await requireStaff();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) fail("/ops/orgs?stage=prospect", "choose a CSV file");
+  if (file.size > 2_000_000) fail("/ops/orgs?stage=prospect", "CSV larger than 2 MB");
+  const { rows, errors } = prospectsFromCsv(await file.text());
+  const source = `csv-import ${new Date().toISOString().slice(0, 10)} ${file.name.slice(0, 80)}`;
+  // Skip websites that already exist (dedupe across imports).
+  const sites = rows.map((r) => r.website).filter((w): w is string => !!w);
+  const existing = new Set<string>();
+  for (let i = 0; i < sites.length; i += 200) {
+    const { data } = await db.from("organizations").select("website").in("website", sites.slice(i, i + 200));
+    for (const d of data ?? []) if (d.website) existing.add(d.website.toLowerCase());
+  }
+  const fresh = rows.filter((r) => !r.website || !existing.has(r.website));
+  let inserted = 0;
+  for (let i = 0; i < fresh.length; i += 200) {
+    const { error, count } = await db
+      .from("organizations")
+      .insert(fresh.slice(i, i + 200).map((r) => ({ ...r, source, created_by: user.id })), { count: "exact" });
+    if (error) fail("/ops/orgs?stage=prospect", `import stopped after ${inserted} rows: ${error.message}`);
+    inserted += count ?? 0;
+  }
+  const msg = `Imported ${inserted} prospects; ${rows.length - fresh.length} already existed; ${errors.length} rows with problems${errors.length ? ` (first: line ${errors[0]?.line} ${errors[0]?.reason})` : ""}.`;
+  redirect(`/ops/orgs?stage=prospect&notice=${encodeURIComponent(msg)}`);
+}
+
+export async function updateOrg(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const rawSite = s(form, "website");
+  const website = rawSite ? normalizeWebsite(rawSite) : null;
+  const { error } = await db
+    .from("organizations")
+    .update({ name: s(form, "name"), website, contact_name: opt(form, "contact_name"), contact_email: opt(form, "contact_email"), country: opt(form, "country"), notes: opt(form, "notes"), updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) fail(`/ops/orgs/${id}`, error.message);
+  done(`/ops/orgs/${id}`);
+}
+
+export async function setStage(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const stage = s(form, "stage") as "prospect" | "customer" | "churned" | "disqualified";
+  const patch: Database["public"]["Tables"]["organizations"]["Update"] = { stage, updated_at: new Date().toISOString() };
+  if (stage === "customer") {
+    const plan = s(form, "plan") as "protect" | "growth" | "custom";
+    const fee = Number(s(form, "monthly_fee_eur"));
+    if (!["protect", "growth", "custom"].includes(plan) || !(fee > 0)) fail(`/ops/orgs/${id}`, "choose a plan and a monthly fee");
+    Object.assign(patch, { plan, monthly_fee_eur: fee, converted_at: new Date().toISOString() });
+  }
+  const { error } = await db.from("organizations").update(patch).eq("id", id);
+  if (error) fail(`/ops/orgs/${id}`, error.message);
+  done(`/ops/orgs/${id}`);
+}
+
+// ------------------------------------------------------------------ brands
+function brandFields(form: FormData) {
+  const products = list(form, "products").map((line) => {
+    const [name, gtin] = line.split("|").map((x) => x.trim());
+    return gtin && /^\d{8,14}$/.test(gtin) ? { name, gtin } : { name };
+  });
+  const name = s(form, "name");
+  const tokens = list(form, "domain_tokens").map((t) => t.toLowerCase());
+  return {
+    name,
+    domain_tokens: tokens.length ? tokens : [name.toLowerCase().replace(/[^a-z0-9]+/g, ""), name.toLowerCase().replace(/[^a-z0-9]+/g, "-")].filter((t, i, a) => t && a.indexOf(t) === i),
+    aliases: list(form, "aliases"),
+    official_domains: domains(form, "official_domains"),
+    authorized_domains: domains(form, "authorized_domains"),
+    keywords: list(form, "keywords"),
+    category_terms: list(form, "category_terms").map((t) => t.toLowerCase()),
+    countries: list(form, "countries").map((c) => c.toUpperCase().slice(0, 2)),
+    products,
+  };
+}
+
+export async function createBrand(form: FormData) {
+  const { db } = await requireStaff();
+  const orgId = s(form, "org_id");
+  const fields = brandFields(form);
+  if (!fields.name || !fields.official_domains.length) fail(`/ops/orgs/${orgId}`, "brand name and at least one official domain are required");
+  try {
+    brandProfile({ id: "check", ...fields });
+  } catch (e) {
+    fail(`/ops/orgs/${orgId}`, `invalid brand: ${(e as Error).message.slice(0, 200)}`);
+  }
+  const { data, error } = await db.from("brands").insert({ org_id: orgId, ...fields }).select("id").single();
+  if (error) fail(`/ops/orgs/${orgId}`, error.message);
+  redirect(`/ops/brands/${data.id}`);
+}
+
+export async function updateBrand(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const fields = brandFields(form);
+  const n = (k: string, d: number) => (s(form, k) === "" ? d : Number(s(form, k)));
+  const { error } = await db
+    .from("brands")
+    .update({
+      ...fields,
+      monitoring_enabled: form.get("monitoring_enabled") === "on",
+      monitoring_interval_hours: n("monitoring_interval_hours", 24),
+      max_paid_requests_per_run: n("max_paid_requests_per_run", 30),
+      max_ai_calls_per_run: n("max_ai_calls_per_run", 20),
+      max_usd_per_run: n("max_usd_per_run", 1.1),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (error) fail(`/ops/brands/${id}`, error.message);
+  done(`/ops/brands/${id}`);
+}
+
+export async function startScan(form: FormData) {
+  const { db, user } = await requireStaff();
+  const brandId = s(form, "brand_id");
+  const { data: brand } = await db.from("brands").select("id, org_id, organizations(stage)").eq("id", brandId).single();
+  if (!brand) fail("/ops", "brand not found");
+  // Jobs are service-role only; staff identity was verified above.
+  const r = await enqueueScan(serviceDb(), {
+    orgId: brand.org_id,
+    brandId,
+    kind: brand.organizations?.stage === "customer" ? "manual" : "prospect",
+    options: { search: form.get("search") === "on", typos: form.get("typos") === "on", nrdDays: Math.min(7, Math.max(0, Number(s(form, "nrd_days") || 2))) },
+    requestedBy: user.id,
+  });
+  if ("error" in r) fail(`/ops/brands/${brandId}`, r.error ?? "could not queue scan");
+  redirect(`/ops/scans/${r.scanId}`);
+}
+
+// ------------------------------------------------------------------ authorization
+export async function addAuthorization(form: FormData) {
+  const { db, user } = await requireStaff();
+  const brandId = s(form, "brand_id");
+  const { data: brand } = await db.from("brands").select("org_id").eq("id", brandId).single();
+  if (!brand) fail("/ops", "brand not found");
+  let documentPath: string | null = null;
+  const file = form.get("document");
+  if (file instanceof File && file.size > 0) {
+    const up = await uploadFile(db, brand.org_id, `authorizations/${brandId}`, file);
+    if ("error" in up) fail(`/ops/brands/${brandId}`, up.error ?? "upload failed");
+    documentPath = up.path;
+  }
+  const { error } = await db.from("authorizations").insert({
+    org_id: brand.org_id,
+    brand_id: brandId,
+    signatory_name: s(form, "signatory_name"),
+    signatory_role: opt(form, "signatory_role"),
+    scope: s(form, "scope"),
+    ip_rights: opt(form, "ip_rights"),
+    valid_from: s(form, "valid_from"),
+    valid_until: opt(form, "valid_until"),
+    document_path: documentPath,
+    recorded_by: user.id,
+  });
+  if (error) fail(`/ops/brands/${brandId}`, error.message);
+  done(`/ops/brands/${brandId}`);
+}
+
+export async function revokeAuthorization(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const { data } = await db.from("authorizations").update({ revoked_at: new Date().toISOString() }).eq("id", id).select("brand_id").single();
+  done(`/ops/brands/${data?.brand_id}`);
+}
+
+// ------------------------------------------------------------------ findings review
+export async function reviewFinding(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const status = s(form, "review_status") as "new" | "confirmed_threat" | "watch" | "dismissed";
+  const { error } = await db
+    .from("findings")
+    .update({ review_status: status, review_note: opt(form, "review_note"), reviewed_by: user.id, reviewed_at: new Date().toISOString(), visible_to_customer: form.get("visible_to_customer") === "on" })
+    .eq("id", id);
+  if (error) fail(`/ops/findings/${id}`, error.message);
+  const back = s(form, "back");
+  if (back.startsWith("/ops/")) redirect(back);
+  done(`/ops/findings/${id}`);
+}
+
+// ------------------------------------------------------------------ cases
+export async function createCase(form: FormData) {
+  const { db, user } = await requireStaff();
+  const findingId = s(form, "finding_id");
+  const { data: f } = await db.from("findings").select("id, org_id, brand_id, url, category, registrable_domain").eq("id", findingId).single();
+  if (!f) fail("/ops/findings", "finding not found");
+  const { data: c, error } = await db
+    .from("cases")
+    .insert({ org_id: f.org_id, brand_id: f.brand_id, finding_id: f.id, title: s(form, "title") || `${f.registrable_domain}: ${f.category ?? "review"}`, target_url: f.url, threat_type: f.category, created_by: user.id })
+    .select("id")
+    .single();
+  if (error) fail(`/ops/findings/${findingId}`, error.message);
+  await db.from("findings").update({ review_status: "confirmed_threat", reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", f.id).eq("review_status", "new");
+  await db.from("case_events").insert({ case_id: c.id, org_id: f.org_id, kind: "note", note: "Case opened from finding", actor: user.id });
+  redirect(`/ops/cases/${c.id}`);
+}
+
+export async function changeCaseStatus(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const to = s(form, "to") as CaseStatus;
+  const { data: c } = await db.from("cases").select("*").eq("id", id).single();
+  if (!c) fail("/ops/cases", "case not found");
+  const [{ data: auths }, { count: evidenceCount }, { count: submitted }, { data: lastVerification }] = await Promise.all([
+    db.from("authorizations").select("valid_from, valid_until, revoked_at").eq("brand_id", c.brand_id),
+    db.from("evidence").select("id", { count: "exact", head: true }).eq("case_id", id),
+    db.from("complaints").select("id", { count: "exact", head: true }).eq("case_id", id).eq("status", "submitted"),
+    db.from("case_events").select("created_at, note").eq("case_id", id).eq("kind", "verification").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const verifiedSinceSubmit = lastVerification && Date.parse(lastVerification.created_at) > Date.parse(c.updated_at) ? { checkedAt: lastVerification.created_at, observation: lastVerification.note ?? "" } : undefined;
+  const blocker = transitionBlocker(c.status as CaseStatus, to, {
+    hasValidAuthorization: (auths ?? []).some((a) => authorizationValid(a)),
+    hasEvidence: (evidenceCount ?? 0) > 0,
+    hasSubmittedComplaint: (submitted ?? 0) > 0,
+    verification: verifiedSinceSubmit,
+  });
+  if (blocker) fail(`/ops/cases/${id}`, blocker);
+  const { error } = await db.from("cases").update({ status: to, updated_at: new Date().toISOString() }).eq("id", id).eq("status", c.status);
+  if (error) fail(`/ops/cases/${id}`, error.message);
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "status_change", from_status: c.status, to_status: to, note: opt(form, "note"), actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+/** Records approval the customer gave outside the portal (e.g. by email). The note must say where. */
+export async function recordApproval(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const note = s(form, "note");
+  if (note.length < 10) fail(`/ops/cases/${id}`, "describe how and when the customer approved (e.g. 'email from J. Jansen 2026-12-01')");
+  const { error } = await db.rpc("approve_case", { p_case: id, p_note: `Recorded by operator: ${note}` });
+  if (error) fail(`/ops/cases/${id}`, error.message);
+  done(`/ops/cases/${id}`);
+}
+
+export async function addCaseNote(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const kind = s(form, "kind") === "response_received" ? "response_received" : "note";
+  const { data: c } = await db.from("cases").select("org_id").eq("id", id).single();
+  if (!c || !s(form, "note")) fail(`/ops/cases/${id}`, "note is empty");
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind, note: s(form, "note"), actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+const ALLOWED_UPLOAD = /^(image\/(png|jpeg|webp)|application\/pdf|text\/(plain|html)|message\/rfc822)$/;
+
+async function uploadFile(db: Awaited<ReturnType<typeof requireStaff>>["db"], orgId: string, folder: string, file: File | Blob, name?: string) {
+  const fileName = (name ?? (file instanceof File ? file.name : "file")).replace(/[^\w.-]+/g, "_").slice(0, 100);
+  if (file.size > 10_000_000) return { error: "file larger than 10 MB" };
+  if (!ALLOWED_UPLOAD.test(file.type)) return { error: `file type ${file.type || "unknown"} not allowed (png, jpeg, webp, pdf, txt, html, eml)` };
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const path = `${orgId}/${folder}/${randomUUID()}-${fileName}`;
+  const { error } = await db.storage.from("evidence").upload(path, bytes, { contentType: file.type, upsert: false });
+  if (error) return { error: error.message };
+  return { path, sha256, fileName, bytes: bytes.length, contentType: file.type };
+}
+
+export async function uploadEvidence(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "case_id");
+  const { data: c } = await db.from("cases").select("org_id, finding_id, target_url").eq("id", id).single();
+  if (!c) fail("/ops/cases", "case not found");
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) fail(`/ops/cases/${id}`, "choose a file");
+  const up = await uploadFile(db, c.org_id, id, file);
+  if ("error" in up) fail(`/ops/cases/${id}`, up.error ?? "upload failed");
+  const kind = (["screenshot", "html", "document", "test_purchase", "other"].includes(s(form, "kind")) ? s(form, "kind") : "other") as "screenshot";
+  await db.from("evidence").insert({
+    org_id: c.org_id, case_id: id, finding_id: c.finding_id, kind, storage_path: up.path, file_name: up.fileName, content_type: up.contentType, bytes: up.bytes, sha256: up.sha256,
+    source_url: opt(form, "source_url") ?? c.target_url, captured_at: opt(form, "captured_at") ? new Date(s(form, "captured_at")).toISOString() : null, description: opt(form, "description"), uploaded_by: user.id,
+  });
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "evidence_added", note: `${kind}: ${up.fileName} (sha256 ${up.sha256.slice(0, 12)}…)`, actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+/** Fetches the target (SSRF-guarded, no JS) and stores the raw HTML as hashed evidence. */
+export async function captureHtml(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "case_id");
+  const { data: c } = await db.from("cases").select("org_id, finding_id, target_url").eq("id", id).single();
+  if (!c) fail("/ops/cases", "case not found");
+  const budget = new Budget({ maxPaidRequests: 0, maxAiCalls: 0, maxEstimatedUsd: 0, maxFreeRequests: 10 });
+  const res = await safeFetch(c.target_url, budget, { maxBytes: 3_000_000 }).catch((e) => e as Error);
+  const capturedAt = new Date().toISOString();
+  if (res instanceof Error) {
+    await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: `HTML capture failed: ${fetchErrorReason(res)}`, actor: user.id });
+    fail(`/ops/cases/${id}`, `capture failed: ${fetchErrorReason(res)}`);
+  }
+  const header = `<!-- Captured by Unfake ${capturedAt} from ${c.target_url}; final URL ${res.finalUrl}; HTTP ${res.status}; redirects: ${res.chain.join(" -> ")} -->\n`;
+  const up = await uploadFile(db, c.org_id, id, new Blob([header + res.body], { type: "text/html" }), `capture-${capturedAt.slice(0, 19).replace(/:/g, "")}.html`);
+  if ("error" in up) fail(`/ops/cases/${id}`, up.error ?? "upload failed");
+  await db.from("evidence").insert({
+    org_id: c.org_id, case_id: id, finding_id: c.finding_id, kind: "html", storage_path: up.path, file_name: up.fileName, content_type: "text/html", bytes: up.bytes, sha256: up.sha256,
+    source_url: res.finalUrl, captured_at: capturedAt, description: `Automatic HTML capture (HTTP ${res.status}, no JavaScript executed)`, uploaded_by: user.id,
+  });
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "evidence_added", note: `HTML capture HTTP ${res.status} (sha256 ${up.sha256.slice(0, 12)}…)`, actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+/** Re-checks the target URL and records what was observed. The operator decides "removed" afterwards. */
+export async function verifyTarget(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "case_id");
+  const { data: c } = await db.from("cases").select("org_id, target_url, brand_id, brands(*)").eq("id", id).single();
+  if (!c?.brands) fail("/ops/cases", "case not found");
+  const budget = new Budget({ maxPaidRequests: 0, maxAiCalls: 0, maxEstimatedUsd: 0, maxFreeRequests: 10 });
+  const res = await safeFetch(c.target_url, budget).catch((e) => e as Error);
+  let observation: string;
+  if (res instanceof Error) observation = `Target unreachable: ${fetchErrorReason(res)}`;
+  else {
+    const p = inspectHtml(res.body, { finalUrl: res.finalUrl, status: res.status, chain: res.chain, bytes: res.bytes }, brandProfile(c.brands));
+    observation = `HTTP ${res.status} at ${res.finalUrl}; title "${(p.title ?? "").slice(0, 100)}"; brand mentions ${p.brandMentions}; shop markers ${p.shopSignals.length}; parked/suspended markers ${p.parkedSignals.length + p.inactiveSignals.length}`;
+  }
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "verification", note: observation, data: { checkedAt: new Date().toISOString() }, actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+export async function createComplaintDraft(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "case_id");
+  const channel = s(form, "channel") as "registrar" | "host" | "marketplace" | "platform" | "other";
+  const recipient = s(form, "recipient");
+  if (!recipient) fail(`/ops/cases/${id}`, "recipient (abuse email or form URL) is required");
+  const { data: c } = await db.from("cases").select("*, brands(name), organizations(name), findings(facts, inspected_at)").eq("id", id).single();
+  if (!c) fail("/ops/cases", "case not found");
+  const [{ data: auths }, { data: ev }] = await Promise.all([
+    db.from("authorizations").select("*").eq("brand_id", c.brand_id).is("revoked_at", null).order("valid_from", { ascending: false }),
+    db.from("evidence").select("file_name, sha256, captured_at").eq("case_id", id),
+  ]);
+  const auth = (auths ?? []).find((a) => authorizationValid(a));
+  if (!auth) fail(`/ops/cases/${id}`, "no valid authorization for this brand");
+  const facts = (c.findings?.facts ?? {}) as { domain?: { registeredAt?: string; registrar?: string; ipNetwork?: string }; page?: Parameters<typeof observationsFromFacts>[0]["page"] };
+  const { subject, body } = draftComplaint({
+    channel,
+    brandName: c.brands?.name ?? "",
+    rightsHolder: c.organizations?.name ?? "",
+    ipRights: auth.ip_rights,
+    targetUrl: c.target_url,
+    domain: facts.domain,
+    observations: observationsFromFacts({ page: facts.page, inspectedAt: c.findings?.inspected_at ?? undefined }),
+    evidence: (ev ?? []).map((e) => ({ fileName: e.file_name, sha256: e.sha256, capturedAt: e.captured_at })),
+    authorization: { signatoryName: auth.signatory_name, validFrom: auth.valid_from },
+    senderName: user.email ?? "Unfake",
+  });
+  await db.from("complaints").insert({ org_id: c.org_id, case_id: id, channel, recipient, subject, body, created_by: user.id });
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "complaint_drafted", note: `Draft for ${channel}: ${recipient}`, actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+export async function saveComplaint(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const { data } = await db.from("complaints").update({ subject: s(form, "subject"), body: s(form, "body"), recipient: s(form, "recipient") }).eq("id", id).eq("status", "draft").select("case_id").single();
+  done(`/ops/cases/${data?.case_id}`);
+}
+
+/** The operator sent the complaint by hand; this only records that fact. */
+export async function recordSubmission(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const { data: cp } = await db.from("complaints").select("case_id, org_id, recipient, status, cases(status)").eq("id", id).single();
+  if (!cp) fail("/ops/cases", "complaint not found");
+  if (cp.cases?.status !== "approved" && cp.cases?.status !== "not_removed" && cp.cases?.status !== "removed")
+    fail(`/ops/cases/${cp.case_id}`, "the customer has not approved enforcement for this case");
+  await db.from("complaints").update({ status: "submitted", submitted_at: new Date().toISOString(), submitted_by: user.id, external_reference: opt(form, "external_reference") }).eq("id", id).eq("status", "draft");
+  await db.from("case_events").insert({ case_id: cp.case_id, org_id: cp.org_id, kind: "submission_recorded", note: `Submitted manually to ${cp.recipient}${s(form, "external_reference") ? `, reference ${s(form, "external_reference")}` : ""}`, actor: user.id });
+  done(`/ops/cases/${cp.case_id}`);
+}
+
+export async function evidenceLink(form: FormData) {
+  const { db } = await requireStaff();
+  const { data } = await db.storage.from("evidence").createSignedUrl(s(form, "path"), 60);
+  if (!data) fail("/ops/cases", "file not found");
+  redirect(data.signedUrl);
+}

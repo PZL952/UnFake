@@ -1,6 +1,6 @@
-import type { Budget } from "../budget.js";
-import { getJson, sleep } from "../net.js";
-import type { BrandProfile, SourceId } from "../types.js";
+import type { Budget } from "../budget";
+import { getJson, sleep } from "../net";
+import type { BrandProfile, SourceId } from "../types";
 
 /**
  * Search-engine / marketplace discovery via paid SERP APIs.

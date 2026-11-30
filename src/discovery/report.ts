@@ -1,5 +1,5 @@
-import type { UsageRow } from "./budget.js";
-import type { BrandProfile, Candidate } from "./types.js";
+import type { UsageRow } from "./budget";
+import type { BrandProfile, Candidate } from "./types";
 
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] as string);

@@ -1,8 +1,8 @@
 import { isIP } from "node:net";
 import { fetch } from "undici";
-import type { Budget } from "./budget.js";
-import { INSPECT_UA, isPublicIp, lenientTlsDispatcher, untrustedDispatcher } from "./net.js";
-import { resolve } from "./sources/dns.js";
+import type { Budget } from "./budget";
+import { INSPECT_UA, isPublicIp, lenientTlsDispatcher, untrustedDispatcher } from "./net";
+import { resolve } from "./sources/dns";
 
 export interface SafeFetchResult {
   ok: boolean;

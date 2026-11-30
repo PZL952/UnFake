@@ -1,0 +1,156 @@
+/**
+ * Job runner: Postgres `jobs` table + claim_job() lease (FOR UPDATE SKIP LOCKED).
+ * Driven by Vercel Cron (/api/cron/tick) or `pnpm worker` locally. Each tick does bounded work.
+ */
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { Budget, PILOT_DEFAULTS } from "../discovery/budget";
+import { nrdDays, runDiscovery } from "../discovery/pipeline";
+import type { Candidate } from "../discovery/types";
+import type { Database } from "../lib/database.types";
+import { brandProfile, candidateFromFinding, findingFromCandidate } from "./mapping";
+
+type Db = SupabaseClient<Database>;
+
+export interface ScanOptions {
+  search: boolean;
+  typos: boolean;
+  nrdDays: number;
+}
+
+/** Creates a scan + its job. One active scan job per brand (dedupe key). */
+export async function enqueueScan(db: Db, p: { orgId: string; brandId: string; kind: "manual" | "prospect" | "monitoring"; options: ScanOptions; requestedBy?: string }) {
+  const { data: active } = await db.from("jobs").select("id").eq("dedupe_key", `scan:${p.brandId}`).in("status", ["queued", "running"]).maybeSingle();
+  if (active) return { error: "a scan for this brand is already queued or running" as const };
+  const { data: scan, error } = await db
+    .from("scans")
+    .insert({ org_id: p.orgId, brand_id: p.brandId, kind: p.kind, options: { ...p.options }, requested_by: p.requestedBy ?? null })
+    .select("id")
+    .single();
+  if (error || !scan) return { error: error?.message ?? "could not create scan" };
+  const job = await db.from("jobs").insert({ kind: "scan", payload: { scanId: scan.id }, dedupe_key: `scan:${p.brandId}`, max_attempts: 2 });
+  if (job.error) {
+    await db.from("scans").update({ status: "cancelled", error: job.error.message }).eq("id", scan.id);
+    return { error: job.error.message };
+  }
+  return { scanId: scan.id };
+}
+
+/** Queue monitoring scans for brands whose next_scan_at has passed. */
+export async function scheduleMonitoring(db: Db, now = new Date()) {
+  const { data: due } = await db
+    .from("brands")
+    .select("id, org_id, monitoring_interval_hours, next_scan_at, organizations!inner(stage)")
+    .eq("monitoring_enabled", true)
+    .eq("organizations.stage", "customer")
+    .or(`next_scan_at.is.null,next_scan_at.lte.${now.toISOString()}`)
+    .limit(20);
+  let queued = 0;
+  for (const b of due ?? []) {
+    const r = await enqueueScan(db, { orgId: b.org_id, brandId: b.id, kind: "monitoring", options: { search: true, typos: true, nrdDays: 2 } });
+    if ("scanId" in r) queued++;
+    const next = new Date(now.getTime() + b.monitoring_interval_hours * 3_600_000).toISOString();
+    await db.from("brands").update({ next_scan_at: next }).eq("id", b.id);
+  }
+  return queued;
+}
+
+async function runScan(db: Db, scanId: string, log: (m: string) => void) {
+  const { data: scan } = await db.from("scans").select("*, brands(*)").eq("id", scanId).single();
+  if (!scan?.brands) throw new Error(`scan ${scanId} not found`);
+  if (scan.status === "done" || scan.status === "cancelled") return;
+  const b = scan.brands;
+  await db.from("scans").update({ status: "running", started_at: new Date().toISOString(), error: null }).eq("id", scanId);
+
+  const profile = brandProfile(b);
+  const store = new Map<string, Candidate>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db
+      .from("findings")
+      .select("candidate_key, url, normalized_url, registrable_domain, first_seen, last_seen, retrieval, inspected_at, facts, assessment, ai")
+      .eq("brand_id", b.id)
+      .range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const f of data ?? []) store.set(f.candidate_key, candidateFromFinding(f, b.id));
+    if (!data || data.length < 1000) break;
+  }
+
+  const opts = (scan.options ?? {}) as Partial<ScanOptions>;
+  const budget = new Budget({
+    maxPaidRequests: b.max_paid_requests_per_run,
+    maxAiCalls: b.max_ai_calls_per_run,
+    maxEstimatedUsd: Number(b.max_usd_per_run),
+    maxFreeRequests: Number(process.env.MAX_FREE_REQUESTS_PER_RUN ?? 8000),
+  });
+  const cacheDir = process.env.DISCOVERY_CACHE_DIR ?? join(tmpdir(), "unfake-cache");
+  const nrd = await nrdDays(opts.nrdDays ?? 2, budget, cacheDir);
+  const result = await runDiscovery(profile, store, budget, {
+    typos: opts.typos ?? true,
+    search: opts.search ?? false,
+    nrd,
+    maxPaidRequests: b.max_paid_requests_per_run ?? PILOT_DEFAULTS.maxPaidRequests,
+    maxAiCalls: b.max_ai_calls_per_run,
+    cacheDir,
+    log,
+  });
+
+  // Upsert discovery columns only; human review columns are never overwritten by a scan.
+  const rows = result.candidates.map((c) => findingFromCandidate(c, { orgId: scan.org_id, brandId: b.id, scanId }));
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await db.from("findings").upsert(rows.slice(i, i + 500), { onConflict: "brand_id,candidate_key" });
+    if (error) throw new Error(`saving findings: ${error.message}`);
+  }
+  await db
+    .from("scans")
+    .update({ status: "done", finished_at: new Date().toISOString(), metrics: result.metrics, usage: JSON.parse(JSON.stringify(budget.report())) })
+    .eq("id", scanId);
+}
+
+export interface TickResult {
+  monitoringQueued: number;
+  exhausted: number;
+  ran: { id: number; kind: string; ok: boolean; error?: string }[];
+}
+
+/** Runs up to `maxJobs` jobs or until `deadlineMs` passes (checked between jobs). */
+export async function tick(db: Db, opts: { worker: string; maxJobs?: number; deadlineMs?: number; log?: (m: string) => void } = { worker: "tick" }): Promise<TickResult> {
+  const log = opts.log ?? (() => {});
+  const deadline = Date.now() + (opts.deadlineMs ?? 60_000);
+  const { data: exhausted } = await db.rpc("fail_exhausted_jobs");
+  await failScansOfDeadJobs(db);
+  const monitoringQueued = await scheduleMonitoring(db);
+  const ran: TickResult["ran"] = [];
+  while (ran.length < (opts.maxJobs ?? 1) && Date.now() < deadline) {
+    const { data: jobs, error } = await db.rpc("claim_job", { p_worker: opts.worker, p_lease_seconds: 900 });
+    if (error) throw new Error(error.message);
+    const job = jobs?.[0];
+    if (!job) break;
+    try {
+      if (job.kind === "scan") await runScan(db, String((job.payload as { scanId: string }).scanId), log);
+      else throw new Error(`unknown job kind ${job.kind}`);
+      await db.from("jobs").update({ status: "done", finished_at: new Date().toISOString(), locked_until: null }).eq("id", job.id);
+      ran.push({ id: job.id, kind: job.kind, ok: true });
+    } catch (e) {
+      const msg = (e as Error).message.slice(0, 1000);
+      const final = job.attempts >= job.max_attempts;
+      await db
+        .from("jobs")
+        .update({ status: final ? "failed" : "queued", last_error: msg, locked_until: null, run_after: new Date(Date.now() + 5 * 60_000).toISOString(), finished_at: final ? new Date().toISOString() : null })
+        .eq("id", job.id);
+      if (job.kind === "scan") {
+        const scanId = String((job.payload as { scanId: string }).scanId);
+        await db.from("scans").update(final ? { status: "failed", error: msg, finished_at: new Date().toISOString() } : { status: "queued", error: `retrying: ${msg}` }).eq("id", scanId);
+      }
+      ran.push({ id: job.id, kind: job.kind, ok: false, error: msg });
+    }
+  }
+  return { monitoringQueued, exhausted: exhausted ?? 0, ran };
+}
+
+/** Scans whose job failed by lease expiry (worker crash) are marked failed too. */
+async function failScansOfDeadJobs(db: Db) {
+  const { data } = await db.from("jobs").select("payload").eq("kind", "scan").eq("status", "failed").gte("finished_at", new Date(Date.now() - 86_400_000).toISOString());
+  const ids = (data ?? []).map((j) => String((j.payload as { scanId?: string }).scanId)).filter(Boolean);
+  if (ids.length) await db.from("scans").update({ status: "failed", error: "job failed (lease expired)", finished_at: new Date().toISOString() }).in("id", ids).eq("status", "running");
+}
