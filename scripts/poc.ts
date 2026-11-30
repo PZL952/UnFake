@@ -16,7 +16,7 @@ import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from ".
 import { generatePermutations, matchesBrandToken } from "../src/discovery/permutations.js";
 import { renderReport } from "../src/discovery/report.js";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "../src/discovery/safeFetch.js";
-import { assessDomainCandidate, assessListing, MARKETPLACE_DOMAINS } from "../src/discovery/score.js";
+import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "../src/discovery/score.js";
 import { isDelegated, resolve } from "../src/discovery/sources/dns.js";
 import { fetchNrdDay } from "../src/discovery/sources/nrdFeed.js";
 import { rdapDomain, rdapIp, waybackSnapshot } from "../src/discovery/sources/rdap.js";
@@ -124,7 +124,10 @@ async function runBrand(brand: BrandProfile, nrd: { date: string; names: string[
   // 3. Search APIs (only when credentials exist)
   let searchHits = 0;
   if (dataForSeoConfigured()) {
-    for (const q of planQueries(brand, PILOT_DEFAULTS.maxPaidRequests)) {
+    // Queued tasks take minutes; run them concurrently (bounded) instead of one by one.
+    let stoppedBy: string | undefined;
+    await mapLimit(planQueries(brand, PILOT_DEFAULTS.maxPaidRequests), 6, async (q) => {
+      if (stoppedBy) return;
       try {
         const hits = await runSearch(q, budget);
         searchHits += hits.length;
@@ -133,22 +136,26 @@ async function runBrand(brand: BrandProfile, nrd: { date: string; names: string[
             title: h.title, description: h.description, imageUrl: h.imageUrl, seller: h.seller, price: h.price, currency: h.currency, externalId: h.externalId,
           });
       } catch (e) {
-        if (e instanceof BudgetExceeded) {
-          metrics.searchStoppedBy = e.message;
-          break;
+        if (e instanceof BudgetExceeded) stoppedBy = e.message;
+        else {
+          budget.error("dataforseo");
+          console.error(`search failed: ${q.source} ${q.q}: ${(e as Error).message}`);
         }
-        budget.error("dataforseo");
       }
-    }
+    });
+    if (stoppedBy) metrics.searchStoppedBy = stoppedBy;
   } else metrics.searchSkipped = "no DATAFORSEO_LOGIN/PASSWORD configured";
   metrics.searchHits = searchHits;
 
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
   const isDomainSrc = (c: Candidate) => c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed");
-  const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, MARKETPLACE_DOMAINS);
+  const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
   const listings = [...store.values()].filter((c) => !isDomainSrc(c) && isListing(c));
   // Search-found web pages (not marketplaces): inspect the found URL itself; cap to keep runs bounded.
-  const webHits = [...store.values()].filter((c) => !isDomainSrc(c) && !isListing(c)).slice(0, 40);
+  const webHits = [...store.values()]
+    .filter((c) => !isDomainSrc(c) && !isListing(c) && !isWithinDomains(c.registrableDomain, brand.officialDomains))
+    .slice(0, 60);
+  const officialHits = [...store.values()].filter((c) => !isDomainSrc(c) && isWithinDomains(c.registrableDomain, brand.officialDomains));
   const domainCands = [...store.values()].filter(isDomainSrc).concat(webHits);
   const fetchTarget = (c: Candidate, scheme: "https" | "http") =>
     isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
@@ -214,6 +221,7 @@ async function runBrand(brand: BrandProfile, nrd: { date: string; names: string[
     c.assessment = assessDomainCandidate(c, brand);
   }
   for (const c of listings) c.assessment = assessListing(c, brand);
+  for (const c of officialHits) c.assessment = { category: "official", score: 0, signals: ["official domain"], missingEvidence: [], nextStep: "none" };
   const queue = [...domainCands, ...listings].filter((c) => (c.assessment?.score ?? 0) >= 30).sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0));
   await mapLimit(queue.slice(0, 25), 4, async (c) => {
     const ip = c.domain?.a[0];

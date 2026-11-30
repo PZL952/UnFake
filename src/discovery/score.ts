@@ -13,10 +13,16 @@ export const MARKETPLACE_DOMAINS = [
   "marktplaats.nl", "2dehands.be", "aliexpress.com", "temu.com", "alibaba.com", "etsy.com", "vinted.nl", "vinted.be", "kaufland.de",
   "cdiscount.com", "allegro.pl", "shein.com", "fruugo.nl", "wish.com",
 ];
+/** Platforms we never fetch (login walls / search wrappers); assessed from search data only. */
+export const PLATFORM_DOMAINS = [...MARKETPLACE_DOMAINS, "google.nl", "google.be", "google.com", "facebook.com", "instagram.com", "tiktok.com", "pinterest.com", "youtube.com"];
 
 /** Marketplace listing found by search: no page fetch (platform pages are not scraped); SERP data only. */
 export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
-  const signals = [`marketplace listing on ${c.registrableDomain}`];
+  const viaShopping = c.provenance.some((p) => p.source === "dataforseo_google_shopping");
+  const where = viaShopping ? "Google Shopping offer" : `platform result on ${c.registrableDomain}`;
+  const signals = [where];
+  if (c.seller && [brand.name, ...brand.aliases].some((n) => c.seller?.toLowerCase().trim() === n.toLowerCase()))
+    return mk("official", 0, [...signals, `seller is the brand itself (${c.seller})`], [], "none");
   const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
   const brandInTitle = [brand.name, ...brand.aliases].some((n) => text.includes(n.toLowerCase()));
   let score = 15;
