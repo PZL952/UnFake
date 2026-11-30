@@ -1,0 +1,13 @@
+{
+  "id": "little-dutch",
+  "name": "Little Dutch",
+  "domainTokens": ["littledutch", "little-dutch"],
+  "aliases": ["LittleDutch", "Little-Dutch"],
+  "officialDomains": ["little-dutch.com", "littledutch.nl"],
+  "authorizedDomains": [],
+  "keywords": ["\"Little Dutch\" speelgoed", "\"Little Dutch\" baby"],
+  "products": [],
+  "countries": ["NL", "BE"],
+  "categoryTerms": ["speelgoed", "baby", "toys", "toy", "kinderen", "houten", "spielzeug", "kinder", "jouets", "kids"],
+  "_note": "Research example only, not a customer. Official domains taken from public sources (little-dutch.com site; littledutch.nl appears in Trustpilot as the brand's review domain) and must be confirmed. No authorization to enforce."
+}

@@ -1,0 +1,125 @@
+import { z } from "zod";
+
+/** Brand context supplied by the customer / operator. Never derived from untrusted pages. */
+export const BrandProfileSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string().min(1),
+  /** Lowercase tokens used for domain matching, e.g. "littledutch", "little-dutch". */
+  domainTokens: z.array(z.string().min(3)).min(1),
+  aliases: z.array(z.string()).default([]),
+  officialDomains: z.array(z.string()).min(1),
+  /** Domains of known authorized sellers / retailers / own defensive registrations. */
+  authorizedDomains: z.array(z.string()).default([]),
+  keywords: z.array(z.string()).default([]),
+  products: z.array(z.object({ name: z.string(), gtin: z.string().optional() })).default([]),
+  countries: z.array(z.string().length(2)).default(["NL", "BE"]),
+  /** Words that indicate the page is about this brand's product category (for relevance). */
+  categoryTerms: z.array(z.string()).default([]),
+});
+export type BrandProfile = z.infer<typeof BrandProfileSchema>;
+
+export type SourceId =
+  | "permutation_dns"
+  | "nrd_feed"
+  | "crtsh"
+  | "dataforseo_google_organic"
+  | "dataforseo_google_shopping"
+  | "dataforseo_amazon"
+  | "dataforseo_search_by_image"
+  | "serpapi_google"
+  | "manual";
+
+/** Retrieval state of a candidate: never conflate "not inspected" with "clean". */
+export type RetrievalState = "discovered" | "retrieved" | "unavailable" | "not_inspected";
+
+export type ThreatCategory =
+  | "official"
+  | "authorized_or_brand_owned"
+  | "suspected_fake_webshop"
+  | "suspected_impersonation"
+  | "suspected_counterfeit_listing"
+  | "suspected_copied_content"
+  | "potential_legitimate_reseller"
+  | "unrelated_business"
+  | "parked_or_for_sale"
+  | "inactive_or_suspended"
+  | "no_website"
+  | "insufficient_evidence";
+
+export interface Provenance {
+  source: SourceId;
+  query: string;
+  at: string; // ISO timestamp
+  detail?: string;
+}
+
+export interface DomainFacts {
+  resolves: boolean;
+  a: string[];
+  mx: boolean;
+  registeredAt?: string;
+  registrar?: string;
+  rdapStatus?: "ok" | "not_found" | "error" | "unsupported";
+  ipNetwork?: string;
+  ipCountry?: string;
+  /** Earliest-known public archive snapshot (Wayback availability API), for historical context. */
+  archivedSnapshot?: { url: string; timestamp: string };
+}
+
+export interface PageFacts {
+  finalUrl: string;
+  httpStatus: number;
+  redirectChain: string[];
+  title?: string;
+  description?: string;
+  lang?: string;
+  bytes: number;
+  contentHash: string;
+  brandMentions: number;
+  officialLinks: number;
+  shopSignals: string[];
+  discountSignals: string[];
+  parkedSignals: string[];
+  inactiveSignals: string[];
+  otherBrandsHint: number;
+  prices: { amount: number; currency: string }[];
+  imageUrls: string[];
+  error?: string;
+}
+
+export interface Candidate {
+  /** Stable id = sha256(normalizedUrl). */
+  id: string;
+  brandId: string;
+  url: string;
+  normalizedUrl: string;
+  host: string;
+  registrableDomain: string;
+  title?: string;
+  description?: string;
+  imageUrl?: string;
+  seller?: string;
+  price?: number;
+  currency?: string;
+  externalId?: string;
+  firstSeen: string;
+  lastSeen: string;
+  provenance: Provenance[];
+  retrieval: RetrievalState;
+  inspectedAt?: string;
+  clusterHints?: string[];
+  domain?: DomainFacts;
+  page?: PageFacts;
+  /** Deterministic assessment (observed facts -> rules). */
+  assessment?: Assessment;
+  /** Optional AI assessment, always kept separate from deterministic facts. */
+  ai?: unknown;
+}
+
+export interface Assessment {
+  category: ThreatCategory;
+  score: number; // 0..100 investigation priority, NOT a probability of infringement
+  signals: string[];
+  missingEvidence: string[];
+  nextStep: string;
+}

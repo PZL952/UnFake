@@ -1,0 +1,148 @@
+import { hostOf, isWithinDomains } from "./normalize.js";
+import type { Assessment, BrandProfile, Candidate } from "./types.js";
+
+const DAY = 86_400_000;
+
+/**
+ * Deterministic assessment from observed facts only. The score is an investigation priority,
+ * not a probability of infringement. Nothing here establishes fraud or legal infringement.
+ */
+export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = Date.now()): Assessment {
+  const signals: string[] = [];
+  const missing: string[] = [];
+  const d = c.registrableDomain;
+  const page = c.page;
+  const official = [...brand.officialDomains];
+
+  if (isWithinDomains(d, official)) return mk("official", 0, ["listed as official domain"], [], "none");
+  if (isWithinDomains(d, brand.authorizedDomains))
+    return mk("authorized_or_brand_owned", 0, ["listed as authorized/brand-owned domain"], [], "none");
+
+  const finalHost = page?.finalUrl ? hostOf(page.finalUrl) : null;
+  if (finalHost && isWithinDomains(finalHost, official))
+    return mk(
+      "authorized_or_brand_owned",
+      2,
+      [`redirects to official site (${finalHost})`],
+      ["confirm with brand that this is their defensive registration"],
+      "Ask brand to confirm ownership; add to authorized list.",
+    );
+
+  let score = 0;
+  const kind = c.provenance.find((p) => p.source === "permutation_dns")?.detail;
+  const label = d.split(".")[0] ?? "";
+  const exactToken = brand.domainTokens.some((t) => label.replace(/-/g, "") === t.replace(/-/g, ""));
+  if (exactToken) {
+    score += 20;
+    signals.push("domain label equals brand name on another TLD");
+  } else if (kind === "typo") {
+    score += 15;
+    signals.push("domain is a typo-variant of brand name");
+  } else {
+    score += 10;
+    signals.push("domain contains brand name");
+  }
+  if (/outlet|sale|korting|uitverkoop|discount|clearance|deals|factory|official/.test(label)) {
+    score += 10;
+    signals.push(`commerce/discount word in domain (${label})`);
+  }
+
+  for (const h of c.clusterHints ?? []) {
+    if (h.startsWith("brand_portfolio:")) {
+      score -= 15;
+      missing.push("brand confirmation that this domain is theirs");
+    } else if (h.startsWith("campaign:")) score += 10;
+    signals.push(h);
+  }
+
+  const regAt = c.domain?.registeredAt ? Date.parse(c.domain.registeredAt) : NaN;
+  if (!Number.isNaN(regAt)) {
+    const ageDays = Math.round((now - regAt) / DAY);
+    if (ageDays < 30) {
+      score += 25;
+      signals.push(`registered ${ageDays} days ago`);
+    } else if (ageDays < 180) {
+      score += 15;
+      signals.push(`registered ${ageDays} days ago`);
+    } else signals.push(`registered ${(ageDays / 365).toFixed(1)} years ago`);
+  } else missing.push("registration date (RDAP unavailable for this TLD or redacted)");
+
+  if (!c.domain?.resolves) {
+    return mk("no_website", Math.min(score, 25), [...signals, "no A record"], missing, "Watchlist: re-check later; no action possible.");
+  }
+  if (c.domain?.archivedSnapshot) signals.push(`public archive snapshot exists (${c.domain.archivedSnapshot.timestamp.slice(0, 8)})`);
+  if (page?.inactiveSignals?.length) {
+    return mk(
+      "inactive_or_suspended",
+      Math.min(score, 30),
+      [...signals, `inactive/suspended page: ${page.inactiveSignals.slice(0, 2).join(", ")}`],
+      [...missing, "historical content (check archive snapshot)"],
+      "Historical, not currently active: keep on watchlist; check archive for past abuse.",
+    );
+  }
+  if (page?.error?.includes("tls")) signals.push("TLS certificate invalid (expired, mismatched or self-signed)");
+  if (!page || page.error || page.httpStatus >= 400 || c.retrieval !== "retrieved") {
+    missing.push("page content (fetch failed or blocked)");
+    return mk(
+      "insufficient_evidence",
+      Math.min(score, 40),
+      [...signals, page?.error ? `fetch: ${page.error}` : `http ${page?.httpStatus ?? "n/a"}`],
+      missing,
+      "Open in isolated browser / urlscan.io and capture screenshot.",
+    );
+  }
+  if (page.parkedSignals.length && page.shopSignals.length === 0) {
+    return mk("parked_or_for_sale", Math.min(score, 25), [...signals, "parked/for-sale/placeholder page"], missing, "Watchlist: monitor for activation.");
+  }
+  if (page.brandMentions === 0) {
+    return mk("unrelated_business", Math.min(score, 10), [...signals, "page does not mention the brand"], [], "Dismiss unless content changes.");
+  }
+
+  let lowerText = `${page.title ?? ""} ${page.description ?? ""}`.toLowerCase();
+  for (const n of [brand.name, ...brand.aliases]) lowerText = lowerText.split(n.toLowerCase()).join(" "); // brand name itself is not category evidence
+  const categoryHit = brand.categoryTerms.some((t) => lowerText.includes(t.toLowerCase()));
+  if (brand.categoryTerms.length && !categoryHit && page.officialLinks === 0 && page.shopSignals.length === 0) {
+    return mk(
+      "unrelated_business",
+      Math.min(score, 10),
+      [...signals, "same/similar name but no product-category overlap in title/description, no shop markers"],
+      [],
+      "Likely unrelated business with a similar name; dismiss unless content changes.",
+    );
+  }
+  signals.push(`brand mentioned ${page.brandMentions}x on page`);
+  const titleHasBrand = [brand.name, ...brand.aliases].some((n) => (page.title ?? "").toLowerCase().includes(n.toLowerCase()));
+  if (titleHasBrand) {
+    score += 15;
+    signals.push("brand name in page title");
+  }
+  if (page.officialLinks > 0) {
+    score += 10;
+    signals.push(`${page.officialLinks} links/assets point to official domain (possible copied content or hotlinking)`);
+  }
+  if (page.shopSignals.length) {
+    score += 20;
+    signals.push(`webshop markers: ${page.shopSignals.slice(0, 4).join(", ")}`);
+  }
+  if (page.discountSignals.length) {
+    score += 10;
+    signals.push(`discount language: ${page.discountSignals.slice(0, 4).join(", ")}`);
+  }
+  missing.push("screenshot", "comparison against official prices/images", "payment/contact details review");
+
+  const young = !Number.isNaN(regAt) && now - regAt < 365 * DAY;
+  if (page.shopSignals.length && (young || page.discountSignals.length) && titleHasBrand) {
+    return mk("suspected_fake_webshop", Math.min(score, 100), signals, missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
+  }
+  if (page.shopSignals.length && page.otherBrandsHint > 0 && !young) {
+    return mk("potential_legitimate_reseller", Math.min(score, 35), [...signals, "multi-brand store markers"], missing, "Check against authorized seller list.");
+  }
+  if (titleHasBrand) {
+    return mk("suspected_impersonation", Math.min(score, 80), signals, missing, "Operator review: does the site present itself as the brand?");
+  }
+  return mk("insufficient_evidence", Math.min(score, 45), signals, missing, "Operator review.");
+}
+
+function mk(category: Assessment["category"], rawScore: number, signals: string[], missingEvidence: string[], nextStep: string): Assessment {
+  return { category, score: Math.max(0, rawScore), signals, missingEvidence, nextStep };
+}
