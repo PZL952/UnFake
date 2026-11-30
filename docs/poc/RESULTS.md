@@ -52,3 +52,18 @@ No **currently active** fake webshop could be confirmed. What was found is a pla
 2. Re-run domain inspection from a normal network (your Mac or a cheap VPS) to measure the real "unavailable" rate.
 3. Add screenshot capture for the review queue (isolated headless browser or urlscan private scans).
 4. Cache permutation NS checks per day (repeat runs still spend ~2k DNS queries).
+
+## Search discovery run (DataForSEO, 2026-11-30, hand-reviewed)
+
+10 paid requests, ≈ $0.011, 5 min. 251 search hits, 200 marketplace/Shopping listings, 35 web pages inspected.
+
+**Hand review of the 5 sites the rules flagged:**
+- **wehkampoutlet.com: likely fake shop.** Registered 2026-07-05 via EU Technology (HK) Limited, Cloudflare, WooCommerce, "Sale Bij Lots Of Little Dutch". Impersonates the retailer Wehkamp as well as selling Little Dutch.
+- **babyglunder.com: likely fake shop.** Registered 2026-01-08 via West263 International (China), Cloudflare, "Sale Little Dutch … Met Hoge Kortingen".
+- Both use the same unusual WordPress asset path (`/modeqaf/product_images/…`), so they are very likely **one operator / one shop kit**. That is a useful cluster signal to add to `cluster.ts`.
+- heutink.nl flagged "suspected_impersonation" (score 15): **false positive**. Heutink is an established educational supplier; its shop markers are JS-rendered so the rule missed them.
+- 21 "potential legitimate reseller" (prenatal, intertoys, baby-dump, babyplanet, boozt, dreambaby, …): correct.
+
+Not yet confirmed: whether these shops take payment or deliver. No test purchase, no complaint (no authorization for this brand).
+
+**Takeaways:** Google brand + "sale/outlet" queries do surface fake shops that domain lookalike checks can never find (neither domain contains the brand). Precision on the review queue: 2 likely fakes out of 5 flagged; resellers were classified correctly. Next: add the shared-asset-path fingerprint to clustering, and recognise known retailers so they leave the queue.
