@@ -1,0 +1,2307 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unfake discovery PoC: Little Dutch</title>
+<style>
+:root{--fg:#0f1712;--muted:#5b6660;--line:#e3e8e5;--accent:#0f9d6b}
+body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--fg);max-width:1200px;margin:32px auto;padding:0 16px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.tag{color:var(--accent);font-weight:600}.muted{color:var(--muted)}table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted)}
+.mono{font-family:ui-monospace,monospace;font-size:12px}.box{background:#f6f8f7;border:1px solid var(--line);padding:12px 16px;border-radius:6px}
+</style></head><body>
+<p class="tag">Unfake · discovery proof of concept · internal research</p>
+<h1>Little Dutch</h1>
+<p class="muted">Generated 2026-11-30 22:33 UTC. Research example; not a customer; no enforcement authorization.</p>
+<div class="box"><b>Read this first.</b> Every row is an <i>investigation candidate</i> found with automated, deterministic checks.
+Nothing here is confirmed infringement or fraud. Priority is an ordering for human review, not a probability.
+URLs are defanged (hxxp, [.]) on purpose: open suspicious sites only in an isolated browser.</div>
+<h2>Run metrics</h2><table><tr><td>brand</td><td class="mono">Little Dutch</td></tr><tr><td>startedAt</td><td class="mono">2026-11-30T22:27:56.441Z</td></tr><tr><td>permutationsGenerated</td><td class="mono">2042</td></tr><tr><td>permutationsRegistered</td><td class="mono">44</td></tr><tr><td>dnsErrors</td><td class="mono">0</td></tr><tr><td>nrdDaysScanned</td><td class="mono">7</td></tr><tr><td>nrdNamesScanned</td><td class="mono">490000</td></tr><tr><td>nrdMatches</td><td class="mono">0</td></tr><tr><td>searchHits</td><td class="mono">251</td></tr><tr><td>marketplaceListings</td><td class="mono">200</td></tr><tr><td>searchWebPagesInspected</td><td class="mono">35</td></tr><tr><td>skippedAlreadyInspected</td><td class="mono">44</td></tr><tr><td>aiSkipped</td><td class="mono">no AI_API_KEY/AI_MODEL configured</td></tr><tr><td>aiCalls</td><td class="mono">0</td></tr><tr><td>uniqueCandidates</td><td class="mono">285</td></tr><tr><td>uniqueRegistrableDomains</td><td class="mono">77</td></tr><tr><td>retrieved</td><td class="mono">44</td></tr><tr><td>unavailable</td><td class="mono">35</td></tr><tr><td>notInspected</td><td class="mono">206</td></tr><tr><td>reviewQueue</td><td class="mono">27</td></tr><tr><td>byCategory</td><td class="mono">{&quot;unrelated_business&quot;:6,&quot;authorized_or_brand_owned&quot;:9,&quot;insufficient_evidence&quot;:230,&quot;official&quot;:8,&quot;inactive_or_suspended&quot;:3,&quot;no_website&quot;:3,&quot;potential_legitimate_reseller&quot;:21,&quot;suspected_fake_webshop&quot;:4,&quot;suspected_impersonation&quot;:1}</td></tr><tr><td>durationSec</td><td class="mono">304</td></tr></table>
+<h2>External requests</h2><table><tr><th>Provider</th><th>Kind</th><th>Requests</th><th>Errors</th><th>Est. USD</th></tr>
+<tr><td>archive.org</td><td>free</td><td>40</td><td>0</td><td>0.0000</td></tr><tr><td>dataforseo</td><td>paid</td><td>10</td><td>0</td><td>0.0112</td></tr><tr><td>dns.google</td><td>free</td><td>2188</td><td>0</td><td>0.0000</td></tr><tr><td>iana-bootstrap</td><td>free</td><td>6</td><td>0</td><td>0.0000</td></tr><tr><td>page-fetch</td><td>free</td><td>38</td><td>0</td><td>0.0000</td></tr><tr><td>rdap-ip</td><td>free</td><td>25</td><td>0</td><td>0.0000</td></tr><tr><td>rdap:rdap.sidn.nl</td><td>free</td><td>19</td><td>0</td><td>0.0000</td></tr><tr><td>rdap:rdap.verisign.com</td><td>free</td><td>7</td><td>0</td><td>0.0000</td></tr></table>
+<h2>Review queue (priority ≥ 30): 27</h2><table><tr><th>Priority</th><th>Assessment</th><th>Domain</th><th>Page title</th><th>Registration / hosting</th><th>Observed signals</th><th>Provenance</th></tr><tr>
+<td><b>70</b></td>
+<td>Suspected fake webshop</td>
+<td class="mono">wehkampoutlet[.]com</td>
+<td>Sale Bij Lots Of Little Dutch - Wehkamp Outlet</td>
+<td><small>2026-07-05 · EU Technology (HK) Limited  · CLOUDFLARENET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>commerce/discount word in domain (wehkampoutlet)<br>registered 148 days ago<br>brand mentioned 11x on page<br>brand name in page title<br>webshop markers: in (de )?winkel(wagen|mand), winkelwagen, woocommerce, \/cart\b<br>discount language: \boutlet\b, \bclearance\b, \bsale\b</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>55</b></td>
+<td>Suspected fake webshop</td>
+<td class="mono">babyglunder[.]com</td>
+<td>Sale Little Dutch Educatief Speelgoed Met Hoge Kortingen - Baby Glunder</td>
+<td><small>2026-01-08 · West263 International Limited  · CLOUDFLARENET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>campaign: 3 lookalikes via West263 International Limited within 12 months<br>registered 0.9 years ago<br>brand mentioned 15x on page<br>brand name in page title<br>webshop markers: in (de )?winkel(wagen|mand), winkelwagen, woocommerce, \/cart\b<br>discount language: \bsale\b</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>55</b></td>
+<td>Suspected fake webshop</td>
+<td class="mono">babyglunder[.]com</td>
+<td>Sale Little Dutch Thuis Met Hoge Kortingen - Baby Glunder</td>
+<td><small>2026-01-08 · West263 International Limited  · CLOUDFLARENET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>campaign: 3 lookalikes via West263 International Limited within 12 months<br>registered 0.9 years ago<br>brand mentioned 15x on page<br>brand name in page title<br>webshop markers: in (de )?winkel(wagen|mand), winkelwagen, woocommerce, \/cart\b<br>discount language: \bsale\b</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>55</b></td>
+<td>Suspected fake webshop</td>
+<td class="mono">babyglunder[.]com</td>
+<td>Sale Little Dutch Kinderkleding Met Hoge Kortingen - Baby Glunder</td>
+<td><small>2026-01-08 · West263 International Limited  · CLOUDFLARENET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>campaign: 3 lookalikes via West263 International Limited within 12 months<br>registered 0.9 years ago<br>brand mentioned 15x on page<br>brand name in page title<br>webshop markers: in (de )?winkel(wagen|mand), winkelwagen, woocommerce, \/cart\b<br>discount language: \bsale\b</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">dreambaby[.]be</td>
+<td>Little Dutch &amp;ndash; Dreambaby</td>
+<td><small>? ·  · archived 20020527 · SHOPIFY-NET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>public archive snapshot exists (20020527)<br>brand mentioned 32x on page<br>brand name in page title<br>webshop markers: add[ -]to[ -]cart, \bcheckout\b, afrekenen, cdn\.shopify\.com<br>discount language: \boutlet\b, -\s?[5-9]\d\s?%, gratis verzending<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">thebabyscorner[.]be</td>
+<td>little dutch | the baby&#39;s corner, baby- en kinderwinkel</td>
+<td><small>? ·  · archived 20160313 · UPCLOUD-NL-AMS1-NET NL</small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>public archive snapshot exists (20160313)<br>brand mentioned 32x on page<br>brand name in page title<br>webshop markers: \bcheckout\b, \/cart\b, add_to_cart<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">boozt[.]com</td>
+<td>Little Dutch Deals for kids - Shop now at Boozt.com</td>
+<td><small>2006-02-10 · EuroDNS S.A. · archived 20011211 · CLOUDFLARENET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>registered 20.8 years ago<br>public archive snapshot exists (20011211)<br>brand mentioned 1x on page<br>brand name in page title<br>webshop markers: add[ -]to[ -]cart, \bcheckout\b, add_to_cart, og:type&quot;\s+content=&quot;product<br>discount language: \breplica\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">thebabyscorner[.]be</td>
+<td>little dutch | the baby&#39;s corner, baby- en kinderwinkel</td>
+<td><small>? ·  · archived 20160313 · UPCLOUD-NL-AMS1-NET NL</small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>public archive snapshot exists (20160313)<br>brand mentioned 32x on page<br>brand name in page title<br>webshop markers: \bcheckout\b, \/cart\b, add_to_cart<br>discount language: \bsale\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">oskoe[.]com</td>
+<td>Little Dutch Outlet</td>
+<td><small>2014-03-11 · Gandi SAS · archived 20151109 · SHOPIFY-NET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>registered 12.7 years ago<br>public archive snapshot exists (20151109)<br>brand mentioned 2x on page<br>brand name in page title<br>webshop markers: add[ -]to[ -]cart, \bcheckout\b, cdn\.shopify\.com, \bshopify\b<br>discount language: \boutlet\b, \b[5-9]\d\s?% (korting|off|rabatt), \bsale\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">trustdeals[.]nl</td>
+<td>Little Dutch kortingscode: 30% korting in november 2026</td>
+<td><small>2019-06-13 · LeaseWeb Netherlands B.V. · archived 20200815 · CLOUDFLARENET </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>commerce/discount word in domain (trustdeals)<br>registered 7.5 years ago<br>public archive snapshot exists (20200815)<br>brand mentioned 91x on page<br>brand name in page title<br>1 links/assets point to official domain (possible copied content or hotlinking)<br>webshop markers: in (de )?winkel(wagen|mand), winkelwagen, afrekenen<br>discount language: uitverkoop, \b[5-9]\d\s?% (korting|off|rabatt), \bsale\b, black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">babyoutlet[.]nl</td>
+<td>Little Dutch</td>
+<td><small>? ·  · archived 20031219 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>commerce/discount word in domain (babyoutlet)<br>public archive snapshot exists (20031219)<br>brand mentioned 8x on page<br>brand name in page title<br>webshop markers: winkelwagen, \bcheckout\b, afrekenen, \/cart\b<br>discount language: gratis verzending<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">intertoys[.]nl</td>
+<td>Ontdek het prachtige speelgoed van Little Dutch | Intertoys</td>
+<td><small>1996-07-25 · Registrar.eu · archived 20001019 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>registered 30.4 years ago<br>public archive snapshot exists (20001019)<br>brand mentioned 35x on page<br>brand name in page title<br>webshop markers: \bcheckout\b, afrekenen, \/cart\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">prenatal[.]nl</td>
+<td>Shop alles van Little Dutch - Shop nu - Prénatal</td>
+<td><small>1997-02-24 · Key-Systems GmbH · archived 19991129 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>registered 29.8 years ago<br>public archive snapshot exists (19991129)<br>brand mentioned 72x on page<br>brand name in page title<br>webshop markers: add[ -]to[ -]cart, winkelwagen, \bcheckout\b, afrekenen<br>discount language: \b[5-9]\d\s?% (korting|off|rabatt), \bsale\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">kraam-cadeau[.]nl</td>
+<td>Little Dutch | Speelgoed en cadeaus met naam</td>
+<td><small>2014-03-09 · Internationale Domeinregistratie Nederland · archived 20020329 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>registered 12.7 years ago<br>public archive snapshot exists (20020329)<br>brand mentioned 128x on page<br>brand name in page title<br>webshop markers: winkelwagen, \bcheckout\b, add_to_cart<br>discount language: black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">baby-dump[.]nl</td>
+<td>Little Dutch speelgoed &amp; babyproducten kopen? | Baby-Dump</td>
+<td><small>1998-02-19 · Registrar.eu · archived 19990508 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>campaign: 3 lookalikes via Registrar.eu within 12 months<br>registered 28.8 years ago<br>public archive snapshot exists (19990508)<br>brand mentioned 50x on page<br>brand name in page title<br>webshop markers: winkelwagen, \bcheckout\b, \/cart\b, &quot;@type&quot;\s*:\s*&quot;Product&quot;<br>discount language: \boutlet\b, black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">babyplanet[.]nl</td>
+<td>Little Dutch (houten) speelgoed online kopen? | BabyPlanet</td>
+<td><small>1999-01-04 · Key-Systems GmbH · archived 20000407 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>registered 27.9 years ago<br>public archive snapshot exists (20000407)<br>brand mentioned 47x on page<br>brand name in page title<br>webshop markers: in (de )?winkel(wagen|mand), winkelwagen, \bcheckout\b, \/cart\b<br>discount language: \bsale\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">psikhouvanjou[.]nl<br><small>→ hxxps://www[.]psikhouvanjou[.]com/collections/little-dutch?shpxid=b3857581-4ca5-44ad-be21-160bdd971b60</small></td>
+<td>Little Dutch speelgoed voor baby&#39;s en kids &amp;ndash; PSikhouvanjou</td>
+<td><small>2008-09-07 · team.blue nl B.V. · archived 20090814 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>registered 18.2 years ago<br>public archive snapshot exists (20090814)<br>brand mentioned 115x on page<br>brand name in page title<br>webshop markers: add[ -]to[ -]cart, in (de )?winkel(wagen|mand), winkelwagen, \bcheckout\b<br>discount language: \bsale\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">babyentiener[.]nl</td>
+<td>Little Dutch Speelgoed | Baby &amp; Tiener Megastore</td>
+<td><small>? ·  · archived 20080817 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>public archive snapshot exists (20080817)<br>brand mentioned 44x on page<br>brand name in page title<br>webshop markers: in (de )?winkel(wagen|mand), winkelwagen, \bcheckout\b, afrekenen<br>discount language: \bsale\b, black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">prenatal[.]nl</td>
+<td>Little Dutch speelgoed kopen? Shop online - Prénatal</td>
+<td><small>? ·  · archived 19991129 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl<br>public archive snapshot exists (19991129)<br>brand mentioned 96x on page<br>brand name in page title<br>webshop markers: add[ -]to[ -]cart, winkelwagen, \bcheckout\b, afrekenen<br>discount language: \b[5-9]\d\s?% (korting|off|rabatt), \bsale\b, gratis verzending<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">ilovespeelgoed[.]nl</td>
+<td>ontdek het leukste little dutch speelgoed | ilovespeelgoed</td>
+<td><small>2010-08-03 · Key-Systems GmbH · archived 20110412 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl<br>registered 16.3 years ago<br>public archive snapshot exists (20110412)<br>brand mentioned 74x on page<br>brand name in page title<br>webshop markers: add[ -]to[ -]cart, in (de )?winkel(wagen|mand), \bcheckout\b, cdn\.shopify\.com<br>discount language: \bsale\b<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">baby-dump[.]nl</td>
+<td>Little Dutch speelgoed kopen? Groot assortiment | Baby-Dump</td>
+<td><small>1998-02-19 · Registrar.eu · archived 19990508 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl<br>campaign: 3 lookalikes via Registrar.eu within 12 months<br>registered 28.8 years ago<br>public archive snapshot exists (19990508)<br>brand mentioned 67x on page<br>brand name in page title<br>webshop markers: winkelwagen, \bcheckout\b, \/cart\b, &quot;@type&quot;\s*:\s*&quot;Product&quot;<br>discount language: \boutlet\b, black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">babydeals[.]be</td>
+<td>Little Dutch speelgoed &amp; babyproducten kopen? | Babydeals</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>commerce/discount word in domain (babydeals)<br>brand mentioned 44x on page<br>brand name in page title<br>webshop markers: winkelwagen, \bcheckout\b, \/cart\b, add_to_cart<br>discount language: \boutlet\b, black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">babydeals[.]be</td>
+<td>Little Dutch speelgoed &amp; babyproducten kopen? | Babydeals</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>commerce/discount word in domain (babydeals)<br>brand mentioned 44x on page<br>brand name in page title<br>webshop markers: winkelwagen, \bcheckout\b, \/cart\b, add_to_cart<br>discount language: \boutlet\b, black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>35</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">babydeals[.]be</td>
+<td>Little Dutch speelgoed &amp; babyproducten kopen? | Babydeals</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>commerce/discount word in domain (babydeals)<br>brand mentioned 44x on page<br>brand name in page title<br>webshop markers: winkelwagen, \bcheckout\b, \/cart\b, add_to_cart<br>discount language: \boutlet\b, black friday<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>30</b></td>
+<td>Inactive / suspended (historical)</td>
+<td class="mono">littledutchoutlet[.]online</td>
+<td></td>
+<td><small>2025-10-31 · Dynadot Inc  </small></td>
+<td><small>domain contains brand name<br>commerce/discount word in domain (littledutchoutlet)<br>campaign: 3 lookalikes via Dynadot Inc within 12 months<br>registered 1.1 years ago<br>inactive/suspended page: page cannot be displayed</small></td>
+<td><small>permutation_dns: littledutchoutlet.online</small></td>
+</tr><tr>
+<td><b>30</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutchoutlet[.]com</td>
+<td></td>
+<td><small>2025-10-31 · Dynadot Inc  · TRELLIAN-AU AU</small></td>
+<td><small>domain contains brand name<br>commerce/discount word in domain (littledutchoutlet)<br>campaign: 3 lookalikes via Dynadot Inc within 12 months<br>registered 1.1 years ago<br>fetch: https timeout; http dns: not found</small></td>
+<td><small>permutation_dns: littledutchoutlet.com</small></td>
+</tr><tr>
+<td><b>30</b></td>
+<td>Potential legitimate reseller</td>
+<td class="mono">thebabyscorner[.]be</td>
+<td>Winkel | the baby&#39;s corner, baby- en kinderwinkel</td>
+<td><small>? ·  · archived 20160313 </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>public archive snapshot exists (20160313)<br>brand mentioned 1x on page<br>webshop markers: \bcheckout\b, \/cart\b, add_to_cart<br>discount language: \boutlet\b, \b[5-9]\d\s?% (korting|off|rabatt), -\s?[5-9]\d\s?%<br>multi-brand store markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr></table>
+<h2>Watchlist (priority 15–29): 221</h2><table><tr><th>Priority</th><th>Assessment</th><th>Domain</th><th>Page title</th><th>Registration / hosting</th><th>Observed signals</th><th>Provenance</th></tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch-eu[.]top</td>
+<td></td>
+<td><small>2026-07-29 · 成都西维数码科技有限公司 · archived 20250422 </small></td>
+<td><small>domain contains brand name<br>registered 125 days ago<br>public archive snapshot exists (20250422)<br>fetch: https The operation was aborted due to timeout; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch-eu.top</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Driewieler Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: BabyPlanet<br>price: 99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Trolley Safari Friends</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Miss Lemonade<br>price: 52.06 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Buggy Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Dreambaby<br>price: 103.62 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Tuin Cadeauset</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Van Asten Babysuperstore<br>price: 27.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Verhalen projector zaklamp</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Babydeals BE<br>price: 16.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Forest Friends Magnetisch Speelbord</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: ilovespeelgoed.nl<br>price: 14.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Kruiwagen Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: BabyPlanet<br>price: 35.96 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Houten kaptafel Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Kabine<br>price: 99.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Pullback racewagens</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Prénatal<br>price: 14.39 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Reisbed</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Dreambaby<br>price: 66.79 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Houten marktkraam Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: bol<br>price: 63.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Spiraaltoren</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Allobébé<br>price: 24.9 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Treinbaan XL</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: De Gele Flamingo<br>price: 79.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Vloerkleed Little Goose</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Van Asten Babysuperstore<br>price: 47.96 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Houten Poppenhuis Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Appeltje Leerdam<br>price: 99.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Little Goose</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Babydeals BE<br>price: 29.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Giftset Little Dutch Hout Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Made in Bébé<br>price: 19.5 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>betonwagen Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Miss Lemonade<br>price: 10.67 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Knuffel Nijntje Lucky Leaves</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Dreambaby<br>price: 5.97 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Loopwagen Forest Friends blauw Houten speelgoed</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: DreamLand België<br>price: 59.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch T-Shirt Overslag Lange Mouw</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Van Asten Babysuperstore<br>price: 15.96 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Forest Friends Verhalenkijker</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Babypark<br>price: 10.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Speelkoffer racebaan</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Doudouplanet.com<br>price: 29.9 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Activiteiten Loopwagen Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Made in Bébé<br>price: 66.5 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Little Goose Muziekdoosje</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Babydeals BE<br>price: 12.79 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Speelkleed Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Monito.dk<br>price: 107.03 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Activiteitentafel Little Dutch Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: bol<br>price: 47.39 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Giftset Little Dutch Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Babycare.nl<br>price: 21.21 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Swaddle</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Dreambaby<br>price: 14.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Blokkentrein Little Dutch Eekhoorn Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: DreamLand België<br>price: 19.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Gebreid Vestje Baby</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Van Asten Babysuperstore<br>price: 23.96 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Geschenkdoos Nijntje Lucky Blossom</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Made in Bébé<br>price: 27.8 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Houten dierenartspraktijk Little Dutch</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Babypark<br>price: 67.4 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Poppentafelstoel</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: ilovespeelgoed.nl<br>price: 19.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Pyjama</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Babylux.be<br>price: 16.6 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Kassa</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Smyths Toys<br>price: 19.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Fairy Garden Activiteitenkubus</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: bol.com<br>price: 17.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Fairy Garden Tuimelstapelaar</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Speelgoeddebetuwe<br>price: 12.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Aankleed- en Stickerboek Jim &amp; Friends</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: DreamLand België<br>price: 4.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]be</td>
+<td>Little Dutch Wiegdeken Fleece Safari Wonders</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Van Asten Babysuperstore<br>price: 31.96 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Little Dutch Forest Friends Muziekdoos Vos</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Kinderkadoshop<br>price: 17.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Little Dutch knuffel Newborn Naturals Goose</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name in listing title<br>seller: Prénatal<br>price: 10.36 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch uitdeelboekjes - hoera! het is feest &amp; muziekparade</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 10.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio Little Dutch kinderbestekset, 3-delige set, kindvriendelijk kinderbestek vanaf 12 maanden, inclusief mes vork en lepel, set van 3, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 8.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio kinderbeker Little Dutch, drinkbeker voor kinderen, vanaf 9 maanden, vaatwasserbestendig, BPA-vrij, 250 ml, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 4.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio melkpoedertoren Little Dutch, luchtdichte afsluiting, inclusief doseerdop, voor multifunctioneel opbergen en doseren van melkpoeder, stapel er zoveel als nodig, 360 ml, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 10.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio snackbox-set van 3 stuks, Little Dutch, stapel zoveel als je wilt, magnetron- en vriezerbestendig, lekvrij, 100 Plus 175 Plus 275 ml, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 12.23 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal Mio Little Dutch Kinderservies 6-delig, kindvriendelijk servies, inclusief kinderbestek, glas, bord en kom, vaatwasmachinebestendig en BPA-vrij, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 26.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal – Mio kinderschaaltje, Little Dutch, kinderservies, geschikt als papkom, yoghurtkom en soepkom, magnetron- en vaatwasserbestendig, BPA-vrij, 300 ml, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 6.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio kinderbeker Little Dutch, drinkbeker voor kinderen, vanaf 9 maanden, vaatwasserbestendig, BPA-vrij, 250 ml, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 4.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal Campus Little Dutch Pop-up Drinkfles, lekvrij, voor school, BPA-vrij en vaatwasserbestendig, 400 ml, Fairy Wonders</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 10.69 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio 360° drinkbeker Little Dutch lekvrij 360° rand om van elke kant te drinken gemakkelijk vast te houden handvatten sluit automatisch af wanneer je kind stopt met drinken 200 ml Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 13.39 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio babylepel Little Dutch, babylepel met lange steel, vaatwasserbestendig en BPA-vrij, babyservies, set van 2, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 7.09 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal Mio Little Dutch Babyservies, 3-delige set, Inclusief lekvrije tuitbeker, oefenbordje en oefenlepel, vaatwasserbestendig en BPA-vrij, Little Farm</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 28.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio melkpoedertoren Little Dutch, luchtdichte afsluiting, inclusief doseerdop, voor multifunctioneel opbergen en doseren van melkpoeder, stapel er zoveel als nodig, 360 ml, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 8.92 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio kinderbeker met rietje, Little Dutch, flexibel deksel met insectenwerend rietje, geschikt voor alle vloeistoffen, morsbestendig, vaatwasserbestendig en BPA-vrij, 250 ml, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 9.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio babylepel Little Dutch, babylepel met lange steel, vaatwasserbestendig en BPA-vrij, babyservies, set van 2, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 7.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal Campus Little Dutch Lunchbox met bentobox voor kinderen, met bentovak en vork, met clipsluiting, vaatwasserbestendig en BPA-vrij, 750 ml, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 11.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio rietjesbeker Little Dutch, vanaf 9 maanden, lekvrije drinkfles voor peuters, vaatwasserbestendig en BPA-vrij, 300 ml, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 12.74 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio vakjesbord Little Dutch hoge randen en afgeronde hoeken om gemakkelijk op te scheppen antislipbodem inclusief uitneembaar compartiment voor het maken van 2 3 of 4 vakken magnetronbestendig</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 9.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal Mio Little Dutch Kinderservies 6-delig, kindvriendelijk servies, inclusief kinderbestek, glas, bord en kom, vaatwasmachinebestendig en BPA-vrij, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 26.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Opblaasbare strandbal voor kinderen vanaf 2 jaar, roze Dreamy Mermaid</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 7.98 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio melkpoedertoren Little Dutch, luchtdichte afsluiting, inclusief doseerdop, voor multifunctioneel opbergen en doseren van melkpoeder, stapel er zoveel als nodig, 165 ml, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 11.69 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio Little Dutch kinderbestekset, 3-delige set, kindvriendelijk kinderbestek vanaf 12 maanden, inclusief mes vork en lepel, set van 3, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 10.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch pompom plakken Little Farm knutselset - creatief educatief peuter kleuter...</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio antilek tuitbeker Little Dutch, lekvrij, transparante deksel voor onderweg, gemakkelijk vast te houden handvatten, zachte drinktuit, 200 ml, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 14.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>I&#39;m A Little Dutch Girl in de stijl van Stingray Kids</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio kinderbord, Little Dutch, peuterbord, kindvriendelijke schotel, kinderservies, magnetronbestendig, vaatwasserbestendig en BPA-vrij, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 8.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Broodtrommel Campus - Bento Box kinderen Little Dutch - broodtrommel met vakken en vork - Meal Prep Box met clipsluiting - vaatwasmachinebestendig - 750 ml - Safari Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 12.19 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Kogelbaan met rammelaar, meerkleurig, voor kinderen</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Stabiele step voor kinderen - In hoogte verstelbaar - Sportieve step voor kinderen - Step met 3 wielen - Voor meisjes van 3 tot 5 jaar - Tot 50 kg - Fairy Floral - Roze</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 49.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch 6080. Wit Driewieler 4-in-1 - Sunny Flower</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch 2010588 zandspeelgoedset 3-delig - Little Pink Flowers roze / groen</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 2.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Houten Poppenbuggy</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 45.9 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Zand- en watermolen - Ocean Dreams roze - zandspeelgoed waterspeelgoed strandspeelgoed</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 14.32 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Badballen, set van 2 - badspeelgoed voor baby&#39;s - Safari</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 17.52 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Sieradenkistje met muziek en draaiende ballerina voor meisjes wit met bloemen - Fairy Wonders - Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 30.15 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal – Mio zelflerende babylepel, Little Dutch, oefenlepel, babybestek voor zelfstandig leren eten, vaatwasserbestendig en BPA-vrij, set van 2, Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 6.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Farm Muziek TV</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal - Mio kinderbord, Little Dutch, peuterbord, kindvriendelijke schotel, kinderservies, magnetronbestendig, vaatwasserbestendig en BPA-vrij, Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 9.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch 126331 Stickerboek Dress me up - Forest Friends</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 14.22 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Jim And Friends Aankleedboek</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 12.77 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch 4-in-1 driewieler - incl. duwstang, pedalen, veiligheidsgordel en -ring - kinderdriewieler - loopfiets - voor meisjes en jongens - vanaf 1-3 jaar - blauw</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch 8415 Newborn Naturals Cadeauset 3 stuks (doe-ei, rammelaar, knuffel)</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 52.44 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Houten Poppenhuis, Medium</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Forest Friends 7253 Magnetische speelbox</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Safari Friends Speelbal/softbal</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 11.12 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Kiepwagen 17 Cm</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>The Fabulous Lost and Found and the little Dutch mouse: heartwarming &amp; funny bilingual Dutch English children&#39;s book to teach Dutch to kids (&#39;Story ... this bilingual English Dutch book for kids</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title<br>price: 10.89 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch 126324 Stickerboek Dress me up - Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Kids Water Magic boek - waterkleurboek - kleurboek - voor meisjes vanaf 2 jaar - roze - Fairy Garden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch - Bad Bootjes Blauw - Set van 4</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch 7341 houten activiteitstafel/speeltafel - Fairy Garden roze</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Little Dutch Emmerset zandspeelset 5-delig - zandspeelgoed strandspeelgoed zandbak - voor jongens vanaf 18 maanden - Ocean World blauw</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name in listing title</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Little Dutch - Bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Alle artikelen van Little Dutch - Bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Little Dutch Baby- &amp; Peuterspeelgoed voor 1 jaar - Bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Little Dutch Speelgoed voor 2 jaar kopen? Kijk snel! - Bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Top 10 best verkochte Little Dutch Houten speelgoed</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Baby geschenksets Little Dutch Safari Friends kopen? Kijk snel! | bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Little Dutch Grijp- &amp; Bijtspeelgoed kopen? Kijk snel! | bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Little Dutch Speelgoedvoertuig kopen? Kijk snel! | bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Little Dutch Kinderservies &amp; Drinkbekers kopen? Kijk snel! | bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>Little Dutch Pop kopen? Alle Poppen online | bol</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: site:bol.com &quot;Little Dutch&quot;</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">facebook[.]com</td>
+<td>Bij de Little Dutch - Outlet &amp; Sample Sale vind je vele mooie ...</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on facebook.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">instagram[.]com</td>
+<td>Onze Little Dutch SALE staat live 🫶 Mega mooie items met</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on instagram.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">facebook[.]com</td>
+<td>Little Dutch Outlet Store Locations</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on facebook.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>25</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>https://www.bol.com/nl/nl/b/speelgoed-little-dutch...</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name in listing title</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]site</td>
+<td></td>
+<td><small>2022-08-21 · Network Solutions, LLC  </small></td>
+<td><small>domain label equals brand name on another TLD<br>registered 4.3 years ago<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.site</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]shop</td>
+<td></td>
+<td><small>? ·   </small></td>
+<td><small>domain label equals brand name on another TLD<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.shop</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]store</td>
+<td></td>
+<td><small>2020-07-15 · Tucows Domains Inc.  </small></td>
+<td><small>domain label equals brand name on another TLD<br>registered 6.4 years ago<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.store</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]es</td>
+<td></td>
+<td><small>? ·   </small></td>
+<td><small>domain label equals brand name on another TLD<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.es</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]pl</td>
+<td></td>
+<td><small>? ·  · archived 20211216 </small></td>
+<td><small>domain label equals brand name on another TLD<br>public archive snapshot exists (20211216)<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: ERR_TLS_CERT_ALTNAME_INVALID; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.pl</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]it</td>
+<td></td>
+<td><small>? ·   </small></td>
+<td><small>domain label equals brand name on another TLD<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.it</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]online</td>
+<td></td>
+<td><small>2020-07-15 · Tucows Domains Inc.  </small></td>
+<td><small>domain label equals brand name on another TLD<br>registered 6.4 years ago<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.online</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]ch</td>
+<td></td>
+<td><small>? ·   </small></td>
+<td><small>domain label equals brand name on another TLD<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.ch</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutch[.]at</td>
+<td></td>
+<td><small>? ·   </small></td>
+<td><small>domain label equals brand name on another TLD<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: littledutch.at</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Inactive / suspended (historical)</td>
+<td class="mono">littledutch[.]co</td>
+<td>This store is unavailable</td>
+<td><small>? ·  · archived 20190722 </small></td>
+<td><small>domain label equals brand name on another TLD<br>public archive snapshot exists (20190722)<br>inactive/suspended page: this store is unavailable, store is (closed|unavailable)</small></td>
+<td><small>permutation_dns: littledutch.co</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutchbe[.]com</td>
+<td>403 Forbidden</td>
+<td><small>2025-12-20 · Gname.com Pte. Ltd.  </small></td>
+<td><small>domain contains brand name<br>campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months<br>registered 0.9 years ago<br>http 403</small></td>
+<td><small>permutation_dns: littledutchbe.com</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Registered, no website</td>
+<td class="mono">littledutchfr[.]com</td>
+<td></td>
+<td><small>2025-10-18 · Gname.com Pte. Ltd.  </small></td>
+<td><small>domain contains brand name<br>campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months<br>registered 1.1 years ago<br>no A record</small></td>
+<td><small>permutation_dns: littledutchfr.com</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Registered, no website</td>
+<td class="mono">littledutchkids[.]com</td>
+<td></td>
+<td><small>2025-03-27 · Gname.com Pte. Ltd. · archived 20240416 </small></td>
+<td><small>domain contains brand name<br>campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months<br>registered 1.7 years ago<br>no A record</small></td>
+<td><small>permutation_dns: littledutchkids.com</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutchbaby[.]com</td>
+<td></td>
+<td><small>2025-10-23 · Dynadot Inc · archived 20240718 </small></td>
+<td><small>domain contains brand name<br>campaign: 3 lookalikes via Dynadot Inc within 12 months<br>registered 1.1 years ago<br>public archive snapshot exists (20240718)<br>fetch: https timeout; http dns: not found</small></td>
+<td><small>permutation_dns: littledutchbaby.com</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">shoplittledutch[.]com</td>
+<td></td>
+<td><small>2025-03-21 · Gname.com Pte. Ltd. · archived 20250321 </small></td>
+<td><small>domain contains brand name<br>campaign: 4 lookalikes via Gname.com Pte. Ltd. within 12 months<br>registered 1.7 years ago<br>public archive snapshot exists (20250321)<br>fetch: https read ECONNRESET; http dns: not found</small></td>
+<td><small>permutation_dns: shoplittledutch.com</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">little-dutch[.]be</td>
+<td></td>
+<td><small>? ·   </small></td>
+<td><small>domain label equals brand name on another TLD<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR; http dns: not found</small></td>
+<td><small>permutation_dns: little-dutch.be</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">little-dutch[.]de</td>
+<td>403 Forbidden</td>
+<td><small>? ·   </small></td>
+<td><small>domain label equals brand name on another TLD<br>http 403</small></td>
+<td><small>permutation_dns: little-dutch.de</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Registered, no website</td>
+<td class="mono">little-dutch[.]at</td>
+<td></td>
+<td><small>? ·  · archived 20211216 </small></td>
+<td><small>domain label equals brand name on another TLD<br>no A record</small></td>
+<td><small>permutation_dns: little-dutch.at</small></td>
+</tr><tr>
+<td><b>20</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">little-dutch[.]co[.]uk</td>
+<td></td>
+<td><small>2025-11-13 · Namecheap, Inc. t/a Spaceship · archived 20240824 </small></td>
+<td><small>domain label equals brand name on another TLD<br>registered 1.0 years ago<br>public archive snapshot exists (20240824)<br>fetch: https read ECONNRESET; http dns: not found</small></td>
+<td><small>permutation_dns: little-dutch.co.uk</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Small Foot Houten Ontdekblokken Safari</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Gifts4kidz<br>price: 21.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Play 4in1 Houten Activiteiten Speeltoren</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: bol.com<br>price: 39.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Plastic draak blauw 15 cm speelgoed</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Fun-en-feest.nl<br>price: 14.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Speelgoed Vrachtwagen met Gereedschap</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Voordeelstore.nl<br>price: 44.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Bigjigs Houten Puzzel Trein</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Speelgoed Familie<br>price: 13.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>LifeGoods Kinderstep Step 2-5 Jaar 3 Lichtgevende LED Wielen</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Amazon.nl - Seller<br>price: 36.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Petit Collage magnetisch aankleedspel natuur</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: PlanetHappy.nl<br>price: 19.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Bruine Stokstaartjes knuffels 13 cm knuffeldieren</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Fun-en-feest.nl<br>price: 5.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Plus Plus Learn to Build dieren</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Schoffies<br>price: 19.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Janod Badspeelgoed Wereldkaart</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: ilovespeelgoed.nl<br>price: 16.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Brandweerwagen Tankautospuit Speelgoed Die cast brandweerauto</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Mos24<br>price: 12.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Groothandel Betekenisvol cadeau, elk vormgegeven speelgoed op maat, doe-het-zelf elektronische spraakbox met opnamefunctie tegen een lage prijs,2</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Alibaba.com<br>price: 5.51 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Schoolbus met Licht en Geluid</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: www.galaxus.nl<br>price: 15.9 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Bruder John Deere Gator 855D met chauffeur</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Alternate.nl<br>price: 24.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>GOODS+GADGETS Pratende Papegaai Knuffel Danst Zingt &amp; Herhaalt Interactieve pluche</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Kaufland.nl - Geheimshop-de<br>price: 17.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Goliath Classics Jumbling Tower Gezelschapsspel</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: CentraleDirect.nl<br>price: 10.39 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Ecoiffier Graafmachine met Speelfiguur</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Lobbes.nl<br>price: 19.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Kids Globe Volvo EX90 met Dethleffs Caravan</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Intertoys<br>price: 13.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Playwood Kralenframe Motoriek Activiteiten kubus groot</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Loods 5<br>price: 50 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>SwingKing Speeltoestel Maria met Glijbaan</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: beslist.nl<br>price: 272.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Dress To Impress Fashion Doll Lana</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: www.galaxus.nl<br>price: 24.9 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Magic Mixies Pixlings Deerlee</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Suprabazar.be<br>price: 19.98 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Peppa Pig kledingkast Speelset</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: www.galaxus.nl<br>price: 30.1 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Bicycle Kuromi Premium Speelkaarten</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Amazon.nl - Retail<br>price: 11.51 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>KBT Kuipschommel-Blauw</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: ToyAcademy.nl<br>price: 813.5 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Primi Passi Houten Snijfruit Set met Schort</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: CentraleDirect.nl<br>price: 10.35 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Monster Jam Mini Scorpion</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: PlanetHappy.nl<br>price: 34.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Baby Mix 31570/613W JEŹDZIK SUV rood</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: www.galaxus.nl<br>price: 44.9 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Sluban Medium Duitse Tank</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Amazon.nl - Retail<br>price: 39.04 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Transformers Blokees Plastic Model Kit Galaxy Version 05 One</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: www.galaxus.nl<br>price: 73.82 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>COSTWAY 4-wint spel 4 speelbordsets vier in een rij spel met 42 jumbo-ringen en schuifregelaars voor snel opnieuw starten voor kinderen en</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Amazon.nl - Seller<br>price: 122.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Lobbes Kleurrijke Jumbo Bouwschijfjes</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Lobbes.nl<br>price: 19.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>LEGO 60500 City de LEGO bestelwagen</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: MisterBricks LEGO Shop<br>price: 24.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>VTech High Tea met Tante Sophie</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: beslist.nl<br>price: 47.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Star Wars Grogu Action Buddy</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: The Movie Store<br>price: 69.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>999 Games Halli Galli</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Kaufland.nl - Mrpackage<br>price: 26.2 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Djeco trekfiguur hond Lou</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Villa Hoera<br>price: 16.95 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">google[.]nl</td>
+<td>Gabby&#39;s Dollhouse Serviessetje Sprinkle Party</td>
+<td><small>? ·   </small></td>
+<td><small>Google Shopping offer<br>brand name not in listing title (may be generic product)<br>seller: Intertoys<br>price: 29.99 EUR</small></td>
+<td><small>dataforseo_google_shopping: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>https://www.bol.com/be/nl/ra/outlet/392102/11272/</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name not in listing title (may be generic product)</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Joyreal Houten kogelbaan voor baby&#39;s, Montessori, autospeelgoed van 1 tot 2 jaar, houten speelgoed voor kinderen, cadeau voor 1e verjaardag, jongens, meisjes, baby</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 19.02 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Elektronisch pluche puppyspeelgoed met afstandsbediening voor meisjes en kinderen Interactief speelgoed, loopt, blaft, schudt de staart, doet alsof verkleed, realistische knuffelhond voor kinderen van 2 3 4 5 jaar en ouder Beste cadeau</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 29.74 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Jollein Lovely Birds Regenmaker voor baby&#39;s, van hout, babyspeelgoed vanaf 0+ maanden, met Fee Amy &amp; vogelmotief, bevordert zintuigen en motoriek, oudroze/mintgroen</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 9.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Lehoo Castle Muziekinstrumententafel voor baby&#39;s, eenhoorn, cadeau voor</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 30.59 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Melissa &amp; Doug – Houten ijskraam speelset – Inclusief ijsschep</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 25 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>CAJA Bijtring baby Bijtspeelgoed en babyspeelgoed</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 7.42 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Sweety Fox - Montessori Stapelspel - Kinderen van 1, 2 en 3 Jaar</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 11.04 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Vanplay Montessori speelgoed vanaf 1 jaar, 7-in-1 hamerspel visspel magneet houten speelgoed motorisch speelgoed, xylofoon kinderen 1 jaar, cadeau kinderspeelgoed vanaf 1 2 3 jaar meisjes en jongens</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 28.04 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Joyreal Houten spinning stapeltoren speelgoed - regenboog ringstapelaar, Montessori speelgoed voor 1 2 jaar oud, oorzaak en gevolg speelgoed voor autisme, zitten en draaien, leerspeelgoed voor baby&#39;s</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 17.37 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>mijn flapjesboek boerderij</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 17.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>LeyaDoll Zachte Babypop 40 cm, Kerstcadeau Meisje 2 Jaar</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 31.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mijn dieren puzzelboek</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 12.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Joyreal Montessori speelgoed vanaf 1 jaar, pop-up speelgoed voor baby&#39;s</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 26.75 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>hahaland Bauernhof Babyspeelgoed, 6 maanden, met 2-in-1 schuren en speelmatten, 7 sensorische pluche dierenset, maakt dierengeluiden en spreekt Engelse dierennamen, Montessori babycadeau vanaf 6, 7, 8</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 31.41 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mepal, Drinkfles Met Rietje Campus, Draaideksel Met Handgreep, Hygiënische Sluiting, Waterfles Met Rietje, Lekdicht En Vaatwasmachinebestendig, 450 Ml, Fairy Wonders</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 12.79 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Bieco Baby Knuffeldier Ree Ella | 40 cm | Stoffen Ree Knuffel Baby | Pluche Knuffeldier | Reekalf Knuffel pluche knuffels meisje vanaf 0 maanden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 16.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Bijna kerst</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 14.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>LEGO DUPLO Creatieve voertuigen 10474</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 13.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Lehoo Castle Montessori Speelgoed vanaf 1 Jaar, Hamerspel met Xylofoon &amp; Tandwielen, Houten Motoriekspeelgoed met Geïntegreerde Opbergruimte, Veilig Leerspeelgoed Cadeau voor Baby 1 2 3 Jaar</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 22.94 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Moonkie Baby Bijtspeelgoed, Siliconen Telefoon, Bijtring voor Baby, Pop It Fidget Toys, Babyspeelgoed BPA-vrij, en Peuter van 3 Maanden +, Sensorisch Speelgoed, voor Jongens en Meisjes(Lichtblauw)</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 11.05 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mushie Stapelbekers Speelgoed | Stapeltoren met 8 bekers | Voor Baby&#39;s &amp; Kinderen | Veilig, Hoogwaardig en Duurzaam | Vrij van BPA/PVC/Ftalaten | Gemaakt in Denemarken | Ontwerp Original</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 15.69 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Welterusten kleintje</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 14.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Vanplay Speelgoed voor baby&#39;s, 1 jaar, Montessori speelgoed, 7-in-1 xylofoon voor baby&#39;s, houten speelgoed, cadeau voor kinderen, meisjes, 1, 2, 3, 4 jaar</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 31.44 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Airlab Houten Theeset voor Kleine Meisjes, Theetijdfeestje Voedselspeelgoed, Speelvoedsel Keuken Accessoires voor 3 4 5 jaar oude Meisjes en Jongens Peuter Prinses</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 18.56 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>small foot houten duw-speelgoed pinguïn, helpt kinderen leren lopen, loophulp voor kinderen vanaf 18 maanden, 12494</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 14.23 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Airlab Houten Koffiezetapparaat Speelgoed, 12 Stuk Speelgoed Keuken Accessoires en Theefeestje voor Peuters, Speel Voedsel voor Kinderen Keuken, Rollenspel Picknick Speelgoed voor Meisjes en Jongens</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 28.25 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Bieco motorische activiteitenkubus Scandi-Chic hout FSC® | busy board baby speelgoed 0-6 maanden | activiteitenbord | montessori speelgoed 1 jaar | sensorisch speelgoed</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 33.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Strathwood Basics Ottomaanse van hout, Adirondack-stijl</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 11.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mijn eerste dierenboek</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 19.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mijn doorkijkboek - Boerderij</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 14.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mijn voelboek - Wilde dieren</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 15.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Beberolen Houten Theeset, Speelgoed voor Middagthee, Kinderkeukentoebehoren met Koekjes en Theepot voor 3 4 5 Jaar Oud Meisjes Jongens Kinderverjaardagscadeau</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 19.37 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Regenboog kleurenboek</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mijn geluidenboek - Voertuigen</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 16.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Learning Resources Peekaboo Lerening Boerderij 5 Two-Stuk Barns</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 23.94 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mijn kijkboek - De wereld om je heen</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 14.95 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Mijn puzzelboek - Tel je mee?</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Lehoo Castle Houten Rollerbaan, Houten Knikkerbaan vanaf 1 Jaar</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 23.79 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>ROBOTIME Houtwaren om te snijden, Set van 24 Stuks vanaf 3 Jaar</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 39.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Bieco Kinderxylofoon in REH-design, muziekinstrument voor kinderen vanaf 1 jaar, schattig muziekspeelgoed voor baby&#39;s, klokkenspel met stamper, xylofoon voor 1-jarigen</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 14.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Baby kinderwagenketting Maxi Cosi | speelboog muziekdoos ketting speelgoed babyschaal hanger autostoel spiraal</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 19.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Melissa &amp; Doug - Dierenarts speelset - 24-delig - Inclusief opbergtas</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 29.37 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Vanplay Kogelbaan, houten speelgoed vanaf 1 jaar, hamerspel met 4 ballen en een houten hamer</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 30.79 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>KiddyMoon Foam Ballenbak Voor Kinderen Veilig Leuk Speelplezier Met Kleurrijke Ballen Verwijderbare Hoes Ideaal Voor Thuis En Tuin</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 77.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>GRÄWE Princess Bestekset voor kinderen, roestvrij staal, kindervork, kinderlepel, kindermes, vanaf 3 jaar, geschenkverpakking</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 13.37 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>7 in 1 Baby Drum Set Voor Kinderen, Houten Xylofoon Muziekspeelgoed, Peuter Montessori Muziekinstrumenten, Educatief Percussie-instrument, Verjaardagscadeau voor jongens en meisjes, A</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 39.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Airlab Houten Theeset voor Kleine Meisjes, Theetijdfeestje Voedselspeelgoed, Speelvoedsel Keuken Accessoires voor 3 4 5 jaar oude Meisjes en Jongens Peuter Prinses</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 18.56 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Baby Einstein Hape Magic Touch Drums Muzikaal Houten Speelgoed, Vanaf 6 Maanden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 33.65 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Houten speelgoed vanaf 1 jaar, babymotoriek speelgoed voor 12-18 maanden</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 14.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>BUYGER Muziekinstrumenten voor kinderen van hout, xylofoon en drums, Montessori-speelgoed vanaf 1 jaar, cadeau voor meisjes van 1-3 jaar</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 25.49 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>7 in 1 Baby Drum Set Voor Kinderen, Houten Xylofoon Muziekspeelgoed, Peuter Montessori Muziekinstrumenten, Educatief Percussie-instrument, Verjaardagscadeau voor jongens en meisjes, A</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 39.99 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">amazon[.]nl</td>
+<td>Airlab Houten Theeset voor Kleine Meisjes, Theetijdfeestje Voedselspeelgoed, Speelvoedsel Keuken Accessoires voor 3 4 5 jaar oude Meisjes en Jongens Peuter Prinses</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on amazon.nl<br>brand name not in listing title (may be generic product)<br>price: 18.56 EUR</small></td>
+<td><small>dataforseo_amazon: Little Dutch</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">bol[.]com</td>
+<td>https://www.bol.com/nl/nl/ra/deals-op-babyspeelgoe...</td>
+<td><small>? ·   </small></td>
+<td><small>platform result on bol.com<br>brand name not in listing title (may be generic product)</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>15</b></td>
+<td>Suspected impersonation</td>
+<td class="mono">heutink[.]nl</td>
+<td>Little Dutch speelgoed kopen? | Heutink</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl<br>brand mentioned 18x on page<br>brand name in page title</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr></table>
+<h2>Other candidates (dismissed / official / brand-owned): 37</h2><table><tr><th>Priority</th><th>Assessment</th><th>Domain</th><th>Page title</th><th>Registration / hosting</th><th>Observed signals</th><th>Provenance</th></tr><tr>
+<td><b>10</b></td>
+<td>Unrelated business</td>
+<td class="mono">littledutch[.]com</td>
+<td>Little Dutch Landscaping</td>
+<td><small>2006-04-07 · Network Solutions, LLC · archived 20100514 </small></td>
+<td><small>domain label equals brand name on another TLD<br>registered 20.7 years ago<br>public archive snapshot exists (20100514)<br>same/similar name but no product-category overlap in title/description, no shop markers</small></td>
+<td><small>permutation_dns: littledutch.com</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Unrelated business</td>
+<td class="mono">littledutch[.]net</td>
+<td></td>
+<td><small>2006-09-22 · GoDaddy.com, LLC · archived 20070702 </small></td>
+<td><small>domain label equals brand name on another TLD<br>registered 20.2 years ago<br>public archive snapshot exists (20070702)<br>page does not mention the brand</small></td>
+<td><small>permutation_dns: littledutch.net</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Unrelated business</td>
+<td class="mono">littledutch[.]xyz</td>
+<td></td>
+<td><small>? ·  · archived 20250710 </small></td>
+<td><small>domain label equals brand name on another TLD<br>public archive snapshot exists (20250710)<br>page does not mention the brand</small></td>
+<td><small>permutation_dns: littledutch.xyz</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutchshop[.]com</td>
+<td></td>
+<td><small>2024-04-16 · Key-Systems GmbH · archived 20250712 </small></td>
+<td><small>domain contains brand name<br>registered 2.6 years ago<br>public archive snapshot exists (20250712)<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: DEPTH_ZERO_SELF_SIGNED_CERT; http dns: not found</small></td>
+<td><small>permutation_dns: littledutchshop.com</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutchshop[.]nl</td>
+<td></td>
+<td><small>2024-04-16 · ZXCS · archived 20180831 </small></td>
+<td><small>domain contains brand name<br>registered 2.6 years ago<br>public archive snapshot exists (20180831)<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: DEPTH_ZERO_SELF_SIGNED_CERT; http dns: not found</small></td>
+<td><small>permutation_dns: littledutchshop.nl</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">littledutcheu[.]com</td>
+<td></td>
+<td><small>2025-11-06 · NameSilo, LLC  </small></td>
+<td><small>domain contains brand name<br>registered 1.1 years ago<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: UNABLE_TO_GET_ISSUER_CERT_LOCALLY; http dns: not found</small></td>
+<td><small>permutation_dns: littledutcheu.com</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Inactive / suspended (historical)</td>
+<td class="mono">littledutch-eu[.]com</td>
+<td>DNS points to prohibited IP | littledutch-eu.com | Cloudflare</td>
+<td><small>2026-05-20 · Cloudflare, Inc.  </small></td>
+<td><small>domain contains brand name<br>registered 0.5 years ago<br>inactive/suspended page: dns points to prohibited ip, error 10\d\d</small></td>
+<td><small>permutation_dns: littledutch-eu.com</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">mylittledutch[.]com</td>
+<td></td>
+<td><small>2021-09-20 · Tucows Domains Inc.  </small></td>
+<td><small>domain contains brand name<br>registered 5.2 years ago<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: mylittledutch.com</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">mylittledutch[.]nl</td>
+<td></td>
+<td><small>2021-10-07 · Hostnet B.V.  </small></td>
+<td><small>domain contains brand name<br>registered 5.2 years ago<br>fetch: https read ECONNRESET; http dns: not found</small></td>
+<td><small>permutation_dns: mylittledutch.nl</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">mylittle-dutch[.]com</td>
+<td></td>
+<td><small>2021-09-20 · Tucows Domains Inc.  </small></td>
+<td><small>domain contains brand name<br>registered 5.2 years ago<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: mylittle-dutch.com</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">mylittle-dutch[.]nl</td>
+<td></td>
+<td><small>2021-10-07 · Hostnet B.V.  </small></td>
+<td><small>domain contains brand name<br>registered 5.2 years ago<br>TLS certificate invalid (expired, mismatched or self-signed)<br>fetch: https tls: CERT_HAS_EXPIRED; http dns: not found</small></td>
+<td><small>permutation_dns: mylittle-dutch.nl</small></td>
+</tr><tr>
+<td><b>10</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">babypark[.]nl</td>
+<td>Just a moment...</td>
+<td><small>1998-03-11 · Registrar.eu  </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>campaign: 3 lookalikes via Registrar.eu within 12 months<br>registered 28.7 years ago<br>http 403</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">littledutch[.]de<br><small>→ hxxps://little-dutch[.]com/de-de</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>? ·   </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: littledutch.de</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">littledutch[.]be<br><small>→ hxxps://little-dutch[.]com/nl-nl</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>? ·   </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: littledutch.be</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">littledutch[.]eu<br><small>→ hxxps://little-dutch[.]com/en-eu</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>? ·   </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: littledutch.eu</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">littledutch[.]org<br><small>→ hxxps://little-dutch[.]com/en-eu</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2011-11-29 · Key-Systems GmbH  </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: littledutch.org</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">littledutch[.]fr<br><small>→ hxxps://little-dutch[.]com/fr-fr</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2011-12-01 · KEY-SYSTEMS GmbH  </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: littledutch.fr</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">littledutch[.]co[.]uk<br><small>→ hxxps://little-dutch[.]com/en-eu</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2019-10-29 · Key-Systems GmbH  </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: littledutch.co.uk</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">litledutch[.]com<br><small>→ hxxps://little-dutch[.]com/en-eu</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2020-09-09 · Key-Systems GmbH  </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: litledutch.com</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">litledutch[.]nl<br><small>→ hxxps://little-dutch[.]com/nl-nl</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2020-09-09 · Internationale Domeinregistratie Nederland  </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: litledutch.nl</small></td>
+</tr><tr>
+<td><b>2</b></td>
+<td>Brand-owned / authorized</td>
+<td class="mono">little-dutch[.]nl<br><small>→ hxxps://little-dutch[.]com/nl-nl</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2011-11-29 · Internationale Domeinregistratie Nederland  </small></td>
+<td><small>redirects to official site (little-dutch.com)</small></td>
+<td><small>permutation_dns: little-dutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">littledutch[.]nl<br><small>→ hxxps://little-dutch[.]com/nl-nl</small></td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2009-03-25 · Internationale Domeinregistratie Nederland  </small></td>
+<td><small>listed as official domain</small></td>
+<td><small>permutation_dns: littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">little-dutch[.]com</td>
+<td>Little Dutch: Enjoy the little things</td>
+<td><small>2019-09-26 · Key-Systems GmbH  </small></td>
+<td><small>listed as official domain</small></td>
+<td><small>permutation_dns: little-dutch.com</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">ikks[.]com</td>
+<td>Sites-IKKS_COM-Site</td>
+<td><small>1998-04-02 · Nameshield SAS  </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>registered 28.7 years ago<br>http 410</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Unrelated business</td>
+<td class="mono">reclamefolder[.]nl</td>
+<td>DPG Media Privacy Gate</td>
+<td><small>2005-12-12 · Registrar.eu  </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>registered 21.0 years ago<br>page does not mention the brand</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">little-dutch[.]com</td>
+<td>Acheter des cadeaux entre 20 € - 50 ...</td>
+<td><small>? ·   </small></td>
+<td><small>official domain</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">little-dutch[.]com</td>
+<td>Little Dutch im Verkauf kaufen? Sehen Sie sich unser ...</td>
+<td><small>? ·   </small></td>
+<td><small>official domain</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">little-dutch[.]com</td>
+<td>Babykleding stapelkorting</td>
+<td><small>? ·   </small></td>
+<td><small>official domain</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">little-dutch[.]com</td>
+<td>Actievoorwaarden kortingscodes</td>
+<td><small>? ·   </small></td>
+<td><small>official domain</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">dreamland[.]nl</td>
+<td>Beveiligingscontrole — Dreamland</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl<br>http 403</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; baby -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">geboortexpress[.]nl</td>
+<td>Just a moment...</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl<br>http 403</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">wehkamp[.]nl</td>
+<td>Wehkamp - Even puzzelen en je kan weer door</td>
+<td><small>1995-06-27 · team.blue nl B.V.  </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl<br>registered 31.4 years ago<br>http 403</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; speelgoed -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Insufficient evidence</td>
+<td class="mono">junglebaby[.]rs</td>
+<td>Nepostojeća strana | Jungle Baby</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>http 404</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Unrelated business</td>
+<td class="mono">folderz[.]nl</td>
+<td></td>
+<td><small>2008-01-10 · team.blue nl B.V.  </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl<br>registered 18.9 years ago<br>page does not mention the brand</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; outlet -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Unrelated business</td>
+<td class="mono">familycard[.]be</td>
+<td>Little Dutch kortingscode? Hier krijg je ALTIJD tot 3.5% korting | FamilyCard</td>
+<td><small>? ·   </small></td>
+<td><small>found via search: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl<br>same/similar name but no product-category overlap in title/description, no shop markers</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">little-dutch[.]com</td>
+<td>Cadeau bébé à moins de 20</td>
+<td><small>? ·   </small></td>
+<td><small>official domain</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr><tr>
+<td><b>0</b></td>
+<td>Official</td>
+<td class="mono">little-dutch[.]com</td>
+<td>Sale</td>
+<td><small>? ·   </small></td>
+<td><small>official domain</small></td>
+<td><small>dataforseo_google_organic: &quot;Little Dutch&quot; sale korting -site:little-dutch.com -site:littledutch.nl</small></td>
+</tr></table>
+<h2>Limitations</h2><ul>
+<li>Domain discovery only covers generated lookalikes, a free sample feed of newly registered domains, and whatever search APIs were configured for this run.</li>
+<li>Pages are fetched once, without JavaScript, from a datacenter IP. Fake shops often cloak or block bots, so "unavailable" is not "clean".</li>
+<li>RDAP registration dates are unavailable for some ccTLDs; registrant identity is not collected.</li>
+</ul></body></html>
