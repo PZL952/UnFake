@@ -54,7 +54,7 @@ const LOCATION: Record<string, number> = { NL: 2528, BE: 2056, DE: 2276, FR: 225
 const AMAZON_DOMAIN: Record<string, string> = { NL: "amazon.nl", BE: "amazon.com.be", DE: "amazon.de", FR: "amazon.fr" };
 
 /** USD per billing unit (Standard queue / Live), from dataforseo.com/pricing, checked 2026-11-30. */
-export const DFS_PRICE = { organicLive: 0.002, shoppingStd: 0.001, amazonStd: 0.0015, byImageStd: 0.0006 };
+export const DFS_PRICE = { organicLive: 0.002, shoppingPrio: 0.002, amazonPrio: 0.003, byImagePrio: 0.0012 };
 
 function dfsAuth(): string | null {
   const login = process.env.DATAFORSEO_LOGIN;
@@ -91,14 +91,15 @@ async function dfsGet(path: string): Promise<DfsResponse> {
   return json;
 }
 
-/** Post a Standard-queue task and poll until ready (bounded). Production: store task id in the jobs table instead of polling. */
+/** Post a queued task and poll until ready (bounded). Production: store task id in the jobs table instead of polling. */
 async function dfsTask(base: string, payload: Record<string, unknown>, maxWaitMs = 240000): Promise<Record<string, unknown>[]> {
-  const posted = await dfsPost(`${base}/task_post`, [payload]);
+  // priority: 2 = priority queue (~1 min, 2x price). Production: standard queue + collect on a later job tick.
+  const posted = await dfsPost(`${base}/task_post`, [{ priority: 2, ...payload }]);
   const id = posted.tasks?.[0]?.id;
   if (!id) throw new Error(`task_post failed: ${posted.tasks?.[0]?.status_message}`);
   const start = Date.now();
   while (Date.now() - start < maxWaitMs) {
-    await sleep(15000);
+    await sleep(10000);
     const got = await dfsGet(`${base}/task_get/advanced/${id}`);
     const t = got.tasks?.[0];
     if (t?.status_code === 20000) return t.result?.[0]?.items ?? [];
@@ -124,7 +125,7 @@ export async function runSearch(q: SearchQuery, budget: Budget): Promise<SearchH
       .filter((h) => h.url);
   }
   if (q.source === "dataforseo_google_shopping") {
-    budget.spend("dataforseo", "paid", DFS_PRICE.shoppingStd);
+    budget.spend("dataforseo", "paid", DFS_PRICE.shoppingPrio);
     const items = await dfsTask("merchant/google/products", { keyword: q.q, location_code: loc, language_code: q.language });
     return items.map((i) => ({
       source: q.source,
@@ -139,7 +140,7 @@ export async function runSearch(q: SearchQuery, budget: Budget): Promise<SearchH
     })).filter((h) => h.url);
   }
   if (q.source === "dataforseo_amazon") {
-    budget.spend("dataforseo", "paid", DFS_PRICE.amazonStd);
+    budget.spend("dataforseo", "paid", DFS_PRICE.amazonPrio);
     const items = await dfsTask("merchant/amazon/products", {
       keyword: q.q,
       location_code: loc,
@@ -158,7 +159,7 @@ export async function runSearch(q: SearchQuery, budget: Budget): Promise<SearchH
     })).filter((h) => h.url);
   }
   if (q.source === "dataforseo_search_by_image") {
-    budget.spend("dataforseo", "paid", DFS_PRICE.byImageStd);
+    budget.spend("dataforseo", "paid", DFS_PRICE.byImagePrio);
     const items = await dfsTask("serp/google/search_by_image", { image_url: q.q, location_code: loc, language_code: q.language });
     return items.map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) })).filter((h) => h.url);
   }

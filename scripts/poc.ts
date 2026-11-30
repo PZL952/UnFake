@@ -12,11 +12,11 @@ import { aiConfigured, classifyCandidate } from "../src/discovery/classify.js";
 import { clusterHints } from "../src/discovery/cluster.js";
 import { inspectHtml } from "../src/discovery/inspect.js";
 import { mapLimit } from "../src/discovery/net.js";
-import { candidateId, normalizeUrl, registrableDomain } from "../src/discovery/normalize.js";
+import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "../src/discovery/normalize.js";
 import { generatePermutations, matchesBrandToken } from "../src/discovery/permutations.js";
 import { renderReport } from "../src/discovery/report.js";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "../src/discovery/safeFetch.js";
-import { assessDomainCandidate } from "../src/discovery/score.js";
+import { assessDomainCandidate, assessListing, MARKETPLACE_DOMAINS } from "../src/discovery/score.js";
 import { isDelegated, resolve } from "../src/discovery/sources/dns.js";
 import { fetchNrdDay } from "../src/discovery/sources/nrdFeed.js";
 import { rdapDomain, rdapIp, waybackSnapshot } from "../src/discovery/sources/rdap.js";
@@ -144,7 +144,16 @@ async function runBrand(brand: BrandProfile, nrd: { date: string; names: string[
   metrics.searchHits = searchHits;
 
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
-  const domainCands = [...store.values()].filter((c) => c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed"));
+  const isDomainSrc = (c: Candidate) => c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed");
+  const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, MARKETPLACE_DOMAINS);
+  const listings = [...store.values()].filter((c) => !isDomainSrc(c) && isListing(c));
+  // Search-found web pages (not marketplaces): inspect the found URL itself; cap to keep runs bounded.
+  const webHits = [...store.values()].filter((c) => !isDomainSrc(c) && !isListing(c)).slice(0, 40);
+  const domainCands = [...store.values()].filter(isDomainSrc).concat(webHits);
+  const fetchTarget = (c: Candidate, scheme: "https" | "http") =>
+    isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
+  metrics.marketplaceListings = listings.length;
+  metrics.searchWebPagesInspected = webHits.length;
   const fresh = (c: Candidate) =>
     !values.reinspect && c.inspectedAt !== undefined && Date.now() - Date.parse(c.inspectedAt) < 86_400_000;
   let skippedFresh = 0;
@@ -164,12 +173,12 @@ async function runBrand(brand: BrandProfile, nrd: { date: string; names: string[
         return;
       }
       const reason = (e: Error) => (e instanceof UnsafeUrlError ? `unsafe: ${e.message}` : fetchErrorReason(e));
-      let res = await safeFetch(`https://${c.host}/`, budget).catch((e) => e as Error);
+      let res = await safeFetch(fetchTarget(c, "https"), budget).catch((e) => e as Error);
       let httpsError: string | undefined;
       if (res instanceof Error && !(res instanceof UnsafeUrlError)) {
         httpsError = reason(res);
-        if (httpsError.startsWith("tls")) res = await safeFetch(`https://${c.host}/`, budget, { allowInvalidTls: true }).catch((e) => e as Error);
-        if (res instanceof Error) res = await safeFetch(`http://${c.host}/`, budget).catch((e) => e as Error);
+        if (httpsError.startsWith("tls")) res = await safeFetch(fetchTarget(c, "https"), budget, { allowInvalidTls: true }).catch((e) => e as Error);
+        if (res instanceof Error) res = await safeFetch(fetchTarget(c, "http"), budget).catch((e) => e as Error);
       }
       if (res instanceof Error) {
         c.retrieval = "unavailable";
@@ -178,8 +187,8 @@ async function runBrand(brand: BrandProfile, nrd: { date: string; names: string[
       }
       c.page = inspectHtml(res.body, { finalUrl: res.finalUrl, status: res.status, chain: res.chain, bytes: res.bytes }, brand);
       c.retrieval = res.status < 400 ? "retrieved" : "unavailable";
-      c.title = c.page.title;
-      c.description = c.page.description;
+      c.title = c.page.title ?? c.title;
+      c.description = c.page.description ?? c.description;
       (c as Candidate & { _text?: string })._text = res.body;
     } catch (e) {
       if (e instanceof BudgetExceeded) {
@@ -204,7 +213,8 @@ async function runBrand(brand: BrandProfile, nrd: { date: string; names: string[
     c.clusterHints = hints.get(c.id);
     c.assessment = assessDomainCandidate(c, brand);
   }
-  const queue = domainCands.filter((c) => (c.assessment?.score ?? 0) >= 30).sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0));
+  for (const c of listings) c.assessment = assessListing(c, brand);
+  const queue = [...domainCands, ...listings].filter((c) => (c.assessment?.score ?? 0) >= 30).sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0));
   await mapLimit(queue.slice(0, 25), 4, async (c) => {
     const ip = c.domain?.a[0];
     if (ip && /^\d+\.\d+\.\d+\.\d+$/.test(ip)) {

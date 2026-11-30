@@ -1,4 +1,5 @@
 import { hostOf, isWithinDomains } from "./normalize.js";
+import { matchesBrandToken } from "./permutations.js";
 import type { Assessment, BrandProfile, Candidate } from "./types.js";
 
 const DAY = 86_400_000;
@@ -7,6 +8,39 @@ const DAY = 86_400_000;
  * Deterministic assessment from observed facts only. The score is an investigation priority,
  * not a probability of infringement. Nothing here establishes fraud or legal infringement.
  */
+export const MARKETPLACE_DOMAINS = [
+  "amazon.nl", "amazon.de", "amazon.com.be", "amazon.fr", "amazon.com", "amazon.co.uk", "bol.com", "ebay.com", "ebay.nl", "ebay.de",
+  "marktplaats.nl", "2dehands.be", "aliexpress.com", "temu.com", "alibaba.com", "etsy.com", "vinted.nl", "vinted.be", "kaufland.de",
+  "cdiscount.com", "allegro.pl", "shein.com", "fruugo.nl", "wish.com",
+];
+
+/** Marketplace listing found by search: no page fetch (platform pages are not scraped); SERP data only. */
+export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
+  const signals = [`marketplace listing on ${c.registrableDomain}`];
+  const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
+  const brandInTitle = [brand.name, ...brand.aliases].some((n) => text.includes(n.toLowerCase()));
+  let score = 15;
+  if (brandInTitle) {
+    score += 10;
+    signals.push("brand name in listing title");
+  } else signals.push("brand name not in listing title (may be generic product)");
+  if (c.seller) signals.push(`seller: ${c.seller}`);
+  if (c.price !== undefined) signals.push(`price: ${c.price} ${c.currency ?? ""}`.trim());
+  if (/replica|copy|kopie|namaak|inspired by|1:1/.test(text)) {
+    score += 30;
+    signals.push("replica/copy wording in listing");
+  }
+  const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));
+  if (authorizedSeller) return mk("potential_legitimate_reseller", 5, [...signals, "seller matches authorized list"], [], "None.");
+  return mk(
+    "insufficient_evidence",
+    score,
+    signals,
+    ["seller identity vs authorized-seller list", "official price/product comparison", "listing images vs official photos"],
+    "Operator: check seller against authorized list; compare price and photos.",
+  );
+}
+
 export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = Date.now()): Assessment {
   const signals: string[] = [];
   const missing: string[] = [];
@@ -38,9 +72,12 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   } else if (kind === "typo") {
     score += 15;
     signals.push("domain is a typo-variant of brand name");
-  } else {
+  } else if (matchesBrandToken(d, brand.domainTokens)) {
     score += 10;
     signals.push("domain contains brand name");
+  } else {
+    const q = c.provenance.find((p) => p.source.startsWith("dataforseo") || p.source.startsWith("serpapi"));
+    signals.push(q ? `found via search: ${q.query}` : "found via feed/manual input");
   }
   if (/outlet|sale|korting|uitverkoop|discount|clearance|deals|factory|official/.test(label)) {
     score += 10;
@@ -131,10 +168,11 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   missing.push("screenshot", "comparison against official prices/images", "payment/contact details review");
 
   const young = !Number.isNaN(regAt) && now - regAt < 365 * DAY;
-  if (page.shopSignals.length && (young || page.discountSignals.length) && titleHasBrand) {
+  const brandNamedDomain = matchesBrandToken(d, brand.domainTokens) !== null;
+  if (page.shopSignals.length && titleHasBrand && (young || (brandNamedDomain && page.discountSignals.length > 0))) {
     return mk("suspected_fake_webshop", Math.min(score, 100), signals, missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
   }
-  if (page.shopSignals.length && page.otherBrandsHint > 0 && !young) {
+  if (page.shopSignals.length && !young && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
     return mk("potential_legitimate_reseller", Math.min(score, 35), [...signals, "multi-brand store markers"], missing, "Check against authorized seller list.");
   }
   if (titleHasBrand) {
