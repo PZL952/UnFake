@@ -9,7 +9,7 @@
 - Supabase EU (Postgres + Auth + Storage + RLS). Vercel Pro. Resend. No n8n, queues, microservices, vector DB, custom ML.
 - Jobs: Postgres `jobs` table with leases, driven by Vercel Cron; each tick does bounded work.
 - Discovery engine: plain TS in `src/discovery/` (no framework deps); CLI in `scripts/poc.ts`.
-- Providers: DataForSEO (search, Shopping, Amazon, search-by-image), DoH + RDAP + WhoisDS NRD (domains), OpenAI-compatible AI adapter.
+- Providers: DataForSEO (search, Shopping, Amazon, search-by-image), DoH + RDAP + WhoisDS NRD (domains), one AI provider at a time via `AI_PROVIDER` (OpenAI-compatible or Anthropic; see docs/AI_PROVIDERS.md).
 
 ## Rules
 - Never fabricate results, metrics, testimonials, logos, credentials or "passed" tests. Unknown = say unknown.

@@ -38,7 +38,7 @@ Checked 2026-11-30 against official pricing/docs pages. Prices change: re-check 
 | DB/Auth/Storage | Supabase (EU region, Frankfurt) with RLS | Neon + Clerk + S3 | One managed service for Postgres, auth, private evidence storage, RLS. Free tier pauses after 1 week idle → **Pro $25/mo** for production. |
 | Hosting | Vercel **Pro** ($20/mo) | Hetzner VPS + Coolify (~€6/mo) | Hobby plan is for non-commercial use, so not allowed for Unfake. VPS is cheaper but adds ops; revisit if Vercel limits bite. |
 | Jobs / scheduling | Postgres `jobs` table + `FOR UPDATE SKIP LOCKED` lease, driven by Vercel Cron every few minutes; each tick does bounded work (< 60 s). DataForSEO standard-queue task ids stored and collected on later ticks. | n8n, Inngest, Trigger.dev, queues | No extra service. Handles retries, duplicate prevention (lease), recovery (expired lease), per-brand budgets. |
-| AI | Provider-agnostic OpenAI-compatible adapter; pick the cheapest model that passes a 50-sample eval | Fine-tuning, vector DB | Classification of ≈20 items/brand/day is ≈ cents. Mistral (EU-hosted) is a GDPR-friendly option; OpenAI/Gemini also work via the same adapter. |
+| AI | One active provider chosen by env: OpenAI `gpt-6-luna` or Claude `claude-haiku-5-5` (tied at $0.10/$0.50 per 1M); final pick by a 50-sample bake-off. Gemini Flash-Lite dropped (2.5–3x pricier). See `docs/AI_PROVIDERS.md`. | Fine-tuning, vector DB, multiple providers at once | ≈ $0.25 per brand per month. AI is advisory and optional. |
 | Email | Resend free tier (100/day) | Postmark | Enough for invites + reports. |
 | Not used | Microservices, k8s, n8n, vector DB, MCP, message broker, custom ML | — | No MVP requirement. |
 
@@ -53,9 +53,9 @@ Variable per brand per month at pilot limits (30 searches + 20 AI calls per day)
 | Google organic, 900 SERPs (standard queue) | $0.54 (live mode: $1.80) |
 | Shopping + Amazon, ~10/day | $0.30–0.45 |
 | Reverse image, 20 images/week | $0.05 |
-| AI triage, 600 calls × ~$0.002 | ~$1.20 |
+| AI triage, 600 calls × ~$0.0004 | ~$0.25 |
 | DNS / RDAP / NRD feed / archive | $0 |
-| **Total** | **≈ $2–4 per brand per month** |
+| **Total** | **≈ $1–3 per brand per month** |
 
 That is well below the €30–50 target, so the real constraint is **operator review time**, not API cost.
 
@@ -63,6 +63,6 @@ That is well below the €30–50 target, so the real constraint is **operator r
 
 1. **DataForSEO** account (free signup, $1 trial credit; later $50 minimum top-up) → `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD`.
 2. Optional **SerpApi** free account (250 searches/month) → `SERPAPI_KEY`.
-3. **AI API key** for one OpenAI-compatible provider → `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL`.
+3. **AI API key** for OpenAI or Anthropic (ideally both for the one-off bake-off, ~$0.05) → `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`.
 4. Phase 3: Supabase project (EU region), Vercel account, Resend account + sending domain, a company domain (e.g. for the website).
 5. Business/legal: verified official domains and authorization letters from real customers before any enforcement.

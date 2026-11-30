@@ -7,7 +7,7 @@
 
 ## Next tasks (in order)
 1. [needs DataForSEO creds] Run organic (NL/BE), Shopping, Amazon, `site:bol.com`, search-by-image for Little Dutch + 2 brands; measure relevance/false positives/cost.
-2. [needs AI key] Run AI triage on ~50 real candidates; compare with hand labels; choose model.
+2. [needs AI keys] Bake-off: `gpt-6-luna` vs `claude-haiku-5-5` on ~50 hand-labelled real candidates; pick fewest false accusations (docs/AI_PROVIDERS.md).
 3. Re-measure page "unavailable" rate from a normal network (sandbox blocks plain HTTP and broken TLS).
 4. Screenshot capture for review queue (isolated headless browser, or urlscan private scans).
 5. Cache permutation registration checks daily; word-boundary matching for NRD feed (generic names are noisy).
@@ -30,4 +30,4 @@
 - crt.sh substring search no longer returns results; official site of Little Dutch is bot-protected (can't scrape product data; customers will provide feeds/CSV).
 
 ## Untested integrations
-DataForSEO (organic, Shopping, Amazon, search-by-image), SerpApi, AI adapter, lenient-TLS + plain-HTTP fetch path (production only).
+DataForSEO (organic, Shopping, Amazon, search-by-image), SerpApi, AI adapters (OpenAI-compatible, Anthropic), lenient-TLS + plain-HTTP fetch path (production only).
