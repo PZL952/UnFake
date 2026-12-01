@@ -120,6 +120,21 @@ describe.skipIf(!up)("customer isolation (RLS)", () => {
     expect(asStaff.data).toHaveLength(1);
   });
 
+  it("customers see case progress and the complaint text, but not internal notes or early drafts", async () => {
+    const draft = await staff.from("cases").insert({ org_id: ids.orgA, brand_id: ids.brandA, title: `fixture draft case ${run}`, target_url: "https://fixture-draft.example/", status: "investigating" }).select().single().throwOnError();
+    for (const [caseId, kind, note] of [[ids.caseA, "note", "internal: fixture operator note"], [ids.caseA, "verification", "HTTP 404"], [draft.data.id, "note", "x"]] as const)
+      await staff.from("case_events").insert({ case_id: caseId, org_id: ids.orgA, kind, note }).throwOnError();
+    for (const caseId of [ids.caseA, draft.data.id])
+      await staff.from("complaints").insert({ org_id: ids.orgA, case_id: caseId, channel: "registrar", recipient: "abuse@fixture-registrar.example", subject: "s", body: "b" }).throwOnError();
+    const events = await alice.from("case_events").select("kind, note").eq("org_id", ids.orgA);
+    expect(events.data?.map((e) => e.kind)).toContain("verification");
+    expect(events.data?.some((e) => e.kind === "note")).toBe(false);
+    const complaints = await alice.from("complaints").select("case_id");
+    expect(complaints.data?.map((c) => c.case_id)).toEqual([ids.caseA]);
+    const otherOrg = await bob.from("complaints").select("case_id");
+    expect(otherOrg.data ?? []).toHaveLength(0);
+  });
+
   it("staff see all organizations", async () => {
     const orgs = await staff.from("organizations").select("id").in("id", [ids.orgA, ids.orgB]);
     expect(orgs.data).toHaveLength(2);
