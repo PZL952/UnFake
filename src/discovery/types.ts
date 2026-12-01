@@ -29,6 +29,7 @@ export type SourceId =
   | "dataforseo_amazon"
   | "dataforseo_search_by_image"
   | "serpapi_google"
+  | "meta_ad_library"
   | "manual";
 
 /** Retrieval state of a candidate: never conflate "not inspected" with "clean". */
