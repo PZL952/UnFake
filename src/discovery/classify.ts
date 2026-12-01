@@ -58,6 +58,9 @@ const WIRE_SCHEMA = {
   },
 } as const;
 
+/** A paid AI call that failed; the message says why (provider error code and text, never the key). */
+export class AiCallFailed extends Error {}
+
 export interface TriageInput {
   system: string;
   user: string;
@@ -90,7 +93,7 @@ const openAiCompatible: Provider = {
       { type: "text", text: input.user },
       ...input.imageUrls.map((url) => ({ type: "image_url", image_url: { url } })),
     ];
-    const { status, json } = await getJson<{ choices?: { message?: { content?: string } }[] }>(`${base}/chat/completions`, {
+    const { status, json } = await getJson<{ choices?: { message?: { content?: string } }[]; error?: { code?: string; message?: string } }>(`${base}/chat/completions`, {
       method: "POST",
       headers: { authorization: `Bearer ${process.env.AI_API_KEY}`, "content-type": "application/json" },
       body: JSON.stringify({
@@ -103,7 +106,7 @@ const openAiCompatible: Provider = {
       }),
       timeoutMs: 60000,
     });
-    if (status !== 200) throw new Error(`AI provider HTTP ${status}`);
+    if (status !== 200) throw new AiCallFailed(`HTTP ${status}${json?.error ? `: ${json.error.code ?? ""} ${(json.error.message ?? "").slice(0, 200)}` : ""}`.trim());
     return JSON.parse(json?.choices?.[0]?.message?.content ?? "null");
   },
 };
@@ -186,16 +189,18 @@ export async function classifyCandidate(
   let raw: unknown;
   try {
     raw = await provider.classify(input, model);
-  } catch {
+  } catch (e) {
     budget.error(`ai:${provider.id}`);
-    return null;
+    throw e instanceof AiCallFailed ? e : new AiCallFailed((e as Error).message.slice(0, 300));
   }
   const parsed = AiAssessmentSchema.safeParse(raw);
   if (!parsed.success) {
     budget.error(`ai:${provider.id}`);
-    return null;
+    throw new AiCallFailed(`answer did not match the schema: ${parsed.error.issues[0]?.message ?? "invalid"}`);
   }
-  await mkdir(cacheDir, { recursive: true });
-  await writeFile(file, JSON.stringify(parsed.data));
+  // The cache is a saving, not a requirement (serverless file systems can be read-only).
+  await mkdir(cacheDir, { recursive: true })
+    .then(() => writeFile(file, JSON.stringify(parsed.data)))
+    .catch(() => undefined);
   return parsed.data;
 }
