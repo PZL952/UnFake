@@ -2,7 +2,7 @@ import { hostOf, isWithinDomains } from "./normalize";
 import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
 import { KNOWN_RETAILERS } from "./retailers";
-import type { Assessment, BrandProfile, Candidate } from "./types";
+import type { Assessment, BrandProfile, Candidate, ThreatCategory } from "./types";
 
 const DAY = 86_400_000;
 
@@ -24,7 +24,47 @@ export const HIGH_RISK_MARKETPLACES = ["aliexpress.com", "alibaba.com", "temu.co
 export const PLATFORM_DOMAINS = [...MARKETPLACE_DOMAINS, "google.nl", "google.be", "google.com", "facebook.com", "instagram.com", "tiktok.com", "pinterest.com", "youtube.com"];
 
 /** Marketplace listing found by search: no page fetch (platform pages are not scraped); SERP data only. */
+/** An ad found in the Meta Ad Library (the candidate URL is the public Ad Library page of the ad). */
+export function assessMetaAd(c: Candidate, brand: BrandProfile): Assessment {
+  const names = [brand.name, ...brand.aliases].map((n) => n.toLowerCase().trim());
+  const advertiser = (c.seller ?? "").toLowerCase().trim();
+  const signals = [`active ad in the Meta Ad Library${c.seller ? ` by page "${c.seller}"` : ""}`];
+  if (advertiser && names.includes(advertiser)) return mk("official", 0, [...signals, "advertiser is the brand's own page"], [], "none");
+  const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
+  const links = (c.provenance.find((p) => p.source === "meta_ad_library")?.detail ?? "").match(/links to: (.*)$/)?.[1]?.split(", ").filter(Boolean) ?? [];
+  const isOwn = (d: string) => isWithinDomains(d, [...brand.officialDomains, ...brand.authorizedDomains]);
+  if (links.length && links.every(isOwn)) return mk("potential_legitimate_reseller", 5, [...signals, `links to the brand's own or an authorized site (${links.join(", ")})`], [], "None.");
+  let score = 15;
+  let category: ThreatCategory = "insufficient_evidence";
+  if (names.some((n) => text.includes(n))) {
+    score += 10;
+    signals.push("brand name in the ad text");
+  }
+  const foreign = links.filter((d) => !isOwn(d) && !isWithinDomains(d, KNOWN_RETAILERS));
+  if (foreign.length) {
+    score += 15;
+    signals.push(`ad sends people to ${foreign.join(", ")} (not an official, authorized or known retailer domain)`);
+  }
+  if (advertiser && names.some((n) => advertiser.includes(n) || n.includes(advertiser))) {
+    score += 15;
+    category = "suspected_impersonation";
+    signals.push("advertiser page name resembles the brand but is not the brand's page");
+  }
+  if (/-\s?\d{2}\s?%|\d{2}\s?% (korting|off)|uitverkoop|opheffingsuitverkoop|\bsale\b|gratis verzending|free shipping|clearance/.test(text)) {
+    score += 10;
+    signals.push("discount wording in the ad");
+  }
+  return mk(
+    category,
+    Math.min(score, 70),
+    signals,
+    ["whether the advertiser is an authorized seller", "the landing page behind the ad", "ad images vs official photos"],
+    "Operator: open the ad in the Ad Library, check the advertiser and inspect the linked shop.",
+  );
+}
+
 export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
+  if (c.provenance.some((p) => p.source === "meta_ad_library")) return assessMetaAd(c, brand);
   const viaShopping = c.provenance.some((p) => p.source === "dataforseo_google_shopping");
   const where = viaShopping ? "Google Shopping offer" : `platform result on ${c.registrableDomain}`;
   const signals = [where];

@@ -14,6 +14,7 @@ import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
 import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score";
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
+import { metaAdsConfigured, searchMetaAds } from "./sources/metaAds";
 import { fetchNrdDay } from "./sources/nrdFeed";
 import { type IpInfo, rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
 import { dataForSeoConfigured, type PendingSearch, planQueries, runSearch, SearchDeferred, type SearchQuery } from "./sources/search";
@@ -168,9 +169,36 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   }
   metrics.searchHits = searchHits;
 
+  // 3b. Meta Ad Library: active ads reaching the brand's countries that name the brand (free, token needed).
+  if (opts.search !== false && metaAdsConfigured()) {
+    try {
+      const ads = await searchMetaAds(brand, budget);
+      metrics.metaAds = ads.length;
+      let linked = 0;
+      for (const ad of ads) {
+        const at = now();
+        upsert(store, brand.id, ad.url, { source: "meta_ad_library", query: ad.query, at, detail: ad.linkDomains.length ? `links to: ${ad.linkDomains.join(", ")}` : undefined }, {
+          title: ad.title, description: ad.text, seller: ad.advertiser, externalId: ad.adId,
+        });
+        // The shop the ad sends people to is inspected like a lookalike domain.
+        for (const d of ad.linkDomains) {
+          if (isWithinDomains(d, [...brand.officialDomains, ...brand.authorizedDomains]) || isWithinDomains(d, PLATFORM_DOMAINS)) continue;
+          if (upsert(store, brand.id, `https://${d}/`, { source: "meta_ad_library", query: ad.query, at, detail: `linked from ad ${ad.adId} by ${ad.advertiser}`.slice(0, 300) })) linked++;
+        }
+      }
+      metrics.metaAdLinkedDomains = linked;
+    } catch (e) {
+      if (e instanceof BudgetExceeded) throw e;
+      metrics.metaAdsError = (e as Error).message.slice(0, 300);
+      opts.log?.(`meta ad library failed: ${(e as Error).message}`);
+    }
+  } else if (!metaAdsConfigured()) metrics.metaAdsSkipped = "no META_AD_LIBRARY_TOKEN configured";
+
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
-  const isDomainSrc = (c: Candidate) => c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed");
   const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
+  // Lookalike domains, feed matches and shops linked from ads are inspected at their home page.
+  const isDomainSrc = (c: Candidate) =>
+    c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed" || (p.source === "meta_ad_library" && !isListing(c)));
   const listings = [...store.values()].filter((c) => !isDomainSrc(c) && isListing(c));
   // Search-found web pages (not marketplaces): inspect the found URL itself; cap to keep runs bounded.
   const webHits = [...store.values()]
