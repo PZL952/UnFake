@@ -42,3 +42,26 @@ export function scanRequestMail(p: { company: string; website: string; email: st
     text: `${lines.join("\n")}\n\nBekijk en zet om in ops:\n${p.url}`,
   };
 }
+
+/** To the operator: submitted cases whose target looks gone after an automatic re-check. */
+export function removalProposedMail(items: { title: string; reasons: string[]; url: string }[]): Mail {
+  return {
+    subject: items.length === 1 ? `Lijkt offline: ${items[0]?.title}` : `${items.length} zaken lijken offline`,
+    text:
+      "De dagelijkse hercontrole ziet deze doelen niet meer online. Controleer en zet de zaak zelf op \"removed\"; dat gebeurt nooit automatisch.\n\n" +
+      items.map((i) => `- ${i.title} (${i.reasons.join("; ")})\n  ${i.url}`).join("\n"),
+  };
+}
+
+/** To the operator: a scan found new findings with a high score (priority, not proof). */
+export function highScoreFindingsMail(p: { brand: string; total: number; minScore: number; items: { domain: string; score: number; category: string | null; url: string }[]; scanUrl: string }): Mail {
+  const more = p.total > p.items.length ? `\n…en ${p.total - p.items.length} meer.` : "";
+  return {
+    subject: `${p.total} nieuwe bevinding${p.total === 1 ? "" : "en"} met hoge score: ${p.brand}`,
+    text:
+      `De scan voor ${p.brand} vond ${p.total} nieuwe bevinding${p.total === 1 ? "" : "en"} met score ${p.minScore} of hoger. ` +
+      "De score is een prioriteit, geen bewijs: beoordeel ze in ops.\n\n" +
+      p.items.map((i) => `- ${i.domain} · score ${i.score}${i.category ? ` · ${i.category.replaceAll("_", " ")}` : ""}\n  ${i.url}`).join("\n") +
+      `${more}\n\nScan: ${p.scanUrl}`,
+  };
+}

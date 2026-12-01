@@ -2,7 +2,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { Budget } from "@/discovery/budget";
-import { inspectHtml } from "@/discovery/inspect";
 import { parseProductLine } from "@/discovery/priceCheck";
 import { fetchErrorReason, safeFetch } from "@/discovery/safeFetch";
 import { resolve } from "@/discovery/sources/dns";
@@ -19,6 +18,7 @@ import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
 import { brandProfile } from "@/ops/mapping";
 import { approvalNeededMail, removedMail } from "@/ops/notifications";
+import { describeObservation, judgeTarget, observeTarget } from "@/ops/recheck";
 
 const s = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -420,14 +420,9 @@ export async function verifyTarget(form: FormData) {
   const { data: c } = await db.from("cases").select("org_id, target_url, brand_id, brands(*)").eq("id", id).single();
   if (!c?.brands) fail("/ops/cases", "case not found");
   const budget = new Budget({ maxPaidRequests: 0, maxAiCalls: 0, maxEstimatedUsd: 0, maxFreeRequests: 10 });
-  const res = await safeFetch(c.target_url, budget).catch((e) => e as Error);
-  let observation: string;
-  if (res instanceof Error) observation = `Target unreachable: ${fetchErrorReason(res)}`;
-  else {
-    const p = inspectHtml(res.body, { finalUrl: res.finalUrl, status: res.status, chain: res.chain, bytes: res.bytes }, brandProfile(c.brands));
-    observation = `HTTP ${res.status} at ${res.finalUrl}; title "${(p.title ?? "").slice(0, 100)}"; brand mentions ${p.brandMentions}; shop markers ${p.shopSignals.length}; parked/suspended markers ${p.parkedSignals.length + p.inactiveSignals.length}`;
-  }
-  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "verification", note: observation, data: { checkedAt: new Date().toISOString() }, actor: user.id });
+  const o = await observeTarget(c.target_url, brandProfile(c.brands), budget);
+  const { outcome, reasons } = judgeTarget(o);
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "verification", note: describeObservation(o), data: { checkedAt: new Date().toISOString(), outcome, reasons }, actor: user.id });
   done(`/ops/cases/${id}`);
 }
 

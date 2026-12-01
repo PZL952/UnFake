@@ -11,6 +11,7 @@ import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
 import type { Database } from "../lib/database.types";
 import { brandProfile, candidateFromFinding, findingFromCandidate } from "./mapping";
+import { highScoreFindingsMail, type Mail } from "./notifications";
 
 type Db = SupabaseClient<Database>;
 
@@ -60,7 +61,22 @@ export async function scheduleMonitoring(db: Db, now = new Date()) {
   return queued;
 }
 
-async function runScan(db: Db, scanId: string, log: (m: string) => void) {
+/** Minimum score of a NEW finding that triggers an operator mail after a scan (OPS_ALERT_MIN_SCORE). */
+export const alertMinScore = () => Number(process.env.OPS_ALERT_MIN_SCORE ?? 60);
+
+/** New findings (not seen before this scan) at or above the alert score, highest first; official sites excluded. */
+export function newHighScore<T extends { candidate_key: string; score: number; category: string | null }>(rows: T[], knownBefore: Set<string>, min = alertMinScore()): T[] {
+  return rows.filter((r) => !knownBefore.has(r.candidate_key) && r.score >= min && r.category !== "official").sort((a, b) => b.score - a.score);
+}
+
+export interface TickNotify {
+  /** Sends an operator mail (the cron route wires Resend; the local worker leaves it out). */
+  notify?: (m: Mail) => Promise<unknown>;
+  /** Public origin for links in mails. */
+  origin?: string;
+}
+
+async function runScan(db: Db, scanId: string, log: (m: string) => void, n: TickNotify = {}) {
   const { data: scan } = await db.from("scans").select("*, brands(*)").eq("id", scanId).single();
   if (!scan?.brands) throw new Error(`scan ${scanId} not found`);
   if (scan.status === "done" || scan.status === "cancelled") return;
@@ -79,6 +95,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void) {
     for (const f of data ?? []) store.set(f.candidate_key, candidateFromFinding(f, b.id));
     if (!data || data.length < 1000) break;
   }
+  const knownBefore = new Set(store.keys());
 
   const opts = (scan.options ?? {}) as Partial<ScanOptions>;
   const budget = new Budget({
@@ -123,6 +140,22 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void) {
     .update({ status: "done", finished_at: new Date().toISOString(), metrics: result.metrics, pending_search: JSON.parse(JSON.stringify(result.pendingSearch)), usage: JSON.parse(JSON.stringify(budget.report())) })
     .eq("id", scanId);
   if (doneError) throw new Error(`saving scan result: ${doneError.message}`);
+
+  // One operator mail per scan with new high-score findings. A mail failure never fails the scan.
+  const alerts = newHighScore(rows, knownBefore);
+  if (alerts.length && n.notify) {
+    const { data: ids } = await db.from("findings").select("id, candidate_key").eq("brand_id", b.id).in("candidate_key", alerts.slice(0, 10).map((r) => r.candidate_key));
+    const idOf = new Map((ids ?? []).map((f) => [f.candidate_key, f.id]));
+    const base = (n.origin ?? "").replace(/\/$/, "");
+    const mail = highScoreFindingsMail({
+      brand: b.name,
+      total: alerts.length,
+      minScore: alertMinScore(),
+      items: alerts.slice(0, 10).map((r) => ({ domain: r.registrable_domain, score: r.score, category: r.category, url: `${base}/ops/findings/${idOf.get(r.candidate_key) ?? ""}` })),
+      scanUrl: `${base}/ops/scans/${scanId}`,
+    });
+    await n.notify(mail).catch((e) => log(`alert mail: ${(e as Error).message}`));
+  }
 }
 
 /** Retention promised in the privacy statement: free-scan leads that did not convert are deleted after 12 months. */
@@ -142,7 +175,10 @@ export interface TickResult {
 }
 
 /** Runs up to `maxJobs` jobs or until `deadlineMs` passes (checked between jobs). */
-export async function tick(db: Db, opts: { worker: string; maxJobs?: number; deadlineMs?: number; log?: (m: string) => void } = { worker: "tick" }): Promise<TickResult> {
+export async function tick(
+  db: Db,
+  opts: { worker: string; maxJobs?: number; deadlineMs?: number; log?: (m: string) => void } & TickNotify = { worker: "tick" },
+): Promise<TickResult> {
   const log = opts.log ?? (() => {});
   const deadline = Date.now() + (opts.deadlineMs ?? 60_000);
   const { data: exhausted } = await db.rpc("fail_exhausted_jobs");
@@ -156,7 +192,7 @@ export async function tick(db: Db, opts: { worker: string; maxJobs?: number; dea
     const job = jobs?.[0];
     if (!job) break;
     try {
-      if (job.kind === "scan") await runScan(db, String((job.payload as { scanId: string }).scanId), log);
+      if (job.kind === "scan") await runScan(db, String((job.payload as { scanId: string }).scanId), log, opts);
       else throw new Error(`unknown job kind ${job.kind}`);
       await db.from("jobs").update({ status: "done", finished_at: new Date().toISOString(), locked_until: null }).eq("id", job.id);
       ran.push({ id: job.id, kind: job.kind, ok: true });
