@@ -2,16 +2,19 @@ import Link from "next/link";
 import { Card, Notice } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { CASE_STATUS_NL, fmtDateNl } from "@/lib/portal";
+import { authorizationValid } from "@/ops/caseFlow";
 
 export const metadata = { title: "Overzicht" };
 
 export default async function PortalHome() {
   const { db, current } = await requireMember();
-  const [{ data: brands }, { data: cases }, { data: scans }] = await Promise.all([
+  const [{ data: brands }, { data: cases }, { data: scans }, { data: auths }] = await Promise.all([
     db.from("brands").select("id, name, monitoring_enabled, monitoring_interval_hours").eq("org_id", current.orgId).order("name"),
     db.from("cases").select("id, title, status, updated_at").eq("org_id", current.orgId).order("updated_at", { ascending: false }).limit(200),
     db.from("scans").select("brand_id, finished_at").eq("org_id", current.orgId).eq("status", "done").order("finished_at", { ascending: false }).limit(200),
+    db.from("authorizations").select("brand_id, valid_from, valid_until, revoked_at").eq("org_id", current.orgId),
   ]);
+  const unsigned = (brands ?? []).filter((b) => !(auths ?? []).some((a) => a.brand_id === b.id && authorizationValid(a)));
   const lastScan = new Map<string, string>();
   for (const s of scans ?? []) if (s.finished_at && !lastScan.has(s.brand_id)) lastScan.set(s.brand_id, s.finished_at);
   const waiting = (cases ?? []).filter((c) => c.status === "awaiting_approval");
@@ -20,6 +23,12 @@ export default async function PortalHome() {
   return (
     <>
       <h1>Overzicht</h1>
+      {unsigned.length > 0 && (
+        <Notice tone="amber">
+          Voor {unsigned.map((b) => b.name).join(", ")} is nog geen machtiging getekend. Zonder machtiging kunnen we niets melden.{" "}
+          <Link className="link" href="/portal/machtiging">{current.role === "approver" ? "Nu tekenen" : "Bekijken"}</Link>
+        </Notice>
+      )}
       {waiting.length > 0 && (
         <Notice tone="amber">
           {waiting.length === 1 ? "Er wacht 1 zaak" : `Er wachten ${waiting.length} zaken`} op jouw akkoord.{" "}

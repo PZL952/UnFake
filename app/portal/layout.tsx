@@ -10,6 +10,7 @@ const NAV = [
   ["/portal/cases", "Zaken"],
   ["/portal/findings", "Vondsten"],
   ["/portal/report", "Rapport"],
+  ["/portal/machtiging", "Machtiging"],
 ] as const;
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
