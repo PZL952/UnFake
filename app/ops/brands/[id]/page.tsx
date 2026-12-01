@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid } from "@/ops/caseFlow";
-import { addAuthorization, revokeAuthorization, startScan, updateBrand } from "../../actions";
+import { addAuthorization, evidenceLink, revokeAuthorization, startScan, updateBrand } from "../../actions";
 
 const join = (a: string[]) => a.join(", ");
 
@@ -58,6 +58,10 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
                 <span className="font-medium">{a.signatory_name}</span>
               </div>
               <p className="text-stone-600">{a.valid_from} – {a.valid_until ?? "open-ended"} · {a.scope}</p>
+              {a.ip_rights && <p className="text-stone-600">Rights: {a.ip_rights}</p>}
+              {a.document_path && (
+                <form action={evidenceLink}><input type="hidden" name="path" value={a.document_path} /><button type="submit" className="link text-xs">{a.document_path.includes("machtiging-") ? "Signed in portal: view document" : "View document"}</button></form>
+              )}
               {!a.revoked_at && (
                 <form action={revokeAuthorization}><input type="hidden" name="id" value={a.id} /><button type="submit" className="text-xs text-red-700">Revoke</button></form>
               )}

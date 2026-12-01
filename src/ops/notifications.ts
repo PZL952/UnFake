@@ -65,3 +65,11 @@ export function highScoreFindingsMail(p: { brand: string; total: number; minScor
       `${more}\n\nScan: ${p.scanUrl}`,
   };
 }
+
+/** To the operator: a customer signed the authorization in the portal. */
+export function authorizationSignedMail(p: { org: string; brand: string; signatory: string; url: string }): Mail {
+  return {
+    subject: `Machtiging getekend: ${p.brand} (${p.org})`,
+    text: `${p.signatory} heeft namens ${p.org} de machtiging voor ${p.brand} getekend in het portaal.\n\nBekijk in ops:\n${p.url}`,
+  };
+}
