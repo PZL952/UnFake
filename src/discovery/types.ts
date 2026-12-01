@@ -104,6 +104,8 @@ export interface PageFacts {
   /** Business details read from this page and its contact/imprint pages (queue candidates only). */
   shopFacts?: ShopFacts;
   error?: string;
+  /** Set when these facts come from urlscan.io's rendered page because the site refused our own fetch. */
+  via?: "urlscan";
 }
 
 export interface Candidate {
@@ -129,6 +131,8 @@ export interface Candidate {
   clusterHints?: string[];
   domain?: DomainFacts;
   page?: PageFacts;
+  /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
+  urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
   /** Deterministic assessment (observed facts -> rules). */
   assessment?: Assessment;
   /** Optional AI assessment, always kept separate from deterministic facts. */

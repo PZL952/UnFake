@@ -4,6 +4,7 @@ import { serviceDb } from "@/lib/supabase";
 import { tick } from "@/ops/jobs";
 import type { Mail } from "@/ops/notifications";
 import { recheckSubmittedCases } from "@/ops/recheck";
+import { renderedCheckBlockedFindings } from "@/ops/urlscanFinding";
 
 export const dynamic = "force-dynamic";
 // Vercel Pro (fluid compute) allows up to 800 s; a full brand scan with search takes ~5 min.
@@ -27,7 +28,9 @@ export async function GET(req: Request) {
     notify: ops ? (m: Mail) => sendMail([ops], m) : undefined,
   };
   const recheck = await recheckSubmittedCases(db, { ...n, log: (m) => console.error(m) }).catch((e) => ({ error: (e as Error).message }));
+  // One blocked lookalike per tick gets a urlscan.io screenshot + rendered-page check (free; only with URLSCAN_API_KEY).
+  const rendered = await renderedCheckBlockedFindings(db, { limit: 1, log: (m) => console.error(m) }).catch((e) => ({ error: (e as Error).message }));
   // New findings with a high score after a scan are mailed to the operator as well.
   const result = await tick(db, { worker: `cron-${Date.now()}`, maxJobs: 1, deadlineMs: 60_000, ...n });
-  return Response.json({ ...result, recheck });
+  return Response.json({ ...result, recheck, rendered });
 }

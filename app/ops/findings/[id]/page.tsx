@@ -4,7 +4,10 @@ import { Button, Card, CategoryBadge, Defanged, fmtDate, Notice, StatusBadge } f
 import { FAR_BELOW_PCT } from "@/discovery/priceCheck";
 import type { Candidate } from "@/discovery/types";
 import { requireStaff } from "@/lib/auth";
-import { createCase, reviewFinding } from "../../actions";
+import { checkFindingViaUrlscan, createCase, evidenceLink, reviewFinding } from "../../actions";
+
+// The urlscan check waits for the scan (up to ~2 minutes).
+export const maxDuration = 180;
 
 function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   return (
@@ -16,12 +19,13 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   );
 }
 
-export default async function FindingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function FindingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; note?: string }> }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, note } = await searchParams;
   const { db } = await requireStaff();
   const { data: f } = await db.from("findings").select("*, brands(id, name), cases(id, status)").eq("id", id).maybeSingle();
   if (!f) notFound();
+  const { data: shots } = await db.from("evidence").select("id, storage_path, file_name, description, captured_at").eq("finding_id", id).is("case_id", null).order("created_at", { ascending: false });
   const c = f.facts as Partial<Candidate>;
   const a = f.assessment as Candidate["assessment"] | null;
   const d = c.domain;
@@ -36,6 +40,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
       </div>
       <Defanged url={f.url} />
       {error && <Notice tone="red">{error}</Notice>}
+      {note && <Notice tone="green">{note}</Notice>}
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-6">
         <Card title="Observed facts">
@@ -86,7 +91,32 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
                 <p><span className="font-medium">Next step:</span> {a.nextStep}</p>
               </div>
             ) : <p className="text-sm text-stone-500">Not assessed.</p>}
+            {(f.retrieval !== "retrieved" || p?.via === "urlscan" || c.urlscan) && (
+              <div className="mt-4 border-t border-stone-200 pt-3 text-sm">
+                {p?.via === "urlscan" && <p className="mb-2 text-stone-600">Page facts come from urlscan.io&apos;s browser: the site refuses our own scanner.</p>}
+                {c.urlscan?.error && <p className="mb-2 text-amber-700">Last urlscan check failed: {c.urlscan.error}</p>}
+                {c.urlscan?.resultUrl && <p className="mb-2"><a className="link" href={c.urlscan.resultUrl} rel="noreferrer noopener" target="_blank">urlscan.io result</a> ({fmtDate(c.urlscan.checkedAt)})</p>}
+                <form action={checkFindingViaUrlscan}>
+                  <input type="hidden" name="finding_id" value={id} />
+                  <Button type="submit" variant="secondary">{c.urlscan ? "Check again via urlscan.io" : "Screenshot + read page via urlscan.io"}</Button>
+                </form>
+                <p className="mt-1 text-xs text-stone-500">Takes up to two minutes. Re-scores the finding from the rendered page; blocked findings with score 30+ get this automatically.</p>
+              </div>
+            )}
           </Card>
+          {!!shots?.length && (
+            <Card title="Evidence on this finding">
+              <ul className="space-y-1 text-sm">
+                {shots.map((e) => (
+                  <li key={e.id}>
+                    <form action={evidenceLink} className="inline"><input type="hidden" name="path" value={e.storage_path} /><button type="submit" className="link">{e.file_name}</button></form>
+                    <span className="text-stone-500"> · {fmtDate(e.captured_at)}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-stone-500">Moves to the case when you open one.</p>
+            </Card>
+          )}
           <Card title="AI second opinion (advisory)">
             {f.ai ? <pre className="overflow-x-auto text-xs">{JSON.stringify(f.ai, null, 2)}</pre> : <p className="text-sm text-stone-500">None.</p>}
           </Card>
