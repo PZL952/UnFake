@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #0f766e;
-  --color-brand-dark: #115e59;
+  /* App (portal, ops) on light backgrounds: a green that matches the logo dot and keeps white text readable. */
+  --color-brand: #0f7a4d;
+  --color-brand-dark: #0a5c3a;
+  /* Logo dot and accents on dark backgrounds. */
+  --color-mint: #7ee2aa;
+  --color-ink: #0c0d0c;
+  --color-panel: #121815;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Element defaults live in the base layer so utility classes on an element can override them. */
@@ -20,3 +26,45 @@
 }
 a.link { @apply text-brand underline-offset-2 hover:underline; }
 .mono { @apply font-mono text-xs break-all; }
+
+/* Public site: dark theme. */
+.site { @apply bg-ink text-white; }
+.site a.link { @apply text-mint; }
+.site ::selection { background: #7ee2aa; color: #0c0d0c; }
+.glow {
+  background:
+    radial-gradient(60rem 30rem at 15% -10%, rgb(126 226 170 / 0.14), transparent 60%),
+    radial-gradient(40rem 25rem at 100% 10%, rgb(56 189 248 / 0.07), transparent 60%);
+}
+.grid-bg {
+  background-image: linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+
+/* Hero illustration: each row cycles through the four stages. */
+@keyframes stage {
+  0% { opacity: 0; transform: translateY(4px); }
+  3%, 22% { opacity: 1; transform: none; }
+  25%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes sweep {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(420%); }
+}
+@keyframes blink { 50% { opacity: 0.25; } }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.stage { opacity: 0; animation: stage 12s linear infinite; }
+.sweep { animation: sweep 4s ease-in-out infinite; }
+.blink { animation: blink 1.6s ease-in-out infinite; }
+.rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@supports (animation-timeline: view()) {
+  .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage, .sweep, .blink, .rise, .reveal { animation: none; }
+  .stage[data-stage="1"] { opacity: 1; }
+}

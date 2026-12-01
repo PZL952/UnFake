@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import { Button, Notice } from "@/components/ui";
 import { requestPasswordReset } from "../actions";
 
@@ -8,7 +9,7 @@ export default async function Reset({ searchParams }: { searchParams: Promise<{ 
   const { sent } = await searchParams;
   return (
     <main className="mx-auto max-w-sm px-4 py-24">
-      <Link href="/" className="text-lg font-semibold text-brand">Unfake</Link>
+      <Link href="/" aria-label="Unfake"><Logo tone="dark" className="text-3xl" /></Link>
       <h1 className="mt-6">Wachtwoord vergeten</h1>
       {sent ? (
         <Notice tone="green">Als er een account bij dit e-mailadres hoort, hebben we een link gestuurd om een nieuw wachtwoord in te stellen.</Notice>
