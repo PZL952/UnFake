@@ -1,6 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
+import { sendMail } from "@/lib/mail";
 import { serviceDb } from "@/lib/supabase";
 import { tick } from "@/ops/jobs";
+import type { Mail } from "@/ops/notifications";
+import { recheckSubmittedCases } from "@/ops/recheck";
 
 export const dynamic = "force-dynamic";
 // Vercel Pro (fluid compute) allows up to 800 s; a full brand scan with search takes ~5 min.
@@ -16,6 +19,15 @@ function authorized(req: Request) {
 
 export async function GET(req: Request) {
   if (!authorized(req)) return new Response("unauthorized", { status: 401 });
-  const result = await tick(serviceDb(), { worker: `cron-${Date.now()}`, maxJobs: 1, deadlineMs: 60_000 });
-  return Response.json(result);
+  const db = serviceDb();
+  // Daily re-check of submitted cases (a few per tick, free). It proposes "removed"; the operator confirms.
+  const ops = process.env.OPS_NOTIFY_EMAIL;
+  const n = {
+    origin: process.env.NEXT_PUBLIC_SITE_URL ?? new URL(req.url).origin,
+    notify: ops ? (m: Mail) => sendMail([ops], m) : undefined,
+  };
+  const recheck = await recheckSubmittedCases(db, { ...n, log: (m) => console.error(m) }).catch((e) => ({ error: (e as Error).message }));
+  // New findings with a high score after a scan are mailed to the operator as well.
+  const result = await tick(db, { worker: `cron-${Date.now()}`, maxJobs: 1, deadlineMs: 60_000, ...n });
+  return Response.json({ ...result, recheck });
 }

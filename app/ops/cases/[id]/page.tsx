@@ -27,6 +27,8 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const next = TRANSITIONS[c.status as CaseStatus];
   const contacts = (c.findings?.facts as { domain?: AbuseContacts } | null)?.domain;
   const contactOptions = abuseContactOptions(contacts);
+  const lastCheck = (events ?? []).find((e) => e.kind === "verification");
+  const check = lastCheck?.data as { outcome?: string; reasons?: string[]; automatic?: boolean } | null | undefined;
   return (
     <>
       <p className="text-sm">
@@ -128,6 +130,14 @@ export default async function CasePage({ params, searchParams }: { params: Promi
               </form>
             )}
             {c.approved_at && <p className="mb-3 text-sm text-stone-600">Approved {fmtDate(c.approved_at)}</p>}
+            {lastCheck && (["submitted", "acknowledged", "not_removed"] as string[]).includes(c.status) && (
+              <div className={`mb-3 rounded-md border p-2 text-sm ${check?.outcome === "looks_removed" ? "border-amber-300 bg-amber-50" : "border-stone-200"}`}>
+                <div className="font-medium">
+                  {check?.outcome === "looks_removed" ? "Looks removed: confirm by moving to removed" : check?.outcome === "online" ? "Still online" : check?.outcome === "inconclusive" ? "Re-check inconclusive" : "Last re-check"}
+                </div>
+                <div className="text-xs text-stone-600">{check?.automatic ? "Automatic daily re-check" : "Manual re-check"} · {fmtDate(lastCheck.created_at)}{check?.reasons?.length ? ` · ${check.reasons.join("; ")}` : ""}</div>
+              </div>
+            )}
             {(["submitted", "acknowledged", "not_removed", "removed"] as string[]).includes(c.status) && (
               <form action={verifyTarget} className="mb-4">
                 <input type="hidden" name="case_id" value={id} />
@@ -140,7 +150,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
               <label>Note <span className="font-normal text-stone-500">(customer sees it)</span><input name="note" /></label>
               <Button type="submit" variant="secondary">Change status</Button>
             </form>
-            <p className="mt-3 text-xs text-stone-500">&quot;Removed&quot; needs a re-check after submission. Approval comes from the customer.</p>
+            <p className="mt-3 text-xs text-stone-500">&quot;Removed&quot; needs a re-check after submission; submitted cases are re-checked daily and never marked removed automatically. Approval comes from the customer.</p>
           </Card>
           <Card title="Timeline">
             <form action={addCaseNote} className="mb-3 space-y-2">
