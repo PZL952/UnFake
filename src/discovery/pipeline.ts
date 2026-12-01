@@ -221,6 +221,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       return;
     }
     c.inspectedAt = now();
+    // Facts read from urlscan's rendered page survive a later scan in which the site blocks us again.
+    const rendered = c.page?.via === "urlscan" ? c.page : undefined;
     try {
       const a = (await resolve(c.host, "A", budget)) ?? [];
       const mx = ((await resolve(c.registrableDomain, "MX", budget)) ?? []).length > 0;
@@ -254,6 +256,11 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         return;
       }
       c.retrieval = "unavailable";
+    } finally {
+      if (rendered && c.retrieval !== "retrieved" && c.domain?.resolves) {
+        c.page = rendered;
+        c.retrieval = "retrieved";
+      }
     }
   });
   metrics.skippedAlreadyInspected = skippedFresh;

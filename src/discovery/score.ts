@@ -98,6 +98,9 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   );
 }
 
+/** HTTP answers that mean "not for you" rather than "not here". */
+const BLOCKED_STATUS = new Set([401, 403, 429, 503]);
+
 export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = Date.now()): Assessment {
   const signals: string[] = [];
   const missing: string[] = [];
@@ -187,13 +190,17 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   if (page?.error?.includes("tls")) signals.push("TLS certificate invalid (expired, mismatched or self-signed)");
   if (!page || page.error || page.httpStatus >= 400 || c.retrieval !== "retrieved") {
     missing.push("page content (fetch failed or blocked)");
-    return mk(
-      "insufficient_evidence",
-      Math.min(score, 40),
-      [...signals, page?.error ? `fetch: ${page.error}` : `http ${page?.httpStatus ?? "n/a"}`],
-      missing,
-      "Open in isolated browser / urlscan.io and capture screenshot.",
-    );
+    const blockedSignals = [...signals, page?.error ? `fetch: ${page.error}` : `http ${page?.httpStatus ?? "n/a"}`];
+    // A domain carrying the brand name that refuses our scanner (403/401/429/503 or a refused connection) is worth a
+    // human look: fake shops often show their page only to ordinary visitors. Not a verdict; it only reaches review.
+    const portfolio = (c.clusterHints ?? []).some((h) => h.startsWith("brand_portfolio:"));
+    const brandInDomain = exactToken || kind === "typo" || matchesBrandToken(d, brand.domainTokens);
+    const refused = page ? BLOCKED_STATUS.has(page.httpStatus) || /refused|reset|timeout/i.test(page.error ?? "") : false;
+    if (brandInDomain && refused && !portfolio) {
+      blockedSignals.push("site refuses our scanner while the domain carries the brand name");
+      score = Math.max(score + 10, 30);
+    }
+    return mk("insufficient_evidence", Math.min(score, 40), blockedSignals, missing, "Open in isolated browser / urlscan.io and capture screenshot.");
   }
   if (page.parkedSignals.length && page.shopSignals.length === 0) {
     return mk("parked_or_for_sale", Math.min(score, 25), [...signals, "parked/for-sale/placeholder page"], missing, "Watchlist: monitor for activation.");

@@ -19,6 +19,7 @@ import { enqueueScan } from "@/ops/jobs";
 import { brandProfile } from "@/ops/mapping";
 import { approvalNeededMail, removedMail } from "@/ops/notifications";
 import { describeObservation, judgeTarget, observeTarget } from "@/ops/recheck";
+import { renderedCheck } from "@/ops/urlscanFinding";
 
 const s = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -258,8 +259,20 @@ export async function createCase(form: FormData) {
     .single();
   if (error) fail(`/ops/findings/${findingId}`, error.message);
   await db.from("findings").update({ review_status: "confirmed_threat", reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", f.id).eq("review_status", "new");
+  // Screenshots taken on the finding (urlscan) become the case's first evidence.
+  await db.from("evidence").update({ case_id: c.id }).eq("finding_id", f.id).is("case_id", null);
   await db.from("case_events").insert({ case_id: c.id, org_id: f.org_id, kind: "note", note: "Case opened from finding", actor: user.id });
   redirect(`/ops/cases/${c.id}`);
+}
+
+/** Screenshot + rendered page via urlscan.io for a finding whose site refuses our own fetch; re-scores it. */
+export async function checkFindingViaUrlscan(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "finding_id");
+  if (!urlscanConfigured()) fail(`/ops/findings/${id}`, "needs URLSCAN_API_KEY (free urlscan.io account) in the environment");
+  const r = await renderedCheck(db, id, { actor: user.id });
+  if (!r.ok) fail(`/ops/findings/${id}`, r.note);
+  redirect(`/ops/findings/${id}?note=${encodeURIComponent(r.note)}`);
 }
 
 export async function changeCaseStatus(form: FormData) {
