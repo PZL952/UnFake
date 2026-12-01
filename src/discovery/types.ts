@@ -62,9 +62,14 @@ export interface DomainFacts {
   mx: boolean;
   registeredAt?: string;
   registrar?: string;
+  /** Registrar abuse mailbox from RDAP (role address only, never a person's address). */
+  registrarAbuseEmail?: string;
   rdapStatus?: "ok" | "not_found" | "error" | "unsupported";
   ipNetwork?: string;
   ipCountry?: string;
+  /** Hosting network's abuse mailbox from RDAP (role address only) and known abuse form. */
+  hostAbuseEmail?: string;
+  hostAbuseForm?: string;
   /** Earliest-known public archive snapshot (Wayback availability API), for historical context. */
   archivedSnapshot?: { url: string; timestamp: string };
 }

@@ -18,7 +18,8 @@ async function rdapBase(tld: string, budget: Budget): Promise<string | null> {
 
 interface RdapEntity {
   roles?: string[];
-  vcardArray?: [string, [string, unknown, string, string][]];
+  vcardArray?: [string, [string, unknown, string, unknown][]];
+  entities?: RdapEntity[];
 }
 interface RdapDomain {
   events?: { eventAction: string; eventDate: string }[];
@@ -29,11 +30,51 @@ export interface RdapResult {
   status: "ok" | "not_found" | "error" | "unsupported";
   registeredAt?: string;
   registrar?: string;
+  /** The registrar's abuse mailbox (role address only), for complaint drafts. */
+  registrarAbuseEmail?: string;
+}
+
+function vcardField(e: RdapEntity, name: string): string | undefined {
+  const f = e.vcardArray?.[1]?.find((x) => x[0] === name);
+  return typeof f?.[3] === "string" ? f[3] : undefined;
 }
 
 function vcardName(e: RdapEntity): string | undefined {
-  const fn = e.vcardArray?.[1]?.find((f) => f[0] === "fn");
-  return typeof fn?.[3] === "string" ? fn[3] : undefined;
+  return vcardField(e, "fn");
+}
+
+/** Local parts that name a function, not a person. Anything else is not stored (no personal data). */
+const ROLE_MAILBOX = /abuse|noc|security|cert|csirt|support|helpdesk|legal|compliance|hostmaster|registrar|domains?|info|contact|report|trust|safety/;
+
+/**
+ * The first abuse mailbox in an RDAP entity tree: an entity with the "abuse" role, not marked as an
+ * individual, whose address is a role mailbox (abuse@, noc@, ...). Personal contacts are skipped.
+ */
+export function abuseEmail(entities: RdapEntity[] | undefined, depth = 0): string | undefined {
+  if (!entities || depth > 3) return undefined;
+  for (const e of entities) {
+    if (e.roles?.includes("abuse") && vcardField(e, "kind") !== "individual") {
+      const email = vcardField(e, "email")?.trim().toLowerCase().replace(/^mailto:/, "");
+      const local = email?.match(/^([^@\s]+)@[a-z0-9.-]+\.[a-z]{2,}$/)?.[1];
+      if (email && local && ROLE_MAILBOX.test(local)) return email;
+    }
+  }
+  for (const e of entities) {
+    const nested = abuseEmail(e.entities, depth + 1);
+    if (nested) return nested;
+  }
+  return undefined;
+}
+
+/** Abuse web forms of large networks that prefer a form over e-mail (matched on the RDAP network name). */
+const ABUSE_FORMS: [RegExp, string][] = [
+  [/^CLOUDFLARE/i, "https://abuse.cloudflare.com/"],
+  [/^(GOOGLE|GOOGLE-CLOUD)/i, "https://support.google.com/legal/troubleshooter/1114905"],
+  [/^AMAZON/i, "https://support.aws.amazon.com/#/contacts/report-abuse"],
+];
+
+export function abuseFormFor(network: string | undefined): string | undefined {
+  return network ? ABUSE_FORMS.find(([re]) => re.test(network))?.[1] : undefined;
 }
 
 /** Registration date + registrar via the registry's RDAP server. Personal data is not stored. */
@@ -51,22 +92,36 @@ export async function rdapDomain(domain: string, budget: Budget): Promise<RdapRe
     if (status !== 200 || !json) return { status: "error" };
     const reg = json.events?.find((e) => e.eventAction === "registration")?.eventDate;
     const registrarEntity = json.entities?.find((e) => e.roles?.includes("registrar"));
-    return { status: "ok", registeredAt: reg, registrar: registrarEntity ? vcardName(registrarEntity) : undefined };
+    return {
+      status: "ok",
+      registeredAt: reg,
+      registrar: registrarEntity ? vcardName(registrarEntity) : undefined,
+      registrarAbuseEmail: abuseEmail(registrarEntity?.entities) ?? abuseEmail(json.entities),
+    };
   } catch {
     budget.error(`rdap:${new URL(base).host}`);
     return { status: "error" };
   }
 }
 
-/** Network name + country for an IP via RIR RDAP (rdap.org redirects to the right RIR). */
-export async function rdapIp(ip: string, budget: Budget): Promise<{ network?: string; country?: string }> {
+export interface IpInfo {
+  network?: string;
+  country?: string;
+  /** The network's abuse mailbox (role address only). */
+  abuseEmail?: string;
+  /** A known abuse web form for this network, when it prefers one. */
+  abuseForm?: string;
+}
+
+/** Network name, country and abuse contact for an IP via RIR RDAP (rdap.org redirects to the right RIR). */
+export async function rdapIp(ip: string, budget: Budget): Promise<IpInfo> {
   budget.spend("rdap-ip", "free");
   try {
-    const { json } = await getJson<{ name?: string; country?: string }>(`https://rdap.org/ip/${ip}`, {
+    const { json } = await getJson<{ name?: string; country?: string; entities?: RdapEntity[] }>(`https://rdap.org/ip/${ip}`, {
       headers: { accept: "application/rdap+json" },
       timeoutMs: 15000,
     });
-    return { network: json?.name, country: json?.country };
+    return { network: json?.name, country: json?.country, abuseEmail: abuseEmail(json?.entities), abuseForm: abuseFormFor(json?.name) };
   } catch {
     budget.error("rdap-ip");
     return {};

@@ -70,3 +70,28 @@ export function observationsFromFacts(f: {
   if (p.discountSignals?.length) out.push("The site advertises sale/outlet discounts on the brand");
   return out;
 }
+
+/** Abuse contacts found in a finding's domain facts (RDAP role mailboxes and known abuse forms). */
+export interface AbuseContacts {
+  registrar?: string;
+  registrarAbuseEmail?: string;
+  ipNetwork?: string;
+  hostAbuseEmail?: string;
+  hostAbuseForm?: string;
+}
+
+/** Recipient suggestion for a complaint channel; undefined when no contact is known for it. */
+export function suggestedRecipient(channel: ComplaintInput["channel"], d: AbuseContacts | undefined): string | undefined {
+  if (channel === "registrar") return d?.registrarAbuseEmail;
+  if (channel === "host") return d?.hostAbuseForm ?? d?.hostAbuseEmail;
+  return undefined;
+}
+
+/** All known contacts, labelled, for the operator to pick from. */
+export function abuseContactOptions(d: AbuseContacts | undefined): { label: string; value: string }[] {
+  const out: { label: string; value: string }[] = [];
+  if (d?.registrarAbuseEmail) out.push({ label: `registrar${d.registrar ? ` (${d.registrar})` : ""}`, value: d.registrarAbuseEmail });
+  if (d?.hostAbuseForm) out.push({ label: `host form${d.ipNetwork ? ` (${d.ipNetwork})` : ""}`, value: d.hostAbuseForm });
+  if (d?.hostAbuseEmail) out.push({ label: `host${d.ipNetwork ? ` (${d.ipNetwork})` : ""}`, value: d.hostAbuseEmail });
+  return out;
+}
