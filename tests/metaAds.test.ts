@@ -15,7 +15,7 @@ vi.mock("../src/discovery/net", () => ({
           { id: "1", page_name: "Fixture Brand Outlet NL", ad_creative_bodies: ["Fixture Brand opheffingsuitverkoop -70%! Gratis verzending"], ad_creative_link_titles: ["Fixture Brand sale"], ad_creative_link_captions: ["FIXTURE-GLUNDER.EXAMPLE"], publisher_platforms: ["facebook", "instagram"] },
           { id: "2", page_name: "Fixture Babywinkel", ad_creative_bodies: ["Nu bij ons: Fixture Brand speelgoed"], ad_creative_link_captions: ["fixture-babywinkel.example/merken"] },
         ],
-        paging: { next: "https://graph.facebook.com/v23.0/ads_archive?after=p2&access_token=fixture-token" },
+        paging: { next: "https://graph.facebook.com/v27.0/ads_archive?after=p2&access_token=fixture-token" },
       },
     };
   },
@@ -57,7 +57,7 @@ describe("Meta Ad Library source", () => {
     const hits = await searchMetaAds(brand, new Budget());
     expect(hits.map((h) => h.adId)).toEqual(["1", "2", "3"]);
     const first = new URL(calls[0] as string);
-    expect(first.pathname).toBe("/v23.0/ads_archive");
+    expect(first.pathname).toBe("/v27.0/ads_archive");
     expect(first.searchParams.get("search_terms")).toBe("Fixture Brand");
     expect(first.searchParams.get("search_type")).toBe("KEYWORD_EXACT_PHRASE");
     expect(first.searchParams.get("ad_reached_countries")).toBe('["NL","BE"]');

@@ -80,7 +80,7 @@ export class MetaAdsError extends Error {}
 export async function searchMetaAds(brand: BrandProfile, budget: Budget, opts: { maxPages?: number } = {}): Promise<MetaAdHit[]> {
   const token = process.env.META_AD_LIBRARY_TOKEN;
   if (!token) return [];
-  const version = process.env.META_GRAPH_VERSION ?? "v23.0";
+  const version = process.env.META_GRAPH_VERSION ?? "v27.0";
   const countries = (brand.countries.length ? brand.countries : ["NL", "BE"]).map((c) => c.toUpperCase());
   const hits: MetaAdHit[] = [];
   for (const term of [...new Set([brand.name, ...brand.aliases])].slice(0, 3)) {
