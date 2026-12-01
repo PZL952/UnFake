@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PendingButton } from "@/components/PendingButton";
 import { Button, Card, CategoryBadge, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { FAR_BELOW_PCT } from "@/discovery/priceCheck";
 import type { Candidate } from "@/discovery/types";
@@ -98,7 +99,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
                 {c.urlscan?.resultUrl && <p className="mb-2"><a className="link" href={c.urlscan.resultUrl} rel="noreferrer noopener" target="_blank">urlscan.io result</a> ({fmtDate(c.urlscan.checkedAt)})</p>}
                 <form action={checkFindingViaUrlscan}>
                   <input type="hidden" name="finding_id" value={id} />
-                  <Button type="submit" variant="secondary">{c.urlscan ? "Check again via urlscan.io" : "Screenshot + read page via urlscan.io"}</Button>
+                  <PendingButton variant="secondary" pendingText="Working… (up to 2 minutes, keep this page open)">{c.urlscan ? "Check again via urlscan.io" : "Screenshot + read page via urlscan.io"}</PendingButton>
                 </form>
                 <p className="mt-1 text-xs text-stone-500">Takes up to two minutes. Re-scores the finding from the rendered page; blocked findings with score 30+ get this automatically.</p>
               </div>
