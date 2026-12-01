@@ -1,4 +1,4 @@
-import { hostOf, isWithinDomains } from "./normalize";
+import { hostOf, isWithinDomains, registrableDomain } from "./normalize";
 import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
 import { KNOWN_RETAILERS } from "./retailers";
@@ -22,6 +22,96 @@ export const MARKETPLACE_DOMAINS = [
 export const HIGH_RISK_MARKETPLACES = ["aliexpress.com", "alibaba.com", "temu.com", "dhgate.com", "wish.com", "joom.com", "made-in-china.com", "lightinthebox.com"];
 /** Platforms we never fetch (login walls / search wrappers); assessed from search data only. */
 export const PLATFORM_DOMAINS = [...MARKETPLACE_DOMAINS, "google.nl", "google.be", "google.com", "facebook.com", "instagram.com", "tiktok.com", "pinterest.com", "youtube.com"];
+
+/** Social platforms: public posts/profiles found by search, assessed from search data only (never fetched). */
+export const SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "tiktok.com"];
+
+const PHOTO_SIGNAL = "Google image search: shows one of the brand's official product photos";
+/** Whether a candidate was found by searching one of the brand's official product photos. */
+export const foundByPhoto = (c: Candidate) => c.provenance.some((p) => p.source === "dataforseo_search_by_image");
+
+/** Path segments that are platform pages, not account names. */
+const NOT_A_HANDLE = new Set([
+  "p", "reel", "reels", "explore", "stories", "tv", "tags", "groups", "marketplace", "events", "watch", "people", "pages", "share",
+  "photo.php", "photo", "photos", "story.php", "permalink.php", "profile.php", "hashtag", "ads", "video", "videos", "discover", "tag", "music", "posts",
+]);
+
+/** The account name of a social result: from the URL path, else "@handle" in the title. Lowercase, without "@". */
+export function socialHandle(url: string, title?: string): string | undefined {
+  try {
+    const first = new URL(url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+    if (first && !NOT_A_HANDLE.has(first.replace(/^@/, "")) && /^@?[a-z0-9._-]{2,50}$/.test(first)) return first.replace(/^@/, "");
+  } catch {
+    // unparsable URL: fall back to the title
+  }
+  return title?.match(/@([a-z0-9._]{2,30})/i)?.[1]?.toLowerCase();
+}
+
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const SALE_WORDS = /-\s?\d{2}\s?%|\d{2}\s?% (korting|off)|uitverkoop|opheffingsuitverkoop|\bsale\b|\boutlet\b|gratis verzending|free shipping|clearance|goedkoop|\bkorting\b/;
+
+/** A public Instagram, Facebook or TikTok result (profile or post) that names the brand. */
+export function assessSocial(c: Candidate, brand: BrandProfile): Assessment {
+  const platform = c.registrableDomain.split(".")[0] ?? c.registrableDomain;
+  const handle = socialHandle(c.url, c.title);
+  const signals = [`public ${platform} result${handle ? ` from @${handle}` : ""}`];
+  const names = [brand.name, ...brand.aliases];
+  const tokens = [...brand.domainTokens, ...names].map(squash).filter((t) => t.length >= 3);
+  const h = handle ? squash(handle) : "";
+  if (h && tokens.includes(h))
+    return mk("authorized_or_brand_owned", 2, [...signals, "account name equals the brand name: most likely the brand's own account"], ["confirmation that this is the brand's account"], "None, unless the brand says this is not their account.");
+  const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
+  let score = 15;
+  let category: ThreatCategory = "insufficient_evidence";
+  if (names.some((n) => text.includes(n.toLowerCase()))) {
+    score += 5;
+    signals.push("brand name in the post or profile");
+  }
+  if (h && tokens.some((t) => h.includes(t))) {
+    score += 25;
+    category = "suspected_impersonation";
+    signals.push(`account name @${handle} contains the brand name but is not the brand's own name`);
+    if (/outlet|sale|shop|store|official|officieel|korting|deals|nl$|be$/.test(h.replace(tokens.find((t) => h.includes(t)) ?? "", ""))) {
+      score += 10;
+      signals.push("account name adds a shop/sale/country word to the brand");
+    }
+  }
+  if (SALE_WORDS.test(text)) {
+    score += 10;
+    signals.push("sale/discount wording");
+  }
+  if (/replica|kopie|namaak|1:1|inspired by|dupe/.test(text)) {
+    score += 30;
+    category = "suspected_counterfeit_listing";
+    signals.push("replica/copy wording");
+  }
+  const linked = linkedDomains(text).filter((d) => !isWithinDomains(d, [...brand.officialDomains, ...brand.authorizedDomains, ...PLATFORM_DOMAINS, ...KNOWN_RETAILERS]));
+  if (linked.length) {
+    score += 15;
+    signals.push(`sends people to ${linked.join(", ")}`);
+  }
+  if (foundByPhoto(c)) {
+    score += 15;
+    signals.push(PHOTO_SIGNAL);
+  }
+  return mk(
+    category,
+    Math.min(score, 70),
+    signals,
+    ["the account behind the post (who runs it, since when)", "screenshot of the post or profile", "whether the brand works with this account"],
+    "Operator: open the post or profile in a normal browser, take a screenshot and check who runs the account.",
+  );
+}
+
+/** Web domains written in a text, e.g. "shop now at fixture-shop.example" (lowercase, registrable). */
+export function linkedDomains(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of text.toLowerCase().matchAll(/(?<![@\w.-])((?:[a-z0-9-]+\.)+(?:com|nl|be|de|fr|shop|store|net|org|eu|online|site|top|xyz|co))\b/g)) {
+    const d = registrableDomain(m[1] as string);
+    if (d) out.add(d);
+  }
+  return [...out].slice(0, 5);
+}
 
 /** Marketplace listing found by search: no page fetch (platform pages are not scraped); SERP data only. */
 /** An ad found in the Meta Ad Library (the candidate URL is the public Ad Library page of the ad). */
@@ -65,6 +155,7 @@ export function assessMetaAd(c: Candidate, brand: BrandProfile): Assessment {
 
 export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   if (c.provenance.some((p) => p.source === "meta_ad_library")) return assessMetaAd(c, brand);
+  if (isWithinDomains(c.registrableDomain, SOCIAL_DOMAINS)) return assessSocial(c, brand);
   const viaShopping = c.provenance.some((p) => p.source === "dataforseo_google_shopping");
   const where = viaShopping ? "Google Shopping offer" : `platform result on ${c.registrableDomain}`;
   const signals = [where];
@@ -86,6 +177,10 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   if (/replica|copy|kopie|namaak|inspired by|1:1/.test(text)) {
     score += 30;
     signals.push("replica/copy wording in listing");
+  }
+  if (foundByPhoto(c)) {
+    score += 15;
+    signals.push(PHOTO_SIGNAL);
   }
   const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));
   if (authorizedSeller) return mk("potential_legitimate_reseller", 5, [...signals, "seller matches authorized list"], [], "None.");
@@ -146,7 +241,7 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
     signals.push("domain contains brand name");
   } else {
     const q = c.provenance.find((p) => p.source.startsWith("dataforseo") || p.source.startsWith("serpapi"));
-    signals.push(q ? `found via search: ${q.query}` : "found via feed/manual input");
+    signals.push(q?.source === "dataforseo_search_by_image" ? "found via Google image search for an official product photo" : q ? `found via search: ${q.query}` : "found via feed/manual input");
   }
   if (/outlet|sale|korting|uitverkoop|discount|clearance|deals|factory|official/.test(label)) {
     score += 10;
@@ -205,6 +300,22 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   if (page.parkedSignals.length && page.shopSignals.length === 0) {
     return mk("parked_or_for_sale", Math.min(score, 25), [...signals, "parked/for-sale/placeholder page"], missing, "Watchlist: monitor for activation.");
   }
+  const photo = foundByPhoto(c);
+  if (page.brandMentions === 0 && photo) {
+    // The brand's photo on a page that does not name the brand: possibly sold under another name.
+    const shop = page.shopSignals.length > 0;
+    const extra = [
+      ...(shop ? [`webshop markers: ${page.shopSignals.slice(0, 4).join(", ")}`] : []),
+      ...(page.discountSignals.length ? [`discount language: ${page.discountSignals.slice(0, 4).join(", ")}`] : []),
+    ];
+    return mk(
+      "suspected_copied_content",
+      Math.min(score + 15 + (shop ? 20 : 0) + (page.discountSignals.length ? 10 : 0), 60),
+      [...signals, PHOTO_SIGNAL, "page does not name the brand", ...extra],
+      [...missing, "side-by-side comparison with the official photo", "whether the brand licensed the photo"],
+      "Operator: compare the photo with the official one. If it is the brand's photo, a copyright notice to the host or platform is possible.",
+    );
+  }
   if (page.brandMentions === 0) {
     return mk("unrelated_business", Math.min(score, 10), [...signals, "page does not mention the brand"], [], "Dismiss unless content changes.");
   }
@@ -226,7 +337,7 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   let lowerText = `${page.title ?? ""} ${page.description ?? ""}`.toLowerCase();
   for (const n of [brand.name, ...brand.aliases]) lowerText = lowerText.split(n.toLowerCase()).join(" "); // brand name itself is not category evidence
   const categoryHit = brand.categoryTerms.some((t) => lowerText.includes(t.toLowerCase()));
-  if (brand.categoryTerms.length && !categoryHit && page.officialLinks === 0 && page.shopSignals.length === 0) {
+  if (brand.categoryTerms.length && !categoryHit && !photo && page.officialLinks === 0 && page.shopSignals.length === 0) {
     return mk(
       "unrelated_business",
       Math.min(score, 10),
@@ -252,6 +363,10 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   if (page.discountSignals.length) {
     score += 10;
     signals.push(`discount language: ${page.discountSignals.slice(0, 4).join(", ")}`);
+  }
+  if (photo) {
+    score += 15;
+    signals.push(PHOTO_SIGNAL);
   }
   const cheap = farBelowMarket(page.products);
   if (cheap.length >= 2 || (cheap.length === 1 && (page.products?.length ?? 0) <= 2)) {
@@ -280,6 +395,7 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   if (titleHasBrand) {
     return mk("suspected_impersonation", Math.min(score, 80), signals, missing, "Operator review: does the site present itself as the brand?");
   }
+  if (photo) return mk("suspected_copied_content", Math.min(score, 60), signals, [...missing, "whether the brand licensed the photo"], "Operator: compare the photo with the official one; check who runs the site.");
   return mk("insufficient_evidence", Math.min(score, 45), signals, missing, "Operator review.");
 }
 

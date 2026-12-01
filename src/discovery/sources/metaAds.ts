@@ -38,6 +38,10 @@ export interface MetaAd {
 
 export interface MetaAdHit {
   adId: string;
+  pageId?: string;
+  /** Ad texts and link titles, each as shown (trimmed). */
+  bodies: string[];
+  linkTitles: string[];
   /** Public Ad Library page of this ad (no token). */
   url: string;
   advertiser: string;
@@ -63,6 +67,9 @@ export function adToHit(ad: MetaAd, query: string): MetaAdHit {
   const linkDomains = [...new Set((ad.ad_creative_link_captions ?? []).map(captionDomain).filter((d): d is string => Boolean(d)))];
   return {
     adId: ad.id,
+    pageId: ad.page_id,
+    bodies: bodies.slice(0, 5).map((b) => b.slice(0, 1000)),
+    linkTitles: titles.slice(0, 5).map((t) => t.slice(0, 300)),
     url: `https://www.facebook.com/ads/library/?id=${encodeURIComponent(ad.id)}`,
     advertiser: (ad.page_name ?? "").slice(0, 200),
     title: (titles[0] ?? bodies[0] ?? "").slice(0, 300),

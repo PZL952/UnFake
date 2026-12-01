@@ -11,7 +11,7 @@ import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from ".
 import { generatePermutations, matchesBrandToken } from "./permutations";
 import { comparePrices, type MarketOffer } from "./priceCheck";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
-import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score";
+import { assessDomainCandidate, assessListing, linkedDomains, PLATFORM_DOMAINS, SOCIAL_DOMAINS } from "./score";
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
 import { metaAdsConfigured, searchMetaAds } from "./sources/metaAds";
@@ -142,10 +142,18 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         const hits = await runSearch(q, budget, { taskId, maxWaitMs: taskId ? 0 : opts.searchWaitMs });
         if (taskId) collected++;
         searchHits += hits.length;
-        for (const h of hits)
+        for (const h of hits) {
           upsert(store, brand.id, h.url, { source: h.source, query: h.query, at: now() }, {
             title: h.title, description: h.description, imageUrl: h.imageUrl, seller: h.seller, price: h.price, currency: h.currency, externalId: h.externalId,
           });
+          // A social post or profile that names a web shop: that shop is inspected like any search-found page.
+          if (isWithinDomains(registrableDomain(h.url) ?? "", SOCIAL_DOMAINS)) {
+            for (const d of linkedDomains(`${h.title ?? ""} ${h.description ?? ""}`)) {
+              if (isWithinDomains(d, [...brand.officialDomains, ...brand.authorizedDomains, ...PLATFORM_DOMAINS])) continue;
+              upsert(store, brand.id, `https://${d}/`, { source: h.source, query: h.query, at: now(), detail: `named in social result ${h.url}`.slice(0, 300) });
+            }
+          }
+        }
       } catch (e) {
         if (e instanceof BudgetExceeded) stoppedBy = e.message;
         else if (e instanceof SearchDeferred) pendingSearch.push({ query: q, taskId: e.taskId, postedAt: postedAt ?? startedAt });
@@ -177,9 +185,12 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       let linked = 0;
       for (const ad of ads) {
         const at = now();
-        upsert(store, brand.id, ad.url, { source: "meta_ad_library", query: ad.query, at, detail: ad.linkDomains.length ? `links to: ${ad.linkDomains.join(", ")}` : undefined }, {
+        const found = upsert(store, brand.id, ad.url, { source: "meta_ad_library", query: ad.query, at, detail: ad.linkDomains.length ? `links to: ${ad.linkDomains.join(", ")}` : undefined }, {
           title: ad.title, description: ad.text, seller: ad.advertiser, externalId: ad.adId,
         });
+        // What the ad shows now (refreshed every scan): shown in ops and, once shared, in the portal.
+        if (found)
+          found.ad = { advertiser: ad.advertiser, pageId: ad.pageId, startedAt: ad.startedAt, platforms: ad.platforms, bodies: ad.bodies, linkTitles: ad.linkTitles, linkDomains: ad.linkDomains, lastSeen: at };
         // The shop the ad sends people to is inspected like a lookalike domain.
         for (const d of ad.linkDomains) {
           if (isWithinDomains(d, [...brand.officialDomains, ...brand.authorizedDomains]) || isWithinDomains(d, PLATFORM_DOMAINS)) continue;

@@ -27,15 +27,27 @@ export type BrandProduct = {
   name: string;
   gtin?: string;
   price?: number;
+  /** Official product photo (https URL), used for Google image search. */
+  image?: string;
 };
 
-/** One line of the brand's product list: "name", "name | GTIN", "name | 49,95" or "name | GTIN | € 49,95". */
+/**
+ * One line of the brand's product list: "name", "name | GTIN", "name | 49,95" or "name | GTIN | € 49,95",
+ * optionally followed by "| https://…/photo.jpg" (an official product photo).
+ */
 export function parseProductLine(line: string): BrandProduct | undefined {
   const [name, ...rest] = line.split("|").map((x) => x.trim());
   if (!name) return undefined;
   const out: BrandProduct = { name };
   for (const part of rest) {
     if (/^\d{8,14}$/.test(part)) out.gtin = part;
+    else if (/^https:\/\/\S+$/i.test(part)) {
+      try {
+        out.image = new URL(part).toString();
+      } catch {
+        // not a usable URL: ignored
+      }
+    }
     else {
       const m = part.replace(/€|eur/gi, "").trim().match(/^(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{1,2}))?$|^(\d+)\.(\d{1,2})$/i);
       if (!m) continue;
