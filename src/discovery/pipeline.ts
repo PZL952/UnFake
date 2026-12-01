@@ -11,7 +11,7 @@ import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from ".
 import { generatePermutations, matchesBrandToken } from "./permutations";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
 import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score";
-import { extractShopFacts, type ShopFacts, visibleText } from "./shopFacts";
+import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
 import { fetchNrdDay } from "./sources/nrdFeed";
 import { rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
@@ -181,8 +181,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
   metrics.marketplaceListings = listings.length;
   metrics.searchWebPagesInspected = webHits.length;
-  // Pages inspected before product/contact extraction existed lack `products`: inspect those once more.
-  const oldFormat = (c: Candidate) => c.retrieval === "retrieved" && c.page !== undefined && c.page.products === undefined;
+  // Pages stored by an older page extractor are inspected once more.
+  const oldFormat = (c: Candidate) => c.retrieval === "retrieved" && c.page !== undefined && c.page.extractor !== PAGE_EXTRACTOR;
   const fresh = (c: Candidate) =>
     !opts.reinspect && !oldFormat(c) && c.inspectedAt !== undefined && Date.now() - Date.parse(c.inspectedAt) < 86_400_000;
   let skippedFresh = 0;
