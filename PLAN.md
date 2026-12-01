@@ -7,8 +7,8 @@
 - Phases 4–5: not started.
 
 ## Next tasks (in order)
-1. Deploy: create Supabase project (EU, Frankfurt), `supabase db push`, Vercel project with env vars, set `CRON_SECRET`; create the founder's operator login. Verify the cron tick on Vercel (800 s maxDuration needs Pro fluid compute).
-2. Discovery quality from the Phase 2 review: shared-asset-path fingerprint (`/modeqaf/…`) as a cluster signal; known-retailer list so legitimate resellers leave the review queue; JS-rendered shop markers (heutink.nl false positive).
+1. ~~Deploy~~ ✅ 2026-12-01: Supabase EU project, Vercel Pro at unfake-vert.vercel.app, cron tick verified, live Little Dutch scan with DataForSEO search (203 hits). Slow DataForSEO tasks are carried to the next scan (`scans.pending_search`).
+2. ~~Discovery quality~~ ✅ 2026-12-01: shop-kit fingerprint (unusual same-site asset directories such as `/modeqaf/`, shared by 2–8 domains → `shop_kit` hint, +15, counts as fake-shop evidence); known-retailer list (`src/discovery/retailers.ts`, exact domains, "not a fake shop" ≠ authorized); server-side markers for JS-rendered shops; resellers with domains ≥ 2 years old score ≤ 25 (out of the queue). On the Phase 2 Little Dutch data the review queue drops from 27 to 11 with all fake-shop URLs kept; on live pages wehkampoutlet.com and babyglunder.com are linked as one kit.
 3. Screenshot evidence (isolated headless browser or urlscan private scans). Today evidence = uploads + automatic HTML capture with SHA-256.
 4. [needs AI keys] Bake-off `gpt-6-luna` vs `claude-haiku-5-5` on ~50 hand-labelled findings.
 5. Phase 4: marketing site, free scan form (rate-limited, no auto-scan), customer portal (approve cases in-app via `approve_case()`), customer reports, invites (Resend).

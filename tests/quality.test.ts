@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { clusterHints } from "../src/discovery/cluster";
+import { assetFingerprints, inspectHtml } from "../src/discovery/inspect";
+import { KNOWN_RETAILERS } from "../src/discovery/retailers";
+import { assessDomainCandidate } from "../src/discovery/score";
+import { BrandProfileSchema, type Candidate } from "../src/discovery/types";
+
+// Fictional brand and fictional domains (fixture-*); only KNOWN_RETAILERS entries are real.
+const brand = BrandProfileSchema.parse({
+  id: "fixture-brand",
+  name: "Fixture Toys",
+  domainTokens: ["fixturetoys"],
+  officialDomains: ["fixturetoys.com"],
+  categoryTerms: ["toys", "speelgoed"],
+});
+const NOW = Date.parse("2026-11-30T00:00:00Z");
+const OLD = "2012-01-01T00:00:00Z";
+
+const cand = (domain: string, html: string, registeredAt = OLD): Candidate => {
+  const url = `https://www.${domain}/fixture-toys/`;
+  return {
+    id: domain, brandId: brand.id, url, normalizedUrl: url, host: `www.${domain}`, registrableDomain: domain, firstSeen: "", lastSeen: "",
+    provenance: [{ source: "dataforseo_google_organic", query: '"Fixture Toys" sale', at: "" }], retrieval: "retrieved",
+    domain: { resolves: true, a: ["192.0.2.10"], mx: true, registeredAt },
+    page: inspectHtml(html, { finalUrl: url, status: 200, chain: [url], bytes: html.length }, brand),
+  };
+};
+
+// A fake-shop kit that renames WordPress directories to random words.
+const kitShop = (title: string) => `<html><head><title>${title}</title>
+<link rel="stylesheet" href="/zorbaqet/plugins/woo.css"><script src="/vemiqul/js/app.js"></script></head>
+<body>Fixture Toys speelgoed <a href="/cart">winkelwagen</a> €9,95
+<img src="/zorbaqet/product_images/a.jpg"><img src="/zorbaqet/product_images/b.jpg"></body></html>`;
+
+// A normal shop: WordPress/Shopify paths, external CDN.
+const normalShop = `<html><head><title>Fixture Toys | Fixture Retail</title>
+<link rel="stylesheet" href="/wp-content/themes/x/style.css"><script src="/cdn/shop/t/1/app.js"></script>
+<script src="https://cdn.fixture-cdn.example/zorbaqet/lib.js"></script></head>
+<body>Fixture Toys speelgoed <a href="/cart">winkelwagen</a> <a href="/merken">merken</a><img src="/media/catalog/p.jpg"><img src="/logo.png"></body></html>`;
+
+describe("shop-kit fingerprint", () => {
+  it("keeps unusual same-site asset directories and ignores common ones and other hosts", () => {
+    expect(assetFingerprints(kitShop("x"), "https://fixture-a.example/").sort()).toEqual(["vemiqul", "zorbaqet"]);
+    expect(assetFingerprints(normalShop, "https://fixture-b.example/")).toEqual([]);
+  });
+
+  it("links sites on different domains that share a kit, and flags them for review even when the domains are old", () => {
+    const a = cand("fixture-outlet-a.example", kitShop("Sale Fixture Toys"));
+    const b = cand("fixture-glunder-b.example", kitShop("Fixture Toys Met Hoge Kortingen"));
+    const other = cand("fixture-retail.example", normalShop);
+    const hints = clusterHints([a, b, other]);
+    expect(hints.get(a.id)?.join()).toMatch(/shop_kit: .*\/zorbaqet\/.*fixture-glunder-b\.example/);
+    expect(hints.get(b.id)?.join()).toMatch(/fixture-outlet-a\.example/);
+    expect(hints.has(other.id)).toBe(false);
+    a.clusterHints = hints.get(a.id);
+    const assessed = assessDomainCandidate(a, brand, NOW);
+    expect(assessed.category).toBe("suspected_fake_webshop");
+    expect(assessed.score).toBeGreaterThanOrEqual(30);
+  });
+
+  it("does not link pages on the same domain, or directories shared by many sites (platform convention)", () => {
+    expect(clusterHints([cand("fixture-one.example", kitShop("x")), { ...cand("fixture-one.example", kitShop("y")), id: "second" }]).size).toBe(0);
+    const many = Array.from({ length: 9 }, (_, i) => cand(`fixture-${i}.example`, kitShop("x")));
+    expect(clusterHints(many).size).toBe(0);
+  });
+});
+
+describe("known retailers", () => {
+  const retailer = KNOWN_RETAILERS[0] as string;
+  it("keeps established retailers out of the review queue", () => {
+    const a = assessDomainCandidate(cand(retailer, normalShop), brand, NOW);
+    expect(a).toMatchObject({ category: "potential_legitimate_reseller", score: 5 });
+    expect(a.missingEvidence.join()).toMatch(/authorizes/);
+  });
+  it("matches exact domains only, so look-alikes are not trusted", () => {
+    const lookalike = `${retailer.split(".")[0]}outlet.com`;
+    const a = assessDomainCandidate(cand(lookalike, kitShop("Sale Fixture Toys"), "2026-07-05T00:00:00Z"), brand, NOW);
+    expect(a.category).toBe("suspected_fake_webshop");
+  });
+});
+
+describe("JavaScript-rendered shops", () => {
+  // Shop UI rendered client-side: no cart text, only data attributes and app state in the HTML.
+  const jsShop = `<html><head><title>Fixture Toys speelgoed kopen? | Fixture Supplies</title></head>
+<body><div id="__next"><button data-header-cart-number="0"></button></div>Fixture Toys
+<script id="__NEXT_DATA__" type="application/json">{"config":{"basket":{"maximumItemQuantity":999}}}</script></body></html>`;
+
+  it("detects shop markers that survive without JavaScript", () => {
+    expect(cand("fixture-supplies.example", jsShop).page?.shopSignals.length).toBeGreaterThan(0);
+  });
+
+  it("treats an established multi-brand store as a reseller below the review threshold, not as impersonation", () => {
+    const a = assessDomainCandidate(cand("fixture-supplies.example", jsShop), brand, NOW);
+    expect(a.category).toBe("potential_legitimate_reseller");
+    expect(a.score).toBeLessThan(30);
+  });
+
+  it("keeps a young store in the review queue", () => {
+    const a = assessDomainCandidate(cand("fixture-supplies.example", normalShop, "2025-06-01T00:00:00Z"), brand, NOW);
+    expect(a.category).toBe("potential_legitimate_reseller");
+    expect(a.score).toBeGreaterThanOrEqual(30);
+  });
+});

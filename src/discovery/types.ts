@@ -84,6 +84,8 @@ export interface PageFacts {
   otherBrandsHint: number;
   prices: { amount: number; currency: string }[];
   imageUrls: string[];
+  /** Unusual same-site asset directories; shared ones link sites built from one shop kit. Absent on older findings. */
+  assetFingerprints?: string[];
   error?: string;
 }
 
