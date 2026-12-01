@@ -3,7 +3,7 @@
  * Mutates and returns the candidate store; never submits anything anywhere.
  */
 import { type Budget, BudgetExceeded, PILOT_DEFAULTS } from "./budget";
-import { aiConfigured, classifyCandidate } from "./classify";
+import { AiCallFailed, aiConfigured, classifyCandidate } from "./classify";
 import { clusterHints } from "./cluster";
 import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
@@ -250,15 +250,20 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     }
   });
   let aiCalls = 0;
+  const aiErrors: string[] = [];
   if (aiConfigured()) {
     for (const c of queue.slice(0, limits.maxAiCalls)) {
       try {
         c.ai = await classifyCandidate(c, brand, (c as Candidate & { _text?: string })._text ?? "", budget, opts.cacheDir);
-        aiCalls++;
+        if (c.ai) aiCalls++;
       } catch (e) {
         if (e instanceof BudgetExceeded) break;
+        aiErrors.push(e instanceof AiCallFailed ? e.message : `unexpected: ${(e as Error).message.slice(0, 200)}`);
+        // The same error on the first 3 calls (bad key, unknown model, no credit) will not fix itself: stop paying for it.
+        if (aiErrors.length >= 3 && aiCalls === 0 && new Set(aiErrors).size === 1) break;
       }
     }
+    if (aiErrors.length) metrics.aiErrors = `${aiErrors.length} failed; first: ${aiErrors[0]}`;
   } else metrics.aiSkipped = "no AI_API_KEY/AI_MODEL configured";
   metrics.aiCalls = aiCalls;
   for (const c of store.values()) delete (c as Candidate & { _text?: string })._text;
