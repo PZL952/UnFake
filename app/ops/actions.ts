@@ -8,6 +8,7 @@ import { fetchErrorReason, safeFetch } from "@/discovery/safeFetch";
 import { UrlscanError, urlscanCapture, urlscanConfigured } from "@/discovery/sources/urlscan";
 import { requireStaff } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
+import { approverEmails, describeSend, sendMail } from "@/lib/mail";
 import { siteOrigin } from "@/lib/origin";
 import { serviceDb } from "@/lib/supabase";
 import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
@@ -15,6 +16,7 @@ import { draftComplaint, observationsFromFacts } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
 import { brandProfile } from "@/ops/mapping";
+import { approvalNeededMail, removedMail } from "@/ops/notifications";
 
 const s = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -281,6 +283,12 @@ export async function changeCaseStatus(form: FormData) {
   const { error } = await db.from("cases").update({ status: to, updated_at: new Date().toISOString() }).eq("id", id).eq("status", c.status);
   if (error) fail(`/ops/cases/${id}`, error.message);
   await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "status_change", from_status: c.status, to_status: to, note: opt(form, "note"), actor: user.id });
+  if (to === "awaiting_approval" || to === "removed") {
+    const { data: b } = await db.from("brands").select("name").eq("id", c.brand_id).single();
+    const p = { brand: b?.name ?? "", title: c.title, url: `${await siteOrigin()}/portal/cases/${id}` };
+    const result = await sendMail(await approverEmails(c.org_id), to === "awaiting_approval" ? approvalNeededMail(p) : removedMail(p));
+    await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: describeSend(to === "awaiting_approval" ? "Approval request" : "Removal notice", result), actor: user.id });
+  }
   done(`/ops/cases/${id}`);
 }
 
