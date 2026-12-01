@@ -32,7 +32,7 @@ describe("urlscan screenshot evidence", () => {
     const budget = new Budget();
     const cap = await urlscanCapture("https://fixture-glunder.example/sale/", budget, { apiKey: "k", fetchImpl: f, sleep });
     expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({ url: "https://fixture-glunder.example/sale/", visibility: "unlisted", tags: ["unfake"] });
-    expect((calls[0]?.init?.headers as Record<string, string>)["API-Key"]).toBe("k");
+    expect((calls[0]?.init?.headers as Record<string, string> | undefined)?.["API-Key"]).toBe("k");
     expect(cap).toMatchObject({ uuid: "0f1e2d3c-fixture", visibility: "unlisted", status: 200, ip: "192.0.2.10", country: "NL", dom: "<html><body>rendered</body></html>" });
     expect([...cap.screenshot]).toEqual([...PNG]);
     expect(budget.report()).toEqual([{ provider: "urlscan", kind: "free", requests: 6, estUsd: 0, errors: 0 }]);

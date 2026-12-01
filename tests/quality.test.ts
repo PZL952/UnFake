@@ -127,7 +127,6 @@ describe("coupon and deal sites", () => {
   });
 });
 
-
 describe("marketplace listings", () => {
   const listing = (domain: string, title: string): Candidate => {
     const url = `https://nl.${domain}/item/1.html`;
@@ -143,5 +142,16 @@ describe("marketplace listings", () => {
     const qs = planQueries(brand, 100).map((q) => q.q);
     expect(qs).toContain('site:aliexpress.com "Fixture Toys"');
     expect(qs).toContain('site:temu.com "Fixture Toys"');
+  });
+});
+
+describe("page markers record the matched text", () => {
+  it("stores what the page says, not the pattern (used in ops, AI input and complaint drafts)", () => {
+    const html = `<html><head><title>Fixture Toys SALE</title></head><body>Fixture Toys -70% <a href="/cart">Winkelwagen</a> Gratis   verzending</body></html>`;
+    const p = inspectHtml(html, { finalUrl: "https://fixture-shop.example/", status: 200, chain: [], bytes: html.length }, brand);
+    expect(p.shopSignals).toContain("winkelwagen");
+    expect(p.shopSignals).toContain("/cart");
+    expect(p.discountSignals).toEqual(expect.arrayContaining(["sale", "-70%", "gratis verzending"]));
+    expect([...p.shopSignals, ...p.discountSignals].join(" ")).not.toMatch(/\\[bs]|\(|\?/);
   });
 });
