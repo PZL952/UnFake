@@ -7,7 +7,7 @@ export const metadata = { title: "Review queue" };
 
 const STATUSES = ["new", "watch", "confirmed_threat", "dismissed", "all"] as const;
 
-export default async function Findings({ searchParams }: { searchParams: Promise<{ brand?: string; status?: string; min?: string; category?: string }> }) {
+export default async function Findings({ searchParams }: { searchParams: Promise<{ brand?: string; status?: string; min?: string; category?: string; q?: string }> }) {
   const sp = await searchParams;
   const status = (STATUSES as readonly string[]).includes(sp.status ?? "") ? (sp.status as string) : "new";
   const min = Number(sp.min ?? 30);
@@ -22,6 +22,9 @@ export default async function Findings({ searchParams }: { searchParams: Promise
   if (status !== "all") q = q.eq("review_status", status);
   if (sp.brand) q = q.eq("brand_id", sp.brand);
   if (sp.category) q = q.eq("category", sp.category);
+  // Domain search: letters, digits, dots and hyphens only (no PostgREST pattern characters from the URL).
+  const search = (sp.q ?? "").toLowerCase().replace(/[^a-z0-9.-]/g, "").slice(0, 100);
+  if (search) q = q.ilike("registrable_domain", `%${search}%`);
   const { data: rows } = await q;
   // One row per domain (and brand): the highest-scoring URL leads, the others stay one click away.
   const groups = new Map<string, NonNullable<typeof rows>>();
@@ -37,6 +40,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
         {sp.brand && <input type="hidden" name="brand" value={sp.brand} />}
         <label>Status<select name="status" defaultValue={status}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
         <label>Min score<input name="min" type="number" defaultValue={min} className="w-24" /></label>
+        <label>Domain<input name="q" defaultValue={sp.q ?? ""} placeholder="e.g. littledutchbe" className="w-48" /></label>
         <Button variant="secondary" type="submit">Filter</Button>
         <span className="text-stone-500">
           {groups.size} domains, {rows?.length ?? 0} URLs shown (max 200)
