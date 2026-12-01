@@ -16,8 +16,10 @@ export const COUPON_TITLE = /kortingscode|actiecode|promocode|promotiecode|coupo
 export const MARKETPLACE_DOMAINS = [
   "amazon.nl", "amazon.de", "amazon.com.be", "amazon.fr", "amazon.com", "amazon.co.uk", "bol.com", "ebay.com", "ebay.nl", "ebay.de",
   "marktplaats.nl", "2dehands.be", "aliexpress.com", "temu.com", "alibaba.com", "etsy.com", "vinted.nl", "vinted.be", "kaufland.de",
-  "cdiscount.com", "allegro.pl", "shein.com", "fruugo.nl", "wish.com",
+  "cdiscount.com", "allegro.pl", "shein.com", "fruugo.nl", "wish.com", "dhgate.com", "joom.com", "made-in-china.com", "lightinthebox.com",
 ];
+/** Cross-border marketplaces where EU brands rarely sell themselves; a branded listing there deserves review. */
+export const HIGH_RISK_MARKETPLACES = ["aliexpress.com", "alibaba.com", "temu.com", "dhgate.com", "wish.com", "joom.com", "made-in-china.com", "lightinthebox.com"];
 /** Platforms we never fetch (login walls / search wrappers); assessed from search data only. */
 export const PLATFORM_DOMAINS = [...MARKETPLACE_DOMAINS, "google.nl", "google.be", "google.com", "facebook.com", "instagram.com", "tiktok.com", "pinterest.com", "youtube.com"];
 
@@ -35,6 +37,10 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     score += 10;
     signals.push("brand name in listing title");
   } else signals.push("brand name not in listing title (may be generic product)");
+  if (brandInTitle && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES)) {
+    score += 10;
+    signals.push(`branded listing on ${c.registrableDomain} (cross-border marketplace; brands rarely sell there themselves)`);
+  }
   if (c.seller) signals.push(`seller: ${c.seller}`);
   if (c.price !== undefined) signals.push(`price: ${c.price} ${c.currency ?? ""}`.trim());
   if (/replica|copy|kopie|namaak|inspired by|1:1/.test(text)) {

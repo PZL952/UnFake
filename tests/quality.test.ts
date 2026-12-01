@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { clusterHints } from "../src/discovery/cluster";
 import { assetFingerprints, inspectHtml } from "../src/discovery/inspect";
 import { KNOWN_RETAILERS } from "../src/discovery/retailers";
-import { assessDomainCandidate } from "../src/discovery/score";
+import { assessDomainCandidate, assessListing } from "../src/discovery/score";
+import { planQueries } from "../src/discovery/sources/search";
 import { BrandProfileSchema, type Candidate } from "../src/discovery/types";
 
 // Fictional brand and fictional domains (fixture-*); only KNOWN_RETAILERS entries are real.
@@ -126,3 +127,21 @@ describe("coupon and deal sites", () => {
   });
 });
 
+
+describe("marketplace listings", () => {
+  const listing = (domain: string, title: string): Candidate => {
+    const url = `https://nl.${domain}/item/1.html`;
+    return { id: url, brandId: brand.id, url, normalizedUrl: url, host: `nl.${domain}`, registrableDomain: domain, firstSeen: "", lastSeen: "", title,
+      provenance: [{ source: "dataforseo_google_organic", query: `site:${domain} "Fixture Toys"`, at: "" }], retrieval: "discovered" };
+  };
+  it("puts branded listings on cross-border marketplaces in the review queue, not ordinary platforms", () => {
+    expect(assessListing(listing("aliexpress.com", "Fixture Toys houten speelgoed set"), brand).score).toBeGreaterThanOrEqual(30);
+    expect(assessListing(listing("marktplaats.nl", "Fixture Toys houten speelgoed set"), brand).score).toBeLessThan(30);
+    expect(assessListing(listing("aliexpress.com", "houten speelgoed set"), brand).score).toBeLessThan(30);
+  });
+  it("plans one site: search per platform", () => {
+    const qs = planQueries(brand, 100).map((q) => q.q);
+    expect(qs).toContain('site:aliexpress.com "Fixture Toys"');
+    expect(qs).toContain('site:temu.com "Fixture Toys"');
+  });
+});

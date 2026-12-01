@@ -29,6 +29,14 @@ export interface SearchQuery {
   language: string; // ISO 639-1
 }
 
+/**
+ * Marketplaces searched with a Google site: query each scan (cheap: one organic SERP per platform).
+ * Platform pages themselves are never fetched; listings are assessed from search data only.
+ */
+export const SITE_SEARCH_PLATFORMS = [
+  "aliexpress.com", "alibaba.com", "temu.com", "dhgate.com", "ebay.com", "marktplaats.nl", "2dehands.be", "vinted.nl", "etsy.com", "wish.com", "shein.com",
+];
+
 /** Deterministic query plan. Order matters: highest-yield queries first, so budget cuts drop the tail. */
 export function planQueries(brand: BrandProfile, maxQueries: number): SearchQuery[] {
   const out: SearchQuery[] = [];
@@ -42,6 +50,7 @@ export function planQueries(brand: BrandProfile, maxQueries: number): SearchQuer
   }
   out.push({ source: "dataforseo_amazon", q: name, country: "NL", language: "nl" });
   out.push({ source: "dataforseo_google_organic", q: `site:bol.com "${name}"`, country: "NL", language: "nl" });
+  for (const d of SITE_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} "${name}"`, country: "NL", language: "nl" });
   for (const kw of brand.keywords) out.push({ source: "dataforseo_google_organic", q: `${kw} ${exclude}`, country: "NL", language: "nl" });
   for (const p of brand.products.slice(0, 10)) {
     out.push({ source: "dataforseo_google_organic", q: `"${name}" "${p.name}" ${exclude}`, country: "NL", language: "nl" });
