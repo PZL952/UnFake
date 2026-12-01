@@ -14,7 +14,7 @@ import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score"
 import { isDelegated, resolve } from "./sources/dns";
 import { fetchNrdDay } from "./sources/nrdFeed";
 import { rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
-import { dataForSeoConfigured, planQueries, runSearch } from "./sources/search";
+import { dataForSeoConfigured, type PendingSearch, planQueries, runSearch, SearchDeferred, type SearchQuery } from "./sources/search";
 import type { BrandProfile, Candidate, Provenance } from "./types";
 
 export interface DiscoveryOptions {
@@ -24,6 +24,10 @@ export interface DiscoveryOptions {
   nrd?: { date: string; names: string[] }[];
   maxPaidRequests?: number;
   maxAiCalls?: number;
+  /** Paid search tasks a previous scan posted but could not collect in time. */
+  pendingSearch?: PendingSearch[];
+  /** How long one search task may be polled before it is deferred to the next scan. Default 10 min. */
+  searchWaitMs?: number;
   cacheDir: string;
   log?: (msg: string) => void;
 }
@@ -32,7 +36,12 @@ export interface DiscoveryResult {
   metrics: Record<string, number | string>;
   candidates: Candidate[];
   reviewQueue: Candidate[];
+  /** Search tasks still running at DataForSEO; pass them to the next scan as opts.pendingSearch. */
+  pendingSearch: PendingSearch[];
 }
+
+/** Deferred tasks older than this are dropped (DataForSEO keeps results for a limited time). */
+const PENDING_SEARCH_MAX_AGE_MS = 3 * 86_400_000;
 
 const now = () => new Date().toISOString();
 
@@ -109,14 +118,26 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
 
   // 3. Search APIs (only when credentials exist)
   let searchHits = 0;
+  const pendingSearch: PendingSearch[] = [];
   if (opts.search !== false && dataForSeoConfigured()) {
+    const qkey = (q: SearchQuery) => `${q.source}|${q.country}|${q.language}|${q.q}`;
+    const carried = (opts.pendingSearch ?? []).filter((p) => Date.now() - Date.parse(p.postedAt) < PENDING_SEARCH_MAX_AGE_MS);
+    const carriedKeys = new Set(carried.map((p) => qkey(p.query)));
+    // Already-paid tasks first (one check each, no new charge), then new queries that are not already pending.
+    const work: { q: SearchQuery; taskId?: string; postedAt?: string }[] = [
+      ...carried.map((p) => ({ q: p.query, taskId: p.taskId, postedAt: p.postedAt })),
+      ...planQueries(brand, limits.maxPaidRequests).filter((q) => !carriedKeys.has(qkey(q))).map((q) => ({ q })),
+    ];
     // Queued tasks take minutes; run them concurrently (bounded) instead of one by one.
     let stoppedBy: string | undefined;
+    let collected = 0;
     const searchErrors: string[] = [];
-    await mapLimit(planQueries(brand, limits.maxPaidRequests), 6, async (q) => {
+    await mapLimit(work, 6, async ({ q, taskId, postedAt }) => {
       if (stoppedBy) return;
+      const startedAt = now();
       try {
-        const hits = await runSearch(q, budget);
+        const hits = await runSearch(q, budget, { taskId, maxWaitMs: taskId ? 0 : opts.searchWaitMs });
+        if (taskId) collected++;
         searchHits += hits.length;
         for (const h of hits)
           upsert(store, brand.id, h.url, { source: h.source, query: h.query, at: now() }, {
@@ -124,6 +145,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
           });
       } catch (e) {
         if (e instanceof BudgetExceeded) stoppedBy = e.message;
+        else if (e instanceof SearchDeferred) pendingSearch.push({ query: q, taskId: e.taskId, postedAt: postedAt ?? startedAt });
         else {
           budget.error("dataforseo");
           searchErrors.push(`${q.source}: ${(e as Error).message}`.slice(0, 300));
@@ -132,9 +154,16 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       }
     });
     if (stoppedBy) metrics.searchStoppedBy = stoppedBy;
+    if (carried.length) metrics.searchCollectedFromEarlierScan = `${collected} of ${carried.length}`;
+    const expired = (opts.pendingSearch?.length ?? 0) - carried.length;
+    if (expired) metrics.searchExpired = expired;
+    if (pendingSearch.length) metrics.searchDeferred = `${pendingSearch.length} still running at DataForSEO; collected by the next scan`;
     // Surface failures in the scan metrics so operators see them without server logs.
     if (searchErrors.length) metrics.searchErrors = `${searchErrors.length} failed; first: ${searchErrors[0]}`;
-  } else metrics.searchSkipped = opts.search === false ? "disabled for this scan" : "no DATAFORSEO_LOGIN/PASSWORD configured";
+  } else {
+    metrics.searchSkipped = opts.search === false ? "disabled for this scan" : "no DATAFORSEO_LOGIN/PASSWORD configured";
+    pendingSearch.push(...(opts.pendingSearch ?? [])); // keep paid tasks for a later scan that does search
+  }
   metrics.searchHits = searchHits;
 
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
@@ -251,5 +280,5 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     byCategory: JSON.stringify(byCat),
     durationSec: Math.round((Date.now() - t0) / 1000),
   });
-  return { metrics, candidates: all, reviewQueue: queue };
+  return { metrics, candidates: all, reviewQueue: queue, pendingSearch };
 }

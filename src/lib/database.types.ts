@@ -267,14 +267,14 @@ isOneToOne: false
                   ]
                 },"scans": {
                   Row: {
-                    "brand_id": string,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"kind": string,"metrics": Json | null,"options": NonNullable<Json>,"org_id": string,"requested_by": string | null,"started_at": string | null,"status": string,"usage": Json | null
+                    "brand_id": string,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"kind": string,"metrics": Json | null,"options": NonNullable<Json>,"org_id": string,"pending_search": NonNullable<Json>,"requested_by": string | null,"started_at": string | null,"status": string,"usage": Json | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id": string,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"kind"?: string,"metrics"?: Json | null,"options"?: NonNullable<Json>,"org_id": string,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"usage"?: Json | null
+                    "brand_id": string,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"kind"?: string,"metrics"?: Json | null,"options"?: NonNullable<Json>,"org_id": string,"pending_search"?: NonNullable<Json>,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"usage"?: Json | null
                   }
                   Update: {
-                    "brand_id"?: string,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"kind"?: string,"metrics"?: Json | null,"options"?: NonNullable<Json>,"org_id"?: string,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"usage"?: Json | null
+                    "brand_id"?: string,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"kind"?: string,"metrics"?: Json | null,"options"?: NonNullable<Json>,"org_id"?: string,"pending_search"?: NonNullable<Json>,"requested_by"?: string | null,"started_at"?: string | null,"status"?: string,"usage"?: Json | null
                   }
                   Relationships: [
                     {
