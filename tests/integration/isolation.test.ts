@@ -49,7 +49,7 @@ describe.skipIf(!up)("customer isolation (RLS)", () => {
 
   it("anonymous clients read nothing", async () => {
     const anon = createClient(SB_URL, SB_ANON, { auth: { persistSession: false } });
-    for (const t of ["organizations", "brands", "findings", "cases", "jobs", "staff"]) {
+    for (const t of ["organizations", "brands", "findings", "cases", "jobs", "staff", "scan_requests"]) {
       const { data } = await anon.from(t).select("id").limit(5);
       expect(data ?? [], t).toHaveLength(0);
     }
@@ -108,6 +108,16 @@ describe.skipIf(!up)("customer isolation (RLS)", () => {
     expect(fromBob.error).toBeNull();
     const bobUpload = await bob.storage.from("evidence").upload(`${ids.orgB}/bob-${run}.txt`, new Blob(["x"]));
     expect(bobUpload.error).not.toBeNull();
+  });
+
+  it("free scan requests are visible to staff only", async () => {
+    await admin().from("scan_requests").insert({ company: `fixture-lead-${run}`, website: "https://fixture-lead.example", email: "lead@fixture-lead.example", ip_hash: "fixture" }).throwOnError();
+    const asCustomer = await alice.from("scan_requests").select("id").eq("company", `fixture-lead-${run}`);
+    expect(asCustomer.data ?? []).toHaveLength(0);
+    const insert = await alice.from("scan_requests").insert({ company: "x", website: "https://x.example", email: "x@x.example", ip_hash: "x" });
+    expect(insert.error).not.toBeNull();
+    const asStaff = await staff.from("scan_requests").select("id").eq("company", `fixture-lead-${run}`);
+    expect(asStaff.data).toHaveLength(1);
   });
 
   it("staff see all organizations", async () => {

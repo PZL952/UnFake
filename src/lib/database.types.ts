@@ -265,6 +265,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"scan_requests": {
+                  Row: {
+                    "company": string,"contact_name": string | null,"created_at": string,"email": string,"handled_at": string | null,"handled_by": string | null,"id": string,"ip_hash": string,"message": string | null,"org_id": string | null,"status": string,"website": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company": string,"contact_name"?: string | null,"created_at"?: string,"email": string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"ip_hash": string,"message"?: string | null,"org_id"?: string | null,"status"?: string,"website": string
+                  }
+                  Update: {
+                    "company"?: string,"contact_name"?: string | null,"created_at"?: string,"email"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"ip_hash"?: string,"message"?: string | null,"org_id"?: string | null,"status"?: string,"website"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scan_requests_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"scans": {
                   Row: {
                     "brand_id": string,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"kind": string,"metrics": Json | null,"options": NonNullable<Json>,"org_id": string,"pending_search": NonNullable<Json>,"requested_by": string | null,"started_at": string | null,"status": string,"usage": Json | null

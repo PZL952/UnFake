@@ -125,6 +125,16 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void) {
   if (doneError) throw new Error(`saving scan result: ${doneError.message}`);
 }
 
+/** Retention promised in the privacy statement: free-scan leads that did not convert are deleted after 12 months. */
+export const SCAN_REQUEST_RETENTION_DAYS = 365;
+
+async function purgeOldScanRequests(db: Db, log: (m: string) => void) {
+  const cutoff = new Date(Date.now() - SCAN_REQUEST_RETENTION_DAYS * 86_400_000).toISOString();
+  const { error } = await db.from("scan_requests").delete().lt("created_at", cutoff).neq("status", "converted");
+  // Housekeeping must never block scans; a failure is logged and retried on the next tick.
+  if (error) log(`purging scan requests failed: ${error.message}`);
+}
+
 export interface TickResult {
   monitoringQueued: number;
   exhausted: number;
@@ -137,6 +147,7 @@ export async function tick(db: Db, opts: { worker: string; maxJobs?: number; dea
   const deadline = Date.now() + (opts.deadlineMs ?? 60_000);
   const { data: exhausted } = await db.rpc("fail_exhausted_jobs");
   await failScansOfDeadJobs(db);
+  await purgeOldScanRequests(db, log);
   const monitoringQueued = await scheduleMonitoring(db);
   const ran: TickResult["ran"] = [];
   while (ran.length < (opts.maxJobs ?? 1) && Date.now() < deadline) {

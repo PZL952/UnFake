@@ -431,3 +431,40 @@ export async function evidenceLink(form: FormData) {
   if (!data) fail("/ops/cases", "file not found");
   redirect(data.signedUrl);
 }
+
+// ------------------------------------------------------------------ free scan requests (public form)
+export async function convertScanRequest(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const { data: r } = await db.from("scan_requests").select("*").eq("id", id).maybeSingle();
+  if (!r) fail("/ops/requests", "request not found");
+  if (r.org_id) done(`/ops/orgs/${r.org_id}`);
+  // Reuse an existing prospect/customer with the same website instead of creating a duplicate.
+  const { data: existing } = await db.from("organizations").select("id").eq("website", r.website).maybeSingle();
+  let orgId = existing?.id;
+  if (!orgId) {
+    const notes = [`Free scan request ${r.created_at.slice(0, 10)}`, r.message].filter(Boolean).join("\n");
+    const { data, error } = await db
+      .from("organizations")
+      .insert({ name: r.company, website: r.website, contact_name: r.contact_name, contact_email: r.email, source: "free-scan form", notes, created_by: user.id })
+      .select("id")
+      .single();
+    if (error) fail("/ops/requests", error.message);
+    orgId = data.id;
+  }
+  const { error } = await db.from("scan_requests").update({ status: "converted", org_id: orgId, handled_by: user.id, handled_at: new Date().toISOString() }).eq("id", id);
+  if (error) fail("/ops/requests", error.message);
+  redirect(`/ops/orgs/${orgId}`);
+}
+
+export async function setScanRequestStatus(form: FormData) {
+  const { db, user } = await requireStaff();
+  const status = s(form, "status");
+  if (!["new", "contacted", "rejected", "spam"].includes(status)) fail("/ops/requests", "invalid status");
+  const { error } = await db
+    .from("scan_requests")
+    .update({ status: status as "new" | "contacted" | "rejected" | "spam", handled_by: user.id, handled_at: new Date().toISOString() })
+    .eq("id", s(form, "id"));
+  if (error) fail("/ops/requests", error.message);
+  done("/ops/requests");
+}
