@@ -161,6 +161,8 @@ export function buildTriageInput(c: Candidate, brand: BrandProfile, pageText: st
       price: p.price,
       old_price: p.oldPrice,
       discount_pct: p.discountPct,
+      brand_list_price: p.official?.price,
+      pct_below_brand_list_price: p.official?.pctBelow,
       market_median_price: p.market?.median,
       market_offers_compared: p.market?.offers,
       pct_below_market: p.market?.pctBelow,

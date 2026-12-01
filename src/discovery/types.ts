@@ -12,7 +12,8 @@ export const BrandProfileSchema = z.object({
   /** Domains of known authorized sellers / retailers / own defensive registrations. */
   authorizedDomains: z.array(z.string()).default([]),
   keywords: z.array(z.string()).default([]),
-  products: z.array(z.object({ name: z.string(), gtin: z.string().optional() })).default([]),
+  /** Products; an optional price (EUR, from the customer) is the official reference for price checks. */
+  products: z.array(z.object({ name: z.string(), gtin: z.string().optional(), price: z.number().positive().optional() })).default([]),
   countries: z.array(z.string().length(2)).default(["NL", "BE"]),
   /** Words that indicate the page is about this brand's product category (for relevance). */
   categoryTerms: z.array(z.string()).default([]),

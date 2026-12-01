@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { Budget } from "@/discovery/budget";
 import { inspectHtml } from "@/discovery/inspect";
+import { parseProductLine } from "@/discovery/priceCheck";
 import { fetchErrorReason, safeFetch } from "@/discovery/safeFetch";
 import { requireStaff } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
@@ -113,10 +114,11 @@ export async function setStage(form: FormData) {
 
 // ------------------------------------------------------------------ brands
 function brandFields(form: FormData) {
-  const products = list(form, "products").map((line) => {
-    const [name, gtin] = line.split("|").map((x) => x.trim());
-    return gtin && /^\d{8,14}$/.test(gtin) ? { name, gtin } : { name };
-  });
+  // One product per line (names and prices may contain commas).
+  const products = s(form, "products")
+    .split("\n")
+    .map((line) => parseProductLine(line))
+    .filter((p) => p !== undefined);
   const name = s(form, "name");
   const tokens = list(form, "domain_tokens").map((t) => t.toLowerCase());
   return {

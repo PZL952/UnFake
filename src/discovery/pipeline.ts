@@ -9,7 +9,7 @@ import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
 import { generatePermutations, matchesBrandToken } from "./permutations";
-import { compareWithMarket, type MarketOffer } from "./priceCheck";
+import { comparePrices, type MarketOffer } from "./priceCheck";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
 import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score";
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
@@ -236,7 +236,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     .map((l) => ({ title: l.title as string, price: l.price as number, seller: `${l.seller ?? ""} ${l.registrableDomain}` }));
   let pricesCompared = 0;
   for (const c of domainCands) {
-    if (c.page?.products?.length) pricesCompared += compareWithMarket(c.page.products, offers, [brand.name, ...brand.aliases], c.registrableDomain);
+    if (c.page?.products?.length) pricesCompared += comparePrices(c.page.products, offers, [brand.name, ...brand.aliases], c.registrableDomain, brand.products);
   }
   metrics.marketOffers = offers.length;
   if (pricesCompared) metrics.productsComparedWithMarket = pricesCompared;

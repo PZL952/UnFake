@@ -15,6 +15,53 @@ export interface MarketOffer {
   seller: string;
 }
 
+export interface OfficialPrice {
+  /** Product name in the brand's own list. */
+  name: string;
+  price: number;
+  pctBelow: number;
+}
+
+// A type alias (not an interface) so it is assignable to the Json column type.
+export type BrandProduct = {
+  name: string;
+  gtin?: string;
+  price?: number;
+};
+
+/** One line of the brand's product list: "name", "name | GTIN", "name | 49,95" or "name | GTIN | € 49,95". */
+export function parseProductLine(line: string): BrandProduct | undefined {
+  const [name, ...rest] = line.split("|").map((x) => x.trim());
+  if (!name) return undefined;
+  const out: BrandProduct = { name };
+  for (const part of rest) {
+    if (/^\d{8,14}$/.test(part)) out.gtin = part;
+    else {
+      const m = part.replace(/€|eur/gi, "").trim().match(/^(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{1,2}))?$|^(\d+)\.(\d{1,2})$/i);
+      if (!m) continue;
+      const n = m[3] !== undefined ? Number(`${m[3]}.${m[4]}`) : Number(`${(m[1] as string).replace(/\./g, "")}.${m[2] ?? "0"}`);
+      if (n > 0) out.price = n;
+    }
+  }
+  return out;
+}
+
+/** The brand's own product that best matches a product name, if it has a price. */
+export function officialPrice(product: PageProduct, brandProducts: BrandProduct[], brandNames: string[]): OfficialPrice | undefined {
+  if (product.price === undefined || product.price <= 0) return undefined;
+  const mine = productTokens(product.name, brandNames);
+  if (mine.size < 2) return undefined;
+  let best: { p: BrandProduct; shared: number; ratio: number } | undefined;
+  for (const bp of brandProducts) {
+    if (!bp.price) continue;
+    const { shared, ratio } = overlap(mine, productTokens(bp.name, brandNames));
+    if (shared < 2 || ratio < 0.6) continue;
+    if (!best || ratio > best.ratio || (ratio === best.ratio && shared > best.shared)) best = { p: bp, shared, ratio };
+  }
+  if (!best?.p.price) return undefined;
+  return { name: best.p.name, price: best.p.price, pctBelow: Math.round(((best.p.price - product.price) / best.p.price) * 100) };
+}
+
 export interface MarketPrice {
   median: number;
   offers: number;
@@ -86,21 +133,29 @@ export function marketPrice(product: PageProduct, offers: MarketOffer[], brandNa
   };
 }
 
-/** Adds a market price to each product where enough similar offers exist. Returns the number compared. */
-export function compareWithMarket(products: PageProduct[], offers: MarketOffer[], brandNames: string[], ownDomain: string): number {
+/**
+ * Adds the brand's own price (from its product list) and a market price to each product where available.
+ * Returns how many products got at least one reference price.
+ */
+export function comparePrices(products: PageProduct[], offers: MarketOffer[], brandNames: string[], ownDomain: string, brandProducts: BrandProduct[] = []): number {
   let compared = 0;
   const label = ownDomain.split(".")[0] ?? ownDomain;
   for (const p of products) {
     const m = marketPrice(p, offers, brandNames, [ownDomain, label]);
-    if (m) {
-      p.market = m;
-      compared++;
-    } else delete p.market;
+    const o = officialPrice(p, brandProducts, brandNames);
+    if (m) p.market = m;
+    else delete p.market;
+    if (o) p.official = o;
+    else delete p.official;
+    if (m || o) compared++;
   }
   return compared;
 }
 
-/** Products priced far below the market median. */
+/** How far below the reference a product is: the brand's own price when known, else the market median. */
+export const pctBelowReference = (p: PageProduct): number | undefined => p.official?.pctBelow ?? p.market?.pctBelow;
+
+/** Products priced far below the brand's own price or, when that is unknown, the market median. */
 export function farBelowMarket(products: PageProduct[] | undefined): PageProduct[] {
-  return (products ?? []).filter((p) => p.market && p.market.pctBelow >= FAR_BELOW_PCT);
+  return (products ?? []).filter((p) => (pctBelowReference(p) ?? -1) >= FAR_BELOW_PCT);
 }

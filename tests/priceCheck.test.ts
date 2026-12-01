@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareWithMarket, farBelowMarket, type MarketOffer, productTokens } from "../src/discovery/priceCheck";
+import { comparePrices, farBelowMarket, type MarketOffer, parseProductLine, productTokens } from "../src/discovery/priceCheck";
 import { assessDomainCandidate } from "../src/discovery/score";
 import type { PageProduct } from "../src/discovery/shopFacts";
 import { BrandProfileSchema, type Candidate } from "../src/discovery/types";
@@ -22,7 +22,7 @@ describe("market price from offers in the same scan", () => {
 
   it("uses the median of similar offers, leaves out the suspect site, and needs at least 3 offers", () => {
     const ps = [product("Fixture Brand Boxkleden|Decoratie^Boxkleed – Beige – Baby Bunny", 28.69), product("Fixture Brand Loopfiets Roze", 39)];
-    expect(compareWithMarket(ps, offers, BRAND, "fixture-glunder.example")).toBe(1);
+    expect(comparePrices(ps, offers, BRAND, "fixture-glunder.example")).toBe(1);
     expect(ps[0]?.market).toEqual({ median: 49.95, offers: 3, low: 47.5, high: 52, pctBelow: 43 });
     expect(ps[1]?.market).toBeUndefined();
     expect(farBelowMarket(ps).map((p) => p.price)).toEqual([28.69]);
@@ -30,7 +30,33 @@ describe("market price from offers in the same scan", () => {
 
   it("does not match unrelated products that share one word", () => {
     const ps = [product("Fixture Brand Knuffel Bunny", 10)];
-    expect(compareWithMarket(ps, offers, BRAND, "fixture-other.example")).toBe(0);
+    expect(comparePrices(ps, offers, BRAND, "fixture-other.example")).toBe(0);
+  });
+});
+
+describe("brand's own price list", () => {
+  it("parses product lines with optional GTIN and price", () => {
+    expect(parseProductLine("Boxkleed Baby Bunny")).toEqual({ name: "Boxkleed Baby Bunny" });
+    expect(parseProductLine("Boxkleed Baby Bunny | 8712345678906")).toEqual({ name: "Boxkleed Baby Bunny", gtin: "8712345678906" });
+    expect(parseProductLine("Boxkleed Baby Bunny | 49,95")).toEqual({ name: "Boxkleed Baby Bunny", price: 49.95 });
+    expect(parseProductLine("Loopfiets, roze | 8712345678913 | € 1.299,00")).toEqual({ name: "Loopfiets, roze", gtin: "8712345678913", price: 1299 });
+    expect(parseProductLine("Speelkleed | 59.5")).toEqual({ name: "Speelkleed", price: 59.5 });
+    expect(parseProductLine("Speelkleed | onbekend")).toEqual({ name: "Speelkleed" });
+    expect(parseProductLine("  ")).toBeUndefined();
+  });
+
+  it("uses the best-matching product from the brand's list as the reference, before the market price", () => {
+    const list = [
+      { name: "Boxkleed Baby Bunny", price: 54.95 },
+      { name: "Boxkleed Little Farm", price: 54.95 },
+      { name: "Loopfiets roze", price: 89 },
+    ];
+    const ps = [product("Fixture Brand Boxkleden|Decoratie^Boxkleed – Beige – Baby Bunny", 28.69), product("Fixture Brand Loopfiets Roze", 79)];
+    expect(comparePrices(ps, offers, BRAND, "fixture-glunder.example", list)).toBe(2);
+    expect(ps[0]?.official).toEqual({ name: "Boxkleed Baby Bunny", price: 54.95, pctBelow: 48 });
+    expect(ps[0]?.market?.pctBelow).toBe(43);
+    expect(ps[1]?.official).toEqual({ name: "Loopfiets roze", price: 89, pctBelow: 11 });
+    expect(farBelowMarket(ps).map((p) => p.price)).toEqual([28.69]);
   });
 });
 

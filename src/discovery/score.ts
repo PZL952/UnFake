@@ -1,6 +1,6 @@
 import { hostOf, isWithinDomains } from "./normalize";
 import { matchesBrandToken } from "./permutations";
-import { FAR_BELOW_PCT, farBelowMarket } from "./priceCheck";
+import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
 import { KNOWN_RETAILERS } from "./retailers";
 import type { Assessment, BrandProfile, Candidate } from "./types";
 
@@ -203,8 +203,9 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   const cheap = farBelowMarket(page.products);
   if (cheap.length >= 2 || (cheap.length === 1 && (page.products?.length ?? 0) <= 2)) {
     score += 15;
-    const worst = Math.max(...cheap.map((p) => p.market?.pctBelow ?? 0));
-    signals.push(`${cheap.length} product(s) at least ${FAR_BELOW_PCT}% below the market price (up to ${worst}%)`);
+    const worst = Math.max(...cheap.map((p) => pctBelowReference(p) ?? 0));
+    const ref = cheap.some((p) => p.official) ? "the brand's own or market price" : "the market price";
+    signals.push(`${cheap.length} product(s) at least ${FAR_BELOW_PCT}% below ${ref} (up to ${worst}%)`);
   }
   missing.push("screenshot", "comparison against official prices/images", "payment/contact details review");
 
