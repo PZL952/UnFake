@@ -112,6 +112,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   if (opts.search !== false && dataForSeoConfigured()) {
     // Queued tasks take minutes; run them concurrently (bounded) instead of one by one.
     let stoppedBy: string | undefined;
+    const searchErrors: string[] = [];
     await mapLimit(planQueries(brand, limits.maxPaidRequests), 6, async (q) => {
       if (stoppedBy) return;
       try {
@@ -125,11 +126,14 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         if (e instanceof BudgetExceeded) stoppedBy = e.message;
         else {
           budget.error("dataforseo");
+          searchErrors.push(`${q.source}: ${(e as Error).message}`.slice(0, 300));
           opts.log?.(`search failed: ${q.source} ${q.q}: ${(e as Error).message}`);
         }
       }
     });
     if (stoppedBy) metrics.searchStoppedBy = stoppedBy;
+    // Surface failures in the scan metrics so operators see them without server logs.
+    if (searchErrors.length) metrics.searchErrors = `${searchErrors.length} failed; first: ${searchErrors[0]}`;
   } else metrics.searchSkipped = opts.search === false ? "disabled for this scan" : "no DATAFORSEO_LOGIN/PASSWORD configured";
   metrics.searchHits = searchHits;
 
