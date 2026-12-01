@@ -100,6 +100,9 @@ async function dfsGet(path: string): Promise<DfsResponse> {
   return json;
 }
 
+/** task_get answers that can be temporary right after task_post. */
+const TRANSIENT_GET = new Set([40400, 40201]);
+
 /** A paid task that was not ready in time. Its id is kept so a later scan can collect it without paying again. */
 export class SearchDeferred extends Error {
   constructor(readonly taskId: string) {
@@ -146,6 +149,7 @@ async function dfsTask(
   const start = Date.now();
   // An existing task is checked once right away; a new one needs time before its first poll.
   let first = Boolean(opts.taskId);
+  let transient = 0;
   while (first || Date.now() - start + pollMs <= maxWaitMs) {
     if (!first) await sleep(pollMs);
     first = false;
@@ -159,6 +163,13 @@ async function dfsTask(
       id = await post();
       continue;
     }
+    // Right after posting, task_get can briefly answer "Task Not Found" (40400) or a temporary account
+    // notice (40201) before the task shows up. Keep polling; give up after 3 such answers in a row.
+    if (t && TRANSIENT_GET.has(t.status_code)) {
+      if (++transient >= 3) throw new Error(t.status_message);
+      continue;
+    }
+    transient = 0;
     if (t && t.status_code >= 40000 && t.status_code !== 40601 && t.status_code !== 40602) throw new Error(t.status_message); // 40601 handed, 40602 in queue
   }
   throw new SearchDeferred(id);

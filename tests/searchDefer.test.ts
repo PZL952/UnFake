@@ -6,6 +6,8 @@ let ready = false;
 // Task ids whose task_get answers with a DataForSEO-side error.
 const broken = new Set<string>();
 let posts = 0;
+// How many task_get answers are "Task Not Found" before the task shows up.
+let notFound = 0;
 // sleep() advances a fake clock instead of waiting.
 let clock = 0;
 vi.spyOn(Date, "now").mockImplementation(() => clock);
@@ -20,6 +22,10 @@ vi.mock("../src/discovery/net", () => ({
       return { json: { status_code: 20000, tasks: [{ id: `fixture-task-${posts}`, status_code: 20100, status_message: "Task Created." }] } };
     }
     const id = url.split("/").pop() as string;
+    if (notFound > 0) {
+      notFound--;
+      return { json: { status_code: 20000, tasks: [{ id, status_code: 40400, status_message: "Task Not Found." }] } };
+    }
     if (broken.has(id)) return { json: { status_code: 20000, tasks: [{ id, status_code: 50000, status_message: "Internal SE Server Error." }] } };
     return {
       json: ready
@@ -40,6 +46,7 @@ describe("deferred DataForSEO tasks", () => {
     ready = false;
     posts = 0;
     broken.clear();
+    notFound = 0;
     vi.stubEnv("DATAFORSEO_LOGIN", "fixture-login");
     vi.stubEnv("DATAFORSEO_PASSWORD", "fixture-password");
   });
@@ -84,5 +91,20 @@ describe("deferred DataForSEO tasks", () => {
     const err = await runSearch(q, new Budget(), { maxWaitMs: 120_000 }).catch((e) => e);
     expect(err.message).toMatch(/Internal SE Server Error/);
     expect(calls.filter((u) => u.endsWith("/task_post"))).toHaveLength(2);
+  });
+
+  it("keeps polling when a new task is briefly not found", async () => {
+    notFound = 2;
+    ready = true;
+    const hits = await runSearch(q, new Budget(), { maxWaitMs: 120_000 });
+    expect(hits).toHaveLength(1);
+    expect(calls.filter((u) => u.endsWith("/task_post"))).toHaveLength(1);
+  });
+
+  it("reports the error when a task stays not found", async () => {
+    notFound = 10;
+    const err = await runSearch(q, new Budget(), { maxWaitMs: 300_000 }).catch((e) => e);
+    expect(err.message).toBe("Task Not Found.");
+    expect(calls.filter((u) => u.includes("/task_get/"))).toHaveLength(3);
   });
 });
