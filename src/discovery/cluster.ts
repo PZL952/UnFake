@@ -16,6 +16,7 @@ function isSharedPlatform(ip: string): boolean {
  *  - shares registrar AND /24 network with domains already known to be official/brand-owned
  *    -> probably part of the brand's own defensive portfolio (confirm with brand; never auto-dismiss)
  *  - >= 3 non-brand lookalikes registered via the same registrar within 12 months -> possible campaign
+ *  - same unusual asset directory (page.assetFingerprints) as other sites -> probably one shop kit / operator
  */
 export function clusterHints(cands: Candidate[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
@@ -23,6 +24,7 @@ export function clusterHints(cands: Candidate[]): Map<string, string[]> {
   const ownedNets = new Set(owned.flatMap((c) => (c.domain?.a ?? []).filter((ip) => !isSharedPlatform(ip)).map(net24)));
   const ownedRegistrars = new Set(owned.map((c) => c.domain?.registrar?.toLowerCase()).filter(Boolean));
   const others = cands.filter((c) => !owned.includes(c));
+  const kits = shopKitPeers(others);
   for (const c of others) {
     const hints: string[] = [];
     const sameNet = (c.domain?.a ?? []).some((ip) => ownedNets.has(net24(ip)));
@@ -38,7 +40,34 @@ export function clusterHints(cands: Candidate[]): Map<string, string[]> {
       });
       if (peers.length >= 3) hints.push(`campaign: ${peers.length} lookalikes via ${c.domain?.registrar} within 12 months`);
     }
+    const kit = kits.get(c.id);
+    if (kit) hints.push(kit);
     if (hints.length) out.set(c.id, hints);
+  }
+  return out;
+}
+
+/** A directory shared by more sites than this is a platform convention, not one operator's kit. */
+const MAX_KIT_SITES = 8;
+
+/** Candidates whose pages share an unusual asset directory with pages on other registrable domains. */
+function shopKitPeers(cands: Candidate[]): Map<string, string> {
+  const domainsBySeg = new Map<string, Set<string>>();
+  for (const c of cands)
+    for (const seg of c.page?.assetFingerprints ?? []) {
+      const set = domainsBySeg.get(seg) ?? new Set<string>();
+      set.add(c.registrableDomain);
+      domainsBySeg.set(seg, set);
+    }
+  const out = new Map<string, string>();
+  for (const c of cands) {
+    const segs = (c.page?.assetFingerprints ?? []).filter((seg) => {
+      const n = domainsBySeg.get(seg)?.size ?? 0;
+      return n >= 2 && n <= MAX_KIT_SITES;
+    });
+    if (!segs.length) continue;
+    const peers = [...new Set(segs.flatMap((seg) => [...(domainsBySeg.get(seg) ?? [])]))].filter((d) => d !== c.registrableDomain).sort();
+    out.set(c.id, `shop_kit: same unusual asset path (/${segs.slice(0, 3).join("/, /")}/) as ${peers.slice(0, 5).join(", ")}`);
   }
   return out;
 }

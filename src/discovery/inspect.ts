@@ -10,7 +10,51 @@ const SHOP = [
   /add[ -]to[ -]cart/i, /in (de )?winkel(wagen|mand)/i, /winkelwagen/i, /\bcheckout\b/i, /afrekenen/i,
   /cdn\.shopify\.com/i, /woocommerce/i, /\bshopify\b/i, /\/cart\b/i, /add_to_cart/i, /in den warenkorb/i,
   /ajouter au panier/i, /"@type"\s*:\s*"Product"/i, /og:type"\s+content="product/i,
+  // Markers that survive in server HTML when the shop UI itself is rendered by JavaScript.
+  /data-[\w-]*cart[\w-]*=/i, /"basket"\s*:/i, /\/basket\b/i, /winkelmandje/i, /"@type"\s*:\s*"Offer"/i, /itemprop=["']price["']/i,
+  /product:price:amount/i,
 ];
+
+/**
+ * First path segments that many unrelated sites share (CMS, CDN and build conventions).
+ * Any other same-site asset directory is "unusual" and becomes a shop-kit fingerprint: fake-shop kits
+ * often rename wp-content and friends to random words (e.g. /modeqaf/), and every site of the kit shares them.
+ */
+const COMMON_ASSET_DIRS = new Set([
+  "wp-content", "wp-includes", "wp-json", "media", "static", "cdn", "cdn-cgi", "_next", "_nuxt", "assets", "asset", "images", "image",
+  "img", "imgs", "pics", "js", "javascript", "scripts", "script", "css", "styles", "style", "fonts", "font", "dist", "build", "public",
+  "themes", "theme", "skin", "skins", "pub", "files", "file", "uploads", "upload", "sites", "s", "content", "resources", "res",
+  "fileadmin", "typo3conf", "typo3temp", "bundles", "bundle", "catalog", "checkouts", "apps", "app", "web", "frontend", "lib", "libs",
+  "vendor", "vendors", "modules", "plugins", "templates", "template", "design", "icons", "icon", "favicon", "favicons", "logo",
+  "logos", "img-cdn", "storage", "data", "shop", "store", "nl", "be", "en", "fr", "de", "nl-nl", "nl-be", "fr-be", "en-gb",
+  "products", "product", "collections", "on", "_ipx", "_vercel", "__", "global", "common", "shared", "src", "packs", "webpack",
+]);
+
+/** Unusual same-site asset directories (lowercase first path segments), see COMMON_ASSET_DIRS. */
+export function assetFingerprints(html: string, finalUrl: string): string[] {
+  let site: string;
+  try {
+    site = new URL(finalUrl).hostname;
+  } catch {
+    return [];
+  }
+  const counts = new Map<string, number>();
+  for (const m of html.matchAll(/(?:href|src)=["']([^"']+)["']/gi)) {
+    let u: URL;
+    try {
+      u = new URL(m[1] as string, finalUrl);
+    } catch {
+      continue;
+    }
+    if (u.hostname !== site || !/\.(js|css|png|jpe?g|webp|avif|gif|svg|woff2?)$/i.test(u.pathname)) continue;
+    const seg = u.pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+    // Need a directory (not a root file), skip common names, versions and hash-like build ids.
+    if (!seg || u.pathname.split("/").filter(Boolean).length < 2 || COMMON_ASSET_DIRS.has(seg)) continue;
+    if (!/^[a-z][a-z0-9_-]{2,29}$/.test(seg) || /\d{3,}/.test(seg) || /^v\d/.test(seg)) continue;
+    counts.set(seg, (counts.get(seg) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([seg]) => seg);
+}
 const DISCOUNT = [
   /\boutlet\b/i, /uitverkoop/i, /\bclearance\b/i, /opheffingsuitverkoop/i, /\b[5-9]\d\s?% (korting|off|rabatt)/i,
   /-\s?[5-9]\d\s?%/, /\bsale\b/i, /black friday/i, /gratis verzending/i, /free shipping/i, /\breplica\b/i,
@@ -94,5 +138,6 @@ export function inspectHtml(
     otherBrandsHint,
     prices,
     imageUrls: imgs,
+    assetFingerprints: assetFingerprints(html, ctx.finalUrl),
   };
 }

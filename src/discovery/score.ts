@@ -1,5 +1,6 @@
 import { hostOf, isWithinDomains } from "./normalize";
 import { matchesBrandToken } from "./permutations";
+import { KNOWN_RETAILERS } from "./retailers";
 import type { Assessment, BrandProfile, Candidate } from "./types";
 
 const DAY = 86_400_000;
@@ -58,6 +59,15 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   if (isWithinDomains(d, brand.authorizedDomains))
     return mk("authorized_or_brand_owned", 0, ["listed as authorized/brand-owned domain"], [], "none");
 
+  if (isWithinDomains(d, KNOWN_RETAILERS))
+    return mk(
+      "potential_legitimate_reseller",
+      5,
+      ["established retailer (known-retailer list)"],
+      ["whether the brand authorizes this retailer"],
+      "None, unless the brand says this retailer is not authorized.",
+    );
+
   const finalHost = page?.finalUrl ? hostOf(page.finalUrl) : null;
   if (finalHost && isWithinDomains(finalHost, official))
     return mk(
@@ -95,6 +105,7 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
       score -= 15;
       missing.push("brand confirmation that this domain is theirs");
     } else if (h.startsWith("campaign:")) score += 10;
+    else if (h.startsWith("shop_kit:")) score += 15;
     signals.push(h);
   }
 
@@ -175,11 +186,20 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
 
   const young = !Number.isNaN(regAt) && now - regAt < 365 * DAY;
   const brandNamedDomain = matchesBrandToken(d, brand.domainTokens) !== null;
-  if (page.shopSignals.length && titleHasBrand && (young || (brandNamedDomain && page.discountSignals.length > 0))) {
+  const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("shop_kit:"));
+  if (page.shopSignals.length && titleHasBrand && (young || shopKit || (brandNamedDomain && page.discountSignals.length > 0))) {
     return mk("suspected_fake_webshop", Math.min(score, 100), signals, missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
   }
-  if (page.shopSignals.length && !young && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
-    return mk("potential_legitimate_reseller", Math.min(score, 35), [...signals, "multi-brand store markers"], missing, "Check against authorized seller list.");
+  if (page.shopSignals.length && !young && !shopKit && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
+    // Long-established stores stay below the review-queue threshold (30); newer ones stay in it.
+    const established = !Number.isNaN(regAt) && now - regAt >= 2 * 365 * DAY;
+    return mk(
+      "potential_legitimate_reseller",
+      Math.min(score, established ? 25 : 35),
+      [...signals, "multi-brand store markers"],
+      established ? [...missing, "archive history (rules out an expired-domain takeover)"] : missing,
+      "Check against authorized seller list.",
+    );
   }
   if (titleHasBrand) {
     return mk("suspected_impersonation", Math.min(score, 80), signals, missing, "Operator review: does the site present itself as the brand?");
