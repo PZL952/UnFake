@@ -98,6 +98,24 @@ export default function Home() {
       <section id="hoe-het-werkt" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24">
         <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Hoe het werkt</p>
         <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Van vondst tot offline, in vier stappen</h2>
+        <figure className="reveal mt-10">
+          <div className="relative">
+            <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-mint/10 blur-3xl" />
+            <video
+              className="relative block aspect-video w-full rounded-2xl border border-white/10 bg-panel shadow-2xl shadow-black/50"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              poster="/media/werkwijze.jpg"
+              aria-label="Animatie: wij zoeken, wij beoordelen, jij geeft akkoord, wij halen het offline"
+            >
+              <source src="/media/werkwijze.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <figcaption className="mt-3 text-center text-xs text-white/40">Animatie met verzonnen voorbeelden</figcaption>
+        </figure>
         <ol className="relative mt-12 grid gap-8 md:grid-cols-4">
           <span aria-hidden className="absolute top-5 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-mint/0 via-mint/40 to-mint/0 md:block" />
           {STEPS.map(([title, text], i) => (
