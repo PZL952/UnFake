@@ -2,8 +2,14 @@
  * Deterministic complaint drafts (no AI). The operator edits, sends by hand from their own mailbox/form,
  * then records the submission. Nothing here sends anything.
  */
+export type ComplaintChannel = "registrar" | "host" | "marketplace" | "platform" | "payment" | "fraud_report" | "other";
+
 export interface ComplaintInput {
-  channel: "registrar" | "host" | "marketplace" | "platform" | "other";
+  channel: ComplaintChannel;
+  /** Platform-specific template (see COMPLAINT_TEMPLATES); changes the request line and adds identifiers. */
+  template?: TemplateKey;
+  /** Seller / advertiser / shop name as shown on the platform. */
+  seller?: string;
   brandName: string;
   rightsHolder: string; // organization name
   ipRights?: string | null;
@@ -24,15 +30,18 @@ export function draftComplaint(i: ComplaintInput): { subject: string; body: stri
     }
   })();
   const subject =
-    i.channel === "registrar" || i.channel === "host"
-      ? `Abuse report: ${host} infringes ${i.brandName} rights`
-      : `Notice of infringement: ${i.brandName} – ${host}`;
+    i.channel === "fraud_report" || i.channel === "payment"
+      ? `Suspected fraudulent web shop using the ${i.brandName} brand: ${host}`
+      : i.channel === "registrar" || i.channel === "host"
+        ? `Abuse report: ${host} infringes ${i.brandName} rights`
+        : `Notice of infringement: ${i.brandName} – ${host}`;
   const lines = [
     "Dear abuse team,",
     "",
     `We act on behalf of ${i.rightsHolder}, owner of the ${i.brandName} brand${i.ipRights ? ` (${i.ipRights})` : ""}, under a written authorization signed by ${i.authorization.signatoryName} on ${i.authorization.validFrom}.`,
     "",
     `We report the following content: ${i.targetUrl}`,
+    ...(i.seller ? [`Seller / account as shown: ${i.seller}`] : []),
     "",
     "Observed facts:",
     ...i.observations.map((o) => `- ${o}`),
@@ -42,9 +51,7 @@ export function draftComplaint(i: ComplaintInput): { subject: string; body: stri
     "Evidence (available on request; SHA-256 hashes for integrity):",
     ...(i.evidence.length ? i.evidence.map((e) => `- ${e.fileName}${e.capturedAt ? `, captured ${e.capturedAt.slice(0, 16).replace("T", " ")} UTC` : ""}, sha256 ${e.sha256.slice(0, 16)}…`) : ["- (none attached yet)"]),
     "",
-    i.channel === "marketplace" || i.channel === "platform"
-      ? "We request removal of this listing under your intellectual property policy."
-      : "We request that you take appropriate action under your acceptable use policy, such as suspending the service.",
+    requestLine(i),
     "",
     "We have a good-faith belief that the use described above is not authorized by the rights holder, its agent, or the law. The information in this notice is accurate to the best of our knowledge.",
     "",
@@ -94,4 +101,121 @@ export function abuseContactOptions(d: AbuseContacts | undefined): { label: stri
   if (d?.hostAbuseForm) out.push({ label: `host form${d.ipNetwork ? ` (${d.ipNetwork})` : ""}`, value: d.hostAbuseForm });
   if (d?.hostAbuseEmail) out.push({ label: `host${d.ipNetwork ? ` (${d.ipNetwork})` : ""}`, value: d.hostAbuseEmail });
   return out;
+}
+
+function requestLine(i: ComplaintInput): string {
+  const t: ComplaintTemplate | undefined = i.template ? COMPLAINT_TEMPLATES[i.template] : undefined;
+  if (t?.request) return t.request;
+  if (i.channel === "marketplace" || i.channel === "platform") return "We request removal of this listing under your intellectual property policy.";
+  if (i.channel === "payment") return "We ask you to review this merchant account under your acceptable use and anti-fraud policies, as customers may be paying for goods that are not delivered or are counterfeit.";
+  if (i.channel === "fraud_report") return "We ask you to review this site and, if you confirm our findings, warn users about it.";
+  return "We request that you take appropriate action under your acceptable use policy, such as suspending the service.";
+}
+
+/**
+ * Where and how to report on specific platforms. `recipient` is only set where the form address is stable and
+ * well known; otherwise `where` tells the operator what to look for. `needs` lists what the platform's form asks
+ * for, so the operator can check it before submitting by hand.
+ */
+export interface ComplaintTemplate {
+  label: string;
+  channel: ComplaintChannel;
+  recipient?: string;
+  where: string;
+  needs: string[];
+  request?: string;
+}
+
+export const COMPLAINT_TEMPLATES = {
+  registrar: { label: "Registrar (abuse e-mail)", channel: "registrar", where: "Registrar abuse mailbox from RDAP (Look up).", needs: ["valid authorization", "evidence with hashes"] },
+  host: { label: "Host / CDN (abuse)", channel: "host", where: "Hosting network abuse mailbox or form from RDAP (Look up).", needs: ["valid authorization", "evidence with hashes"] },
+  cloudflare: {
+    label: "Cloudflare (abuse form)",
+    channel: "host",
+    recipient: "https://abuse.cloudflare.com/",
+    where: "Cloudflare abuse form, category trademark (or phishing/fraud).",
+    needs: ["trademark registration number and office", "rights holder contact details", "the exact URLs"],
+    request: "We request that you forward this report to the hosting provider and the site owner, and take action under your terms of service.",
+  },
+  amazon: {
+    label: "Amazon (Report Infringement)",
+    channel: "marketplace",
+    recipient: "https://www.amazon.com/report/infringement",
+    where: "Amazon Report Infringement form (brand owner or authorized agent).",
+    needs: ["ASIN(s) of the listings", "trademark registration number and office", "rights holder name", "type of infringement (counterfeit / trademark)"],
+  },
+  bolcom: {
+    label: "bol.com (inbreuk melden)",
+    channel: "marketplace",
+    where: "bol.com notice-and-takedown / inbreuk melden form (search the bol.com help pages for 'inbreuk melden').",
+    needs: ["product URL(s) and EAN", "seller name", "trademark registration number", "authorization of the agent"],
+  },
+  marktplaats: {
+    label: "Marktplaats (merkinbreuk melden)",
+    channel: "marketplace",
+    where: "Marktplaats help pages: report trademark infringement (rights holder form).",
+    needs: ["advertisement URL(s)", "trademark registration number", "authorization of the agent"],
+  },
+  alibaba: {
+    label: "AliExpress / Alibaba (IPP)",
+    channel: "marketplace",
+    recipient: "https://ipp.alibabagroup.com/",
+    where: "Alibaba IP Protection Platform; register the rights holder and the trademark once, then file per listing.",
+    needs: ["trademark certificate (scan)", "rights holder ID document or company registration", "authorization letter for the agent", "listing URLs"],
+  },
+  meta: {
+    label: "Meta (Facebook / Instagram IP report)",
+    channel: "platform",
+    where: "Meta intellectual property reporting form for trademarks (Facebook Help Centre > Intellectual property > Trademark).",
+    needs: ["Ad Library link or post/page URL", "trademark registration number and office", "rights holder name", "relationship to the rights holder (authorized agent)"],
+  },
+  payment: {
+    label: "Payment provider (merchant fraud)",
+    channel: "payment",
+    where: "The payment provider shown at checkout (e.g. Mollie, Stripe, PayPal, Adyen): their abuse / fraud report address.",
+    needs: ["checkout screenshot showing the provider", "shop URL", "why the shop appears fraudulent (observed facts only)"],
+  },
+  safebrowsing: {
+    label: "Google Safe Browsing (fraud report)",
+    channel: "fraud_report",
+    recipient: "https://safebrowsing.google.com/safebrowsing/report_phish/",
+    where: "Google Safe Browsing report form; only for sites that are clearly fraudulent.",
+    needs: ["shop URL", "a short factual description"],
+    request: "We ask you to review this site and, if you confirm our findings, warn users about it.",
+  },
+  fraudehelpdesk: {
+    label: "Fraudehelpdesk (NL)",
+    channel: "fraud_report",
+    recipient: "https://www.fraudehelpdesk.nl/",
+    where: "Fraudehelpdesk report (melden) for suspected fake web shops in the Netherlands.",
+    needs: ["shop URL", "observed facts", "screenshots"],
+  },
+  other: { label: "Other", channel: "other", where: "Enter the recipient.", needs: [] },
+} satisfies Record<string, ComplaintTemplate>;
+
+export type TemplateKey = keyof typeof COMPLAINT_TEMPLATES;
+
+export const isTemplateKey = (k: string): k is TemplateKey => Object.hasOwn(COMPLAINT_TEMPLATES, k);
+
+/** The recipient to prefill: a fixed form for the template, else the RDAP contact for its channel. */
+export function templateRecipient(key: TemplateKey, d: AbuseContacts | undefined): string | undefined {
+  const t: ComplaintTemplate = COMPLAINT_TEMPLATES[key];
+  return t.recipient ?? suggestedRecipient(t.channel, d);
+}
+
+/** Which template fits a finding's URL best (used as the default in the draft form). */
+export function defaultTemplate(targetUrl: string): TemplateKey {
+  const h = (() => {
+    try {
+      return new URL(targetUrl).hostname.toLowerCase();
+    } catch {
+      return "";
+    }
+  })();
+  if (/(^|\.)amazon\./.test(h)) return "amazon";
+  if (/(^|\.)bol\.com$/.test(h)) return "bolcom";
+  if (/(^|\.)marktplaats\.nl$|(^|\.)2dehands\.be$/.test(h)) return "marktplaats";
+  if (/(^|\.)(aliexpress|alibaba)\.com$/.test(h)) return "alibaba";
+  if (/(^|\.)(facebook|instagram)\.com$/.test(h)) return "meta";
+  return "registrar";
 }

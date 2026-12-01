@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Card, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid, type CaseStatus, TRANSITIONS } from "@/ops/caseFlow";
-import { type AbuseContacts, abuseContactOptions } from "@/ops/complaint";
+import { type AbuseContacts, abuseContactOptions, COMPLAINT_TEMPLATES, defaultTemplate, templateRecipient } from "@/ops/complaint";
 import {
   addCaseNote, captureHtml, captureScreenshot, changeCaseStatus, createComplaintDraft, evidenceLink, lookupAbuseContacts, recordApproval, recordSubmission, saveComplaint, uploadEvidence, verifyTarget,
 } from "../../actions";
@@ -27,6 +27,8 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   const next = TRANSITIONS[c.status as CaseStatus];
   const contacts = (c.findings?.facts as { domain?: AbuseContacts } | null)?.domain;
   const contactOptions = abuseContactOptions(contacts);
+  const templates = Object.entries(COMPLAINT_TEMPLATES) as [keyof typeof COMPLAINT_TEMPLATES, (typeof COMPLAINT_TEMPLATES)[keyof typeof COMPLAINT_TEMPLATES]][];
+  const suggested = defaultTemplate(c.target_url);
   const lastCheck = (events ?? []).find((e) => e.kind === "verification");
   const check = lastCheck?.data as { outcome?: string; reasons?: string[]; automatic?: boolean } | null | undefined;
   return (
@@ -102,14 +104,31 @@ export default async function CasePage({ params, searchParams }: { params: Promi
             ))}
             <form action={createComplaintDraft} className="grid grid-cols-2 gap-2 md:grid-cols-3">
               <input type="hidden" name="case_id" value={id} />
-              <label>Channel<select name="channel" defaultValue="registrar"><option>registrar</option><option>host</option><option>marketplace</option><option>platform</option><option>other</option></select></label>
+              <label>Template<select name="template" defaultValue={suggested}>{templates.map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}</select></label>
               <label className="md:col-span-2">
-                Recipient <span className="font-normal text-stone-500">(empty = abuse contact for the channel)</span>
+                Recipient <span className="font-normal text-stone-500">(empty = the template&apos;s form, else the abuse contact)</span>
                 <input name="recipient" list="abuse-contacts" placeholder={contactOptions[0]?.value ?? "abuse email or form URL"} />
                 <datalist id="abuse-contacts">{contactOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
               </label>
-              <div><Button type="submit" variant="secondary" disabled={!authorized}>Draft complaint</Button></div>
+              <label>Seller / account <span className="font-normal text-stone-500">(optional)</span><input name="seller" placeholder="as shown on the platform" /></label>
+              <div className="flex items-end"><Button type="submit" variant="secondary" disabled={!authorized}>Draft complaint</Button></div>
             </form>
+            <details className="mt-3 text-xs text-stone-600">
+              <summary className="cursor-pointer font-medium text-brand">Where to report and what each platform asks for</summary>
+              <ul className="mt-2 space-y-2">
+                {templates.map(([k, t]) => {
+                  const to = templateRecipient(k, contacts);
+                  return (
+                    <li key={k} className={k === suggested ? "rounded bg-amber-50 p-1.5" : "p-1.5"}>
+                      <span className="font-medium text-stone-800">{t.label}</span>{k === suggested && " (suggested)"}: {t.where}
+                      {to && <> Recipient: <span className="font-mono">{to}</span>.</>}
+                      {t.needs.length > 0 && <> Needs: {t.needs.join("; ")}.</>}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2">Nothing is sent from here: copy the draft into the platform&apos;s form or your mailbox, then record the submission.</p>
+            </details>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-600">
               <span className="font-medium">Abuse contacts:</span>
               {contactOptions.length ? contactOptions.map((o) => <span key={o.value} className="rounded bg-stone-100 px-1.5 py-0.5">{o.label}: {o.value}</span>) : <span className="text-stone-400">none known yet{contacts?.registrar ? ` (registrar ${contacts.registrar})` : ""}</span>}

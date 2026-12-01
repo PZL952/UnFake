@@ -13,7 +13,7 @@ import { approverEmails, describeSend, sendMail } from "@/lib/mail";
 import { siteOrigin } from "@/lib/origin";
 import { serviceDb } from "@/lib/supabase";
 import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
-import { type AbuseContacts, draftComplaint, observationsFromFacts, suggestedRecipient } from "@/ops/complaint";
+import { type AbuseContacts, COMPLAINT_TEMPLATES, draftComplaint, isTemplateKey, observationsFromFacts, templateRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
 import { brandProfile } from "@/ops/mapping";
@@ -469,13 +469,17 @@ export async function lookupAbuseContacts(form: FormData) {
 export async function createComplaintDraft(form: FormData) {
   const { db, user } = await requireStaff();
   const id = s(form, "case_id");
-  const channel = s(form, "channel") as "registrar" | "host" | "marketplace" | "platform" | "other";
+  // "template" picks a platform template; older forms sent "channel" (registrar/host/other map to a template of the same name).
+  const key = s(form, "template") || s(form, "channel") || "registrar";
+  if (!isTemplateKey(key)) fail(`/ops/cases/${id}`, `unknown complaint template: ${key}`);
+  const tpl = COMPLAINT_TEMPLATES[key];
+  const channel = tpl.channel;
   const { data: c } = await db.from("cases").select("*, brands(name), organizations(name), findings(facts, inspected_at)").eq("id", id).single();
   if (!c) fail("/ops/cases", "case not found");
-  // An empty recipient means: use the abuse contact found for this channel (registrar or host).
+  // An empty recipient means: the template's fixed form, else the abuse contact found for its channel (registrar or host).
   const known = ((c.findings?.facts ?? {}) as { domain?: AbuseContacts }).domain;
-  const recipient = s(form, "recipient") || suggestedRecipient(channel, known);
-  if (!recipient) fail(`/ops/cases/${id}`, `no ${channel} abuse contact known: enter a recipient (abuse email or form URL)`);
+  const recipient = s(form, "recipient") || templateRecipient(key, known);
+  if (!recipient) fail(`/ops/cases/${id}`, `no recipient known for ${tpl.label}: enter one (abuse email or form URL). ${tpl.where}`);
   const [{ data: auths }, { data: ev }] = await Promise.all([
     db.from("authorizations").select("*").eq("brand_id", c.brand_id).is("revoked_at", null).order("valid_from", { ascending: false }),
     db.from("evidence").select("file_name, sha256, captured_at").eq("case_id", id),
@@ -485,6 +489,8 @@ export async function createComplaintDraft(form: FormData) {
   const facts = (c.findings?.facts ?? {}) as { domain?: { registeredAt?: string; registrar?: string; ipNetwork?: string }; page?: Parameters<typeof observationsFromFacts>[0]["page"] };
   const { subject, body } = draftComplaint({
     channel,
+    template: key,
+    seller: s(form, "seller") || undefined,
     brandName: c.brands?.name ?? "",
     rightsHolder: c.organizations?.name ?? "",
     ipRights: auth.ip_rights,
@@ -495,8 +501,9 @@ export async function createComplaintDraft(form: FormData) {
     authorization: { signatoryName: auth.signatory_name, validFrom: auth.valid_from },
     senderName: user.email ?? "Unfake",
   });
-  await db.from("complaints").insert({ org_id: c.org_id, case_id: id, channel, recipient, subject, body, created_by: user.id });
-  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "complaint_drafted", note: `Draft for ${channel}: ${recipient}`, actor: user.id });
+  const label = `${channel}: ${tpl.label}`;
+  await db.from("complaints").insert({ org_id: c.org_id, case_id: id, channel: label, recipient, subject, body, created_by: user.id });
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "complaint_drafted", note: `Draft for ${label}: ${recipient}`, actor: user.id });
   done(`/ops/cases/${id}`);
 }
 
