@@ -100,7 +100,7 @@ async function dfsGet(path: string): Promise<DfsResponse> {
 async function dfsTask(base: string, payload: Record<string, unknown>, priority: 1 | 2, maxWaitMs = 600000): Promise<Record<string, unknown>[]> {
   const posted = await dfsPost(`${base}/task_post`, [{ priority, ...payload }]);
   const id = posted.tasks?.[0]?.id;
-  if (!id) throw new Error(`task_post failed: ${posted.tasks?.[0]?.status_message}`);
+  if (!id) throw new Error(`task_post failed: ${posted.tasks?.[0]?.status_message ?? `${posted.status_code} ${(posted as { status_message?: string }).status_message ?? "no task returned"}`}`);
   const start = Date.now();
   while (Date.now() - start < maxWaitMs) {
     await sleep(priority === 1 ? 20000 : 10000);
