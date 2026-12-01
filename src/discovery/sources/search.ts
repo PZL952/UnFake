@@ -91,43 +91,75 @@ async function dfsGet(path: string): Promise<DfsResponse> {
   return json;
 }
 
+/** A paid task that was not ready in time. Its id is kept so a later scan can collect it without paying again. */
+export class SearchDeferred extends Error {
+  constructor(readonly taskId: string) {
+    super(`task ${taskId} not ready in time (deferred)`);
+  }
+}
+
+/** A deferred search task carried over to the next scan. */
+export interface PendingSearch {
+  query: SearchQuery;
+  taskId: string;
+  postedAt: string;
+}
+
+export interface SearchRunOptions {
+  /** Collect this already-paid task instead of posting a new one. */
+  taskId?: string;
+  /** How long to poll before giving up with SearchDeferred. */
+  maxWaitMs?: number;
+}
+
 /**
- * Post a queued task and poll until ready (bounded). Production: store the task id in the jobs table
- * and collect it on a later tick instead of polling.
+ * Post a queued task (or reuse an existing one) and poll until ready, bounded by maxWaitMs.
  * priority 1 (normal, cheapest): DataForSEO resolves Google's google.com/goto redirect URLs for us,
  * but tasks can take several minutes. priority 2: ~1 min, 2x price, goto URLs NOT resolved.
  */
-async function dfsTask(base: string, payload: Record<string, unknown>, priority: 1 | 2, maxWaitMs = 600000): Promise<Record<string, unknown>[]> {
-  const posted = await dfsPost(`${base}/task_post`, [{ priority, ...payload }]);
-  const id = posted.tasks?.[0]?.id;
-  if (!id) throw new Error(`task_post failed: ${posted.tasks?.[0]?.status_message ?? `${posted.status_code} ${(posted as { status_message?: string }).status_message ?? "no task returned"}`}`);
+async function dfsTask(base: string, payload: Record<string, unknown>, priority: 1 | 2, opts: SearchRunOptions): Promise<Record<string, unknown>[]> {
+  let id = opts.taskId;
+  if (!id) {
+    const posted = await dfsPost(`${base}/task_post`, [{ priority, ...payload }]);
+    id = posted.tasks?.[0]?.id;
+    if (!id) throw new Error(`task_post failed: ${posted.tasks?.[0]?.status_message ?? `${posted.status_code} ${(posted as { status_message?: string }).status_message ?? "no task returned"}`}`);
+  }
+  const maxWaitMs = opts.maxWaitMs ?? 600000;
+  const pollMs = priority === 1 ? 20000 : 10000;
   const start = Date.now();
-  while (Date.now() - start < maxWaitMs) {
-    await sleep(priority === 1 ? 20000 : 10000);
+  // An existing task is checked once right away; a new one needs time before its first poll.
+  let first = Boolean(opts.taskId);
+  while (first || Date.now() - start + pollMs <= maxWaitMs) {
+    if (!first) await sleep(pollMs);
+    first = false;
     const got = await dfsGet(`${base}/task_get/advanced/${id}`);
     const t = got.tasks?.[0];
     if (t?.status_code === 20000) return t.result?.[0]?.items ?? [];
     if (t && t.status_code >= 40000 && t.status_code !== 40601 && t.status_code !== 40602) throw new Error(t.status_message); // 40601 handed, 40602 in queue
   }
-  throw new Error(`task ${id} not ready in time (deferred)`);
+  throw new SearchDeferred(id);
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
 const num = (v: unknown) => (typeof v === "number" ? v : undefined);
 
-export async function runSearch(q: SearchQuery, budget: Budget): Promise<SearchHit[]> {
+/** Run one query. With opts.taskId the task was paid for earlier, so the budget is not charged again. */
+export async function runSearch(q: SearchQuery, budget: Budget, opts: SearchRunOptions = {}): Promise<SearchHit[]> {
   const loc = LOCATION[q.country] ?? 2528;
+  const spend = (usd: number) => {
+    if (!opts.taskId) budget.spend("dataforseo", "paid", usd);
+  };
   if (q.source === "dataforseo_google_organic") {
-    budget.spend("dataforseo", "paid", DFS_PRICE.organicStd);
-    const items = await dfsTask("serp/google/organic", { keyword: q.q, location_code: loc, language_code: q.language, depth: 10 }, 1);
+    spend(DFS_PRICE.organicStd);
+    const items = await dfsTask("serp/google/organic", { keyword: q.q, location_code: loc, language_code: q.language, depth: 10 }, 1, opts);
     return items
       .filter((i) => (i.type === "organic" || i.type === "shopping") && !String(i.url ?? "").includes("google.com/goto"))
       .map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) }))
       .filter((h) => h.url);
   }
   if (q.source === "dataforseo_google_shopping") {
-    budget.spend("dataforseo", "paid", DFS_PRICE.shoppingPrio);
-    const items = await dfsTask("merchant/google/products", { keyword: q.q, location_code: loc, language_code: q.language }, 2);
+    spend(DFS_PRICE.shoppingPrio);
+    const items = await dfsTask("merchant/google/products", { keyword: q.q, location_code: loc, language_code: q.language }, 2, opts);
     return items.map((i) => ({
       source: q.source,
       query: q.q,
@@ -141,13 +173,13 @@ export async function runSearch(q: SearchQuery, budget: Budget): Promise<SearchH
     })).filter((h) => h.url);
   }
   if (q.source === "dataforseo_amazon") {
-    budget.spend("dataforseo", "paid", DFS_PRICE.amazonPrio);
+    spend(DFS_PRICE.amazonPrio);
     const items = await dfsTask("merchant/amazon/products", {
       keyword: q.q,
       location_code: loc,
       language_code: q.language === "nl" ? "nl_NL" : q.language,
       se_domain: AMAZON_DOMAIN[q.country] ?? "amazon.nl",
-    }, 2);
+    }, 2, opts);
     return items.map((i) => ({
       source: q.source,
       query: q.q,
@@ -160,8 +192,8 @@ export async function runSearch(q: SearchQuery, budget: Budget): Promise<SearchH
     })).filter((h) => h.url);
   }
   if (q.source === "dataforseo_search_by_image") {
-    budget.spend("dataforseo", "paid", DFS_PRICE.byImageStd);
-    const items = await dfsTask("serp/google/search_by_image", { image_url: q.q, location_code: loc, language_code: q.language }, 1);
+    spend(DFS_PRICE.byImageStd);
+    const items = await dfsTask("serp/google/search_by_image", { image_url: q.q, location_code: loc, language_code: q.language }, 1, opts);
     return items.map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) })).filter((h) => h.url);
   }
   if (q.source === "serpapi_google") {

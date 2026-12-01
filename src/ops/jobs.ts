@@ -7,11 +7,15 @@ import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Budget, PILOT_DEFAULTS } from "../discovery/budget";
 import { nrdDays, runDiscovery } from "../discovery/pipeline";
+import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
 import type { Database } from "../lib/database.types";
 import { brandProfile, candidateFromFinding, findingFromCandidate } from "./mapping";
 
 type Db = SupabaseClient<Database>;
+
+/** Max polling per search task in a cron run (maxDuration 800 s); slower tasks are collected by the next scan. */
+const SEARCH_WAIT_MS = 7 * 60_000;
 
 export interface ScanOptions {
   search: boolean;
@@ -85,12 +89,25 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void) {
   });
   const cacheDir = process.env.DISCOVERY_CACHE_DIR ?? join(tmpdir(), "unfake-cache");
   const nrd = await nrdDays(opts.nrdDays ?? 2, budget, cacheDir);
+  // Paid search tasks that the brand's previous scan could not collect in time.
+  const { data: prev } = await db
+    .from("scans")
+    .select("pending_search")
+    .eq("brand_id", b.id)
+    .eq("status", "done")
+    .neq("id", scanId)
+    .order("finished_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
   const result = await runDiscovery(profile, store, budget, {
     typos: opts.typos ?? true,
     search: opts.search ?? false,
     nrd,
     maxPaidRequests: b.max_paid_requests_per_run ?? PILOT_DEFAULTS.maxPaidRequests,
     maxAiCalls: b.max_ai_calls_per_run,
+    pendingSearch: (prev?.pending_search ?? []) as unknown as PendingSearch[],
+    // A cron tick may run 800 s; leave room for inspection and saving after search.
+    searchWaitMs: SEARCH_WAIT_MS,
     cacheDir,
     log,
   });
@@ -101,10 +118,11 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void) {
     const { error } = await db.from("findings").upsert(rows.slice(i, i + 500), { onConflict: "brand_id,candidate_key" });
     if (error) throw new Error(`saving findings: ${error.message}`);
   }
-  await db
+  const { error: doneError } = await db
     .from("scans")
-    .update({ status: "done", finished_at: new Date().toISOString(), metrics: result.metrics, usage: JSON.parse(JSON.stringify(budget.report())) })
+    .update({ status: "done", finished_at: new Date().toISOString(), metrics: result.metrics, pending_search: JSON.parse(JSON.stringify(result.pendingSearch)), usage: JSON.parse(JSON.stringify(budget.report())) })
     .eq("id", scanId);
+  if (doneError) throw new Error(`saving scan result: ${doneError.message}`);
 }
 
 export interface TickResult {
