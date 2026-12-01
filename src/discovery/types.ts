@@ -41,6 +41,7 @@ export type ThreatCategory =
   | "suspected_copied_content"
   | "potential_legitimate_reseller"
   | "unrelated_business"
+  | "coupon_or_deal_site"
   | "parked_or_for_sale"
   | "inactive_or_suspended"
   | "no_website"

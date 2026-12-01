@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Fake DataForSEO: task_post returns a task id; task_get answers with whatever `ready` says.
 const calls: string[] = [];
 let ready = false;
+// Task ids whose task_get answers with a DataForSEO-side error.
+const broken = new Set<string>();
+let posts = 0;
 // sleep() advances a fake clock instead of waiting.
 let clock = 0;
 vi.spyOn(Date, "now").mockImplementation(() => clock);
@@ -12,7 +15,12 @@ vi.mock("../src/discovery/net", () => ({
   },
   getJson: async (url: string) => {
     calls.push(url);
-    if (url.endsWith("/task_post")) return { json: { status_code: 20000, tasks: [{ id: "fixture-task-1", status_code: 20100, status_message: "Task Created." }] } };
+    if (url.endsWith("/task_post")) {
+      posts++;
+      return { json: { status_code: 20000, tasks: [{ id: `fixture-task-${posts}`, status_code: 20100, status_message: "Task Created." }] } };
+    }
+    const id = url.split("/").pop() as string;
+    if (broken.has(id)) return { json: { status_code: 20000, tasks: [{ id, status_code: 50000, status_message: "Internal SE Server Error." }] } };
     return {
       json: ready
         ? { status_code: 20000, tasks: [{ id: "fixture-task-1", status_code: 20000, status_message: "Ok.", result: [{ items: [{ type: "organic", url: "https://fixture-shop.example/", title: "Fixture" }] }] }] }
@@ -30,6 +38,8 @@ describe("deferred DataForSEO tasks", () => {
   beforeEach(() => {
     calls.length = 0;
     ready = false;
+    posts = 0;
+    broken.clear();
     vi.stubEnv("DATAFORSEO_LOGIN", "fixture-login");
     vi.stubEnv("DATAFORSEO_PASSWORD", "fixture-password");
   });
@@ -56,5 +66,23 @@ describe("deferred DataForSEO tasks", () => {
     const err = await runSearch(q, new Budget(), { taskId: "fixture-task-1", maxWaitMs: 0 }).catch((e) => e);
     expect(err).toBeInstanceOf(SearchDeferred);
     expect(calls).toHaveLength(1);
+  });
+
+  it("posts a task once more after a DataForSEO server error, and pays for it", async () => {
+    broken.add("fixture-task-1");
+    ready = true;
+    const budget = new Budget();
+    const hits = await runSearch(q, budget, { maxWaitMs: 120_000 });
+    expect(hits).toHaveLength(1);
+    expect(calls.filter((u) => u.endsWith("/task_post"))).toHaveLength(2);
+    expect(budget.report()[0]).toMatchObject({ provider: "dataforseo", requests: 2 });
+  });
+
+  it("gives up after the second server error", async () => {
+    broken.add("fixture-task-1");
+    broken.add("fixture-task-2");
+    const err = await runSearch(q, new Budget(), { maxWaitMs: 120_000 }).catch((e) => e);
+    expect(err.message).toMatch(/Internal SE Server Error/);
+    expect(calls.filter((u) => u.endsWith("/task_post"))).toHaveLength(2);
   });
 });

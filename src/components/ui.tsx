@@ -51,6 +51,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   inactive_or_suspended: "Inactive (historical)",
   no_website: "No website",
   unrelated_business: "Unrelated",
+  coupon_or_deal_site: "Coupon / deal site",
   potential_legitimate_reseller: "Possible reseller",
   authorized_or_brand_owned: "Brand-owned / authorized",
   official: "Official",
