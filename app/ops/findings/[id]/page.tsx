@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, Card, CategoryBadge, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import { FAR_BELOW_PCT } from "@/discovery/priceCheck";
 import type { Candidate } from "@/discovery/types";
 import { requireStaff } from "@/lib/auth";
 import { createCase, reviewFinding } from "../../actions";
@@ -122,7 +123,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
           <Card title={`Products on this page (${p?.products?.length})`}>
             <table>
               <thead>
-                <tr><th>Product</th><th className="text-right">Price</th><th className="text-right">Was</th><th className="text-right">Discount</th><th>Source</th></tr>
+                <tr><th>Product</th><th className="text-right">Price</th><th className="text-right">Was</th><th className="text-right">Discount</th><th className="text-right">Brand price</th><th className="text-right">Market price</th><th className="text-right">vs market</th><th>Source</th></tr>
               </thead>
               <tbody>
                 {p?.products?.map((pr) => (
@@ -134,12 +135,30 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
                     <td className="text-right tabular-nums whitespace-nowrap">{pr.price !== undefined ? `€ ${pr.price.toFixed(2)}` : "–"}</td>
                     <td className="text-right tabular-nums whitespace-nowrap text-stone-500">{pr.oldPrice !== undefined ? `€ ${pr.oldPrice.toFixed(2)}` : ""}</td>
                     <td className="text-right tabular-nums">{pr.discountPct !== undefined ? <span className={pr.discountPct >= 50 ? "font-semibold text-red-700" : ""}>−{pr.discountPct}%</span> : ""}</td>
+                    <td className="text-right tabular-nums whitespace-nowrap" title={pr.official ? `Matched: ${pr.official.name}` : undefined}>
+                      {pr.official ? (
+                        <>
+                          € {pr.official.price.toFixed(2)}{" "}
+                          <span className={pr.official.pctBelow >= FAR_BELOW_PCT ? "font-semibold text-red-700" : "text-stone-500"}>
+                            ({pr.official.pctBelow > 0 ? `−${pr.official.pctBelow}%` : `+${-pr.official.pctBelow}%`})
+                          </span>
+                        </>
+                      ) : (
+                        ""
+                      )}
+                    </td>
+                    <td className="text-right tabular-nums whitespace-nowrap text-stone-500" title={pr.market ? `${pr.market.offers} offers, € ${pr.market.low.toFixed(2)} – € ${pr.market.high.toFixed(2)}` : undefined}>
+                      {pr.market ? `€ ${pr.market.median.toFixed(2)} (${pr.market.offers})` : ""}
+                    </td>
+                    <td className="text-right tabular-nums">
+                      {pr.market ? <span className={pr.market.pctBelow >= FAR_BELOW_PCT ? "font-semibold text-red-700" : ""}>{pr.market.pctBelow > 0 ? `−${pr.market.pctBelow}%` : `+${-pr.market.pctBelow}%`}</span> : ""}
+                    </td>
                     <td className="text-xs text-stone-500">{pr.via}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-xs text-stone-500">Bold: name contains the brand. Read from the page as shown; not checked against official prices yet.</p>
+            <p className="mt-2 text-xs text-stone-500">Bold: name contains the brand. Read from the page as shown. Brand price: from the brand's own product list (hover for the matched product). Market price: median of similar Google Shopping/Amazon offers in this scan (number of offers in brackets, at least 3). It is not the official price, and those offers can include fakes too.</p>
           </Card>
         )}
     </>

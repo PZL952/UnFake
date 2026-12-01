@@ -9,6 +9,7 @@ import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
 import { generatePermutations, matchesBrandToken } from "./permutations";
+import { comparePrices, type MarketOffer } from "./priceCheck";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
 import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score";
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
@@ -228,6 +229,17 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     }
   });
   metrics.skippedAlreadyInspected = skippedFresh;
+
+  // Market price reference: similar Shopping/Amazon offers from this scan (no extra requests).
+  const offers: MarketOffer[] = listings
+    .filter((l) => l.price !== undefined && l.price > 0 && (!l.currency || l.currency === "EUR") && l.title)
+    .map((l) => ({ title: l.title as string, price: l.price as number, seller: `${l.seller ?? ""} ${l.registrableDomain}` }));
+  let pricesCompared = 0;
+  for (const c of domainCands) {
+    if (c.page?.products?.length) pricesCompared += comparePrices(c.page.products, offers, [brand.name, ...brand.aliases], c.registrableDomain, brand.products);
+  }
+  metrics.marketOffers = offers.length;
+  if (pricesCompared) metrics.productsComparedWithMarket = pricesCompared;
 
   // 5. Deterministic assessment; historical context for non-official candidates; re-assess
   for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);

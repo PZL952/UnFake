@@ -19,7 +19,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     db.from("findings").select("review_status, score").eq("brand_id", id),
   ]);
   const toReview = (stats ?? []).filter((f) => f.review_status === "new" && f.score >= 30).length;
-  const products = Array.isArray(b.products) ? (b.products as { name: string; gtin?: string }[]) : [];
+  const products = Array.isArray(b.products) ? (b.products as { name: string; gtin?: string; price?: number }[]) : [];
   const searchReady = !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD);
   return (
     <>
@@ -91,7 +91,11 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           <label>Countries<input name="countries" defaultValue={join(b.countries)} /></label>
           <label className="md:col-span-3">Category terms<input name="category_terms" defaultValue={join(b.category_terms)} /></label>
           <label className="md:col-span-3">Extra search keywords<input name="keywords" defaultValue={join(b.keywords)} /></label>
-          <label className="md:col-span-3">Products (one per line, optional <code>| GTIN</code>)<textarea name="products" rows={3} defaultValue={products.map((p) => (p.gtin ? `${p.name} | ${p.gtin}` : p.name)).join("\n")} /></label>
+          <label className="md:col-span-3">
+            Products (one per line, optional <code>| GTIN</code> and <code>| price</code>, e.g. <code>Boxkleed Baby Bunny | 8712345678906 | 49,95</code>)
+            <textarea name="products" rows={5} defaultValue={products.map((p) => [p.name, p.gtin, p.price?.toFixed(2).replace(".", ",")].filter(Boolean).join(" | ")).join("\n")} />
+            <span className="mt-1 block text-xs font-normal text-stone-500">Prices come from the brand (its own price list) and are used as the official price on findings. The first 10 products are also used as search queries.</span>
+          </label>
           <label className="flex items-center gap-2"><input type="checkbox" name="monitoring_enabled" defaultChecked={b.monitoring_enabled} /> Scheduled monitoring (customers only)</label>
           <label>Interval (hours)<input name="monitoring_interval_hours" type="number" min={6} defaultValue={b.monitoring_interval_hours} /></label>
           <label>Max paid searches per run<input name="max_paid_requests_per_run" type="number" min={0} max={200} defaultValue={b.max_paid_requests_per_run} /></label>

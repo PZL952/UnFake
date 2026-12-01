@@ -5,6 +5,8 @@
  * phone numbers and street addresses are not stored.
  */
 
+import type { MarketPrice, OfficialPrice } from "./priceCheck";
+
 export interface PageProduct {
   name: string;
   price?: number;
@@ -18,6 +20,10 @@ export interface PageProduct {
   mentionsBrand: boolean;
   /** Where we read it: structured data or a product card in the HTML. */
   via: "json-ld" | "card";
+  /** Median price of similar offers elsewhere in the same scan (see priceCheck.ts). */
+  market?: MarketPrice;
+  /** The brand's own price for the best-matching product in its product list. */
+  official?: OfficialPrice;
 }
 
 export interface ShopFacts {
