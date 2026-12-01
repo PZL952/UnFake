@@ -45,6 +45,12 @@ function fail(path: string, msg: string): never {
   redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(msg)}`);
 }
 
+/** Customer page path, keeping the tab the form was posted from (hidden "tab" field). */
+function orgPath(form: FormData, orgId: string) {
+  const tab = s(form, "tab");
+  return /^[a-z]+$/.test(tab) ? `/ops/orgs/${orgId}?tab=${tab}` : `/ops/orgs/${orgId}`;
+}
+
 // ------------------------------------------------------------------ organizations / prospects
 export async function createOrg(form: FormData) {
   const { db, user } = await requireStaff();
@@ -98,8 +104,8 @@ export async function updateOrg(form: FormData) {
     .from("organizations")
     .update({ name: s(form, "name"), website, contact_name: opt(form, "contact_name"), contact_email: opt(form, "contact_email"), country: opt(form, "country"), notes: opt(form, "notes"), updated_at: new Date().toISOString() })
     .eq("id", id);
-  if (error) fail(`/ops/orgs/${id}`, error.message);
-  done(`/ops/orgs/${id}`);
+  if (error) fail(orgPath(form, id), error.message);
+  done(orgPath(form, id));
 }
 
 export async function setStage(form: FormData) {
@@ -110,12 +116,12 @@ export async function setStage(form: FormData) {
   if (stage === "customer") {
     const plan = s(form, "plan") as "protect" | "growth" | "custom";
     const fee = Number(s(form, "monthly_fee_eur"));
-    if (!["protect", "growth", "custom"].includes(plan) || !(fee > 0)) fail(`/ops/orgs/${id}`, "choose a plan and a monthly fee");
+    if (!["protect", "growth", "custom"].includes(plan) || !(fee > 0)) fail(orgPath(form, id), "choose a plan and a monthly fee");
     Object.assign(patch, { plan, monthly_fee_eur: fee, converted_at: new Date().toISOString() });
   }
   const { error } = await db.from("organizations").update(patch).eq("id", id);
-  if (error) fail(`/ops/orgs/${id}`, error.message);
-  done(`/ops/orgs/${id}`);
+  if (error) fail(orgPath(form, id), error.message);
+  done(orgPath(form, id));
 }
 
 // ------------------------------------------------------------------ brands
@@ -144,14 +150,14 @@ export async function createBrand(form: FormData) {
   const { db } = await requireStaff();
   const orgId = s(form, "org_id");
   const fields = brandFields(form);
-  if (!fields.name || !fields.official_domains.length) fail(`/ops/orgs/${orgId}`, "brand name and at least one official domain are required");
+  if (!fields.name || !fields.official_domains.length) fail(orgPath(form, orgId), "brand name and at least one official domain are required");
   try {
     brandProfile({ id: "check", ...fields });
   } catch (e) {
-    fail(`/ops/orgs/${orgId}`, `invalid brand: ${(e as Error).message.slice(0, 200)}`);
+    fail(orgPath(form, orgId), `invalid brand: ${(e as Error).message.slice(0, 200)}`);
   }
   const { data, error } = await db.from("brands").insert({ org_id: orgId, ...fields }).select("id").single();
-  if (error) fail(`/ops/orgs/${orgId}`, error.message);
+  if (error) fail(orgPath(form, orgId), error.message);
   redirect(`/ops/brands/${data.id}`);
 }
 
@@ -588,7 +594,7 @@ export async function setScanRequestStatus(form: FormData) {
 export async function inviteMember(form: FormData) {
   const { db } = await requireStaff();
   const orgId = s(form, "org_id");
-  const path = `/ops/orgs/${orgId}`;
+  const path = orgPath(form, orgId);
   const email = s(form, "email").toLowerCase();
   const role = s(form, "role") === "viewer" ? "viewer" : "approver";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(path, "invalid email");
@@ -610,13 +616,13 @@ export async function inviteMember(form: FormData) {
   }
   const { error } = await db.from("org_members").upsert({ org_id: orgId, user_id: userId, role }, { onConflict: "org_id,user_id" });
   if (error) fail(path, error.message);
-  redirect(`${path}?notice=${encodeURIComponent(invited ? `Invite sent to ${email}` : `${email} added (existing account)`)}`);
+  redirect(`${path}${path.includes("?") ? "&" : "?"}notice=${encodeURIComponent(invited ? `Invite sent to ${email}` : `${email} added (existing account)`)}`);
 }
 
 export async function removeMember(form: FormData) {
   const { db } = await requireStaff();
   const orgId = s(form, "org_id");
   const { error } = await db.from("org_members").delete().eq("org_id", orgId).eq("user_id", s(form, "user_id"));
-  if (error) fail(`/ops/orgs/${orgId}`, error.message);
-  done(`/ops/orgs/${orgId}`);
+  if (error) fail(orgPath(form, orgId), error.message);
+  done(orgPath(form, orgId));
 }
