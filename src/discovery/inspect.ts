@@ -120,7 +120,11 @@ export function inspectHtml(
     .slice(0, 50);
   // crude "multi-brand store" hint: many distinct capitalised words near prices is unreliable; use brand-list markers
   const otherBrandsHint = (html.match(/\/(brands|merken|marken|collections\/vendors)\b/gi) ?? []).length;
-  const hit = (pats: RegExp[], s: string) => pats.filter((p) => p.test(s)).map((p) => p.source.slice(0, 40));
+  // The text that actually matched (e.g. "Sale", "winkelwagen"), not the pattern: these strings end up in
+  // the ops UI, AI input and complaint drafts.
+  const hit = (pats: RegExp[], s: string) => [
+    ...new Set(pats.map((p) => p.exec(s)?.[0]?.replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40)).filter((m): m is string => Boolean(m))),
+  ];
   return {
     finalUrl: ctx.finalUrl,
     httpStatus: ctx.status,

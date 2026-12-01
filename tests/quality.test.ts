@@ -126,3 +126,14 @@ describe("coupon and deal sites", () => {
   });
 });
 
+
+describe("page markers record the matched text", () => {
+  it("stores what the page says, not the pattern (used in ops, AI input and complaint drafts)", () => {
+    const html = `<html><head><title>Fixture Toys SALE</title></head><body>Fixture Toys -70% <a href="/cart">Winkelwagen</a> Gratis   verzending</body></html>`;
+    const p = inspectHtml(html, { finalUrl: "https://fixture-shop.example/", status: 200, chain: [], bytes: html.length }, brand);
+    expect(p.shopSignals).toContain("winkelwagen");
+    expect(p.shopSignals).toContain("/cart");
+    expect(p.discountSignals).toEqual(expect.arrayContaining(["sale", "-70%", "gratis verzending"]));
+    expect([...p.shopSignals, ...p.discountSignals].join(" ")).not.toMatch(/\\[bs]|\(|\?/);
+  });
+});
