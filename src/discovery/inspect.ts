@@ -1,4 +1,5 @@
 import { isWithinDomains, sha256 } from "./normalize";
+import { contactLinks, extractProducts } from "./shopFacts";
 import type { BrandProfile, PageFacts } from "./types";
 
 /**
@@ -139,5 +140,7 @@ export function inspectHtml(
     prices,
     imageUrls: imgs,
     assetFingerprints: assetFingerprints(html, ctx.finalUrl),
+    products: extractProducts(html, ctx.finalUrl, [brand.name, ...brand.aliases]),
+    contactLinks: contactLinks(html, ctx.finalUrl),
   };
 }

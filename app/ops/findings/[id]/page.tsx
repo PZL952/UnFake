@@ -36,6 +36,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
       <Defanged url={f.url} />
       {error && <Notice tone="red">{error}</Notice>}
       <div className="grid gap-6 md:grid-cols-2">
+        <div className="space-y-6">
         <Card title="Observed facts">
           <Facts rows={[
             ["Found via", (c.provenance ?? []).map((pr) => `${pr.source}${pr.query ? `: ${pr.query}` : ""}`).join("; ")],
@@ -59,6 +60,20 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
             ["Cluster", c.clusterHints?.join("; ")],
           ]} />
         </Card>
+        {p?.shopFacts && (
+          <Card title="Shop details (from the site itself)">
+            <Facts rows={[
+              ["KvK", p.shopFacts.kvk.join(", ") || "none found"],
+              ["VAT", p.shopFacts.vat.join(", ") || "none found"],
+              ["Contact mail", p.shopFacts.emailDomains.length ? `@${p.shopFacts.emailDomains.join(", @")}${p.shopFacts.freeMailContact ? " (free mail provider)" : ""}` : "none found"],
+              ["Payment methods", p.shopFacts.payments.join(", ") || "none mentioned"],
+              ["Return policy", p.shopFacts.returnPolicy ? "mentioned" : "not mentioned"],
+              ["Read from", p.shopFacts.sources.map((u) => <div key={u}><Defanged url={u} /></div>)],
+            ]} />
+            <p className="mt-2 text-xs text-stone-500">Only what the pages say. A KvK or VAT number still has to be checked in the register.</p>
+          </Card>
+        )}
+        </div>
         <div className="space-y-6">
           <Card title="Deterministic assessment">
             {a ? (
@@ -103,6 +118,30 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
           </Card>
         </div>
       </div>
+      {(p?.products?.length ?? 0) > 0 && (
+          <Card title={`Products on this page (${p?.products?.length})`}>
+            <table>
+              <thead>
+                <tr><th>Product</th><th className="text-right">Price</th><th className="text-right">Was</th><th className="text-right">Discount</th><th>Source</th></tr>
+              </thead>
+              <tbody>
+                {p?.products?.map((pr) => (
+                  <tr key={pr.name}>
+                    <td>
+                      {pr.mentionsBrand ? <span className="font-medium">{pr.name}</span> : pr.name}
+                      {pr.url && <div><Defanged url={pr.url} /></div>}
+                    </td>
+                    <td className="text-right tabular-nums whitespace-nowrap">{pr.price !== undefined ? `€ ${pr.price.toFixed(2)}` : "–"}</td>
+                    <td className="text-right tabular-nums whitespace-nowrap text-stone-500">{pr.oldPrice !== undefined ? `€ ${pr.oldPrice.toFixed(2)}` : ""}</td>
+                    <td className="text-right tabular-nums">{pr.discountPct !== undefined ? <span className={pr.discountPct >= 50 ? "font-semibold text-red-700" : ""}>−{pr.discountPct}%</span> : ""}</td>
+                    <td className="text-xs text-stone-500">{pr.via}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-2 text-xs text-stone-500">Bold: name contains the brand. Read from the page as shown; not checked against official prices yet.</p>
+          </Card>
+        )}
     </>
   );
 }
