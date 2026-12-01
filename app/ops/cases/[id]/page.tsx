@@ -4,8 +4,11 @@ import { Badge, Button, Card, Defanged, fmtDate, Notice, StatusBadge } from "@/c
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid, type CaseStatus, TRANSITIONS } from "@/ops/caseFlow";
 import {
-  addCaseNote, captureHtml, changeCaseStatus, createComplaintDraft, evidenceLink, recordApproval, recordSubmission, saveComplaint, uploadEvidence, verifyTarget,
+  addCaseNote, captureHtml, captureScreenshot, changeCaseStatus, createComplaintDraft, evidenceLink, recordApproval, recordSubmission, saveComplaint, uploadEvidence, verifyTarget,
 } from "../../actions";
+
+// The urlscan screenshot action waits for the scan (up to ~2 minutes).
+export const maxDuration = 180;
 
 export default async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
@@ -38,7 +41,10 @@ export default async function CasePage({ params, searchParams }: { params: Promi
       <div className="grid gap-6 md:grid-cols-3">
         <div className="space-y-6 md:col-span-2">
           <Card title="Evidence" actions={
-            <form action={captureHtml}><input type="hidden" name="case_id" value={id} /><Button variant="secondary" type="submit">Capture page HTML now</Button></form>
+            <div className="flex flex-wrap gap-2">
+              <form action={captureScreenshot}><input type="hidden" name="case_id" value={id} /><Button variant="secondary" type="submit">Screenshot (urlscan, ~30 s)</Button></form>
+              <form action={captureHtml}><input type="hidden" name="case_id" value={id} /><Button variant="secondary" type="submit">Capture page HTML now</Button></form>
+            </div>
           }>
             <table>
               <tbody>

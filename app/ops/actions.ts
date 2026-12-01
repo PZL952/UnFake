@@ -5,6 +5,7 @@ import { Budget } from "@/discovery/budget";
 import { inspectHtml } from "@/discovery/inspect";
 import { parseProductLine } from "@/discovery/priceCheck";
 import { fetchErrorReason, safeFetch } from "@/discovery/safeFetch";
+import { UrlscanError, urlscanCapture, urlscanConfigured } from "@/discovery/sources/urlscan";
 import { requireStaff } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
 import { approverEmails, describeSend, sendMail } from "@/lib/mail";
@@ -365,6 +366,48 @@ export async function captureHtml(form: FormData) {
     source_url: res.finalUrl, captured_at: capturedAt, description: `Automatic HTML capture (HTTP ${res.status}, no JavaScript executed)`, uploaded_by: user.id,
   });
   await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "evidence_added", note: `HTML capture HTTP ${res.status} (sha256 ${up.sha256.slice(0, 12)}…)`, actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+/**
+ * Screenshot (and rendered DOM) via urlscan.io: their browser runs the page's JavaScript, not ours.
+ * Stored as hashed evidence like any upload; the urlscan result URL is kept as an independent reference.
+ */
+export async function captureScreenshot(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "case_id");
+  const { data: c } = await db.from("cases").select("org_id, finding_id, target_url").eq("id", id).single();
+  if (!c) fail("/ops/cases", "case not found");
+  if (!urlscanConfigured()) fail(`/ops/cases/${id}`, "screenshots need URLSCAN_API_KEY (free urlscan.io account) in the environment");
+  const budget = new Budget({ maxPaidRequests: 0, maxAiCalls: 0, maxEstimatedUsd: 0, maxFreeRequests: 40 });
+  const cap = await urlscanCapture(c.target_url, budget).catch((e) => e as Error);
+  if (cap instanceof Error) {
+    const reason = cap instanceof UrlscanError ? cap.message : "urlscan request failed";
+    await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: `Screenshot failed: ${reason}`, actor: user.id });
+    fail(`/ops/cases/${id}`, `screenshot failed: ${reason}`);
+  }
+  const capturedAt = new Date().toISOString();
+  const stamp = capturedAt.slice(0, 19).replace(/:/g, "");
+  const where = `${cap.finalUrl ?? c.target_url}${cap.status ? ` (HTTP ${cap.status})` : ""}${cap.ip ? `, IP ${cap.ip}${cap.country ? ` ${cap.country}` : ""}` : ""}`;
+  const shot = await uploadFile(db, c.org_id, id, new Blob([Buffer.from(cap.screenshot)], { type: "image/png" }), `screenshot-${stamp}.png`);
+  if ("error" in shot) fail(`/ops/cases/${id}`, shot.error ?? "upload failed");
+  await db.from("evidence").insert({
+    org_id: c.org_id, case_id: id, finding_id: c.finding_id, kind: "screenshot", storage_path: shot.path, file_name: shot.fileName, content_type: "image/png", bytes: shot.bytes, sha256: shot.sha256,
+    source_url: cap.finalUrl ?? c.target_url, captured_at: capturedAt, description: `Screenshot by urlscan.io (${cap.visibility} scan ${cap.resultUrl}) of ${where}`, uploaded_by: user.id,
+  });
+  let note = `Screenshot via urlscan.io (sha256 ${shot.sha256.slice(0, 12)}…), ${cap.resultUrl}`;
+  if (cap.dom) {
+    const header = `<!-- Rendered DOM captured by urlscan.io scan ${cap.uuid} for Unfake ${capturedAt}; page ${where} -->\n`;
+    const dom = await uploadFile(db, c.org_id, id, new Blob([header + cap.dom], { type: "text/html" }), `rendered-dom-${stamp}.html`);
+    if (!("error" in dom)) {
+      await db.from("evidence").insert({
+        org_id: c.org_id, case_id: id, finding_id: c.finding_id, kind: "html", storage_path: dom.path, file_name: dom.fileName, content_type: "text/html", bytes: dom.bytes, sha256: dom.sha256,
+        source_url: cap.finalUrl ?? c.target_url, captured_at: capturedAt, description: `Rendered page (after JavaScript) from urlscan.io scan ${cap.resultUrl}`, uploaded_by: user.id,
+      });
+      note += `; rendered DOM (sha256 ${dom.sha256.slice(0, 12)}…)`;
+    }
+  }
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "evidence_added", note, actor: user.id });
   done(`/ops/cases/${id}`);
 }
 
