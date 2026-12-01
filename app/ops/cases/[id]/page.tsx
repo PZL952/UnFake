@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PendingButton } from "@/components/PendingButton";
 import { Badge, Button, Card, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid, type CaseStatus, TRANSITIONS } from "@/ops/caseFlow";
@@ -48,7 +49,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
         <div className="space-y-6 md:col-span-2">
           <Card title="Evidence" actions={
             <div className="flex flex-wrap gap-2">
-              <form action={captureScreenshot}><input type="hidden" name="case_id" value={id} /><Button variant="secondary" type="submit">Screenshot (urlscan, ~30 s)</Button></form>
+              <form action={captureScreenshot}><input type="hidden" name="case_id" value={id} /><PendingButton variant="secondary" pendingText="Working… (up to 2 minutes)">Screenshot (urlscan, ~30 s)</PendingButton></form>
               <form action={captureHtml}><input type="hidden" name="case_id" value={id} /><Button variant="secondary" type="submit">Capture page HTML now</Button></form>
             </div>
           }>
