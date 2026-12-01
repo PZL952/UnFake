@@ -128,7 +128,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
                 {p?.products?.map((pr) => (
                   <tr key={pr.name}>
                     <td>
-                      {pr.mentionsBrand ? <span className="font-medium">{pr.name}</span> : pr.name}
+                      {pr.mentionsBrand ? <span className="font-semibold">{pr.name}</span> : pr.name}
                       {pr.url && <div><Defanged url={pr.url} /></div>}
                     </td>
                     <td className="text-right tabular-nums whitespace-nowrap">{pr.price !== undefined ? `€ ${pr.price.toFixed(2)}` : "–"}</td>
