@@ -37,8 +37,9 @@ describe("lookalike that refuses our scanner", () => {
 
 describe("which findings get the urlscan check", () => {
   const facts = { domain: { resolves: true, a: ["192.0.2.1"], mx: false }, page: { httpStatus: 403 } };
-  it("only new, blocked findings that were not checked yet", () => {
+  it("only new or watched blocked findings that were not checked yet", () => {
     expect(needsRenderedCheck({ category: "insufficient_evidence", facts, review_status: "new" })).toBe(true);
+    expect(needsRenderedCheck({ category: "insufficient_evidence", facts, review_status: "watch" })).toBe(true);
     expect(needsRenderedCheck({ category: "suspected_fake_webshop", facts, review_status: "new" })).toBe(false);
     expect(needsRenderedCheck({ category: "insufficient_evidence", facts, review_status: "dismissed" })).toBe(false);
     expect(needsRenderedCheck({ category: "insufficient_evidence", facts: { ...facts, urlscan: { uuid: "u", resultUrl: "", checkedAt: "" } }, review_status: "new" })).toBe(false);

@@ -20,11 +20,11 @@ type Capture = (url: string, budget: Budget) => Promise<UrlscanCapture>;
 /** Minimum score for the automatic check (the review queue starts at 30). */
 export const URLSCAN_AUTO_MIN_SCORE = 30;
 
-/** Whether a finding is a blocked domain finding that has not been through urlscan yet. */
+/** Whether a finding (new or on watch) is a blocked domain finding that has not been through urlscan yet. */
 export function needsRenderedCheck(f: { category: string | null; facts: Json; review_status?: string }): boolean {
   const c = (f.facts ?? {}) as Partial<Candidate>;
   if (f.category !== "insufficient_evidence") return false;
-  if (f.review_status && f.review_status !== "new") return false;
+  if (f.review_status && f.review_status !== "new" && f.review_status !== "watch") return false;
   if (c.urlscan || c.page?.via === "urlscan") return false;
   return Boolean(c.domain?.resolves);
 }
@@ -106,7 +106,7 @@ export async function renderedCheckBlockedFindings(db: Db, opts: { limit?: numbe
     .from("findings")
     .select("id, category, facts, review_status, score")
     .eq("category", "insufficient_evidence")
-    .eq("review_status", "new")
+    .in("review_status", ["new", "watch"])
     .gte("score", URLSCAN_AUTO_MIN_SCORE)
     .order("score", { ascending: false })
     .limit(50);
