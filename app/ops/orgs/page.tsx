@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { Button, Card, Notice, StatusBadge } from "@/components/ui";
+import { Badge, Button, Card, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
+import { authorizationValid } from "@/ops/caseFlow";
+import { REVIEW_SCORE } from "@/ops/dashboard";
 import { createOrg, importProspects } from "../actions";
 
 export const metadata = { title: "Organizations" };
@@ -11,6 +13,26 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ s
   let query = db.from("organizations").select("id, name, website, stage, contact_email, source, created_at, brands(count)").eq("stage", stage).order("created_at", { ascending: false }).limit(500);
   if (q) query = query.or(`name.ilike.%${q.replace(/[%,()]/g, "")}%,website.ilike.%${q.replace(/[%,()]/g, "")}%`);
   const { data: orgs } = await query;
+  // Customers: what needs attention per customer (findings to review, open cases, brands without authorization).
+  const ids = stage === "customer" ? (orgs ?? []).map((o) => o.id) : [];
+  const [findings, cases, brands] = ids.length
+    ? await Promise.all([
+        db.from("findings").select("org_id, brand_id, registrable_domain").in("org_id", ids).eq("review_status", "new").gte("score", REVIEW_SCORE).limit(10000),
+        db.from("cases").select("org_id, status").in("org_id", ids).not("status", "in", "(removed,closed)").limit(5000),
+        db.from("brands").select("org_id, authorizations(valid_from, valid_until, revoked_at)").in("org_id", ids),
+      ])
+    : [];
+  const status = new Map<string, { review: Set<string>; open: number; noAuth: number }>(ids.map((i) => [i, { review: new Set(), open: 0, noAuth: 0 }]));
+  for (const f of findings?.data ?? []) status.get(f.org_id)?.review.add(`${f.brand_id}|${f.registrable_domain}`);
+  for (const c of cases?.data ?? []) {
+    const st = status.get(c.org_id);
+    if (st) st.open++;
+  }
+  for (const b of brands?.data ?? []) {
+    const st = status.get(b.org_id);
+    if (st && !(b.authorizations ?? []).some((a) => authorizationValid(a))) st.noAuth++;
+  }
+  const customers = stage === "customer";
   return (
     <>
       <div className="flex items-center justify-between">
@@ -25,7 +47,7 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ s
       <Card>
         <table>
           <thead>
-            <tr><th>Name</th><th>Website</th><th>Brands</th><th>Contact</th><th>Source</th><th>Stage</th></tr>
+            <tr><th>Name</th><th>Website</th><th>Brands</th>{customers ? <><th>To review</th><th>Open cases</th><th>Authorization</th></> : <><th>Contact</th><th>Source</th></>}<th>Stage</th></tr>
           </thead>
           <tbody>
             {(orgs ?? []).map((o) => (
@@ -33,12 +55,22 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ s
                 <td><Link className="link font-medium" href={`/ops/orgs/${o.id}`}>{o.name}</Link></td>
                 <td className="mono">{o.website?.replace("https://", "")}</td>
                 <td>{(o.brands as unknown as { count: number }[])[0]?.count ?? 0}</td>
-                <td>{o.contact_email}</td>
-                <td className="text-xs text-stone-500">{o.source}</td>
+                {customers ? (
+                  <>
+                    <td className="tabular-nums">{status.get(o.id)?.review.size ? <Link className="link font-semibold" href={`/ops/findings?org=${o.id}`}>{status.get(o.id)?.review.size}</Link> : 0}</td>
+                    <td className="tabular-nums">{status.get(o.id)?.open ? <Link className="link" href={`/ops/orgs/${o.id}?tab=cases`}>{status.get(o.id)?.open}</Link> : 0}</td>
+                    <td>{status.get(o.id)?.noAuth ? <Badge tone="red">{status.get(o.id)?.noAuth} brand(s) missing</Badge> : <Badge tone="green">ok</Badge>}</td>
+                  </>
+                ) : (
+                  <>
+                    <td>{o.contact_email}</td>
+                    <td className="text-xs text-stone-500">{o.source}</td>
+                  </>
+                )}
                 <td><StatusBadge status={o.stage} /></td>
               </tr>
             ))}
-            {!orgs?.length && <tr><td colSpan={6} className="text-stone-500">Nothing here yet.</td></tr>}
+            {!orgs?.length && <tr><td colSpan={customers ? 7 : 6} className="text-stone-500">Nothing here yet.</td></tr>}
           </tbody>
         </table>
       </Card>

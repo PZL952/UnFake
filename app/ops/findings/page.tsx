@@ -7,7 +7,7 @@ export const metadata = { title: "Review queue" };
 
 const STATUSES = ["new", "watch", "confirmed_threat", "dismissed", "all"] as const;
 
-export default async function Findings({ searchParams }: { searchParams: Promise<{ brand?: string; status?: string; min?: string; category?: string; q?: string }> }) {
+export default async function Findings({ searchParams }: { searchParams: Promise<{ brand?: string; org?: string; status?: string; min?: string; category?: string; q?: string }> }) {
   const sp = await searchParams;
   const status = (STATUSES as readonly string[]).includes(sp.status ?? "") ? (sp.status as string) : "new";
   const min = Number(sp.min ?? 30);
@@ -21,6 +21,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
     .limit(200);
   if (status !== "all") q = q.eq("review_status", status);
   if (sp.brand) q = q.eq("brand_id", sp.brand);
+  if (sp.org) q = q.eq("org_id", sp.org);
   if (sp.category) q = q.eq("category", sp.category);
   // Domain search: letters, digits, dots and hyphens only (no PostgREST pattern characters from the URL).
   const search = (sp.q ?? "").toLowerCase().replace(/[^a-z0-9.-]/g, "").slice(0, 100);
@@ -38,6 +39,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
       <h1>Review queue</h1>
       <form className="flex flex-wrap items-end gap-3 text-sm">
         {sp.brand && <input type="hidden" name="brand" value={sp.brand} />}
+        {sp.org && <input type="hidden" name="org" value={sp.org} />}
         <label>Status<select name="status" defaultValue={status}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
         <label>Min score<input name="min" type="number" defaultValue={min} className="w-24" /></label>
         <label>Domain<input name="q" defaultValue={sp.q ?? ""} placeholder="e.g. littledutchbe" className="w-48" /></label>
