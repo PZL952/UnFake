@@ -52,10 +52,19 @@ const PAYMENTS: [string, RegExp][] = [
   ["Gift card", /gift ?card|cadeaukaart/i],
 ];
 
+const safeChar = (n: number) => (n > 31 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : " ");
+
+/** Bump when page extraction improves, so pages stored by an older version are inspected once more. */
+export const PAGE_EXTRACTOR = 2;
+
 const decodeEntities = (s: string) =>
   s
     .replace(/&euro;|&#8364;|&#x20ac;/gi, "€")
     .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&#(\d{1,7});/g, (_, n) => safeChar(Number(n)))
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_, h) => safeChar(Number.parseInt(h, 16)))
+    .replace(/&ndash;/g, "–")
+    .replace(/&mdash;/g, "—")
     .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&#039;|&apos;/g, "'")
@@ -148,10 +157,15 @@ function fromJsonLd(html: string, base: string, mentions: (s: string) => boolean
 /** Product cards in category/search pages (WooCommerce, Shopify and similar themes). */
 function fromCards(html: string, base: string, mentions: (s: string) => boolean): PageProduct[] {
   const out: PageProduct[] = [];
-  const starts = [...html.matchAll(/<(li|div|article)\b[^>]*class=["'][^"']*\b(product|product-item|product-card|card--product|grid-product)\b[^"']*["'][^>]*>/gi)];
+  // WooCommerce marks each card with "type-product"; inner wrappers (e.g. "product-small box") must not split a card.
+  const woo = /<(?:li|div|article)\b[^>]*class=["'][^"']*\btype-product\b[^"']*["'][^>]*>/gi;
+  const generic = /<(?:li|div|article)\b[^>]*class=["'][^"']*\b(?:product|product-item|product-card|card--product|grid-product)\b[^"']*["'][^>]*>/gi;
+  let starts = [...html.matchAll(woo)];
+  if (starts.length === 0) starts = [...html.matchAll(generic)];
   for (let i = 0; i < starts.length && out.length < MAX_PRODUCTS; i++) {
     const start = starts[i]?.index ?? 0;
-    const end = Math.min(starts[i + 1]?.index ?? html.length, start + 6000);
+    // Cards with long srcset attributes easily exceed a few KB.
+    const end = Math.min(starts[i + 1]?.index ?? html.length, start + 30000);
     const block = html.slice(start, end);
     const nameHtml =
       block.match(/class=["'][^"']*(?:woocommerce-loop-product__title|product-title|product-item__title|card__heading|product__title|product-name)[^"']*["'][^>]*>([\s\S]{1,600}?)<\/(?:h\d|a|div|span|p)>/i)?.[1] ??

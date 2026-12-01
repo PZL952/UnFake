@@ -36,6 +36,22 @@ describe("products on a page", () => {
   });
 });
 
+describe("nested WooCommerce theme cards", () => {
+  const srcset = Array.from({ length: 60 }, (_, i) => `https://fixture-glunder.example/img/x-${i}.webp ${i}w`).join(", ");
+  const card = (name: string, price: string, old?: string) =>
+    `<div class="product-small col product type-product sale"><div class="col-inner"><div class="product-small box"><a href="/product/${name.length}/"><img data-srcset="${srcset}" alt="${name}"></a></div>
+    <div class="box-text"><p class="name product-title"><a href="/product/${name.length}/">${name}</a></p>
+    <span class="price">${old ? `<del><span>&euro;</span>${old}</del> <ins><span>&euro;</span>${price}</ins>` : `<span>&euro;</span>${price}`}</span></div></div></div>`;
+  const html = `<ul><li class="menu-item menu-item-object-product_cat">Thuis</li></ul>${card("Fixture Brand Boxkleed &#8211; Beige", "28.69", "41.22")}${card("Fixture Brand Speelkleed &#x2013; Wit", "42.68")}`;
+  it("reads every card once, past long image attributes, and decodes numeric entities", () => {
+    const ps = extractProducts(html, "https://fixture-glunder.example/c/thuis/", ["Fixture Brand"]);
+    expect(ps.map((p) => [p.name, p.price, p.oldPrice, p.discountPct, p.mentionsBrand])).toEqual([
+      ["Fixture Brand Boxkleed – Beige", 28.69, 41.22, 30, true],
+      ["Fixture Brand Speelkleed – Wit", 42.68, undefined, undefined, true],
+    ]);
+  });
+});
+
 describe("shop details", () => {
   it("finds same-site contact and terms links, best first", () => {
     expect(contactLinks(category, BASE)).toEqual(["https://fixture-glunder.example/contact/", "https://fixture-glunder.example/algemene-voorwaarden/"]);

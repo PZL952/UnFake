@@ -90,6 +90,8 @@ export interface PageFacts {
   assetFingerprints?: string[];
   /** Products shown on the page (structured data or product cards). Absent on older findings. */
   products?: PageProduct[];
+  /** Version of the page extractor that produced these facts (see PAGE_EXTRACTOR). */
+  extractor?: number;
   /** Same-site contact/imprint/about/terms links, used to collect shop details. */
   contactLinks?: string[];
   /** Business details read from this page and its contact/imprint pages (queue candidates only). */
