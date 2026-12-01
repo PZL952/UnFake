@@ -21,6 +21,7 @@ export const CATEGORY_NL: Record<string, string> = {
   inactive_or_suspended: "Niet (meer) actief",
   no_website: "Geen website",
   unrelated_business: "Niet gerelateerd",
+  coupon_or_deal_site: "Kortingscode-site",
   authorized_or_brand_owned: "Van jouw merk of geautoriseerd",
   official: "Officieel",
 };

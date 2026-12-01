@@ -101,3 +101,28 @@ describe("JavaScript-rendered shops", () => {
     expect(a.score).toBeGreaterThanOrEqual(30);
   });
 });
+
+describe("coupon and deal sites", () => {
+  const coupon = (title: string) => `<html><head><title>${title}</title></head>
+<body>Fixture Toys speelgoed kortingscode: 30% korting. Fixture Toys aanbiedingen.</body></html>`;
+
+  it("labels an established coupon site, keeps it (low score) instead of dropping it", () => {
+    const a = assessDomainCandidate(cand("fixture-deals.example", coupon("Fixture Toys kortingscode: 30% korting in december")), brand, NOW);
+    expect(a.category).toBe("coupon_or_deal_site");
+    expect(a.score).toBeLessThan(30);
+    expect(a.signals.join()).toMatch(/discount codes/);
+  });
+
+  it("does not hide a young domain or a shop-kit site behind the coupon label", () => {
+    const young = assessDomainCandidate(cand("fixture-young.example", kitShop("Fixture Toys kortingscode sale"), "2026-11-20T00:00:00Z"), brand, NOW);
+    expect(young.category).not.toBe("coupon_or_deal_site");
+    const kit = cand("fixture-kit.example", kitShop("Fixture Toys kortingscode sale"));
+    kit.clusterHints = ["shop_kit: /zorbaqet/ shared with fixture-other.example"];
+    expect(assessDomainCandidate(kit, brand, NOW).category).toBe("suspected_fake_webshop");
+  });
+
+  it("leaves shops that only mention discounts alone", () => {
+    expect(assessDomainCandidate(cand("fixture-sale.example", kitShop("Sale Fixture Toys Met Hoge Kortingen")), brand, NOW).category).not.toBe("coupon_or_deal_site");
+  });
+});
+

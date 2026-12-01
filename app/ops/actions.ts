@@ -224,12 +224,14 @@ export async function revokeAuthorization(form: FormData) {
 // ------------------------------------------------------------------ findings review
 export async function reviewFinding(form: FormData) {
   const { db, user } = await requireStaff();
-  const id = s(form, "id");
+  // The queue groups URLs per domain, so a quick review can carry several ids.
+  const ids = form.getAll("id").map(String).filter(Boolean);
+  const id = ids[0] ?? "";
   const status = s(form, "review_status") as "new" | "confirmed_threat" | "watch" | "dismissed";
   const { error } = await db
     .from("findings")
     .update({ review_status: status, review_note: opt(form, "review_note"), reviewed_by: user.id, reviewed_at: new Date().toISOString(), visible_to_customer: form.get("visible_to_customer") === "on" })
-    .eq("id", id);
+    .in("id", ids);
   if (error) fail(`/ops/findings/${id}`, error.message);
   const back = s(form, "back");
   if (back.startsWith("/ops/")) redirect(back);

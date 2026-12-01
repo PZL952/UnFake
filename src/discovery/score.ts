@@ -5,6 +5,9 @@ import type { Assessment, BrandProfile, Candidate } from "./types";
 
 const DAY = 86_400_000;
 
+/** Words in a page title that mark a discount-code / voucher site (they list codes, they don't sell the product). */
+export const COUPON_TITLE = /kortingscode|actiecode|promocode|promotiecode|couponcode|coupon|voucher|cashback|waardebon|gutschein|code promo/i;
+
 /**
  * Deterministic assessment from observed facts only. The score is an investigation priority,
  * not a probability of infringement. Nothing here establishes fraud or legal infringement.
@@ -152,6 +155,20 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
     return mk("unrelated_business", Math.min(score, 10), [...signals, "page does not mention the brand"], [], "Dismiss unless content changes.");
   }
 
+  const young = !Number.isNaN(regAt) && now - regAt < 365 * DAY;
+  const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("shop_kit:"));
+  // Coupon/deal sites mention the brand a lot but sell nothing themselves. Kept (low score, own label), never dropped;
+  // a young domain or a shared shop kit overrides this, so a fake shop with "kortingscode" in its title still surfaces.
+  if (COUPON_TITLE.test(page.title ?? "") && !young && !shopKit) {
+    return mk(
+      "coupon_or_deal_site",
+      Math.min(score, 15),
+      [...signals, "page title is about discount codes or vouchers"],
+      [],
+      "Usually harmless. Check only if the site sells the products itself.",
+    );
+  }
+
   let lowerText = `${page.title ?? ""} ${page.description ?? ""}`.toLowerCase();
   for (const n of [brand.name, ...brand.aliases]) lowerText = lowerText.split(n.toLowerCase()).join(" "); // brand name itself is not category evidence
   const categoryHit = brand.categoryTerms.some((t) => lowerText.includes(t.toLowerCase()));
@@ -184,9 +201,7 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
   }
   missing.push("screenshot", "comparison against official prices/images", "payment/contact details review");
 
-  const young = !Number.isNaN(regAt) && now - regAt < 365 * DAY;
   const brandNamedDomain = matchesBrandToken(d, brand.domainTokens) !== null;
-  const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("shop_kit:"));
   if (page.shopSignals.length && titleHasBrand && (young || shopKit || (brandNamedDomain && page.discountSignals.length > 0))) {
     return mk("suspected_fake_webshop", Math.min(score, 100), signals, missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
   }

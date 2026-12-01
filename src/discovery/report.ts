@@ -15,6 +15,7 @@ const LABEL: Record<string, string> = {
   inactive_or_suspended: "Inactive / suspended (historical)",
   no_website: "Registered, no website",
   unrelated_business: "Unrelated business",
+  coupon_or_deal_site: "Coupon / deal site",
   potential_legitimate_reseller: "Potential legitimate reseller",
   authorized_or_brand_owned: "Brand-owned / authorized",
   official: "Official",
