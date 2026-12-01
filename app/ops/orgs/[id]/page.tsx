@@ -2,11 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
-import { createBrand, setStage, updateOrg } from "../../actions";
+import { serviceDb } from "@/lib/supabase";
+import { createBrand, inviteMember, removeMember, setStage, updateOrg } from "../../actions";
 
-export default async function OrgPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+/** Emails live in auth.users, which only the service role can read. */
+async function memberEmails(ids: string[]) {
+  const admin = serviceDb();
+  const out = new Map<string, string>();
+  await Promise.all(ids.map(async (id) => out.set(id, (await admin.auth.admin.getUserById(id)).data.user?.email ?? id)));
+  return out;
+}
+
+export default async function OrgPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; notice?: string }> }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, notice } = await searchParams;
   const { db } = await requireStaff();
   const { data: org } = await db.from("organizations").select("*").eq("id", id).maybeSingle();
   if (!org) notFound();
@@ -15,6 +24,7 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
     db.from("scans").select("id, status, kind, created_at, brands(name)").eq("org_id", id).order("created_at", { ascending: false }).limit(10),
     db.from("org_members").select("user_id, role").eq("org_id", id),
   ]);
+  const emails = await memberEmails((members ?? []).map((m) => m.user_id));
   return (
     <>
       <div className="flex items-center gap-3">
@@ -23,6 +33,7 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
         {org.plan && <span className="text-sm text-stone-500">{org.plan} · €{org.monthly_fee_eur}/month</span>}
       </div>
       {error && <Notice tone="red">{error}</Notice>}
+      {notice && <Notice tone="green">{notice}</Notice>}
       <div className="grid gap-6 md:grid-cols-3">
         <Card title="Brands" className="md:col-span-2">
           <ul className="space-y-2 text-sm">
@@ -75,9 +86,41 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
             </select>
             <Button variant="secondary" type="submit">Set</Button>
           </form>
-          <p className="mt-4 text-xs text-stone-500">Portal users: {members?.length ?? 0} (invites arrive with the customer portal).</p>
         </Card>
       </div>
+      <Card title="Portal users">
+        <table>
+          <tbody>
+            {(members ?? []).map((m) => (
+              <tr key={m.user_id}>
+                <td>{emails.get(m.user_id)}</td>
+                <td>{m.role}</td>
+                <td className="text-right">
+                  <form action={removeMember}>
+                    <input type="hidden" name="org_id" value={id} />
+                    <input type="hidden" name="user_id" value={m.user_id} />
+                    <Button type="submit" variant="secondary">Remove</Button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+            {!members?.length && <tr><td className="text-stone-500">No portal users yet.</td></tr>}
+          </tbody>
+        </table>
+        <form action={inviteMember} className="mt-4 flex flex-wrap items-end gap-3">
+          <input type="hidden" name="org_id" value={id} />
+          <label className="min-w-64 flex-1">Email<input name="email" type="email" required /></label>
+          <label>
+            Role
+            <select name="role" defaultValue="approver">
+              <option value="approver">approver (can approve cases)</option>
+              <option value="viewer">viewer (read only)</option>
+            </select>
+          </label>
+          <Button type="submit">Invite</Button>
+        </form>
+        <p className="mt-2 text-xs text-stone-500">New users get an invite email from Supabase Auth with a link to set a password. Existing users are added directly.</p>
+      </Card>
       <Card title="Recent scans">
         <table>
           <tbody>

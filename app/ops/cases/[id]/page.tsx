@@ -117,7 +117,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
             <form action={changeCaseStatus} className="space-y-2">
               <input type="hidden" name="id" value={id} />
               <label>Move to<select name="to">{next.map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}</select></label>
-              <label>Note<input name="note" /></label>
+              <label>Note <span className="font-normal text-stone-500">(customer sees it)</span><input name="note" /></label>
               <Button type="submit" variant="secondary">Change status</Button>
             </form>
             <p className="mt-3 text-xs text-stone-500">&quot;Removed&quot; needs a re-check after submission. Approval comes from the customer.</p>
@@ -127,8 +127,8 @@ export default async function CasePage({ params, searchParams }: { params: Promi
               <input type="hidden" name="id" value={id} />
               <textarea name="note" rows={2} placeholder="Note or response received" />
               <div className="flex gap-2">
-                <button name="kind" value="note" className="rounded border border-stone-300 px-2 py-1 text-xs" type="submit">Add note</button>
-                <button name="kind" value="response_received" className="rounded border border-stone-300 px-2 py-1 text-xs" type="submit">Log response</button>
+                <button name="kind" value="note" className="rounded border border-stone-300 px-2 py-1 text-xs" type="submit">Add internal note</button>
+                <button name="kind" value="response_received" className="rounded border border-stone-300 px-2 py-1 text-xs" type="submit">Log response (customer sees it)</button>
               </div>
             </form>
             <ol className="space-y-2 text-sm">

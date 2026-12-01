@@ -6,6 +6,7 @@ import { inspectHtml } from "@/discovery/inspect";
 import { fetchErrorReason, safeFetch } from "@/discovery/safeFetch";
 import { requireStaff } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
+import { siteOrigin } from "@/lib/origin";
 import { serviceDb } from "@/lib/supabase";
 import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
 import { draftComplaint, observationsFromFacts } from "@/ops/complaint";
@@ -467,4 +468,41 @@ export async function setScanRequestStatus(form: FormData) {
     .eq("id", s(form, "id"));
   if (error) fail("/ops/requests", error.message);
   done("/ops/requests");
+}
+
+// ------------------------------------------------------------------ portal users
+export async function inviteMember(form: FormData) {
+  const { db } = await requireStaff();
+  const orgId = s(form, "org_id");
+  const path = `/ops/orgs/${orgId}`;
+  const email = s(form, "email").toLowerCase();
+  const role = s(form, "role") === "viewer" ? "viewer" : "approver";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(path, "invalid email");
+  const admin = serviceDb();
+  // Reuse an existing account (e.g. a user of another organization) instead of inviting twice.
+  let userId: string | undefined;
+  for (let page = 1; !userId; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) fail(path, error.message);
+    userId = data.users.find((u) => u.email?.toLowerCase() === email)?.id;
+    if (data.users.length < 1000) break;
+  }
+  let invited = false;
+  if (!userId) {
+    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${await siteOrigin()}/auth/callback?next=/account/password` });
+    if (error || !data.user) fail(path, `invite failed: ${error?.message ?? "no user returned"}`);
+    userId = data.user.id;
+    invited = true;
+  }
+  const { error } = await db.from("org_members").upsert({ org_id: orgId, user_id: userId, role }, { onConflict: "org_id,user_id" });
+  if (error) fail(path, error.message);
+  redirect(`${path}?notice=${encodeURIComponent(invited ? `Invite sent to ${email}` : `${email} added (existing account)`)}`);
+}
+
+export async function removeMember(form: FormData) {
+  const { db } = await requireStaff();
+  const orgId = s(form, "org_id");
+  const { error } = await db.from("org_members").delete().eq("org_id", orgId).eq("user_id", s(form, "user_id"));
+  if (error) fail(`/ops/orgs/${orgId}`, error.message);
+  done(`/ops/orgs/${orgId}`);
 }
