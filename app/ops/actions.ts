@@ -5,6 +5,8 @@ import { Budget } from "@/discovery/budget";
 import { inspectHtml } from "@/discovery/inspect";
 import { parseProductLine } from "@/discovery/priceCheck";
 import { fetchErrorReason, safeFetch } from "@/discovery/safeFetch";
+import { resolve } from "@/discovery/sources/dns";
+import { rdapDomain, rdapIp } from "@/discovery/sources/rdap";
 import { UrlscanError, urlscanCapture, urlscanConfigured } from "@/discovery/sources/urlscan";
 import { requireStaff } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
@@ -12,7 +14,7 @@ import { approverEmails, describeSend, sendMail } from "@/lib/mail";
 import { siteOrigin } from "@/lib/origin";
 import { serviceDb } from "@/lib/supabase";
 import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
-import { draftComplaint, observationsFromFacts } from "@/ops/complaint";
+import { type AbuseContacts, draftComplaint, observationsFromFacts, suggestedRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
 import { brandProfile } from "@/ops/mapping";
@@ -429,14 +431,56 @@ export async function verifyTarget(form: FormData) {
   done(`/ops/cases/${id}`);
 }
 
+/**
+ * Looks up the registrar's and the hosting network's abuse contacts via RDAP (free) and stores them on
+ * the finding. Only role mailboxes are kept (abuse@, noc@, ...); personal contacts are never stored.
+ */
+export async function lookupAbuseContacts(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "case_id");
+  const { data: c } = await db.from("cases").select("org_id, target_url, finding_id, findings(id, registrable_domain, facts)").eq("id", id).single();
+  if (!c) fail("/ops/cases", "case not found");
+  let host: string;
+  try {
+    host = new URL(c.target_url).hostname;
+  } catch {
+    fail(`/ops/cases/${id}`, "target URL is not a valid URL");
+  }
+  const domain = c.findings?.registrable_domain ?? host;
+  const budget = new Budget({ maxPaidRequests: 0, maxAiCalls: 0, maxEstimatedUsd: 0, maxFreeRequests: 10 });
+  const rd = await rdapDomain(domain, budget);
+  const ip = ((await resolve(host, "A", budget)) ?? [])[0];
+  const net = ip ? await rdapIp(ip, budget) : {};
+  const found: AbuseContacts = {
+    registrar: rd.registrar,
+    registrarAbuseEmail: rd.registrarAbuseEmail,
+    ipNetwork: net.network,
+    hostAbuseEmail: net.abuseEmail,
+    hostAbuseForm: net.abuseForm,
+  };
+  if (c.findings) {
+    const facts = (c.findings.facts ?? {}) as { domain?: Record<string, unknown> };
+    const merged = { ...facts, domain: { resolves: Boolean(ip), a: ip ? [ip] : [], mx: false, ...facts.domain, ...Object.fromEntries(Object.entries(found).filter(([, v]) => v)) } };
+    await db.from("findings").update({ facts: merged as Database["public"]["Tables"]["findings"]["Update"]["facts"] }).eq("id", c.findings.id);
+  }
+  const parts = [
+    `registrar ${found.registrar ?? "unknown"}: ${found.registrarAbuseEmail ?? (rd.status === "ok" ? "no abuse mailbox in RDAP" : `RDAP ${rd.status}`)}`,
+    `host ${found.ipNetwork ?? (ip ? "unknown" : "no IP")}: ${[found.hostAbuseForm, found.hostAbuseEmail].filter(Boolean).join(" / ") || "no abuse mailbox in RDAP"}`,
+  ];
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: `Abuse contacts looked up (RDAP): ${parts.join("; ")}`, actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
 export async function createComplaintDraft(form: FormData) {
   const { db, user } = await requireStaff();
   const id = s(form, "case_id");
   const channel = s(form, "channel") as "registrar" | "host" | "marketplace" | "platform" | "other";
-  const recipient = s(form, "recipient");
-  if (!recipient) fail(`/ops/cases/${id}`, "recipient (abuse email or form URL) is required");
   const { data: c } = await db.from("cases").select("*, brands(name), organizations(name), findings(facts, inspected_at)").eq("id", id).single();
   if (!c) fail("/ops/cases", "case not found");
+  // An empty recipient means: use the abuse contact found for this channel (registrar or host).
+  const known = ((c.findings?.facts ?? {}) as { domain?: AbuseContacts }).domain;
+  const recipient = s(form, "recipient") || suggestedRecipient(channel, known);
+  if (!recipient) fail(`/ops/cases/${id}`, `no ${channel} abuse contact known: enter a recipient (abuse email or form URL)`);
   const [{ data: auths }, { data: ev }] = await Promise.all([
     db.from("authorizations").select("*").eq("brand_id", c.brand_id).is("revoked_at", null).order("valid_from", { ascending: false }),
     db.from("evidence").select("file_name, sha256, captured_at").eq("case_id", id),

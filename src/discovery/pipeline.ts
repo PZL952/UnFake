@@ -15,7 +15,7 @@ import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score"
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
 import { fetchNrdDay } from "./sources/nrdFeed";
-import { rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
+import { type IpInfo, rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
 import { dataForSeoConfigured, type PendingSearch, planQueries, runSearch, SearchDeferred, type SearchQuery } from "./sources/search";
 import type { BrandProfile, Candidate, Provenance } from "./types";
 
@@ -197,7 +197,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       const a = (await resolve(c.host, "A", budget)) ?? [];
       const mx = ((await resolve(c.registrableDomain, "MX", budget)) ?? []).length > 0;
       const rd = await rdapDomain(c.registrableDomain, budget);
-      c.domain = { resolves: a.length > 0, a: a.slice(0, 4), mx, registeredAt: rd.registeredAt, registrar: rd.registrar, rdapStatus: rd.status };
+      c.domain = { resolves: a.length > 0, a: a.slice(0, 4), mx, registeredAt: rd.registeredAt, registrar: rd.registrar, registrarAbuseEmail: rd.registrarAbuseEmail, rdapStatus: rd.status };
       if (a.length === 0) {
         c.retrieval = "unavailable";
         return;
@@ -260,8 +260,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   await mapLimit(queue.slice(0, 25), 4, async (c) => {
     const ip = c.domain?.a[0];
     if (ip && /^\d+\.\d+\.\d+\.\d+$/.test(ip)) {
-      const info = await rdapIp(ip, budget).catch(() => ({}) as { network?: string; country?: string });
-      if (c.domain) Object.assign(c.domain, { ipNetwork: info.network, ipCountry: info.country });
+      const info = await rdapIp(ip, budget).catch(() => ({}) as IpInfo);
+      if (c.domain) Object.assign(c.domain, { ipNetwork: info.network, ipCountry: info.country, hostAbuseEmail: info.abuseEmail, hostAbuseForm: info.abuseForm });
     }
   });
   // Shop details (KvK, VAT, contact mail domain, payment methods, returns) for domains in the queue:

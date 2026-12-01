@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Card, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid, type CaseStatus, TRANSITIONS } from "@/ops/caseFlow";
+import { type AbuseContacts, abuseContactOptions } from "@/ops/complaint";
 import {
-  addCaseNote, captureHtml, captureScreenshot, changeCaseStatus, createComplaintDraft, evidenceLink, recordApproval, recordSubmission, saveComplaint, uploadEvidence, verifyTarget,
+  addCaseNote, captureHtml, captureScreenshot, changeCaseStatus, createComplaintDraft, evidenceLink, lookupAbuseContacts, recordApproval, recordSubmission, saveComplaint, uploadEvidence, verifyTarget,
 } from "../../actions";
 
 // The urlscan screenshot action waits for the scan (up to ~2 minutes).
@@ -24,7 +25,8 @@ export default async function CasePage({ params, searchParams }: { params: Promi
   ]);
   const authorized = (auths ?? []).some((a) => authorizationValid(a));
   const next = TRANSITIONS[c.status as CaseStatus];
-  const registrar = (c.findings?.facts as { domain?: { registrar?: string } } | null)?.domain?.registrar;
+  const contacts = (c.findings?.facts as { domain?: AbuseContacts } | null)?.domain;
+  const contactOptions = abuseContactOptions(contacts);
   return (
     <>
       <p className="text-sm">
@@ -99,9 +101,21 @@ export default async function CasePage({ params, searchParams }: { params: Promi
             <form action={createComplaintDraft} className="grid grid-cols-2 gap-2 md:grid-cols-3">
               <input type="hidden" name="case_id" value={id} />
               <label>Channel<select name="channel" defaultValue="registrar"><option>registrar</option><option>host</option><option>marketplace</option><option>platform</option><option>other</option></select></label>
-              <label className="md:col-span-2">Recipient (abuse email or form URL){registrar && <span className="font-normal text-stone-400"> · registrar: {registrar}</span>}<input name="recipient" required /></label>
+              <label className="md:col-span-2">
+                Recipient <span className="font-normal text-stone-500">(empty = abuse contact for the channel)</span>
+                <input name="recipient" list="abuse-contacts" placeholder={contactOptions[0]?.value ?? "abuse email or form URL"} />
+                <datalist id="abuse-contacts">{contactOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</datalist>
+              </label>
               <div><Button type="submit" variant="secondary" disabled={!authorized}>Draft complaint</Button></div>
             </form>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-stone-600">
+              <span className="font-medium">Abuse contacts:</span>
+              {contactOptions.length ? contactOptions.map((o) => <span key={o.value} className="rounded bg-stone-100 px-1.5 py-0.5">{o.label}: {o.value}</span>) : <span className="text-stone-400">none known yet{contacts?.registrar ? ` (registrar ${contacts.registrar})` : ""}</span>}
+              <form action={lookupAbuseContacts}>
+                <input type="hidden" name="case_id" value={id} />
+                <Button type="submit" variant="secondary">Look up (RDAP)</Button>
+              </form>
+            </div>
           </Card>
         </div>
         <div className="space-y-6">
