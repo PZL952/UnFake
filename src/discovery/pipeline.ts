@@ -11,6 +11,7 @@ import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from ".
 import { generatePermutations, matchesBrandToken } from "./permutations";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
 import { assessDomainCandidate, assessListing, PLATFORM_DOMAINS } from "./score";
+import { extractShopFacts, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
 import { fetchNrdDay } from "./sources/nrdFeed";
 import { rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
@@ -215,7 +216,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       c.retrieval = res.status < 400 ? "retrieved" : "unavailable";
       c.title = c.page.title ?? c.title;
       c.description = c.page.description ?? c.description;
-      (c as Candidate & { _text?: string })._text = res.body;
+      (c as Candidate & { _text?: string })._text = visibleText(res.body);
     } catch (e) {
       if (e instanceof BudgetExceeded) {
         c.retrieval = "not_inspected";
@@ -249,6 +250,33 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       if (c.domain) Object.assign(c.domain, { ipNetwork: info.network, ipCountry: info.country });
     }
   });
+  // Shop details (KvK, VAT, contact mail domain, payment methods, returns) for domains in the queue:
+  // the page itself plus up to 2 of its contact/imprint pages, once per domain. Free, bounded, via safeFetch.
+  const shopFactsByDomain = new Map<string, Promise<ShopFacts>>();
+  let contactPagesFetched = 0;
+  await mapLimit(queue.slice(0, 25).filter((c) => c.page && !c.page.error && c.retrieval === "retrieved"), 3, async (c) => {
+    const page = c.page as NonNullable<Candidate["page"]>;
+    let pending = shopFactsByDomain.get(c.registrableDomain);
+    if (!pending) {
+      pending = (async () => {
+        const pages: { url: string; text: string }[] = [];
+        const own = (c as Candidate & { _text?: string })._text;
+        if (own) pages.push({ url: page.finalUrl, text: own });
+        for (const link of (page.contactLinks ?? []).slice(0, 2)) {
+          const res = await safeFetch(link, budget).catch(() => null);
+          if (res && res.status < 400) {
+            contactPagesFetched++;
+            pages.push({ url: res.finalUrl, text: visibleText(res.body) });
+          }
+        }
+        return extractShopFacts(pages);
+      })();
+      shopFactsByDomain.set(c.registrableDomain, pending);
+    }
+    page.shopFacts = await pending.catch(() => undefined);
+  });
+  if (contactPagesFetched) metrics.contactPagesFetched = contactPagesFetched;
+
   let aiCalls = 0;
   const aiErrors: string[] = [];
   if (aiConfigured()) {

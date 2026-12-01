@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PageProduct, ShopFacts } from "./shopFacts";
 
 /** Brand context supplied by the customer / operator. Never derived from untrusted pages. */
 export const BrandProfileSchema = z.object({
@@ -87,6 +88,12 @@ export interface PageFacts {
   imageUrls: string[];
   /** Unusual same-site asset directories; shared ones link sites built from one shop kit. Absent on older findings. */
   assetFingerprints?: string[];
+  /** Products shown on the page (structured data or product cards). Absent on older findings. */
+  products?: PageProduct[];
+  /** Same-site contact/imprint/about/terms links, used to collect shop details. */
+  contactLinks?: string[];
+  /** Business details read from this page and its contact/imprint pages (queue candidates only). */
+  shopFacts?: ShopFacts;
   error?: string;
 }
 

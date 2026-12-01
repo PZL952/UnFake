@@ -156,6 +156,17 @@ export function buildTriageInput(c: Candidate, brand: BrandProfile, pageText: st
     shop_markers: c.page?.shopSignals ?? [],
     discount_markers: c.page?.discountSignals ?? [],
     deterministic_signals: c.assessment?.signals ?? [],
+    products_on_page: (c.page?.products ?? []).slice(0, 10).map((p) => ({ name: p.name, price: p.price, old_price: p.oldPrice, discount_pct: p.discountPct })),
+    shop_details: c.page?.shopFacts
+      ? {
+          kvk_numbers: c.page.shopFacts.kvk,
+          vat_numbers: c.page.shopFacts.vat,
+          contact_mail_domains: c.page.shopFacts.emailDomains,
+          free_mail_contact: c.page.shopFacts.freeMailContact,
+          payment_methods: c.page.shopFacts.payments,
+          return_policy_mentioned: c.page.shopFacts.returnPolicy,
+        }
+      : "not collected",
   };
   const user = `Brand context (trusted): ${brandCtx}
 Observed facts (trusted, collected by our crawler): ${JSON.stringify(facts)}
