@@ -6,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 const NAV = [
   ["/ops", "Overview"],
+  ["/ops/requests", "Scan requests"],
   ["/ops/orgs?stage=prospect", "Prospects"],
   ["/ops/orgs?stage=customer", "Customers"],
   ["/ops/findings", "Review queue"],
