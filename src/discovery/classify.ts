@@ -156,7 +156,15 @@ export function buildTriageInput(c: Candidate, brand: BrandProfile, pageText: st
     shop_markers: c.page?.shopSignals ?? [],
     discount_markers: c.page?.discountSignals ?? [],
     deterministic_signals: c.assessment?.signals ?? [],
-    products_on_page: (c.page?.products ?? []).slice(0, 10).map((p) => ({ name: p.name, price: p.price, old_price: p.oldPrice, discount_pct: p.discountPct })),
+    products_on_page: (c.page?.products ?? []).slice(0, 10).map((p) => ({
+      name: p.name,
+      price: p.price,
+      old_price: p.oldPrice,
+      discount_pct: p.discountPct,
+      market_median_price: p.market?.median,
+      market_offers_compared: p.market?.offers,
+      pct_below_market: p.market?.pctBelow,
+    })),
     shop_details: c.page?.shopFacts
       ? {
           kvk_numbers: c.page.shopFacts.kvk,
