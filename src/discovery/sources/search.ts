@@ -37,6 +37,16 @@ export const SITE_SEARCH_PLATFORMS = [
   "aliexpress.com", "alibaba.com", "temu.com", "dhgate.com", "ebay.com", "marktplaats.nl", "2dehands.be", "vinted.nl", "etsy.com", "wish.com", "shein.com",
 ];
 
+/**
+ * Social platforms searched with a Google site: query plus sale/discount words (public, indexed pages only:
+ * no logins, the platforms are never fetched). Finds look-alike accounts and posts offering the brand cheaply.
+ */
+export const SOCIAL_SEARCH_PLATFORMS = ["instagram.com", "facebook.com", "tiktok.com"];
+const SOCIAL_SALE_WORDS = "(sale OR korting OR outlet OR uitverkoop OR goedkoop OR aanbieding)";
+
+/** Official product photos searched with Google image search per scan (cheap; one SERP each). */
+export const MAX_IMAGE_QUERIES = 5;
+
 /** Deterministic query plan. Order matters: highest-yield queries first, so budget cuts drop the tail. */
 export function planQueries(brand: BrandProfile, maxQueries: number): SearchQuery[] {
   const out: SearchQuery[] = [];
@@ -50,6 +60,10 @@ export function planQueries(brand: BrandProfile, maxQueries: number): SearchQuer
   }
   out.push({ source: "dataforseo_amazon", q: name, country: "NL", language: "nl" });
   out.push({ source: "dataforseo_google_organic", q: `site:bol.com "${name}"`, country: "NL", language: "nl" });
+  // Stolen product photos: pages that show one of the brand's official photos.
+  const images = [...new Set(brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)))].slice(0, MAX_IMAGE_QUERIES);
+  for (const img of images) out.push({ source: "dataforseo_search_by_image", q: img, country: "NL", language: "nl" });
+  for (const d of SOCIAL_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} "${name}" ${SOCIAL_SALE_WORDS}`, country: "NL", language: "nl" });
   for (const d of SITE_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} "${name}"`, country: "NL", language: "nl" });
   for (const kw of brand.keywords) out.push({ source: "dataforseo_google_organic", q: `${kw} ${exclude}`, country: "NL", language: "nl" });
   for (const p of brand.products.slice(0, 10)) {
@@ -230,7 +244,11 @@ export async function runSearch(q: SearchQuery, budget: Budget, opts: SearchRunO
   if (q.source === "dataforseo_search_by_image") {
     spend(DFS_PRICE.byImageStd);
     const items = await dfsTask("serp/google/search_by_image", { image_url: q.q, location_code: loc, language_code: q.language }, 1, opts, repost(DFS_PRICE.byImageStd));
-    return items.map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) })).filter((h) => h.url);
+    // Pages that show the image (organic results); Google's own links (related searches, lens) are not hits.
+    return items
+      .filter((i) => i.type !== "related_searches" && !/^https?:\/\/([a-z]+\.)?google\./i.test(String(i.url ?? "")))
+      .map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) }))
+      .filter((h) => h.url);
   }
   if (q.source === "serpapi_google") {
     const key = process.env.SERPAPI_KEY;

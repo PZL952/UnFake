@@ -47,6 +47,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   suspected_fake_webshop: "Suspected fake webshop",
   suspected_impersonation: "Suspected impersonation",
   insufficient_evidence: "Insufficient evidence",
+  suspected_copied_content: "Suspected copied content",
   parked_or_for_sale: "Parked / for sale",
   inactive_or_suspended: "Inactive (historical)",
   no_website: "No website",

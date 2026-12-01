@@ -12,8 +12,13 @@ export const BrandProfileSchema = z.object({
   /** Domains of known authorized sellers / retailers / own defensive registrations. */
   authorizedDomains: z.array(z.string()).default([]),
   keywords: z.array(z.string()).default([]),
-  /** Products; an optional price (EUR, from the customer) is the official reference for price checks. */
-  products: z.array(z.object({ name: z.string(), gtin: z.string().optional(), price: z.number().positive().optional() })).default([]),
+  /**
+   * Products; an optional price (EUR, from the customer) is the official reference for price checks. An optional
+   * image is the URL of an official product photo, searched with Google image search to find copies of it.
+   */
+  products: z
+    .array(z.object({ name: z.string(), gtin: z.string().optional(), price: z.number().positive().optional(), image: z.string().regex(/^https:\/\/\S+$/).optional() }))
+    .default([]),
   countries: z.array(z.string().length(2)).default(["NL", "BE"]),
   /** Words that indicate the page is about this brand's product category (for relevance). */
   categoryTerms: z.array(z.string()).default([]),
@@ -131,12 +136,27 @@ export interface Candidate {
   clusterHints?: string[];
   domain?: DomainFacts;
   page?: PageFacts;
+  /** What a Meta Ad Library ad showed when last seen (only on ad findings). Observed facts, no assessment. */
+  ad?: AdFacts;
   /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
   urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
   /** Deterministic assessment (observed facts -> rules). */
   assessment?: Assessment;
   /** Optional AI assessment, always kept separate from deterministic facts. */
   ai?: unknown;
+}
+
+export interface AdFacts {
+  advertiser: string;
+  pageId?: string;
+  startedAt?: string;
+  platforms: string[];
+  /** Ad texts and link titles as shown in the Ad Library (untrusted text, displayed escaped). */
+  bodies: string[];
+  linkTitles: string[];
+  /** Registrable domains the ad links to (from its link caption). */
+  linkDomains: string[];
+  lastSeen: string;
 }
 
 export interface Assessment {

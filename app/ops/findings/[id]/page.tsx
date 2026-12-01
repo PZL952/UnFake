@@ -2,9 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PendingButton } from "@/components/PendingButton";
 import { Button, Card, CategoryBadge, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import { isWithinDomains } from "@/discovery/normalize";
 import { FAR_BELOW_PCT } from "@/discovery/priceCheck";
+import { PLATFORM_DOMAINS, SOCIAL_DOMAINS, socialHandle } from "@/discovery/score";
 import type { Candidate } from "@/discovery/types";
 import { requireStaff } from "@/lib/auth";
+import { adLibraryPageUrl } from "@/lib/portal";
 import { checkFindingViaUrlscan, createCase, evidenceLink, reviewFinding } from "../../actions";
 
 // The urlscan check waits for the scan (up to ~2 minutes).
@@ -31,6 +34,8 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
   const a = f.assessment as Candidate["assessment"] | null;
   const d = c.domain;
   const p = c.page;
+  const photoQueries = [...new Set((c.provenance ?? []).filter((pr) => pr.source === "dataforseo_search_by_image").map((pr) => pr.query))].filter((u) => u.startsWith("https://"));
+  const handle = isWithinDomains(f.registrable_domain, SOCIAL_DOMAINS) ? socialHandle(f.url, c.title) : undefined;
   return (
     <>
       <p className="text-sm"><Link className="link" href={`/ops/brands/${f.brands?.id}`}>{f.brands?.name}</Link> · <Link className="link" href="/ops/findings">Review queue</Link></p>
@@ -68,6 +73,43 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
             ["Cluster", c.clusterHints?.join("; ")],
           ]} />
         </Card>
+        {c.ad && (
+          <Card title="Ad in the Meta Ad Library">
+            <Facts rows={[
+              ["Advertiser", c.ad.pageId ? <a key="adv" className="link" href={adLibraryPageUrl(c.ad.pageId)} rel="noreferrer noopener" target="_blank">{c.ad.advertiser || c.ad.pageId}</a> : c.ad.advertiser],
+              ["Running since", c.ad.startedAt?.slice(0, 10)],
+              ["Shown on", c.ad.platforms.join(", ")],
+              ["Links to", c.ad.linkDomains.length ? c.ad.linkDomains.map((d) => <div key={d}><Defanged url={d} /></div>) : "no link shown"],
+              ["Last seen active", fmtDate(c.ad.lastSeen)],
+            ]} />
+            {[...c.ad.linkTitles, ...c.ad.bodies].map((t, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: texts can repeat; order is fixed
+              <blockquote key={i} className="mt-3 whitespace-pre-line border-l-2 border-stone-300 pl-3 text-sm text-stone-700">{t}</blockquote>
+            ))}
+            <p className="mt-3 text-sm"><a className="link" href={f.url} rel="noreferrer noopener" target="_blank">Open this ad in the Ad Library</a></p>
+            <p className="mt-1 text-xs text-stone-500">Text as shown in the Ad Library. For a screenshot of the ad as evidence, use the urlscan.io button.</p>
+          </Card>
+        )}
+        {photoQueries.length > 0 && (
+          <Card title="Official product photo found here">
+            <p className="text-sm">Google image search for this official photo returned this page:</p>
+            <div className="mt-2 flex flex-wrap gap-3">
+              {photoQueries.map((src) => (
+                <a key={src} href={src} rel="noreferrer noopener" target="_blank" title={src}>
+                  {/* biome-ignore lint/performance/noImgElement: the brand's own photo, shown as entered */}
+                  <img src={src} alt="Official product reference" referrerPolicy="no-referrer" className="h-28 w-28 rounded border border-stone-200 object-contain" />
+                </a>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-stone-500">A match means Google found the same or a very similar image. Authorized resellers often use official photos too: compare before acting.</p>
+          </Card>
+        )}
+        {handle && (
+          <Card title="Social media">
+            <Facts rows={[["Platform", f.registrable_domain], ["Account", `@${handle}`], ["Post or profile", <Defanged key="u" url={f.url} />]]} />
+            <p className="mt-2 text-xs text-stone-500">From Google&apos;s public search results only; we never log in or read the platform itself. Open it in a normal browser to check.</p>
+          </Card>
+        )}
         {p?.shopFacts && (
           <Card title="Shop details (from the site itself)">
             <Facts rows={[
@@ -101,7 +143,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
                   <input type="hidden" name="finding_id" value={id} />
                   <PendingButton variant="secondary" pendingText="Working… (up to 2 minutes, keep this page open)">{c.urlscan ? "Check again via urlscan.io" : "Screenshot + read page via urlscan.io"}</PendingButton>
                 </form>
-                <p className="mt-1 text-xs text-stone-500">Takes up to two minutes. Re-scores the finding from the rendered page; blocked findings with score 30+ get this automatically.</p>
+                <p className="mt-1 text-xs text-stone-500">{isWithinDomains(f.registrable_domain, PLATFORM_DOMAINS) ? "Takes up to two minutes. Saves a screenshot of this ad, post or listing as evidence; the assessment stays as it is." : "Takes up to two minutes. Re-scores the finding from the rendered page; blocked findings with score 30+ get this automatically."}</p>
               </div>
             )}
           </Card>

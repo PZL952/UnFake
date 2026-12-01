@@ -8,7 +8,8 @@ import { createHash, randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Budget } from "../discovery/budget";
 import { inspectHtml } from "../discovery/inspect";
-import { assessDomainCandidate } from "../discovery/score";
+import { isWithinDomains } from "../discovery/normalize";
+import { assessDomainCandidate, PLATFORM_DOMAINS } from "../discovery/score";
 import { type UrlscanCapture, UrlscanError, urlscanCapture, urlscanConfigured } from "../discovery/sources/urlscan";
 import type { Candidate } from "../discovery/types";
 import type { Database, Json } from "../lib/database.types";
@@ -71,6 +72,14 @@ export async function renderedCheck(db: Db, findingId: string, opts: { actor?: s
     source_url: cap.finalUrl ?? f.url, captured_at: checkedAt, description: `Screenshot by urlscan.io (${cap.visibility} scan ${cap.resultUrl}) of ${where}`, uploaded_by: opts.actor ?? null,
   });
   cand.urlscan = { uuid: cap.uuid, resultUrl: cap.resultUrl, checkedAt, status: cap.status };
+
+  // Ads, social posts and marketplace listings: the screenshot is the evidence. Their pages are not read or re-scored
+  // (the assessment comes from the Ad Library / search data).
+  if (isWithinDomains(f.registrable_domain, PLATFORM_DOMAINS)) {
+    const { assessment: _a, ai: _ai, id: _id, brandId: _b, ...facts } = cand;
+    await db.from("findings").update({ facts: JSON.parse(JSON.stringify(facts)) }).eq("id", f.id);
+    return { ok: true, note: `urlscan.io screenshot saved (platform page; assessment unchanged). ${cap.resultUrl}`, score: f.score, category: f.category };
+  }
 
   let read = false;
   if (cap.dom && (cap.status ?? 200) < 400) {
