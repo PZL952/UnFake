@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import { requireStaff } from "@/lib/auth";
 import { signOut } from "../login/actions";
 
@@ -20,7 +21,7 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
     <div className="min-h-screen">
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/ops" className="font-semibold text-brand">Unfake ops</Link>
+          <Link href="/ops" className="flex items-baseline gap-1.5"><Logo tone="dark" className="text-xl" /><span className="text-xs font-semibold tracking-wider text-stone-400 uppercase">ops</span></Link>
           <nav className="flex flex-wrap gap-4 text-sm">
             {NAV.map(([href, label]) => (
               <Link key={href} href={href} className="text-stone-600 hover:text-stone-900">{label}</Link>

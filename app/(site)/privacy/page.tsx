@@ -5,8 +5,8 @@ export const metadata = { title: "Privacyverklaring" };
 export default function Privacy() {
   const who = [COMPANY.legalName ?? COMPANY.name, COMPANY.kvk && `KvK ${COMPANY.kvk}`].filter(Boolean).join(", ");
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-4 py-16 text-stone-700 [&_h2]:mt-8 [&_h2]:text-stone-900">
-      <h1 className="text-3xl text-stone-900">Privacyverklaring</h1>
+    <main className="mx-auto max-w-2xl space-y-6 px-4 py-16 text-white/70 [&_h2]:mt-8 [&_h2]:text-white">
+      <h1 className="text-4xl font-bold text-white">Privacyverklaring</h1>
       <p>
         {who} (&quot;Unfake&quot;) is verantwoordelijk voor de verwerking van de persoonsgegevens hieronder.
         {COMPANY.email && (

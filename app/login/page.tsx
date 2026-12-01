@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import { Button, Notice } from "@/components/ui";
 import { signIn } from "./actions";
 
@@ -15,7 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { error, reset } = await searchParams;
   return (
     <main className="mx-auto max-w-sm px-4 py-24">
-      <Link href="/" className="text-lg font-semibold text-brand">Unfake</Link>
+      <Link href="/" aria-label="Unfake"><Logo tone="dark" className="text-3xl" /></Link>
       <h1 className="mt-6">Inloggen</h1>
       <form action={signIn} className="mt-6 space-y-4">
         {error && <Notice tone="red">{ERRORS[error] ?? ERRORS.invalid}</Notice>}

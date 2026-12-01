@@ -8,22 +8,37 @@ export default async function FreeScan({ searchParams }: { searchParams: Promise
   const { ok, error, plan } = await searchParams;
   if (ok)
     return (
-      <main className="mx-auto max-w-xl px-4 py-20">
-        <h1 className="text-3xl">Bedankt, je aanvraag is binnen</h1>
-        <p className="mt-4 text-stone-600">
+      <main className="glow">
+        <div className="mx-auto max-w-xl px-4 py-24">
+        <p className="grid h-12 w-12 place-items-center rounded-full bg-mint/15 text-xl text-mint">✓</p>
+        <h1 className="mt-6 text-4xl font-bold">Bedankt, je aanvraag is binnen</h1>
+        <p className="mt-4 text-white/65">
           We bekijken je aanvraag zelf en nemen contact met je op zodra we de scan hebben gedaan. Dat is meestal binnen een paar werkdagen.
         </p>
         <Link href="/" className="link mt-8 inline-block">Terug naar de homepage</Link>
+        </div>
       </main>
     );
   return (
-    <main className="mx-auto max-w-xl px-4 py-16">
-      <h1 className="text-3xl">Vraag een gratis merkscan aan</h1>
-      <p className="mt-4 text-stone-600">
+    <main className="glow">
+      <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 lg:grid-cols-[1fr_1.1fr] lg:py-24">
+      <div>
+      <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Gratis merkscan</p>
+      <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Wat staat er online over jouw merk?</h1>
+      <p className="mt-5 text-lg text-white/65">
         We kijken eenmalig naar lookalike-domeinen, nep-webshops en verdachte zoekresultaten rond je merk in Nederland en België. Je krijgt een
         overzicht van wat we vonden, ook als er niets verdachts tussen zit. Geen verplichtingen.
       </p>
-      <form action={requestScan} className="mt-8 space-y-4">
+      <ul className="mt-8 space-y-3 text-white/75">
+        {["Lookalike-domeinen en nieuwe registraties", "Nep-webshops met je merk of producten", "Verdachte zoekresultaten in NL en BE", "Persoonlijk bekeken, niet automatisch verstuurd"].map((t) => (
+          <li key={t} className="flex gap-3">
+            <span aria-hidden className="text-mint">✓</span>
+            {t}
+          </li>
+        ))}
+      </ul>
+      </div>
+      <form action={requestScan} className="space-y-4 self-start rounded-3xl bg-white p-6 text-stone-900 shadow-2xl shadow-black/40 sm:p-8">
         {error && <Notice tone="red">{error}</Notice>}
         <label>
           Bedrijf of merk
@@ -56,11 +71,12 @@ export default async function FreeScan({ searchParams }: { searchParams: Promise
           <input type="checkbox" name="consent" required className="mt-1" />
           <span>
             Unfake mag deze gegevens gebruiken om de scan te doen en contact met mij op te nemen. Zie de{" "}
-            <Link href="/privacy" className="link">privacyverklaring</Link>.
+            <Link href="/privacy" className="text-brand underline underline-offset-2">privacyverklaring</Link>.
           </span>
         </label>
-        <button type="submit" className="rounded-md bg-brand px-5 py-2.5 font-medium text-white hover:bg-brand-dark">Verstuur aanvraag</button>
+        <button type="submit" className="w-full rounded-full bg-ink px-5 py-3 font-semibold text-white hover:bg-brand">Verstuur aanvraag</button>
       </form>
+      </div>
     </main>
   );
 }

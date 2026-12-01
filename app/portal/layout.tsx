@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import { requireMember } from "@/lib/auth";
 import { signOut } from "../login/actions";
 
@@ -15,19 +16,19 @@ export default async function PortalLayout({ children }: { children: React.React
   const { user, current, memberships } = await requireMember();
   return (
     <div className="min-h-screen">
-      <header className="border-b border-stone-200 bg-white print:hidden">
+      <header className="bg-ink text-white print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/portal" className="font-semibold text-brand">Unfake</Link>
-          <span className="text-sm text-stone-500">{memberships.length === 1 ? current.orgName : `${memberships.length} organisaties`}</span>
+          <Link href="/portal" aria-label="Unfake portaal"><Logo className="text-xl" /></Link>
+          <span className="text-sm text-white/55">{memberships.length === 1 ? current.orgName : `${memberships.length} organisaties`}</span>
           <nav className="flex flex-wrap gap-4 text-sm">
             {NAV.map(([href, label]) => (
-              <Link key={href} href={href} className="text-stone-600 hover:text-stone-900">{label}</Link>
+              <Link key={href} href={href} className="text-white/70 hover:text-white">{label}</Link>
             ))}
           </nav>
-          <form action={signOut} className="ml-auto flex items-center gap-3 text-sm text-stone-500">
+          <form action={signOut} className="ml-auto flex items-center gap-3 text-sm text-white/55">
             <span className="hidden sm:inline">{user.email}</span>
-            <Link href="/account/password" className="hover:text-stone-900">Wachtwoord</Link>
-            <button type="submit" className="hover:text-stone-900">Uitloggen</button>
+            <Link href="/account/password" className="hover:text-white">Wachtwoord</Link>
+            <button type="submit" className="hover:text-white">Uitloggen</button>
           </form>
         </div>
       </header>
