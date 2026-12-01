@@ -181,8 +181,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
   metrics.marketplaceListings = listings.length;
   metrics.searchWebPagesInspected = webHits.length;
+  // Pages inspected before product/contact extraction existed lack `products`: inspect those once more.
+  const oldFormat = (c: Candidate) => c.retrieval === "retrieved" && c.page !== undefined && c.page.products === undefined;
   const fresh = (c: Candidate) =>
-    !opts.reinspect && c.inspectedAt !== undefined && Date.now() - Date.parse(c.inspectedAt) < 86_400_000;
+    !opts.reinspect && !oldFormat(c) && c.inspectedAt !== undefined && Date.now() - Date.parse(c.inspectedAt) < 86_400_000;
   let skippedFresh = 0;
   await mapLimit(domainCands, 6, async (c) => {
     if (fresh(c)) {
