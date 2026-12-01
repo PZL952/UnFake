@@ -46,3 +46,14 @@ describe("which findings get the urlscan check", () => {
     expect(needsRenderedCheck({ category: "insufficient_evidence", facts: { ...facts, domain: { resolves: false, a: [], mx: false } }, review_status: "new" })).toBe(false);
   });
 });
+
+describe("for-sale banners in other languages", () => {
+  it("recognises German, French and Dutch domain-sale banners as parked signals", async () => {
+    const { inspectHtml } = await import("../src/discovery/inspect");
+    const read = (html: string) => inspectHtml(html, { finalUrl: "https://fixturetoys.example/", status: 200, chain: [], bytes: html.length }, brand).parkedSignals;
+    expect(read("<html><body>Fixture Toys Kleidung Spielzeug <div>Domain fixturetoys.example kaufen?</div></body></html>").length).toBeGreaterThan(0);
+    expect(read("<html><body>Ce domaine est à vendre</body></html>").length).toBeGreaterThan(0);
+    expect(read("<html><body>Domeinnaam fixturetoys.example kopen</body></html>").length).toBeGreaterThan(0);
+    expect(read("<html><body>Fixture Toys Spielzeug kaufen im Shop</body></html>")).toEqual([]);
+  });
+});
