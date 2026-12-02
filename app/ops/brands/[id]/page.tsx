@@ -31,6 +31,11 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
       <div className="flex items-center gap-3">
         <h1>{b.name}</h1>
         {b.monitoring_enabled && <Badge tone="blue">monitoring every {b.monitoring_interval_hours} h</Badge>}
+        {confirmed > 0 ? (
+          <a className="ml-auto inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white shadow-xs hover:bg-brand-dark" href={`/ops/brands/${id}/sales-report`} target="_blank" rel="noreferrer">Sales report ({confirmed})</a>
+        ) : (
+          <span className="ml-auto text-sm text-stone-500" title="Confirm findings in the review queue first">Sales report: confirm findings first</span>
+        )}
       </div>
       {error && <Notice tone="red">{error}</Notice>}
       {terms === "ai" && <Notice tone="amber">Product words suggested by AI from the official site: {join(b.category_terms)}. Check them under Brand profile; remove words that also fit other things the brand name can mean.</Notice>}
