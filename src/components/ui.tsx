@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { isPlatformUrl } from "@/lib/platformLink";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -68,8 +69,17 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={tone}>{status.replaceAll("_", " ")}</Badge>;
 }
 
-/** Shows a URL as text that is not clickable (suspect sites stay one deliberate copy-paste away). */
+/**
+ * Shows a URL. Listings on big platforms (bol, Amazon, Alibaba, Instagram, …) are a normal link; any other site
+ * is text that is not clickable (suspect sites stay one deliberate copy-paste away).
+ */
 export function Defanged({ url }: { url: string }) {
+  if (isPlatformUrl(url))
+    return (
+      <a className="mono link break-all" href={url} target="_blank" rel="noopener noreferrer">
+        {url}
+      </a>
+    );
   return <span className="mono">{url.replace(/^http/, "hxxp").replace(/\./g, "[.]")}</span>;
 }
 

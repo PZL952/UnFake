@@ -82,3 +82,14 @@ describe("sales report", () => {
     expect(await toDataUri(Buffer.from("<svg onload=alert(1)>"))).toBeUndefined();
   });
 });
+
+describe("platform links", async () => {
+  const { isPlatformUrl } = await import("../src/lib/platformLink");
+  it("makes only big-platform URLs clickable", () => {
+    expect(isPlatformUrl("https://www.bol.com/nl/nl/p/fixture/123/")).toBe(true);
+    expect(isPlatformUrl("https://www.instagram.com/fixture_handle/")).toBe(true);
+    expect(isPlatformUrl("https://fixture-fake-shop.example/")).toBe(false);
+    expect(isPlatformUrl("https://bol.com.fixture-fake.example/")).toBe(false);
+    expect(isPlatformUrl("javascript:alert(1)")).toBe(false);
+  });
+});

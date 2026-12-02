@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, Defanged, Notice } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
+import { isPlatformUrl } from "@/lib/platformLink";
 import { CASE_STATUS_NL, EVENT_NL, fmtDateNl } from "@/lib/portal";
 import { approveCase } from "../../actions";
 
@@ -52,7 +53,7 @@ export default async function PortalCase({ params, searchParams }: { params: Pro
       <Card title="Waar het om gaat">
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
           <dt className="text-stone-500">Adres</dt>
-          <dd><Defanged url={c.target_url} /> <span className="text-xs text-stone-400">(bewust niet klikbaar)</span></dd>
+          <dd><Defanged url={c.target_url} /> {!isPlatformUrl(c.target_url) && <span className="text-xs text-stone-400">(bewust niet klikbaar)</span>}</dd>
           {c.threat_type && (
             <>
               <dt className="text-stone-500">Soort</dt>
