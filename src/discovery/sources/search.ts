@@ -79,6 +79,11 @@ const AMAZON_DOMAIN: Record<string, string> = { NL: "amazon.nl", BE: "amazon.com
 
 /** USD per billing unit (Standard queue / Live), from dataforseo.com/pricing, checked 2026-11-30. */
 export const DFS_PRICE = { organicStd: 0.0006, shoppingPrio: 0.002, amazonPrio: 0.003, byImageStd: 0.0006 };
+/**
+ * DataForSEO bills a Google query with a site: operator at 5x the normal price (observed 2026-12-02: $0.003 for
+ * `site:aliexpress.com "Dopper"`, $0.0006 for `"Pink Gellac" sale korting -site:pinkgellac.com`).
+ */
+export const organicPrice = (keyword: string) => (/(^|\s)site:/i.test(keyword) ? DFS_PRICE.organicStd * 5 : DFS_PRICE.organicStd);
 
 function dfsAuth(): string | null {
   const login = process.env.DATAFORSEO_LOGIN;
@@ -115,8 +120,13 @@ async function dfsGet(path: string): Promise<DfsResponse> {
   return json;
 }
 
-/** task_get answers that can be temporary right after task_post. */
+/**
+ * task_get answers that can be temporary after task_post. "Task Not Found" (40400) can last minutes on a busy day:
+ * on 2026-12-02, 19 tasks given up after three such answers turned out to be finished (and paid) later.
+ */
 const TRANSIENT_GET = new Set([40400, 40201]);
+/** Task errors that DataForSEO does not charge for and that a new task usually gets past (40101 "Internal SE Server Error"). */
+const REPOSTABLE = (code: number) => code >= 50000 || code === 40101;
 
 /** A paid task that was not ready in time. Its id is kept so a later scan can collect it without paying again. */
 export class SearchDeferred extends Error {
@@ -164,27 +174,21 @@ async function dfsTask(
   const start = Date.now();
   // An existing task is checked once right away; a new one needs time before its first poll.
   let first = Boolean(opts.taskId);
-  let transient = 0;
   while (first || Date.now() - start + pollMs <= maxWaitMs) {
     if (!first) await sleep(pollMs);
     first = false;
     const got = await dfsGet(`${base}/task_get/advanced/${id}`);
     const t = got.tasks?.[0];
     if (t?.status_code === 20000) return t.result?.[0]?.items ?? [];
-    // 5xxxx = an error on DataForSEO's side (e.g. "Internal SE Server Error"): post the task once more (paid again).
-    if (t && t.status_code >= 50000 && !reposted) {
+    // An error on DataForSEO's side (e.g. "Internal SE Server Error"): post the task once more (paid again).
+    if (t && REPOSTABLE(t.status_code) && !reposted) {
       reposted = true;
       chargeRepost();
       id = await post();
       continue;
     }
-    // Right after posting, task_get can briefly answer "Task Not Found" (40400) or a temporary account
-    // notice (40201) before the task shows up. Keep polling; give up after 3 such answers in a row.
-    if (t && TRANSIENT_GET.has(t.status_code)) {
-      if (++transient >= 3) throw new Error(t.status_message);
-      continue;
-    }
-    transient = 0;
+    // Keep polling until the deadline; a task still unknown then is deferred, so a later scan collects it without paying again.
+    if (t && TRANSIENT_GET.has(t.status_code)) continue;
     if (t && t.status_code >= 40000 && t.status_code !== 40601 && t.status_code !== 40602) throw new Error(t.status_message); // 40601 handed, 40602 in queue
   }
   throw new SearchDeferred(id);
@@ -201,8 +205,8 @@ export async function runSearch(q: SearchQuery, budget: Budget, opts: SearchRunO
   };
   const repost = (usd: number) => () => budget.spend("dataforseo", "paid", usd);
   if (q.source === "dataforseo_google_organic") {
-    spend(DFS_PRICE.organicStd);
-    const items = await dfsTask("serp/google/organic", { keyword: q.q, location_code: loc, language_code: q.language, depth: 10 }, 1, opts, repost(DFS_PRICE.organicStd));
+    spend(organicPrice(q.q));
+    const items = await dfsTask("serp/google/organic", { keyword: q.q, location_code: loc, language_code: q.language, depth: 10 }, 1, opts, repost(organicPrice(q.q)));
     return items
       .filter((i) => (i.type === "organic" || i.type === "shopping") && !String(i.url ?? "").includes("google.com/goto"))
       .map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) }))
