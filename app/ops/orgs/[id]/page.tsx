@@ -29,15 +29,17 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
   const { db } = await requireStaff();
   const { data: org } = await db.from("organizations").select("*").eq("id", id).maybeSingle();
   if (!org) notFound();
-  const [{ data: brands }, { data: scans }, { data: members }, { data: findings }, { data: cases }] = await Promise.all([
+  const [{ data: brands }, { data: scans }, { data: members }, { data: findings }, { data: cases }, { data: confirmedRows }] = await Promise.all([
     db.from("brands").select("id, name, official_domains, monitoring_enabled, monitoring_interval_hours, authorizations(valid_from, valid_until, revoked_at)").eq("org_id", id).order("created_at"),
     db.from("scans").select("id, status, kind, created_at, brand_id, brands(name)").eq("org_id", id).order("created_at", { ascending: false }).limit(50),
     db.from("org_members").select("user_id, role").eq("org_id", id),
     db.from("findings").select("brand_id, registrable_domain, score, review_status, first_seen").eq("org_id", id).gte("score", REVIEW_SCORE).limit(10000),
     db.from("cases").select("id, title, status, brand_id, updated_at").eq("org_id", id).order("updated_at", { ascending: false }).limit(1000),
+    db.from("findings").select("brand_id").eq("org_id", id).eq("review_status", "confirmed_threat").limit(10000),
   ]);
   const emails = await memberEmails((members ?? []).map((m) => m.user_id));
   const f = findings ?? [];
+  const confirmed = (brandId: string) => (confirmedRows ?? []).filter((x) => x.brand_id === brandId).length;
   const caseRows = cases ?? [];
   const toReview = (brandId?: string) => new Set(f.filter((x) => x.review_status === "new" && (!brandId || x.brand_id === brandId)).map((x) => x.registrable_domain)).size;
   const openCases = caseRows.filter((c) => !["removed", "closed"].includes(c.status));
@@ -98,7 +100,7 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
           )}
           <Card title="Brands at a glance" className={isCustomer || done < steps.length ? "md:col-span-3" : "md:col-span-5"}>
             <table>
-              <thead><tr><th>Brand</th><th>Authorization</th><th>Monitoring</th><th>To review</th><th>Last scan</th></tr></thead>
+              <thead><tr><th>Brand</th><th>Authorization</th><th>Monitoring</th><th>To review</th><th>Last scan</th><th>Sales report</th></tr></thead>
               <tbody>
                 {(brands ?? []).map((b) => {
                   const ls = lastScan(b.id);
@@ -109,10 +111,11 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
                       <td className="text-xs">{b.monitoring_enabled ? `every ${b.monitoring_interval_hours}h` : <span className="text-stone-400">off</span>}</td>
                       <td className="tabular-nums">{toReview(b.id) ? <Link className="link" href={`/ops/findings?brand=${b.id}`}>{toReview(b.id)}</Link> : 0}</td>
                       <td className="text-xs">{ls ? <Link className="link" href={`/ops/scans/${ls.id}`}>{fmtDate(ls.created_at)}</Link> : <span className="text-stone-400">never</span>} {ls && ls.status !== "done" && <StatusBadge status={ls.status} />}</td>
+                      <td className="text-xs">{confirmed(b.id) ? <a className="link" href={`/ops/brands/${b.id}/sales-report`} target="_blank" rel="noreferrer">Open ({confirmed(b.id)} confirmed)</a> : <span className="text-stone-400">confirm findings first</span>}</td>
                     </tr>
                   );
                 })}
-                {!brands?.length && <tr><td colSpan={5} className="text-stone-500"><Link className="link" href={`/ops/orgs/${id}?tab=brands`}>Add a brand</Link> to start scanning.</td></tr>}
+                {!brands?.length && <tr><td colSpan={6} className="text-stone-500"><Link className="link" href={`/ops/orgs/${id}?tab=brands`}>Add a brand</Link> to start scanning.</td></tr>}
               </tbody>
             </table>
           </Card>
