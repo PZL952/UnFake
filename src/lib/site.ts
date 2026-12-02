@@ -10,7 +10,7 @@ export const PLANS = [
     priceEur: 399,
     summary: "Voor één merk dat nep-webshops en misbruik van de merknaam wil stoppen.",
     features: [
-      "1 merk, monitoring in Nederland en België",
+      "1 merk: Google in Nederland en België, marketplaces, social media en domeinen wereldwijd",
       "Wekelijkse scan op nep-webshops, lookalike-domeinen en nieuwe registraties",
       "Zoekresultaten en marketplace-listings (o.a. bol en Amazon)",
       "Beoordeling door een mens, niet alleen een algoritme",

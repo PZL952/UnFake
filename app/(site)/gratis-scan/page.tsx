@@ -4,7 +4,7 @@ import { requestScan } from "./actions";
 
 export const metadata = {
   title: "Gratis merkscan",
-  description: "Vraag een gratis, vrijblijvende merkscan aan: wij zoeken naar nep-webshops, lookalike-domeinen en misbruik van je merk in Nederland en België.",
+  description: "Vraag een gratis, vrijblijvende merkscan aan: wij zoeken naar nep-webshops, lookalike-domeinen en misbruik van je merk, in Nederland, België en wereldwijd.",
   alternates: { canonical: "/gratis-scan" },
 };
 
@@ -33,11 +33,11 @@ export default async function FreeScan({ searchParams }: { searchParams: Promise
       <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Gratis merkscan</p>
       <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Wat staat er online over jouw merk?</h1>
       <p className="mt-5 text-lg text-white/65">
-        We kijken eenmalig naar lookalike-domeinen, nep-webshops en verdachte zoekresultaten rond je merk in Nederland en België. Je krijgt een
+        We kijken eenmalig naar lookalike-domeinen, nep-webshops en verdachte zoekresultaten rond je merk: in Nederland en België, en wereldwijd op marketplaces en social media. Je krijgt een
         overzicht van wat we vonden, ook als er niets verdachts tussen zit. Geen verplichtingen.
       </p>
       <ul className="mt-8 space-y-3 text-white/75">
-        {["Lookalike-domeinen en nieuwe registraties", "Nep-webshops met je merk of producten", "Verdachte zoekresultaten in NL en BE", "Persoonlijk bekeken, niet automatisch verstuurd", "Gratis en vrijblijvend, geen betaalgegevens nodig"].map((t) => (
+        {["Lookalike-domeinen en nieuwe registraties", "Nep-webshops met je merk of producten", "Verdachte zoekresultaten in NL en BE", "Marketplaces en social media wereldwijd", "Persoonlijk bekeken, niet automatisch verstuurd", "Gratis en vrijblijvend, geen betaalgegevens nodig"].map((t) => (
           <li key={t} className="flex gap-3">
             <span aria-hidden className="text-mint">✓</span>
             {t}

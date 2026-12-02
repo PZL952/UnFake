@@ -30,9 +30,9 @@ const THREATS = [
 const PLATFORMS = [
   ["Zoekmachines", ["Google", "Google Shopping", "Google Afbeeldingen"]],
   ["Marketplaces in Nederland en België", ["bol", "Amazon", "Marktplaats", "2dehands", "Vinted"]],
-  ["Internationale marketplaces", ["AliExpress", "Alibaba", "Temu", "DHgate", "eBay", "Etsy", "Wish", "Shein"]],
+  ["Marketplaces wereldwijd", ["AliExpress", "Alibaba", "Temu", "DHgate", "eBay", "Etsy", "Wish", "Shein"]],
   ["Social media", ["Instagram", "Facebook", "TikTok"]],
-  ["Domeinnamen", ["Nieuw geregistreerde domeinen", "Tikfout- en lookalike-domeinen"]],
+  ["Domeinnamen", ["Nieuw geregistreerde domeinen wereldwijd", "Tikfout- en lookalike-domeinen"]],
 ] as const;
 
 const STEPS = [
@@ -80,7 +80,7 @@ export default function Home() {
             </h1>
             <p className="mt-6 text-xl font-medium text-white/90 sm:text-2xl">Nep-webshops verkopen jouw merk. Wij halen ze offline.</p>
             <p className="mt-4 max-w-xl text-white/60">
-              Wij vinden nep-webshops, lookalike-domeinen en misbruik van je merknaam in Nederland en België, en handelen de takedowns af. Jij
+              Wij vinden nep-webshops, lookalike-domeinen en misbruik van je merknaam, in Nederland en België en wereldwijd op marketplaces, social media en domeinnamen. En we handelen de takedowns af. Jij
               houdt de regie.
             </p>
             <form action="/gratis-scan" method="get" className="mt-9 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-2 sm:flex-row sm:rounded-full">
