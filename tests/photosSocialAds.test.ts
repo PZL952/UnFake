@@ -168,3 +168,58 @@ describe("official photos read from the brand's own site", async () => {
     expect(qs).toEqual(["https://fixturetoys.example/img/bunny.jpg", "https://fixturetoys.example/img/bear.jpg", "https://fixturetoys.example/cdn/duck.jpg"]);
   });
 });
+
+describe("marketplace search pages and scale numbers", async () => {
+  const { isPlatformSearchPage, REPLICA_WORDS } = await import("../src/discovery/score");
+  it("recognises platform search pages but not listings", () => {
+    expect(isPlatformSearchPage("https://he.aliexpress.com/w/wholesale-fixture-toys.html")).toBe(true);
+    expect(isPlatformSearchPage("https://www.amazon.nl/s?k=fixture+toys")).toBe(true);
+    expect(isPlatformSearchPage("https://www.ebay.com/sch/i.html?_nkw=fixture")).toBe(true);
+    expect(isPlatformSearchPage("https://www.marktplaats.nl/q/fixture+toys/")).toBe(true);
+    expect(isPlatformSearchPage("https://www.aliexpress.com/item/1005001234567890.html")).toBe(false);
+    expect(isPlatformSearchPage("https://www.amazon.nl/Fixture-Toys-Bunny/dp/B0FIXTURE1")).toBe(false);
+    expect(isPlatformSearchPage("https://www.bol.com/nl/nl/p/fixture-bunny/9300000000001/")).toBe(false);
+  });
+
+  it("scores a search page low even with replica-like words", () => {
+    const a = assessListing(listing("https://he.aliexpress.com/w/wholesale-fixture-toys.html", "Fixture Toys Miniature Dollhouse 1:12 - AliExpress"), brand);
+    expect(a.score).toBeLessThan(30);
+    expect(a.signals.join()).toMatch(/not a single listing/);
+  });
+
+  it("does not read the 1:12 scale as a 1:1 copy claim", () => {
+    expect(REPLICA_WORDS.test("miniature dollhouse 1:12 scale")).toBe(false);
+    expect(REPLICA_WORDS.test("1:1 copy bag")).toBe(true);
+    expect(REPLICA_WORDS.test("replica fixture bunny")).toBe(true);
+    expect(REPLICA_WORDS.test("copywriting tips")).toBe(false);
+  });
+
+  it("still flags a single AliExpress listing that names the brand", () => {
+    const a = assessListing(listing("https://www.aliexpress.com/item/1005001234567890.html", "Fixture Toys bunny replica"), brand);
+    expect(a.score).toBeGreaterThanOrEqual(30);
+  });
+});
+
+describe("blocked typo domains", () => {
+  const blocked = (domain: string, registeredAt: string): Candidate => ({
+    id: domain, brandId: brand.id, url: `https://${domain}/`, normalizedUrl: `https://${domain}/`, host: domain, registrableDomain: domain, firstSeen: "", lastSeen: "",
+    provenance: [{ source: "permutation_dns", query: domain, at: "", detail: "typo" }], retrieval: "unavailable",
+    domain: { resolves: true, a: ["192.0.2.10"], mx: false, registeredAt },
+    page: { finalUrl: `https://${domain}/`, httpStatus: 403, redirectChain: [], bytes: 0, contentHash: "", brandMentions: 0, officialLinks: 0, shopSignals: [], discountSignals: [], parkedSignals: [], inactiveSignals: [], otherBrandsHint: 0, prices: [], imageUrls: [] },
+  });
+  const short = BrandProfileSchema.parse({ id: "fixture-short", name: "Fixo", domainTokens: ["fixo"], officialDomains: ["fixo.example"] });
+
+  it("gives no boost to a years-old typo of a short name that blocks us", () => {
+    expect(assessDomainCandidate(blocked("fixx.example", "2004-01-01T00:00:00Z"), short, NOW).score).toBeLessThan(30);
+  });
+  it("still flags a young typo of a short name that blocks us", () => {
+    expect(assessDomainCandidate(blocked("fixx.example", "2026-10-01T00:00:00Z"), short, NOW).score).toBeGreaterThanOrEqual(30);
+  });
+  it("still flags an old typo of a long, distinctive name", () => {
+    expect(assessDomainCandidate(blocked("fixturetoy.example", "2022-01-01T00:00:00Z"), brand, NOW).score).toBeGreaterThanOrEqual(30);
+  });
+  it("reads Polish parking pages as parked", () => {
+    const html = "<html><head><title>Domena fixturetoys.pl zaparkowana w SEOHOST.pl</title></head><body>Fixture Toys</body></html>";
+    expect(inspectHtml(html, { finalUrl: "https://fixturetoys.pl/", status: 200, chain: [], bytes: html.length }, brand).parkedSignals.length).toBeGreaterThan(0);
+  });
+});

@@ -23,6 +23,25 @@ export const HIGH_RISK_MARKETPLACES = ["aliexpress.com", "alibaba.com", "temu.co
 /** Platforms we never fetch (login walls / search wrappers); assessed from search data only. */
 export const PLATFORM_DOMAINS = [...MARKETPLACE_DOMAINS, "google.nl", "google.be", "google.com", "facebook.com", "instagram.com", "tiktok.com", "pinterest.com", "youtube.com"];
 
+/** Replica wording. "1:1" only on its own: "1:12" is the usual dollhouse/model scale, not a copy claim. */
+export const REPLICA_WORDS = /replica|\bcopy\b|kopie|namaak|inspired by|\bdupe\b|(?<![\d:])1:1(?![\d:])/;
+
+/**
+ * Search, category or tag pages of a marketplace (e.g. AliExpress /w/wholesale-little-dutch.html): platforms
+ * generate them for any search term, so they show what the platform matched, not that anyone sells the brand.
+ */
+export function isPlatformSearchPage(url: string): boolean {
+  try {
+    const u = new URL(url);
+    const p = u.pathname.toLowerCase();
+    if (/\/w\/wholesale-|\/wholesale\/|\/popular\/|\/showroom\/|\/countrysearch\/|\/sch\/|\/search|\/zoeken|\/catalog|\/market\/|\/q\/|\/b\/|\/hot-products?\//.test(p)) return true;
+    if (/(^|\/)s\/?$/.test(p) && (u.searchParams.has("k") || u.searchParams.has("searchtext") || u.searchParams.has("q"))) return true;
+    return u.searchParams.has("search_text") || u.searchParams.has("searchtext");
+  } catch {
+    return false;
+  }
+}
+
 /** Social platforms: public posts/profiles found by search, assessed from search data only (never fetched). */
 export const SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "tiktok.com"];
 
@@ -80,7 +99,7 @@ export function assessSocial(c: Candidate, brand: BrandProfile): Assessment {
     score += 10;
     signals.push("sale/discount wording");
   }
-  if (/replica|kopie|namaak|1:1|inspired by|dupe/.test(text)) {
+  if (REPLICA_WORDS.test(text)) {
     score += 30;
     category = "suspected_counterfeit_listing";
     signals.push("replica/copy wording");
@@ -156,6 +175,14 @@ export function assessMetaAd(c: Candidate, brand: BrandProfile): Assessment {
 export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   if (c.provenance.some((p) => p.source === "meta_ad_library")) return assessMetaAd(c, brand);
   if (isWithinDomains(c.registrableDomain, SOCIAL_DOMAINS)) return assessSocial(c, brand);
+  if (!c.provenance.some((p) => p.source === "dataforseo_google_shopping") && isPlatformSearchPage(c.url))
+    return mk(
+      "insufficient_evidence",
+      10,
+      [`search/category page on ${c.registrableDomain}, not a single listing (platforms create these for any search term)`],
+      ["an individual listing that sells the brand"],
+      "Optional: open the page and look for individual listings; a suspect listing can be added manually.",
+    );
   const viaShopping = c.provenance.some((p) => p.source === "dataforseo_google_shopping");
   const where = viaShopping ? "Google Shopping offer" : `platform result on ${c.registrableDomain}`;
   const signals = [where];
@@ -174,7 +201,7 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   }
   if (c.seller) signals.push(`seller: ${c.seller}`);
   if (c.price !== undefined) signals.push(`price: ${c.price} ${c.currency ?? ""}`.trim());
-  if (/replica|copy|kopie|namaak|inspired by|1:1/.test(text)) {
+  if (REPLICA_WORDS.test(text)) {
     score += 30;
     signals.push("replica/copy wording in listing");
   }
@@ -291,7 +318,13 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
     const portfolio = (c.clusterHints ?? []).some((h) => h.startsWith("brand_portfolio:"));
     const brandInDomain = exactToken || kind === "typo" || matchesBrandToken(d, brand.domainTokens);
     const refused = page ? BLOCKED_STATUS.has(page.httpStatus) || /refused|reset|timeout/i.test(page.error ?? "") : false;
-    if (brandInDomain && refused && !portfolio) {
+    // Typo variants of short brand names (label of 7 letters or fewer) are often real words or old unrelated sites (doper.com, ratboy.com) behind a
+    // bot wall; one that has existed for years gets no boost for refusing us.
+    const snapAt = c.domain?.archivedSnapshot ? Date.parse(c.domain.archivedSnapshot.timestamp.replace(/^(\d{4})(\d{2})(\d{2}).*/, "$1-$2-$3")) : NaN;
+    const shortLabel = label.replace(/-/g, "").length <= 7;
+    const longEstablished = shortLabel && ((!Number.isNaN(regAt) && now - regAt >= 3 * 365 * DAY) || (!Number.isNaN(snapAt) && now - snapAt >= 3 * 365 * DAY));
+    if (kind === "typo" && longEstablished) blockedSignals.push("typo variant that has existed for years (often an unrelated site)");
+    if (brandInDomain && refused && !portfolio && !(kind === "typo" && longEstablished)) {
       blockedSignals.push("site refuses our scanner while the domain carries the brand name");
       score = Math.max(score + 10, 30);
     }
