@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ENTERPRISE, PLANS } from "@/lib/site";
+import { EngineFlow } from "./EngineFlow";
 import { HeroMonitor } from "./HeroMonitor";
 
 export const metadata = { title: { absolute: "Unfake – Protect what's real" }, alternates: { canonical: "/" } };
@@ -33,13 +34,6 @@ const PLATFORMS = [
   ["Marketplaces wereldwijd", ["AliExpress", "Alibaba", "Temu", "DHgate", "eBay", "Etsy", "Wish", "Shein"]],
   ["Social media", ["Instagram", "Facebook", "TikTok"]],
   ["Domeinnamen", ["Nieuw geregistreerde domeinen wereldwijd", "Tikfout- en lookalike-domeinen"]],
-] as const;
-
-const STEPS = [
-  ["Ontdekken", "We zoeken continu naar lookalike-domeinen, nieuw geregistreerde domeinen, zoekresultaten met je merknaam en marketplace-listings."],
-  ["Beoordelen", "Eerst met vaste regels (domeinleeftijd, webshop-kenmerken, gedeelde shop-kits), daarna door een mens. Echte resellers vallen af."],
-  ["Jij beslist", "Je ziet per zaak het bewijs in je portaal. Pas als jij akkoord geeft, ondernemen we actie."],
-  ["Wij handelen af", "We dienen klachten in bij hosting, registrar of platform, volgen ze op en controleren of de site echt offline is."],
 ] as const;
 
 const PROMISES = [
@@ -182,7 +176,7 @@ export default function Home() {
 
       <section id="hoe-het-werkt" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24">
         <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Hoe het werkt</p>
-        <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Van vondst tot offline, in vier stappen</h2>
+        <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">De Unfake-engine zoekt. Mensen beslissen.</h2>
         <figure className="reveal mt-10">
           <div className="relative">
             <div aria-hidden className="absolute -inset-4 rounded-[2rem] bg-mint/10 blur-3xl" />
@@ -201,16 +195,7 @@ export default function Home() {
           </div>
           <figcaption className="mt-3 text-center text-xs text-white/40">Animatie met verzonnen voorbeelden</figcaption>
         </figure>
-        <ol className="relative mt-12 grid gap-8 md:grid-cols-4">
-          <span aria-hidden className="absolute top-5 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-mint/0 via-mint/40 to-mint/0 md:block" />
-          {STEPS.map(([title, text], i) => (
-            <li key={title} className="reveal relative">
-              <span className="relative grid h-10 w-10 place-items-center rounded-full border border-mint/40 bg-ink text-sm font-semibold text-mint">{i + 1}</span>
-              <h3 className="mt-5 text-lg font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/60">{text}</p>
-            </li>
-          ))}
-        </ol>
+        <EngineFlow />
       </section>
 
       <section id="portaal" className="scroll-mt-20 border-y border-white/10 bg-white/[0.02]">
