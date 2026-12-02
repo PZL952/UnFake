@@ -168,3 +168,34 @@ describe("official photos read from the brand's own site", async () => {
     expect(qs).toEqual(["https://fixturetoys.example/img/bunny.jpg", "https://fixturetoys.example/img/bear.jpg", "https://fixturetoys.example/cdn/duck.jpg"]);
   });
 });
+
+describe("marketplace search pages and scale numbers", async () => {
+  const { isPlatformSearchPage, REPLICA_WORDS } = await import("../src/discovery/score");
+  it("recognises platform search pages but not listings", () => {
+    expect(isPlatformSearchPage("https://he.aliexpress.com/w/wholesale-fixture-toys.html")).toBe(true);
+    expect(isPlatformSearchPage("https://www.amazon.nl/s?k=fixture+toys")).toBe(true);
+    expect(isPlatformSearchPage("https://www.ebay.com/sch/i.html?_nkw=fixture")).toBe(true);
+    expect(isPlatformSearchPage("https://www.marktplaats.nl/q/fixture+toys/")).toBe(true);
+    expect(isPlatformSearchPage("https://www.aliexpress.com/item/1005001234567890.html")).toBe(false);
+    expect(isPlatformSearchPage("https://www.amazon.nl/Fixture-Toys-Bunny/dp/B0FIXTURE1")).toBe(false);
+    expect(isPlatformSearchPage("https://www.bol.com/nl/nl/p/fixture-bunny/9300000000001/")).toBe(false);
+  });
+
+  it("scores a search page low even with replica-like words", () => {
+    const a = assessListing(listing("https://he.aliexpress.com/w/wholesale-fixture-toys.html", "Fixture Toys Miniature Dollhouse 1:12 - AliExpress"), brand);
+    expect(a.score).toBeLessThan(30);
+    expect(a.signals.join()).toMatch(/not a single listing/);
+  });
+
+  it("does not read the 1:12 scale as a 1:1 copy claim", () => {
+    expect(REPLICA_WORDS.test("miniature dollhouse 1:12 scale")).toBe(false);
+    expect(REPLICA_WORDS.test("1:1 copy bag")).toBe(true);
+    expect(REPLICA_WORDS.test("replica fixture bunny")).toBe(true);
+    expect(REPLICA_WORDS.test("copywriting tips")).toBe(false);
+  });
+
+  it("still flags a single AliExpress listing that names the brand", () => {
+    const a = assessListing(listing("https://www.aliexpress.com/item/1005001234567890.html", "Fixture Toys bunny replica"), brand);
+    expect(a.score).toBeGreaterThanOrEqual(30);
+  });
+});
