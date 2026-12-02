@@ -48,7 +48,7 @@ const SOCIAL_SALE_WORDS = "(sale OR korting OR outlet OR uitverkoop OR goedkoop 
 export const MAX_IMAGE_QUERIES = 5;
 
 /** Deterministic query plan. Order matters: highest-yield queries first, so budget cuts drop the tail. */
-export function planQueries(brand: BrandProfile, maxQueries: number): SearchQuery[] {
+export function planQueries(brand: BrandProfile, maxQueries: number, sitePhotos: string[] = []): SearchQuery[] {
   const out: SearchQuery[] = [];
   const name = brand.name;
   const exclude = brand.officialDomains.map((d) => `-site:${d}`).join(" ");
@@ -61,7 +61,8 @@ export function planQueries(brand: BrandProfile, maxQueries: number): SearchQuer
   out.push({ source: "dataforseo_amazon", q: name, country: "NL", language: "nl" });
   out.push({ source: "dataforseo_google_organic", q: `site:bol.com "${name}"`, country: "NL", language: "nl" });
   // Stolen product photos: pages that show one of the brand's official photos.
-  const images = [...new Set(brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)))].slice(0, MAX_IMAGE_QUERIES);
+  // Photos entered on the brand page first, then photos read from the official site.
+  const images = [...new Set([...brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)), ...sitePhotos])].slice(0, MAX_IMAGE_QUERIES);
   for (const img of images) out.push({ source: "dataforseo_search_by_image", q: img, country: "NL", language: "nl" });
   for (const d of SOCIAL_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} "${name}" ${SOCIAL_SALE_WORDS}`, country: "NL", language: "nl" });
   for (const d of SITE_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} "${name}"`, country: "NL", language: "nl" });

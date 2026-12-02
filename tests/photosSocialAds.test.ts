@@ -138,3 +138,33 @@ describe("Meta ads shown with evidence", () => {
     expect(findingSummaryNl({ url: "https://fixture-shop.example/", registrable_domain: "fixture-shop.example", facts: {} })).toBeUndefined();
   });
 });
+
+describe("official photos read from the brand's own site", async () => {
+  const { officialProductPhotos, productLinks } = await import("../src/discovery/officialPhotos");
+  const { Budget } = await import("../src/discovery/budget");
+  const site: Record<string, string> = {
+    "https://fixturetoys.example/": `<a href="/products/bunny?variant=1">Bunny</a><a href="/collections/all">All</a><a href="https://fixture-other.example/products/x">x</a><a href="/products/bear">Bear</a><a href="/products/duck">Duck</a>`,
+    "https://fixturetoys.example/products/bunny": `<meta property="og:image" content="http://fixturetoys.example/cdn/bunny.jpg?v=1&amp;w=800">`,
+    "https://fixturetoys.example/products/bear": `<meta property="og:image" content="https://fixturetoys.example/cdn/logo.svg">`,
+    "https://fixturetoys.example/products/duck": `<script type="application/ld+json">{"@type":"Product","name":"Fixture Duck","image":"https://fixturetoys.example/cdn/duck.jpg","offers":{"price":"19.95","priceCurrency":"EUR"}}</script>`,
+  };
+  const fetch = async (url: string) => (site[url] !== undefined ? { status: 200, finalUrl: url, body: site[url] as string } : { status: 404, finalUrl: url, body: "" });
+  const budget = new Budget({ maxPaidRequests: 0, maxAiCalls: 0, maxEstimatedUsd: 0, maxFreeRequests: 40 });
+
+  it("finds same-site product links only", () => {
+    expect(productLinks(site["https://fixturetoys.example/"] as string, "https://fixturetoys.example/", ["fixturetoys.example"])).toEqual([
+      "https://fixturetoys.example/products/bunny",
+      "https://fixturetoys.example/products/bear",
+      "https://fixturetoys.example/products/duck",
+    ]);
+  });
+
+  it("takes og:image (as https) or the product image, and skips logos", async () => {
+    expect(await officialProductPhotos(brand, budget, { fetch })).toEqual(["https://fixturetoys.example/cdn/bunny.jpg?v=1&w=800", "https://fixturetoys.example/cdn/duck.jpg"]);
+  });
+
+  it("uses site photos after the photos entered on the brand page", () => {
+    const qs = planQueries(brand, 100, ["https://fixturetoys.example/cdn/duck.jpg"]).filter((q) => q.source === "dataforseo_search_by_image").map((q) => q.q);
+    expect(qs).toEqual(["https://fixturetoys.example/img/bunny.jpg", "https://fixturetoys.example/img/bear.jpg", "https://fixturetoys.example/cdn/duck.jpg"]);
+  });
+});
