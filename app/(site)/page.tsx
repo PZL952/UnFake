@@ -244,8 +244,7 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-24">
-        <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Onze werkwijze</p>
-        <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Zorgvuldig, niet schreeuwerig</h2>
+        <h2 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Onze werkwijze</h2>
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {PROMISES.map(([title, text]) => (
             <div key={title} className="reveal rounded-2xl border border-white/10 p-6">
