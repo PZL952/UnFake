@@ -61,11 +61,14 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           <p className="mt-3 text-sm"><Link className="link" href={`/ops/findings?brand=${id}`}>Open review queue</Link> · <Link className="link" href={`/ops/findings?brand=${id}&status=all&min=0`}>All findings</Link></p>
           <div className="mt-4 border-t border-stone-100 pt-3">
             {confirmed > 0 ? (
+<>
               <a className="inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white shadow-xs hover:bg-brand-dark" href={`/ops/brands/${id}/sales-report`} target="_blank" rel="noreferrer">Sales report ({confirmed} confirmed)</a>
+              <a className="ml-3 text-sm link" href={`/ops/brands/${id}/sales-report?teaser=1`} target="_blank" rel="noreferrer">without links</a>
+              </>
             ) : (
               <span className="inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white opacity-50" aria-disabled="true">Sales report</span>
             )}
-            <p className="mt-1 text-xs text-stone-500">Teaser for a prospect: platform, photo, kind and price of each confirmed finding. No links, domains or sellers.{confirmed === 0 && " Confirm findings in the review queue first."}</p>
+            <p className="mt-1 text-xs text-stone-500">For a prospect: platform, photo, kind, price and URL of each confirmed finding, plus how many threats are still to review. "Without links" leaves the URLs out.{confirmed === 0 && " Confirm findings in the review queue first."}</p>
           </div>
         </Card>
         <Card title="Authorization">

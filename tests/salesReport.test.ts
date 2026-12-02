@@ -93,3 +93,16 @@ describe("platform links", async () => {
     expect(isPlatformUrl("javascript:alert(1)")).toBe(false);
   });
 });
+
+describe("sales report with links", () => {
+  it("shows URLs (platforms as links, other sites as text) and the number still under review", () => {
+    const r = buildSalesReport("Fixture Brand", rows, 12, 37);
+    const html = renderSalesReport(r, new Map(), { generatedAt: new Date("2026-12-02T12:00:00Z"), showLinks: true });
+    expect(html).toContain('<a href="https://www.alibaba.com/product-detail/fixture-secret-listing_1600.html">');
+    expect(html).toContain("fixture-brand-outlet.example/sale");
+    expect(html).not.toContain('href="https://fixture-brand-outlet.example');
+    expect(html).toContain("nog 37 mogelijke dreigingen staan klaar voor onderzoek");
+    expect(html).toContain("+37");
+    expect(html).not.toContain("FixtureSecretSeller");
+  });
+});
