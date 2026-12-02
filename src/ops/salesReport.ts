@@ -7,6 +7,7 @@
  */
 import type { Candidate } from "../discovery/types";
 import type { Json } from "../lib/database.types";
+import { isPlatformUrl } from "../lib/platformLink";
 
 export interface SalesFindingRow {
   id: string;
@@ -32,6 +33,8 @@ export interface SalesItem {
   pctBelowOf?: "official" | "old_price";
   /** Image sources to try, best first. Internal only: never rendered. */
   imageUrls: string[];
+  /** The finding's URL. Rendered only when the report is made with links. */
+  url: string;
 }
 
 export interface SalesReport {
@@ -40,6 +43,8 @@ export interface SalesReport {
   platforms: [string, number][];
   kinds: [string, number][];
   maxPctBelow?: number;
+  /** Unreviewed or watched findings at review priority: threats still being investigated (not confirmed). */
+  pending: number;
   items: SalesItem[];
 }
 
@@ -123,7 +128,7 @@ export function salesItem(row: SalesFindingRow): SalesItem {
   const imageUrls = [facts.imageUrl, product?.image, ...products.filter((x) => x.mentionsBrand).map((x) => x.image)]
     .map(httpsUrl)
     .filter((u): u is string => !!u);
-  return { id: row.id, platform, platformKind, kind, firstSeen: row.first_seen, price, pctBelow, pctBelowOf, imageUrls: [...new Set(imageUrls)].slice(0, 3) };
+  return { id: row.id, url: row.url, platform, platformKind, kind, firstSeen: row.first_seen, price, pctBelow, pctBelowOf, imageUrls: [...new Set(imageUrls)].slice(0, 3) };
 }
 
 const tally = (xs: string[]): [string, number][] => {
@@ -133,7 +138,7 @@ const tally = (xs: string[]): [string, number][] => {
 };
 
 /** Report model from confirmed findings. `maxItems` cards are shown; the counts cover all of them. */
-export function buildSalesReport(brand: string, rows: SalesFindingRow[], maxItems = 12): SalesReport {
+export function buildSalesReport(brand: string, rows: SalesFindingRow[], maxItems = 12, pending = 0): SalesReport {
   const all = rows.map(salesItem);
   // Show a varied selection: best-scored first, but one per platform before a second from the same platform.
   const byScore = rows.map((r, i) => ({ r, item: all[i] as SalesItem })).sort((a, b) => b.r.score - a.r.score);
@@ -154,6 +159,7 @@ export function buildSalesReport(brand: string, rows: SalesFindingRow[], maxItem
     platforms: tally(all.map((i) => i.platform)),
     kinds: tally(all.map((i) => i.kind)),
     maxPctBelow: pcts.length ? Math.max(...pcts) : undefined,
+    pending,
     items: picked,
   };
 }
@@ -171,6 +177,17 @@ const money = (p: { amount: number; currency: string }) => {
 const monthNl = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
 const dateNl = (d: Date) => d.toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
 
+/** URL without scheme, "www." and query string; long paths cut in the middle. */
+export const shortUrl = (u: string) => {
+  try {
+    const x = new URL(u);
+    const t = `${x.hostname.replace(/^www\./, "")}${x.pathname === "/" ? "" : x.pathname}`;
+    return t.length > 70 ? `${t.slice(0, 48)}…${t.slice(-18)}` : t;
+  } catch {
+    return u.slice(0, 70);
+  }
+};
+
 const listNl = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} en ${xs[xs.length - 1]}`);
 
 /** Inline handler for the print button; its CSP hash is computed by the route. */
@@ -184,6 +201,8 @@ export interface RenderOptions {
   siteUrl?: string;
   /** Screen-only toolbar link to download this report as a file; left out in the downloaded file itself. */
   downloadHref?: string;
+  /** Show each finding's URL (platform listings as links, other sites as plain text). Off = teaser without links. */
+  showLinks?: boolean;
 }
 
 /** Self-contained HTML (inline CSS, images as data URIs): can be emailed, opened offline, or printed to PDF. */
@@ -199,7 +218,7 @@ export function renderSalesReport(r: SalesReport, images: Map<string, string>, o
 <div class="body"><p class="kind">${esc(i.kind)}</p>
 ${i.price ? `<p class="price">${esc(money(i.price))}${i.pctBelow ? ` <span class="off">−${i.pctBelow}%</span>` : ""}</p>${i.pctBelow ? `<p class="small">${i.pctBelowOf === "official" ? "onder jouw eigen prijs" : "korting volgens de aanbieder"}</p>` : ""}` : ""}
 <p class="small">Gevonden in ${esc(monthNl(i.firstSeen))}</p>
-<p class="locked">${LOCK} Link en verkoper bij Unfake bekend</p></div></article>`;
+${o.showLinks ? `<p class="url">${isPlatformUrl(i.url) ? `<a href="${esc(i.url)}">${esc(shortUrl(i.url))}</a>` : esc(shortUrl(i.url))}</p>` : `<p class="locked">${LOCK} Link en verkoper bij Unfake bekend</p>`}</div></article>`;
   };
   const more = r.total - r.items.length;
   return `<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -216,7 +235,11 @@ header.top{background:var(--ink);color:#e9f3ee;padding:22px 0 56px}
 .hero{margin-top:44px}.eyebrow{color:var(--mint);font-weight:600;margin:0 0 8px}
 h1{font-size:44px;line-height:1.08;letter-spacing:-.025em;margin:0;max-width:820px;color:#fff}
 .lead{color:#c3d3cb;font-size:18px;max-width:700px;margin:16px 0 0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-32px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-32px}.stats.four{grid-template-columns:repeat(4,1fr)}
+.stat.hot b{color:#b4261a}
+.url{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);word-break:break-all}.url a{color:var(--deep)}
+.pending{display:flex;gap:18px;align-items:center;margin:20px 0 0;border:1px solid #f3c9c2;background:#fff6f4;border-radius:14px;padding:18px 22px}
+.pending b{font-size:40px;line-height:1;color:#b4261a;letter-spacing:-.02em}.pending p{margin:0;color:var(--fg)}
 .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 6px 24px rgba(11,15,13,.06)}
 .stat b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}.stat span{color:var(--muted);font-size:14px}
 h2{font-size:22px;letter-spacing:-.01em;margin:44px 0 14px}
@@ -245,22 +268,37 @@ h2{font-size:22px;letter-spacing:-.01em;margin:44px 0 14px}
 footer{color:var(--muted);font-size:12px;padding:28px 0 40px}
 .tools{display:flex;gap:8px;margin-top:16px}
 .tools a,.tools button{font:600 14px/1 inherit;font-family:inherit;background:var(--deep);color:#fff;border:0;border-radius:10px;padding:12px 16px;text-decoration:none;cursor:pointer;}
-@media (max-width:760px){h1{font-size:32px}.stats,.split,.steps{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:110px 1fr 28px}}
+@media (max-width:760px){h1{font-size:32px}.stats,.stats.four,.split,.steps{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:110px 1fr 28px}}
 @media (max-width:480px){.grid{grid-template-columns:1fr}.wrap{padding:0 16px}}
-@media print{.tools{display:none}.stat{box-shadow:none}h2{break-after:avoid}.cta{break-inside:avoid}@page{margin:12mm}}
+@media print{
+@page{size:A4;margin:12mm}
+body{font-size:11px}.wrap{max-width:none;padding:0}.tools{display:none}
+header.top{background:none;color:var(--fg);padding:0 0 14px;border-bottom:3px solid var(--deep)}
+.logo{color:var(--ink)}.logo i{color:var(--deep)}.conf{color:var(--muted)}
+.hero{margin-top:14px}.eyebrow{color:var(--deep)}h1{color:var(--ink);font-size:24px;max-width:none}.lead{color:var(--fg);font-size:12px;max-width:none;margin-top:8px}
+.stats,.stats.four{margin-top:14px;gap:8px;grid-template-columns:repeat(4,1fr)}.stat{box-shadow:none;padding:10px 12px}.stat b{font-size:22px}.stat span{font-size:11px}
+h2{font-size:15px;margin:18px 0 8px;break-after:avoid}.split{grid-template-columns:1fr 1fr;gap:14px}.panel{padding:10px 12px}.row{margin:4px 0;font-size:11px;grid-template-columns:110px 1fr 24px}
+.grid{grid-template-columns:repeat(4,1fr);gap:8px}.card{break-inside:avoid;border-radius:8px}.ph{aspect-ratio:1/1}.noimg{font-size:13px}
+.body{padding:8px 10px}.price{font-size:13px}.small,.locked,.url{font-size:9px}.pill{font-size:9px;padding:2px 7px}
+.pending{break-inside:avoid;padding:10px 14px}.pending b{font-size:26px}
+.cta{background:none;color:var(--fg);border:2px solid var(--deep);break-inside:avoid;padding:16px;margin-top:18px}.cta h2{color:var(--ink);margin-top:0}.cta p{color:var(--fg)}
+.steps{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.step{border-color:var(--line);padding:10px}.step b{color:var(--deep)}.contact,.contact a{color:var(--deep)}
+footer{padding:10px 0 0}
+}
 </style></head><body>
 <header class="top"><div class="wrap">
 <div class="bar"><span class="logo">unfake<i>.</i></span><span class="conf">Vertrouwelijk · scanrapport · ${esc(dateNl(o.generatedAt))}</span></div>
 ${o.downloadHref ? `<div class="tools"><a href="${esc(o.downloadHref)}">Download</a><button type="button" onclick="${PRINT_HANDLER}">Print / PDF</button></div>` : ""}
 <div class="hero"><p class="eyebrow">Scanrapport voor ${esc(r.brand)}</p>
 <h1>We vonden ${r.total} ${r.total === 1 ? "plek" : "plekken"} waar ${esc(r.brand)} wordt nagemaakt of misbruikt.</h1>
-<p class="lead">${where.length ? `Onder meer op ${esc(listNl(where))}.` : ""} Elke vondst is door ons team beoordeeld. Hieronder zie je wat we vonden; de links, verkopers en het bewijs delen we zodra we voor je aan de slag gaan.</p></div>
+<p class="lead">${where.length ? `Onder meer op ${esc(listNl(where))}.` : ""} Elke vondst is door ons team beoordeeld.${r.pending ? ` En we zijn nog niet klaar: nog ${r.pending} mogelijke ${r.pending === 1 ? "dreiging staat" : "dreigingen staan"} klaar voor onderzoek.` : ""} ${o.showLinks ? "Hieronder zie je wat we vonden en waar." : "Hieronder zie je wat we vonden; de links, verkopers en het bewijs delen we zodra we voor je aan de slag gaan."}</p></div>
 </div></header>
 <main class="wrap">
-<section class="stats">
+<section class="stats${r.pending ? " four" : ""}">
 <div class="stat"><b>${r.total}</b><span>bevestigde ${r.total === 1 ? "vondst" : "vondsten"}</span></div>
 <div class="stat"><b>${r.platforms.length}</b><span>${r.platforms.length === 1 ? "platform of kanaal" : "platforms en kanalen"}</span></div>
 ${r.maxPctBelow ? `<div class="stat"><b>tot −${r.maxPctBelow}%</b><span>goedkoper aangeboden</span></div>` : `<div class="stat"><b>${r.kinds.length}</b><span>${r.kinds.length === 1 ? "soort misbruik" : "soorten misbruik"}</span></div>`}
+${r.pending ? `<div class="stat hot"><b>+${r.pending}</b><span>nog in onderzoek</span></div>` : ""}
 </section>
 <div class="split">
 <div><h2>Waar we het vonden</h2><div class="panel">${r.platforms.map(([p, n]) => `<div class="row"><span>${esc(p)}</span><div class="track"><div class="fill" style="width:${Math.round((n / maxCount) * 100)}%"></div></div><span class="n">${n}</span></div>`).join("")}</div></div>
@@ -268,7 +306,8 @@ ${r.maxPctBelow ? `<div class="stat"><b>tot −${r.maxPctBelow}%</b><span>goedko
 </div>
 <h2>Een greep uit de vondsten</h2>
 <div class="grid">${r.items.map(card).join("")}</div>
-${more > 0 ? `<p class="more">En nog ${more} andere ${more === 1 ? "vondst" : "vondsten"}.</p>` : ""}
+${more > 0 ? `<p class="more">En nog ${more} andere bevestigde ${more === 1 ? "vondst" : "vondsten"}.</p>` : ""}
+${r.pending ? `<div class="pending"><b>${r.pending}</b><p><strong>Mogelijke dreigingen die nog op onderzoek wachten.</strong> Onze scan vond meer verdachte aanbiedingen, webshops en accounts rond ${esc(r.brand)}. Die beoordelen we één voor één zodra we voor je aan de slag gaan.</p></div>` : ""}
 <section class="cta"><h2>Zo halen we dit offline</h2>
 <p>Unfake zoekt continu naar namaak, nepwebshops en misbruik van je merk, en laat het weghalen. Jij houdt de regie: we dienen niets in zonder jouw akkoord.</p>
 <div class="steps">
