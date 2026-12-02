@@ -98,7 +98,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           <label className="md:col-span-3">
             Products (one per line, optional <code>| GTIN</code>, <code>| price</code> and <code>| photo URL</code>, e.g. <code>Boxkleed Baby Bunny | 8712345678906 | 49,95 | https://brand.example/bunny.jpg</code>)
             <textarea name="products" rows={5} defaultValue={products.map((p) => [p.name, p.gtin, p.price?.toFixed(2).replace(".", ","), p.image].filter(Boolean).join(" | ")).join("\n")} />
-            <span className="mt-1 block text-xs font-normal text-stone-500">Prices come from the brand (its own price list) and are used as the official price on findings. The first 10 products are also used as search queries. Photo URLs (official product photos, https) are searched with Google image search to find pages that use them: at most 5 per scan.</span>
+            <span className="mt-1 block text-xs font-normal text-stone-500">Prices come from the brand (its own price list) and are used as the official price on findings. The first 10 products are also used as search queries. Photo URLs are optional: each scan reads product photos from the official site by itself and searches them with Google image search (5 per scan). Photos you enter here go first.</span>
           </label>
           <label className="flex items-center gap-2"><input type="checkbox" name="monitoring_enabled" defaultChecked={b.monitoring_enabled} /> Scheduled monitoring (customers only)</label>
           <label>Interval (hours)<input name="monitoring_interval_hours" type="number" min={6} defaultValue={b.monitoring_interval_hours} /></label>

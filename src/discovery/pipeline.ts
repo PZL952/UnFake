@@ -8,6 +8,7 @@ import { clusterHints } from "./cluster";
 import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
+import { officialProductPhotos } from "./officialPhotos";
 import { generatePermutations, matchesBrandToken } from "./permutations";
 import { comparePrices, type MarketOffer } from "./priceCheck";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
@@ -17,7 +18,7 @@ import { isDelegated, resolve } from "./sources/dns";
 import { metaAdsConfigured, searchMetaAds } from "./sources/metaAds";
 import { fetchNrdDay } from "./sources/nrdFeed";
 import { type IpInfo, rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
-import { dataForSeoConfigured, type PendingSearch, planQueries, runSearch, SearchDeferred, type SearchQuery } from "./sources/search";
+import { dataForSeoConfigured, MAX_IMAGE_QUERIES, type PendingSearch, planQueries, runSearch, SearchDeferred, type SearchQuery } from "./sources/search";
 import type { BrandProfile, Candidate, Provenance } from "./types";
 
 export interface DiscoveryOptions {
@@ -123,13 +124,17 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   let searchHits = 0;
   const pendingSearch: PendingSearch[] = [];
   if (opts.search !== false && dataForSeoConfigured()) {
+    // Official product photos for the stolen-photo search: read from the brand's own site unless the operator entered enough.
+    const entered = brand.products.filter((p) => p.image).length;
+    const sitePhotos = entered >= MAX_IMAGE_QUERIES ? [] : await officialProductPhotos(brand, budget, { max: MAX_IMAGE_QUERIES - entered }).catch(() => []);
+    metrics.photoSearches = `${Math.min(entered + sitePhotos.length, MAX_IMAGE_QUERIES)} (${entered} entered, ${sitePhotos.length} from the official site)`;
     const qkey = (q: SearchQuery) => `${q.source}|${q.country}|${q.language}|${q.q}`;
     const carried = (opts.pendingSearch ?? []).filter((p) => Date.now() - Date.parse(p.postedAt) < PENDING_SEARCH_MAX_AGE_MS);
     const carriedKeys = new Set(carried.map((p) => qkey(p.query)));
     // Already-paid tasks first (one check each, no new charge), then new queries that are not already pending.
     const work: { q: SearchQuery; taskId?: string; postedAt?: string }[] = [
       ...carried.map((p) => ({ q: p.query, taskId: p.taskId, postedAt: p.postedAt })),
-      ...planQueries(brand, limits.maxPaidRequests).filter((q) => !carriedKeys.has(qkey(q))).map((q) => ({ q })),
+      ...planQueries(brand, limits.maxPaidRequests, sitePhotos).filter((q) => !carriedKeys.has(qkey(q))).map((q) => ({ q })),
     ];
     // Queued tasks take minutes; run them concurrently (bounded) instead of one by one.
     let stoppedBy: string | undefined;
