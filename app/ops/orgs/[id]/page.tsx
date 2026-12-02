@@ -19,6 +19,9 @@ async function memberEmails(ids: string[]) {
 const TABS = ["overview", "brands", "cases", "users", "details"] as const;
 type Tab = (typeof TABS)[number];
 
+// Creating a brand asks the AI for product words (reads the official site).
+export const maxDuration = 60;
+
 export default async function OrgPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; notice?: string; tab?: string }> }) {
   const { id } = await params;
   const { error, notice, tab: rawTab } = await searchParams;
@@ -144,7 +147,7 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
               <label>Official domains<input name="official_domains" required placeholder="brand.com, brand.nl" defaultValue={org.website?.replace("https://", "") ?? ""} /></label>
               <label>Domain tokens <span className="font-normal text-stone-400">(optional, derived from name)</span><input name="domain_tokens" placeholder="brandname, brand-name" /></label>
               <label>Countries<input name="countries" defaultValue="NL, BE" /></label>
-              <label className="col-span-2">Category terms <span className="font-normal text-stone-400">(words that show a site sells this kind of product)</span><input name="category_terms" placeholder="speelgoed, toys, baby" /></label>
+              <label className="col-span-2">Product words <span className="font-normal text-stone-400">(optional: left empty, the AI suggests them from the official site)</span><input name="category_terms" placeholder="speelgoed, toys, spielzeug, jouet" /></label>
               <div><Button type="submit">Add brand</Button></div>
             </form>
           </details>

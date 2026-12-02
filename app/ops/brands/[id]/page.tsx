@@ -3,13 +3,16 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid } from "@/ops/caseFlow";
-import { addAuthorization, evidenceLink, revokeAuthorization, startScan, updateBrand } from "../../actions";
+import { addAuthorization, evidenceLink, revokeAuthorization, startScan, suggestBrandTerms, updateBrand } from "../../actions";
+
+// Suggesting product words reads the official site and calls the AI provider.
+export const maxDuration = 60;
 
 const join = (a: string[]) => a.join(", ");
 
-export default async function BrandPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
+export default async function BrandPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; terms?: string }> }) {
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error, terms } = await searchParams;
   const { db } = await requireStaff();
   const { data: b } = await db.from("brands").select("*, organizations(id, name, stage)").eq("id", id).maybeSingle();
   if (!b) notFound();
@@ -29,6 +32,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
         {b.monitoring_enabled && <Badge tone="blue">monitoring every {b.monitoring_interval_hours} h</Badge>}
       </div>
       {error && <Notice tone="red">{error}</Notice>}
+      {terms === "ai" && <Notice tone="amber">Product words suggested by AI from the official site: {join(b.category_terms)}. Check them under Brand profile; remove words that also fit other things the brand name can mean.</Notice>}
       <div className="grid gap-6 md:grid-cols-3">
         <Card title="Run a scan">
           <form action={startScan} className="space-y-2 text-sm">
@@ -93,7 +97,13 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           <label>Domain tokens<input name="domain_tokens" defaultValue={join(b.domain_tokens)} /></label>
           <label>Aliases<input name="aliases" defaultValue={join(b.aliases)} /></label>
           <label>Countries<input name="countries" defaultValue={join(b.countries)} /></label>
-          <label className="md:col-span-3">Category terms<input name="category_terms" defaultValue={join(b.category_terms)} /></label>
+          <label className="md:col-span-3">
+            Product words <span className="font-normal text-stone-400">(category terms)</span>
+            <input name="category_terms" defaultValue={join(b.category_terms)} placeholder="empty: the next scan asks the AI" />
+            <span className="mt-1 block text-xs font-normal text-stone-500">
+              A search result about the brand name without any of these words is treated as another meaning of the name (Harley &quot;Fat Boy&quot;, a sheep called Dopper). Short nouns for the product types in NL, EN, DE and FR, matched inside words (&quot;fles&quot; also matches &quot;waterflessen&quot;). No brand names, colours or shop words.
+            </span>
+          </label>
           <label className="md:col-span-3">Extra search keywords<input name="keywords" defaultValue={join(b.keywords)} /></label>
           <label className="md:col-span-3">
             Products (one per line, optional <code>| GTIN</code>, <code>| price</code> and <code>| photo URL</code>, e.g. <code>Boxkleed Baby Bunny | 8712345678906 | 49,95 | https://brand.example/bunny.jpg</code>)
@@ -106,6 +116,11 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           <label>Max AI calls per run<input name="max_ai_calls_per_run" type="number" min={0} max={100} defaultValue={b.max_ai_calls_per_run} /></label>
           <label>Max USD per run<input name="max_usd_per_run" type="number" step="0.01" min={0} max={20} defaultValue={String(b.max_usd_per_run)} /></label>
           <div className="md:col-span-3"><Button type="submit" variant="secondary">Save</Button></div>
+        </form>
+        <form action={suggestBrandTerms} className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3 text-xs text-stone-500">
+          <input type="hidden" name="id" value={id} />
+          <Button type="submit" variant="secondary">Suggest product words with AI</Button>
+          <span>Reads the official site and replaces the words above (one small AI call). Unsaved edits above are lost.</span>
         </form>
       </Card>
     </>

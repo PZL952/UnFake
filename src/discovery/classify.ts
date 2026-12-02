@@ -67,9 +67,19 @@ export interface TriageInput {
   imageUrls: string[];
 }
 
+/** One structured-output request: the wire JSON schema (for OpenAI strict mode) and its Zod twin (for Anthropic). */
+export interface OutputSpec {
+  name: string;
+  wire: object;
+  zod: z.ZodType;
+  maxTokens?: number;
+}
+
+const TRIAGE_SPEC: OutputSpec = { name: "triage", wire: WIRE_SCHEMA, zod: AiAssessmentSchema };
+
 interface Provider {
   id: string;
-  classify(input: TriageInput, model: string): Promise<unknown>;
+  classify(input: TriageInput, model: string, spec?: OutputSpec): Promise<unknown>;
 }
 
 type ProviderId = "openai" | "anthropic";
@@ -87,7 +97,7 @@ export const aiConfigured = () => {
 
 const openAiCompatible: Provider = {
   id: "openai",
-  async classify(input, model) {
+  async classify(input, model, spec = TRIAGE_SPEC) {
     const base = process.env.AI_BASE_URL ?? "https://api.openai.com/v1";
     const content = [
       { type: "text", text: input.user },
@@ -102,7 +112,7 @@ const openAiCompatible: Provider = {
           { role: "system", content: input.system },
           { role: "user", content },
         ],
-        response_format: { type: "json_schema", json_schema: { name: "triage", strict: true, schema: WIRE_SCHEMA } },
+        response_format: { type: "json_schema", json_schema: { name: spec.name, strict: true, schema: spec.wire } },
       }),
       timeoutMs: 60000,
     });
@@ -113,11 +123,11 @@ const openAiCompatible: Provider = {
 
 const anthropic: Provider = {
   id: "anthropic",
-  async classify(input, model) {
+  async classify(input, model, spec = TRIAGE_SPEC) {
     const client = new Anthropic({ apiKey: process.env.AI_API_KEY || process.env.ANTHROPIC_API_KEY, maxRetries: 2 });
     const response = await client.messages.parse({
       model,
-      max_tokens: 2000,
+      max_tokens: spec.maxTokens ?? 2000,
       system: input.system,
       messages: [
         {
@@ -128,14 +138,14 @@ const anthropic: Provider = {
           ],
         },
       ],
-      output_config: { format: zodOutputFormat(AiAssessmentSchema) },
+      output_config: { format: zodOutputFormat(spec.zod as typeof AiAssessmentSchema) },
     });
     if (response.stop_reason === "refusal") throw new Error("AI provider declined");
     return response.parsed_output;
   },
 };
 
-function activeProvider(): Provider | null {
+export function activeProvider(): Provider | null {
   const p = providerId();
   return p === "anthropic" ? anthropic : p === "openai" ? openAiCompatible : null;
 }
