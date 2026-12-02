@@ -68,3 +68,16 @@ a.link { @apply text-brand underline-offset-2 hover:underline; }
   .stage, .sweep, .blink, .rise, .reveal { animation: none; }
   .stage[data-stage="1"] { opacity: 1; }
 }
+
+/*
+ * Light content band inside the dark marketing site. The site's classes are written for dark (text-white/60,
+ * border-white/10, bg-panel, text-mint), so this zone remaps those colour tokens instead of duplicating markup.
+ */
+.light-zone {
+  --color-white: #0c0d0c;
+  --color-ink: #ffffff;
+  --color-panel: #ffffff;
+  --color-mint: #0f7a4d;
+  background: #f5f6f3;
+  color: #0c0d0c;
+}

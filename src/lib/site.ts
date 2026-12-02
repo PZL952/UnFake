@@ -10,7 +10,7 @@ export const PLANS = [
     priceEur: 399,
     summary: "Voor één merk dat nep-webshops en misbruik van de merknaam wil stoppen.",
     features: [
-      "1 merk, monitoring in Nederland en België",
+      "1 merk: Google in Nederland en België, marketplaces, social media en domeinen wereldwijd",
       "Wekelijkse scan op nep-webshops, lookalike-domeinen en nieuwe registraties",
       "Zoekresultaten en marketplace-listings (o.a. bol en Amazon)",
       "Beoordeling door een mens, niet alleen een algoritme",
@@ -33,6 +33,21 @@ export const PLANS = [
     ],
   },
 ] as const;
+
+/**
+ * Larger organisations: no list price. Only promise what is offered today; details are agreed per customer.
+ */
+export const ENTERPRISE = {
+  id: "enterprise",
+  name: "Enterprise",
+  summary: "Voor grotere organisaties, meerdere merken of meer landen.",
+  features: [
+    "Meer dan 3 merken of extra landen",
+    "Monitoring en rapportage op maat",
+    "Vaste contactpersoon voor jouw team",
+    "Afspraken over werkwijze en machtigingen per merk",
+  ],
+} as const;
 
 /** Company details shown in the footer and privacy statement. Unset values are left out, never invented. */
 export const COMPANY = {
