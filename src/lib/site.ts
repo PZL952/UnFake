@@ -34,6 +34,21 @@ export const PLANS = [
   },
 ] as const;
 
+/**
+ * Larger organisations: no list price. Only promise what is offered today; details are agreed per customer.
+ */
+export const ENTERPRISE = {
+  id: "enterprise",
+  name: "Enterprise",
+  summary: "Voor grotere organisaties, meerdere merken of meer landen.",
+  features: [
+    "Meer dan 3 merken of extra landen",
+    "Monitoring en rapportage op maat",
+    "Vaste contactpersoon voor jouw team",
+    "Afspraken over werkwijze en machtigingen per merk",
+  ],
+} as const;
+
 /** Company details shown in the footer and privacy statement. Unset values are left out, never invented. */
 export const COMPANY = {
   name: "Unfake",

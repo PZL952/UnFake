@@ -2,10 +2,17 @@ import Link from "next/link";
 import { Notice } from "@/components/ui";
 import { requestScan } from "./actions";
 
-export const metadata = { title: "Gratis merkscan" };
+export const metadata = {
+  title: "Gratis merkscan",
+  description: "Vraag een gratis, vrijblijvende merkscan aan: wij zoeken naar nep-webshops, lookalike-domeinen en misbruik van je merk in Nederland en België.",
+  alternates: { canonical: "/gratis-scan" },
+};
 
-export default async function FreeScan({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; plan?: string }> }) {
-  const { ok, error, plan } = await searchParams;
+const PLAN_NAMES: Record<string, string> = { protect: "Protect", growth: "Growth", enterprise: "Enterprise" };
+
+export default async function FreeScan({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string; plan?: string; website?: string }> }) {
+  const { ok, error, plan, website } = await searchParams;
+  const planName = plan ? PLAN_NAMES[plan] : undefined;
   if (ok)
     return (
       <main className="glow">
@@ -30,7 +37,7 @@ export default async function FreeScan({ searchParams }: { searchParams: Promise
         overzicht van wat we vonden, ook als er niets verdachts tussen zit. Geen verplichtingen.
       </p>
       <ul className="mt-8 space-y-3 text-white/75">
-        {["Lookalike-domeinen en nieuwe registraties", "Nep-webshops met je merk of producten", "Verdachte zoekresultaten in NL en BE", "Persoonlijk bekeken, niet automatisch verstuurd"].map((t) => (
+        {["Lookalike-domeinen en nieuwe registraties", "Nep-webshops met je merk of producten", "Verdachte zoekresultaten in NL en BE", "Persoonlijk bekeken, niet automatisch verstuurd", "Gratis en vrijblijvend, geen betaalgegevens nodig"].map((t) => (
           <li key={t} className="flex gap-3">
             <span aria-hidden className="text-mint">✓</span>
             {t}
@@ -46,7 +53,7 @@ export default async function FreeScan({ searchParams }: { searchParams: Promise
         </label>
         <label>
           Website
-          <input name="website" required maxLength={300} placeholder="jouwmerk.nl" autoComplete="url" />
+          <input name="website" required maxLength={300} placeholder="jouwmerk.nl" autoComplete="url" defaultValue={website?.slice(0, 300)} />
         </label>
         <label>
           Je naam <span className="font-normal text-stone-500">(optioneel)</span>
@@ -58,7 +65,7 @@ export default async function FreeScan({ searchParams }: { searchParams: Promise
         </label>
         <label>
           Waar maak je je zorgen over? <span className="font-normal text-stone-500">(optioneel)</span>
-          <textarea name="message" rows={4} maxLength={2000} defaultValue={plan ? `Interesse in ${plan === "growth" ? "Growth" : "Protect"}.` : ""} />
+          <textarea name="message" rows={4} maxLength={2000} defaultValue={planName ? `Interesse in ${planName}.` : ""} />
         </label>
         {/* Honeypot: hidden from people, filled in by bots. */}
         <div aria-hidden className="absolute -left-[9999px]">

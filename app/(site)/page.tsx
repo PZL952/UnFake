@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PLANS } from "@/lib/site";
+import { ENTERPRISE, PLANS } from "@/lib/site";
 import { HeroMonitor } from "./HeroMonitor";
 
-export const metadata = { title: { absolute: "Unfake – Protect what's real" } };
+export const metadata = { title: { absolute: "Unfake – Protect what's real" }, alternates: { canonical: "/" } };
 
 const icon = (d: ReactNode) => (
   <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -11,11 +11,28 @@ const icon = (d: ReactNode) => (
   </svg>
 );
 
-const SOURCES = [
+const STAKES = [
+  ["Omzetverlies", "Klanten kopen bij een nep-webshop of een onbevoegde verkoper in plaats van bij jou."],
+  ["Reputatieschade", "Wie bij een nep-webshop bestelt en niets of rommel krijgt, legt de schuld vaak bij jouw merk."],
+  ["Jouw marketing, hun omzet", "Ze gebruiken je naam, je foto's en je bekendheid. Hoe meer je adverteert, hoe aantrekkelijker je merk voor ze wordt."],
+  ["Verloren tijd", "Zelf zoeken, bewijs verzamelen en melden kost uren per geval. Tijd die je liever in je bedrijf steekt."],
+] as const;
+
+const THREATS = [
   [icon(<><path d="M3 9h18l-1.5 10.5a1 1 0 0 1-1 .5H5.5a1 1 0 0 1-1-.5z" /><path d="M8 9V7a4 4 0 0 1 8 0v2" /></>), "Nep-webshops", "Shops die jouw producten met grote kortingen 'verkopen', vaak met een domeinnaam waarin je merk niet eens voorkomt."],
   [icon(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></>), "Lookalike-domeinen", "Tikfouten, andere extensies en combinaties als jouwmerk-outlet.shop, ook direct na registratie."],
-  [icon(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>), "Zoekmachines", "Google-resultaten op je merknaam met woorden als sale, outlet en korting, in Nederland en België."],
-  [icon(<><path d="M4 7h16v13H4z" /><path d="M4 7l2-4h12l2 4M9 11h6" /></>), "Marketplaces", "Listings op onder meer bol en Amazon met je merknaam, zonder ze te scrapen achter een login."],
+  [icon(<><path d="M4 7h16v13H4z" /><path d="M4 7l2-4h12l2 4M9 11h6" /></>), "Namaak en verdachte listings", "Aanbiedingen van je producten op marketplaces, van bol tot AliExpress, die niet van jou of je resellers komen."],
+  [icon(<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></>), "Gestolen productfoto's", "Webshops en listings die jouw officiële productfoto's gebruiken om vertrouwd over te komen."],
+  [icon(<><circle cx="9" cy="8" r="3.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.6-4.8-4-5.6" /></>), "Nepaccounts op social media", "Accounts en berichten die je merk met 'sale' of 'korting' aanbieden op Instagram, Facebook en TikTok."],
+  [icon(<><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>), "Misbruik in zoekresultaten", "Google-resultaten op je merknaam met woorden als sale, outlet en korting, in Nederland en België."],
+] as const;
+
+const PLATFORMS = [
+  ["Zoekmachines", ["Google", "Google Shopping", "Google Afbeeldingen"]],
+  ["Marketplaces in Nederland en België", ["bol", "Amazon", "Marktplaats", "2dehands", "Vinted"]],
+  ["Internationale marketplaces", ["AliExpress", "Alibaba", "Temu", "DHgate", "eBay", "Etsy", "Wish", "Shein"]],
+  ["Social media", ["Instagram", "Facebook", "TikTok"]],
+  ["Domeinnamen", ["Nieuw geregistreerde domeinen", "Tikfout- en lookalike-domeinen"]],
 ] as const;
 
 const STEPS = [
@@ -66,12 +83,26 @@ export default function Home() {
               Wij vinden nep-webshops, lookalike-domeinen en misbruik van je merknaam in Nederland en België, en handelen de takedowns af. Jij
               houdt de regie.
             </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/gratis-scan" className={primary}>
-                Vraag een gratis merkscan aan <span aria-hidden>→</span>
-              </Link>
-              <Link href="#hoe-het-werkt" className={secondary}>Hoe het werkt</Link>
-            </div>
+            <form action="/gratis-scan" method="get" className="mt-9 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-2 sm:flex-row sm:rounded-full">
+              <label htmlFor="hero-website" className="sr-only">Website van je merk</label>
+              <input
+                id="hero-website"
+                name="website"
+                required
+                maxLength={300}
+                placeholder="jouwmerk.nl"
+                autoComplete="url"
+                className="mt-0 min-w-0 flex-1 rounded-full border-0 bg-transparent px-4 py-3 text-base text-white shadow-none placeholder:text-white/40 focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-mint/60"
+              />
+              <button type="submit" className={`justify-center ${primary}`}>
+                Scan mijn merk <span aria-hidden>→</span>
+              </button>
+            </form>
+            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/55">
+              <span>Gratis en vrijblijvend</span>
+              <span>Geen betaalgegevens nodig</span>
+              <Link href="#hoe-het-werkt" className="text-white/75 underline decoration-white/25 underline-offset-4 hover:text-white">Hoe het werkt</Link>
+            </p>
           </div>
           <div className="rise [animation-delay:150ms]">
             <HeroMonitor />
@@ -79,18 +110,70 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-white/[0.02]">
-        <div className="mx-auto max-w-6xl px-4 py-20">
-          <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Detect · Stop · Protect</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Wat we voor je in de gaten houden</h2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SOURCES.map(([ic, title, text]) => (
-              <div key={title} className="reveal rounded-2xl border border-white/10 bg-panel p-6 transition hover:border-mint/40">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-mint/10 text-mint">{ic}</span>
-                <h3 className="mt-5 font-semibold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/60">{text}</p>
-              </div>
+      <section id="risico" className="scroll-mt-20 border-y border-white/10 bg-white/[0.02]">
+        <div className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
+          <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Wat er op het spel staat</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Jouw merk. Hun verdienmodel.</h2>
+          <p className="mt-4 max-w-2xl text-lg text-white/65">
+            Je investeert in je producten, je naam en je advertenties. Nep-webshops en kopieerders liften daar gratis op mee.
+          </p>
+          <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+            <figure className="reveal relative overflow-hidden rounded-3xl border border-mint/25 bg-panel p-8 sm:p-10">
+              <div aria-hidden className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-mint/10 blur-3xl" />
+              <p className="relative text-sm font-medium text-white/60">Merkmisbruik kan je kosten</p>
+              <p className="relative mt-2 text-6xl font-bold tracking-tight text-mint tabular-nums sm:text-7xl">tot 15%</p>
+              <p className="relative mt-2 text-xl font-semibold">van je omzet</p>
+              <figcaption className="relative mt-6 border-t border-white/10 pt-5 text-sm leading-relaxed text-white/55">
+                Volgens een analist van een e-commerce-analysebureau. Een inschatting uit de praktijk, geen meting van Unfake: hoeveel het bij
+                jou is, hangt af van je merk en je markt.
+              </figcaption>
+            </figure>
+            <ol className="grid gap-x-10 sm:grid-cols-2">
+              {STAKES.map(([title, text], i) => (
+                <li key={title} className="reveal border-t border-white/10 py-6">
+                  <p className="text-sm font-semibold text-mint tabular-nums">0{i + 1}</p>
+                  <h3 className="mt-2 text-lg font-semibold">{title}</h3>
+                  <p className="mt-2 leading-relaxed text-white/60">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="dekking" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24">
+        <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Detect · Stop · Protect</p>
+        <h2 className="mt-3 max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">Wat we aanpakken, en waar</h2>
+        <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <ul className="grid content-start gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-1">
+            {THREATS.map(([ic, title, text]) => (
+              <li key={title} className="reveal flex gap-4">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint/10 text-mint">{ic}</span>
+                <div>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-white/60">{text}</p>
+                </div>
+              </li>
             ))}
+          </ul>
+          <div className="reveal rounded-3xl border border-white/10 bg-panel p-6 sm:p-8">
+            <h3 className="font-semibold">Waar we zoeken en melden</h3>
+            <dl className="mt-6 space-y-6">
+              {PLATFORMS.map(([group, names]) => (
+                <div key={group}>
+                  <dt className="text-xs font-semibold tracking-[0.12em] text-white/45 uppercase">{group}</dt>
+                  <dd className="mt-2.5 flex flex-wrap gap-2">
+                    {names.map((n) => (
+                      <span key={n} className="rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 text-sm text-white/85">{n}</span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-8 border-t border-white/10 pt-5 text-sm leading-relaxed text-white/50">
+              We zoeken alleen in openbare pagina&apos;s, nooit achter een login. Meldingen doen we via de officiële kanalen van het platform, de
+              hostingpartij of de registrar.
+            </p>
           </div>
         </div>
       </section>
@@ -181,7 +264,7 @@ export default function Home() {
           <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Prijzen</p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Eenvoudig per maand</h2>
           <p className="mt-3 text-white/60">Exclusief btw. Begin met een gratis merkscan, dan weet je wat er speelt.</p>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {PLANS.map((p, i) => (
               <div
                 key={p.id}
@@ -206,6 +289,24 @@ export default function Home() {
                 </Link>
               </div>
             ))}
+            <div className="reveal flex flex-col rounded-3xl border border-white/10 p-8 md:col-span-2 lg:col-span-1">
+              <h3 className="text-xl font-semibold">{ENTERPRISE.name}</h3>
+              <p className="mt-1 text-sm text-white/60">{ENTERPRISE.summary}</p>
+              <p className="mt-6">
+                <span className="text-4xl font-bold tracking-tight sm:text-5xl">Op aanvraag</span>
+              </p>
+              <ul className="mt-8 flex-1 space-y-3 text-sm text-white/75">
+                {ENTERPRISE.features.map((f) => (
+                  <li key={f} className="flex gap-3">
+                    <span aria-hidden className="text-mint">✓</span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Link href={`/gratis-scan?plan=${ENTERPRISE.id}`} className={`mt-8 justify-center ${secondary}`}>
+                Neem contact op
+              </Link>
+            </div>
           </div>
         </div>
       </section>
