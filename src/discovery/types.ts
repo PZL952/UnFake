@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PageProduct, ShopFacts } from "./shopFacts";
+import type { AuthenticityFacts, LegalLink, SiteIdentifier } from "./siteIds";
 
 /** Brand context supplied by the customer / operator. Never derived from untrusted pages. */
 export const BrandProfileSchema = z.object({
@@ -108,6 +109,12 @@ export interface PageFacts {
   contactLinks?: string[];
   /** Business details read from this page and its contact/imprint pages (queue candidates only). */
   shopFacts?: ShopFacts;
+  /** Technical identifiers read from the page's HTML (tracking, consent, shop platform). Absent on older findings. */
+  identifiers?: SiteIdentifier[];
+  /** Same-site links to privacy, cookie, terms, imprint and returns pages. */
+  legalLinks?: LegalLink[];
+  /** Website authenticity analysis: comparison with the official site and other suspects (see authenticity.ts). */
+  authenticity?: AuthenticityFacts;
   error?: string;
   /** Set when these facts come from urlscan.io's rendered page because the site refused our own fetch. */
   via?: "urlscan";

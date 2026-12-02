@@ -7,7 +7,7 @@ interface DohAnswer {
 }
 
 /** DNS over HTTPS (Google public resolver). Free; no key. */
-export async function resolve(name: string, type: "A" | "AAAA" | "MX" | "NS", budget: Budget): Promise<string[] | null> {
+export async function resolve(name: string, type: "A" | "AAAA" | "MX" | "NS" | "TXT", budget: Budget): Promise<string[] | null> {
   budget.spend("dns.google", "free");
   try {
     const { status, json } = await getJson<DohAnswer>(
@@ -19,7 +19,7 @@ export async function resolve(name: string, type: "A" | "AAAA" | "MX" | "NS", bu
       return null;
     }
     if (json.Status === 3) return []; // NXDOMAIN
-    const code = { A: 1, AAAA: 28, MX: 15, NS: 2 }[type];
+    const code = { A: 1, AAAA: 28, MX: 15, NS: 2, TXT: 16 }[type];
     return (json.Answer ?? []).filter((a) => a.type === code).map((a) => a.data);
   } catch {
     budget.error("dns.google");

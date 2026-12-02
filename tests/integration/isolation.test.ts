@@ -110,6 +110,18 @@ describe.skipIf(!up)("customer isolation (RLS)", () => {
     expect(bobUpload.error).not.toBeNull();
   });
 
+  it("site identifiers (cross-brand) are visible to staff only", async () => {
+    await staff.from("site_identifiers").insert({ org_id: ids.orgA, brand_id: ids.brandA, registrable_domain: "fixture-shared-A.example", kind: "gtm", value: `GTM-FIX${run}` }).throwOnError();
+    for (const c of [alice, bob, createClient(SB_URL, SB_ANON, { auth: { persistSession: false } })]) {
+      const { data } = await c.from("site_identifiers").select("id").eq("value", `GTM-FIX${run}`);
+      expect(data ?? []).toHaveLength(0);
+    }
+    const write = await alice.from("site_identifiers").insert({ org_id: ids.orgA, brand_id: ids.brandA, registrable_domain: "x.example", kind: "gtm", value: "GTM-X" });
+    expect(write.error).not.toBeNull();
+    const asStaff = await staff.from("site_identifiers").select("id").eq("value", `GTM-FIX${run}`);
+    expect(asStaff.data).toHaveLength(1);
+  });
+
   it("free scan requests are visible to staff only", async () => {
     await admin().from("scan_requests").insert({ company: `fixture-lead-${run}`, website: "https://fixture-lead.example", email: "lead@fixture-lead.example", ip_hash: "fixture" }).throwOnError();
     const asCustomer = await alice.from("scan_requests").select("id").eq("company", `fixture-lead-${run}`);

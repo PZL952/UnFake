@@ -311,6 +311,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"site_identifiers": {
+                  Row: {
+                    "brand_id": string,"first_seen": string,"id": number,"kind": string,"last_seen": string,"org_id": string,"registrable_domain": string,"role": string,"source_url": string | null,"value": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"first_seen"?: string,"id"?: never,"kind": string,"last_seen"?: string,"org_id": string,"registrable_domain": string,"role"?: string,"source_url"?: string | null,"value": string
+                  }
+                  Update: {
+                    "brand_id"?: string,"first_seen"?: string,"id"?: never,"kind"?: string,"last_seen"?: string,"org_id"?: string,"registrable_domain"?: string,"role"?: string,"source_url"?: string | null,"value"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_identifiers_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_identifiers_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"staff": {
                   Row: {
                     "created_at": string,"role": string,"user_id": string

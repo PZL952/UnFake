@@ -2,6 +2,9 @@
  * Discovery pipeline shared by the PoC CLI (file store) and the app job runner (database store).
  * Mutates and returns the candidate store; never submits anything anywhere.
  */
+
+import type { FetchText } from "./authenticity";
+import { type AuthenticityCollection, runAuthenticity } from "./authenticityStep";
 import { type Budget, BudgetExceeded, PILOT_DEFAULTS } from "./budget";
 import { AiCallFailed, aiConfigured, classifyCandidate } from "./classify";
 import { clusterHints } from "./cluster";
@@ -34,6 +37,11 @@ export interface DiscoveryOptions {
   searchWaitMs?: number;
   cacheDir: string;
   log?: (msg: string) => void;
+  /**
+   * Looks up identifier values (tracking ids, KvK numbers, legal-text keys, ...) seen on other sites in earlier scans,
+   * of any brand. The app passes a database lookup; without it only sites in this scan are compared.
+   */
+  lookupIdentifiers?: AuthenticityCollection["lookup"];
 }
 
 export interface DiscoveryResult {
@@ -42,6 +50,8 @@ export interface DiscoveryResult {
   reviewQueue: Candidate[];
   /** Search tasks still running at DataForSEO; pass them to the next scan as opts.pendingSearch. */
   pendingSearch: PendingSearch[];
+  /** Identifiers read in this scan (suspects and the official site), for the searchable identifier store. */
+  siteIdentifiers: AuthenticityCollection["stored"];
 }
 
 /** Search-found web pages fetched per scan (bounded run time). */
@@ -277,7 +287,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         c.page = { finalUrl: c.url, httpStatus: 0, redirectChain: [], bytes: 0, contentHash: "", brandMentions: 0, officialLinks: 0, shopSignals: [], discountSignals: [], parkedSignals: [], otherBrandsHint: 0, prices: [], imageUrls: [], inactiveSignals: [], error: httpsError ? `https ${httpsError}; http ${reason(res)}` : reason(res) };
         return;
       }
-      c.page = inspectHtml(res.body, { finalUrl: res.finalUrl, status: res.status, chain: res.chain, bytes: res.bytes }, brand);
+      c.page = inspectHtml(res.body, { finalUrl: res.finalUrl, status: res.status, chain: res.chain, bytes: res.bytes, cookieDomains: res.cookieDomains }, brand);
       c.retrieval = res.status < 400 ? "retrieved" : "unavailable";
       c.title = c.page.title ?? c.title;
       c.description = c.page.description ?? c.description;
@@ -321,6 +331,28 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     c.clusterHints = hints.get(c.id);
     c.assessment = assessDomainCandidate(c, brand);
   }
+
+  // Page texts fetched in this run, shared by the authenticity analysis and the shop details below (one fetch per URL).
+  const texts = new Map<string, ReturnType<FetchText>>();
+  const fetchText: FetchText = (url) => {
+    let p = texts.get(url);
+    if (!p) {
+      p = safeFetch(url, budget).then(
+        (res) => ({ url: res.finalUrl, status: res.status, text: visibleText(res.body) }),
+        (e) => {
+          if (e instanceof BudgetExceeded) throw e;
+          return null;
+        },
+      );
+      texts.set(url, p);
+    }
+    return p;
+  };
+
+  // 5b. Website authenticity: legal pages, tracking/shop ids, DNS and TLS compared with the official site and other suspects.
+  const auth = await runAuthenticity(brand, domainCands, budget, fetchText, opts.lookupIdentifiers, opts.log);
+  Object.assign(metrics, auth.metrics);
+  for (const c of domainCands) if (c.page?.authenticity) c.assessment = assessDomainCandidate(c, brand);
   for (const c of listings) c.assessment = assessListing(c, brand);
   for (const c of officialHits) c.assessment = { category: "official", score: 0, signals: ["official domain"], missingEvidence: [], nextStep: "none" };
   const queue = [...domainCands, ...listings].filter((c) => (c.assessment?.score ?? 0) >= 30).sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0));
@@ -344,10 +376,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         const own = (c as Candidate & { _text?: string })._text;
         if (own) pages.push({ url: page.finalUrl, text: own });
         for (const link of (page.contactLinks ?? []).slice(0, 2)) {
-          const res = await safeFetch(link, budget).catch(() => null);
+          const res = await fetchText(link).catch(() => null);
           if (res && res.status < 400) {
             contactPagesFetched++;
-            pages.push({ url: res.finalUrl, text: visibleText(res.body) });
+            pages.push({ url: res.url, text: res.text });
           }
         }
         return extractShopFacts(pages);
@@ -394,5 +426,5 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     byCategory: JSON.stringify(byCat),
     durationSec: Math.round((Date.now() - t0) / 1000),
   });
-  return { metrics, candidates: all, reviewQueue: queue, pendingSearch };
+  return { metrics, candidates: all, reviewQueue: queue, pendingSearch, siteIdentifiers: auth.stored };
 }

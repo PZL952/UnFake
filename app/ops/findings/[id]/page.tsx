@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AuthenticityCard } from "@/components/Authenticity";
 import { PendingButton } from "@/components/PendingButton";
 import { Button, Card, CategoryBadge, Defanged, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { isWithinDomains } from "@/discovery/normalize";
@@ -123,6 +124,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
             <p className="mt-2 text-xs text-stone-500">Only what the pages say. A KvK or VAT number still has to be checked in the register.</p>
           </Card>
         )}
+        {p?.authenticity && <AuthenticityCard facts={p.authenticity} />}
         </div>
         <div className="space-y-6">
           <Card title="Deterministic assessment">

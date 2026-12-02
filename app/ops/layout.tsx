@@ -15,6 +15,7 @@ const NAV = [
   ["/ops/findings", "Review queue"],
   ["/ops/cases", "Cases"],
   ["/ops/scans", "Scans"],
+  ["/ops/identifiers", "Identifiers"],
 ] as const;
 
 export default async function OpsLayout({ children }: { children: React.ReactNode }) {

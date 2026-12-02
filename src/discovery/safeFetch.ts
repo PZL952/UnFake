@@ -15,6 +15,8 @@ export interface SafeFetchResult {
   data?: Buffer;
   bytes: number;
   truncated: boolean;
+  /** Domain attributes of the cookies the response sets (Set-Cookie), lowercase without a leading dot. */
+  cookieDomains?: string[];
   error?: string;
 }
 
@@ -92,6 +94,11 @@ export async function safeFetch(raw: string, budget: Budget, opts: SafeFetchOpti
       continue;
     }
     const contentType = res.headers.get("content-type") ?? "";
+    const cookieDomains = [
+      ...new Set(
+        (res.headers.getSetCookie?.() ?? []).map((c) => c.match(/;\s*domain=\.?([a-z0-9.-]+)/i)?.[1]?.toLowerCase()).filter((d): d is string => Boolean(d)),
+      ),
+    ].slice(0, 10);
     const isText = opts.binary || /text\/html|application\/xhtml|text\/plain/i.test(contentType) || contentType === "";
     let bytes = 0;
     let truncated = false;
@@ -120,6 +127,7 @@ export async function safeFetch(raw: string, budget: Budget, opts: SafeFetchOpti
       data: opts.binary ? Buffer.concat(chunks) : undefined,
       bytes: Math.min(bytes, maxBytes),
       truncated,
+      cookieDomains,
     };
   }
   return { ok: false, status: 0, finalUrl: current, chain, contentType: "", body: "", bytes: 0, truncated: false, error: "too many redirects" };
