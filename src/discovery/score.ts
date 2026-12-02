@@ -318,7 +318,13 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
     const portfolio = (c.clusterHints ?? []).some((h) => h.startsWith("brand_portfolio:"));
     const brandInDomain = exactToken || kind === "typo" || matchesBrandToken(d, brand.domainTokens);
     const refused = page ? BLOCKED_STATUS.has(page.httpStatus) || /refused|reset|timeout/i.test(page.error ?? "") : false;
-    if (brandInDomain && refused && !portfolio) {
+    // Typo variants of short brand names (label of 7 letters or fewer) are often real words or old unrelated sites (doper.com, ratboy.com) behind a
+    // bot wall; one that has existed for years gets no boost for refusing us.
+    const snapAt = c.domain?.archivedSnapshot ? Date.parse(c.domain.archivedSnapshot.timestamp.replace(/^(\d{4})(\d{2})(\d{2}).*/, "$1-$2-$3")) : NaN;
+    const shortLabel = label.replace(/-/g, "").length <= 7;
+    const longEstablished = shortLabel && ((!Number.isNaN(regAt) && now - regAt >= 3 * 365 * DAY) || (!Number.isNaN(snapAt) && now - snapAt >= 3 * 365 * DAY));
+    if (kind === "typo" && longEstablished) blockedSignals.push("typo variant that has existed for years (often an unrelated site)");
+    if (brandInDomain && refused && !portfolio && !(kind === "typo" && longEstablished)) {
       blockedSignals.push("site refuses our scanner while the domain carries the brand name");
       score = Math.max(score + 10, 30);
     }

@@ -199,3 +199,27 @@ describe("marketplace search pages and scale numbers", async () => {
     expect(a.score).toBeGreaterThanOrEqual(30);
   });
 });
+
+describe("blocked typo domains", () => {
+  const blocked = (domain: string, registeredAt: string): Candidate => ({
+    id: domain, brandId: brand.id, url: `https://${domain}/`, normalizedUrl: `https://${domain}/`, host: domain, registrableDomain: domain, firstSeen: "", lastSeen: "",
+    provenance: [{ source: "permutation_dns", query: domain, at: "", detail: "typo" }], retrieval: "unavailable",
+    domain: { resolves: true, a: ["192.0.2.10"], mx: false, registeredAt },
+    page: { finalUrl: `https://${domain}/`, httpStatus: 403, redirectChain: [], bytes: 0, contentHash: "", brandMentions: 0, officialLinks: 0, shopSignals: [], discountSignals: [], parkedSignals: [], inactiveSignals: [], otherBrandsHint: 0, prices: [], imageUrls: [] },
+  });
+  const short = BrandProfileSchema.parse({ id: "fixture-short", name: "Fixo", domainTokens: ["fixo"], officialDomains: ["fixo.example"] });
+
+  it("gives no boost to a years-old typo of a short name that blocks us", () => {
+    expect(assessDomainCandidate(blocked("fixx.example", "2004-01-01T00:00:00Z"), short, NOW).score).toBeLessThan(30);
+  });
+  it("still flags a young typo of a short name that blocks us", () => {
+    expect(assessDomainCandidate(blocked("fixx.example", "2026-10-01T00:00:00Z"), short, NOW).score).toBeGreaterThanOrEqual(30);
+  });
+  it("still flags an old typo of a long, distinctive name", () => {
+    expect(assessDomainCandidate(blocked("fixturetoy.example", "2022-01-01T00:00:00Z"), brand, NOW).score).toBeGreaterThanOrEqual(30);
+  });
+  it("reads Polish parking pages as parked", () => {
+    const html = "<html><head><title>Domena fixturetoys.pl zaparkowana w SEOHOST.pl</title></head><body>Fixture Toys</body></html>";
+    expect(inspectHtml(html, { finalUrl: "https://fixturetoys.pl/", status: 200, chain: [], bytes: html.length }, brand).parkedSignals.length).toBeGreaterThan(0);
+  });
+});

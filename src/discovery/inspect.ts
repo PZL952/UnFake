@@ -68,6 +68,8 @@ const PARKED = [
   // German / French / Dutch "this domain is for sale" banners (seen on little-dutch.de: "Domain little-dutch.de kaufen?").
   /domain [a-z0-9.-]{3,80} kaufen/i, /diese domain (steht zum verkauf|kaufen|ist zu verkaufen)/i, /domain (steht )?zum verkauf/i,
   /ce domaine est à vendre/i, /domaine [a-z0-9.-]{3,80} à vendre/i, /domeinnaam [a-z0-9.-]{3,80} kopen/i,
+  // Polish / Czech parking pages (seen on fatboy.pl: "Domena fatboy.pl zaparkowana w SEOHOST.pl").
+  /zaparkowana/i, /domena [a-z0-9.-]{3,80} (jest )?na sprzeda/i, /dom[ée]na (je )?zaparkov/i,
 ];
 
 const INACTIVE = [
