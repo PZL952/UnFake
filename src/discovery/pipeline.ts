@@ -136,15 +136,18 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       ...carried.map((p) => ({ q: p.query, taskId: p.taskId, postedAt: p.postedAt })),
       ...planQueries(brand, limits.maxPaidRequests, sitePhotos).filter((q) => !carriedKeys.has(qkey(q))).map((q) => ({ q })),
     ];
-    // Queued tasks take minutes; run them concurrently (bounded) instead of one by one.
+    // Queued tasks take minutes and mostly wait at DataForSEO: post them all at once and share one deadline, so the
+    // search phase never takes longer than searchWaitMs however many queries there are (a cron run has a hard limit).
+    // Tasks not ready by the deadline are deferred to the next scan without paying again.
     let stoppedBy: string | undefined;
     let collected = 0;
     const searchErrors: string[] = [];
-    await mapLimit(work, 6, async ({ q, taskId, postedAt }) => {
+    const deadline = Date.now() + (opts.searchWaitMs ?? 600_000);
+    await mapLimit(work, 20, async ({ q, taskId, postedAt }) => {
       if (stoppedBy) return;
       const startedAt = now();
       try {
-        const hits = await runSearch(q, budget, { taskId, maxWaitMs: taskId ? 0 : opts.searchWaitMs });
+        const hits = await runSearch(q, budget, { taskId, maxWaitMs: taskId ? 0 : Math.max(0, deadline - Date.now()) });
         if (taskId) collected++;
         searchHits += hits.length;
         for (const h of hits) {
