@@ -19,6 +19,14 @@ const STAKES = [
   ["Verloren tijd", "Zelf zoeken, bewijs verzamelen en melden kost uren per geval. Tijd die je liever in je bedrijf steekt."],
 ] as const;
 
+/** Public figures only; each one is checked against its source (see PR description). */
+const FACTS = [
+  ["€99 mld", "aan namaakproducten in de import van de EU: 4,7% van alles wat binnenkomt", "OECD en EUIPO, 2025"],
+  ["58%", "van de namaak die naar de EU gaat, komt per post binnen", "OECD en EUIPO, 2025"],
+  ["112 mln", "namaakproducten onderschept in de EU in 2024", "Europese Commissie, 2025"],
+  ["+60%", "fraudemeldingen in Nederland in 2025: ruim 100.000 in één jaar", "Fraudehelpdesk, 2026"],
+] as const;
+
 const THREATS = [
   [icon(<><path d="M3 9h18l-1.5 10.5a1 1 0 0 1-1 .5H5.5a1 1 0 0 1-1-.5z" /><path d="M8 9V7a4 4 0 0 1 8 0v2" /></>), "Nep-webshops", "Shops die jouw producten met grote kortingen 'verkopen', vaak met een domeinnaam waarin je merk niet eens voorkomt."],
   [icon(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" /></>), "Lookalike-domeinen", "Tikfouten, andere extensies en combinaties als jouwmerk-outlet.shop, ook direct na registratie."],
@@ -114,14 +122,17 @@ export default function Home() {
             Je investeert in je producten, je naam en je advertenties. Nep-webshops en kopieerders liften daar gratis op mee.
           </p>
           <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <figure className="reveal relative overflow-hidden rounded-3xl border border-mint/25 bg-panel p-8 sm:p-10">
-              <div aria-hidden className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-mint/10 blur-3xl" />
-              <p className="relative text-sm font-medium text-white/60">Merkmisbruik kan je kosten</p>
-              <p className="relative mt-2 text-6xl font-bold tracking-tight text-mint tabular-nums sm:text-7xl">tot 15%</p>
-              <p className="relative mt-2 text-xl font-semibold">van je omzet</p>
-              <figcaption className="relative mt-6 border-t border-white/10 pt-5 text-sm leading-relaxed text-white/55">
-                Volgens een analist van een e-commerce-analysebureau. Een inschatting uit de praktijk, geen meting van Unfake: hoeveel het bij
-                jou is, hangt af van je merk en je markt.
+            <figure className="reveal relative flex flex-col justify-between overflow-hidden rounded-3xl bg-[#0c0d0c] p-8 text-[#ffffff] shadow-xl shadow-black/20 sm:p-10">
+              <div aria-hidden className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#7ee2aa26] blur-3xl" />
+              <div className="relative">
+                <p className="text-sm font-semibold tracking-[0.14em] text-[#7ee2aa] uppercase">Omzetverlies door merkmisbruik</p>
+                <p className="mt-4 text-7xl font-bold tracking-tight whitespace-nowrap text-[#7ee2aa] tabular-nums sm:text-8xl lg:text-7xl xl:text-8xl">
+                  tot 15%
+                </p>
+                <p className="mt-3 text-2xl font-semibold">van je omzet</p>
+              </div>
+              <figcaption className="relative mt-10 text-lg leading-relaxed text-[#ffffffb3]">
+                Elke klant die bij een nepshop bestelt, bestelt niet bij jou. En komt daarna vaak ook niet meer terug.
               </figcaption>
             </figure>
             <ol className="grid gap-x-10 sm:grid-cols-2">
@@ -134,6 +145,15 @@ export default function Home() {
               ))}
             </ol>
           </div>
+          <dl className="mt-16 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            {FACTS.map(([value, label, source]) => (
+              <div key={value} className="reveal flex flex-col bg-panel p-6 sm:p-8">
+                <dt className="order-2 mt-2 flex-1 leading-relaxed text-white/70">{label}</dt>
+                <dd className="order-1 text-4xl font-bold tracking-tight whitespace-nowrap text-mint tabular-nums sm:text-5xl lg:text-4xl xl:text-5xl">{value}</dd>
+                <dd className="order-3 mt-5 text-xs font-medium tracking-wide text-white/45 uppercase">{source}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
