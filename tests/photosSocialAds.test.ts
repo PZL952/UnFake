@@ -223,3 +223,88 @@ describe("blocked typo domains", () => {
     expect(inspectHtml(html, { finalUrl: "https://fixturetoys.pl/", status: 200, chain: [], bytes: html.length }, brand).parkedSignals.length).toBeGreaterThan(0);
   });
 });
+
+describe("paid-search review (7 research brands, 2026-12-02)", async () => {
+  const { isMarketplaceNonListing, isPlatformSearchPage } = await import("../src/discovery/score");
+
+  it("treats blogs, guides and keyword pages on AliExpress, Alibaba, DHgate and Wish as non-listings", () => {
+    expect(isMarketplaceNonListing("https://spanish.alibaba.com/g/fixture-toys.html", "alibaba.com")).toBe(true);
+    expect(isMarketplaceNonListing("https://www.alibaba.com/pla/Fixture-Jar_1601.html", "alibaba.com")).toBe(true);
+    expect(isMarketplaceNonListing("https://tech.dhgate.com/fixture-toys-vs-other-toys/", "dhgate.com")).toBe(true);
+    expect(isMarketplaceNonListing("https://www.dhgate.com/blog/best-fixture-toys/", "dhgate.com")).toBe(true);
+    expect(isMarketplaceNonListing("https://uk.dhgate.com/fixture-toys-uk.html", "dhgate.com")).toBe(true);
+    expect(isMarketplaceNonListing("https://dutch.alibaba.com/product-detail/Fixture-Bunny_1601.html", "alibaba.com")).toBe(false);
+    expect(isMarketplaceNonListing("https://in.dhgate.com/product/fixture-bunny/1133.html", "dhgate.com")).toBe(false);
+    expect(isMarketplaceNonListing("https://www.dhgate.com/goods/994000737.html", "dhgate.com")).toBe(false);
+    expect(isMarketplaceNonListing("https://www.wish.com/ja/product/fixture-bunny-5fe", "wish.com")).toBe(false);
+    expect(isMarketplaceNonListing("https://www.amazon.nl/fixture/dp/B0FIXTURE1", "amazon.nl")).toBe(false);
+    const a = assessListing(listing("https://tech.dhgate.com/fixture-toys-decoded/", "Fixture Toys, Decoded"), brand);
+    expect(a.score).toBeLessThan(30);
+  });
+
+  it("does not count a brand name that is only in Google's snippet of a marketplace listing", () => {
+    const a = assessListing(
+      listing("https://dutch.alibaba.com/product-detail/Memory-Foam-Pillow_1601.html", "Memory foam kussen op maat", "Fixture Toys speelgoed kussen wholesale"),
+      brand,
+    );
+    expect(a.score).toBeLessThan(30);
+    expect(a.signals.join()).toMatch(/only in the search snippet/);
+  });
+
+  it("gives no cross-border boost to a listing that names the brand for another kind of product", () => {
+    const a = assessListing(listing("https://www.dhgate.com/goods/1.html", "Solo Seat Spring for Fixture Toys Motorcycle"), brand);
+    expect(a.score).toBeLessThan(30);
+    expect(a.signals.join()).toMatch(/none of the brand's product words/);
+    const onTopic = assessListing(listing("https://www.dhgate.com/goods/2.html", "Fixture Toys speelgoed konijn"), brand);
+    expect(onTopic.score).toBeGreaterThanOrEqual(30);
+  });
+
+  it("ignores copy wording in a sponsored listing for another brand", () => {
+    const a = assessListing(listing("https://www.amazon.nl/sspa/click?ie=UTF8", "Fixturo Kids Interactief Kopie Knuffel", "", "dataforseo_amazon"), brand);
+    expect(a.score).toBeLessThan(30);
+    expect(a.signals.join()).not.toMatch(/replica/);
+  });
+
+  it("keeps sale, sample-sale and discount-code posts below the review queue", () => {
+    const sample = assessListing(listing("https://www.tiktok.com/@fixture_parent/video/1", "Fixture Toys Sample Sale: mijn shoplog", "Tot 70% korting op Fixture Toys speelgoed"), brand);
+    expect(sample.score).toBeLessThan(30);
+    const code = assessListing(listing("https://www.instagram.com/p/Abc/", "KORTINGSCODE FIXTURE TOYS", "Met mijn code 10% korting op Fixture Toys speelgoed"), brand);
+    expect(code.score).toBeLessThanOrEqual(15);
+    expect(isPlatformSearchPage("https://www.tiktok.com/discover/fixture-toys-outlet")).toBe(true);
+    expect(assessListing(listing("https://www.facebook.com/marketplace/fixture-city/search/?query=fixture+toys", "Fixture Toys for sale"), brand).score).toBeLessThan(30);
+  });
+
+  it("reads a Facebook page name from /p/ URLs, also when written in decorated characters", () => {
+    const url = "https://www.facebook.com/p/F%CD%8Ei%CD%8Ex%CD%8Et%CD%8Eu%CD%8Er%CD%8Ee%CD%8E-%CD%8ET%CD%8Eo%CD%8Ey%CD%8Es%CD%8E-Outlet-100089000000001/";
+    expect(socialHandle(url)).toBe("fixture-toys-outlet");
+    const a = assessListing(listing(url, "F͎i͎x͎t͎u͎r͎e͎ ͎T͎o͎y͎s͎ ͎O͎u͎t͎l͎e͎t͎", "Fixture Toys Outlet. Baby goods/kids goods. Follow."), brand);
+    expect(a.category).toBe("suspected_impersonation");
+    expect(a.score).toBeGreaterThanOrEqual(50);
+    expect(a.signals.join()).toMatch(/decorated characters/);
+  });
+
+  it("does not treat an account with the brand word in another meaning as impersonation", () => {
+    const a = assessListing(listing("https://www.tiktok.com/@fixturetoysfarm/video/1", "Fixture Toys sheep for sale: prices & delivery"), brand);
+    expect(a.category).toBe("insufficient_evidence");
+    expect(a.score).toBeLessThan(30);
+  });
+
+  it("calls a same-name site that only has a WooCommerce plugin and no product words unrelated", () => {
+    const html = `<html><head><title>Homepage - Fixture Toys</title></head><body>Fixture Toys fonds voor de glasbranche. Fixture Toys rekentool. <link href="/wp-content/plugins/woocommerce/x.css"></body></html>`;
+    const a = assessDomainCandidate(page("fixturetoys-fonds.example", html, "permutation_dns"), brand, NOW);
+    expect(a.category).toBe("unrelated_business");
+  });
+});
+
+describe("photo matches on listings that name the brand", () => {
+  it("keeps a branded marketplace listing with the official photo below the review queue (resellers use those photos)", () => {
+    const a = assessListing(listing("https://www.bol.com/nl/nl/p/fixture-bunny/9300000000001/", "Fixture Toys Bunny speelgoed", "", "dataforseo_search_by_image"), brand);
+    expect(a.score).toBeLessThan(30);
+    expect(a.signals.join()).toMatch(/normal for a listing that names the brand/);
+  });
+
+  it("still flags an unbranded listing with the official photo", () => {
+    const a = assessListing(listing("https://www.aliexpress.com/item/1005001234567891.html", "Cute plush rabbit speelgoed", "", "dataforseo_search_by_image"), brand);
+    expect(a.score).toBeGreaterThanOrEqual(30);
+  });
+});

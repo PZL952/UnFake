@@ -15,6 +15,6 @@
     "NL",
     "BE"
   ],
-  "categoryTerms": [],
+  "categoryTerms": ["drinkfles", "waterfles", "fles", "bottle", "flasche", "bouteille", "gourde", "beker", "mug", "thermos", "insulated", "geïsoleerd"],
   "_note": "Research example only, not a customer. Official domain from public knowledge, unverified."
 }

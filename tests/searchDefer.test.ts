@@ -8,6 +8,8 @@ const broken = new Set<string>();
 let posts = 0;
 // How many task_get answers are "Task Not Found" before the task shows up.
 let notFound = 0;
+// How many task_get answers are 40101 "Internal SE Server Error".
+let se40101 = 0;
 // sleep() advances a fake clock instead of waiting.
 let clock = 0;
 vi.spyOn(Date, "now").mockImplementation(() => clock);
@@ -26,6 +28,10 @@ vi.mock("../src/discovery/net", () => ({
       notFound--;
       return { json: { status_code: 20000, tasks: [{ id, status_code: 40400, status_message: "Task Not Found." }] } };
     }
+    if (se40101 > 0) {
+      se40101--;
+      return { json: { status_code: 20000, tasks: [{ id, status_code: 40101, status_message: "Internal SE Server Error." }] } };
+    }
     if (broken.has(id)) return { json: { status_code: 20000, tasks: [{ id, status_code: 50000, status_message: "Internal SE Server Error." }] } };
     return {
       json: ready
@@ -35,7 +41,7 @@ vi.mock("../src/discovery/net", () => ({
   },
 }));
 
-const { runSearch, SearchDeferred } = await import("../src/discovery/sources/search");
+const { organicPrice, runSearch, SearchDeferred } = await import("../src/discovery/sources/search");
 const { Budget } = await import("../src/discovery/budget");
 
 const q = { source: "dataforseo_google_organic" as const, q: '"Fixture Brand" outlet', country: "NL", language: "nl" };
@@ -47,6 +53,7 @@ describe("deferred DataForSEO tasks", () => {
     posts = 0;
     broken.clear();
     notFound = 0;
+    se40101 = 0;
     vi.stubEnv("DATAFORSEO_LOGIN", "fixture-login");
     vi.stubEnv("DATAFORSEO_PASSWORD", "fixture-password");
   });
@@ -107,10 +114,31 @@ describe("deferred DataForSEO tasks", () => {
     expect(calls.filter((u) => u.endsWith("/task_post"))).toHaveLength(1);
   });
 
-  it("reports the error when a task stays not found", async () => {
-    notFound = 10;
+  it("defers a task that stays not found until the deadline, so a later scan collects it without paying again", async () => {
+    notFound = 100;
     const err = await runSearch(q, new Budget(), { maxWaitMs: 300_000 }).catch((e) => e);
-    expect(err.message).toBe("Task Not Found.");
-    expect(calls.filter((u) => u.includes("/task_get/"))).toHaveLength(3);
+    expect(err).toBeInstanceOf(SearchDeferred);
+    expect(err.taskId).toBe("fixture-task-1");
+    expect(calls.filter((u) => u.endsWith("/task_post"))).toHaveLength(1);
+  });
+
+  it("finds a task that was not found for minutes (seen on a busy day)", async () => {
+    notFound = 8;
+    ready = true;
+    const hits = await runSearch(q, new Budget(), { maxWaitMs: 300_000 });
+    expect(hits).toHaveLength(1);
+  });
+
+  it("posts once more after 40101 Internal SE Server Error (not charged by DataForSEO)", async () => {
+    se40101 = 1;
+    ready = true;
+    const hits = await runSearch(q, new Budget(), { maxWaitMs: 300_000 });
+    expect(hits).toHaveLength(1);
+    expect(calls.filter((u) => u.endsWith("/task_post"))).toHaveLength(2);
+  });
+
+  it("budgets a site: query at 5x the normal price", () => {
+    expect(organicPrice('site:aliexpress.com "Fixture Brand"')).toBeCloseTo(0.003);
+    expect(organicPrice('"Fixture Brand" sale -site:fixture.example')).toBeCloseTo(0.0006);
   });
 });

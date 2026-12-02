@@ -34,13 +34,48 @@ export function isPlatformSearchPage(url: string): boolean {
   try {
     const u = new URL(url);
     const p = u.pathname.toLowerCase();
-    if (/\/w\/wholesale-|\/wholesale\/|\/popular\/|\/showroom\/|\/countrysearch\/|\/sch\/|\/search|\/zoeken|\/catalog|\/market\/|\/q\/|\/b\/|\/hot-products?\//.test(p)) return true;
+    if (/\/w\/wholesale-|\/wholesale\/|\/popular\/|\/showroom\/|\/countrysearch\/|\/sch\/|\/search|\/zoeken|\/catalog|\/market\/|\/q\/|\/b\/|\/hot-products?\/|^\/discover\/|^\/clp\/|^\/live\//.test(p)) return true;
     if (/(^|\/)s\/?$/.test(p) && (u.searchParams.has("k") || u.searchParams.has("searchtext") || u.searchParams.has("q"))) return true;
     return u.searchParams.has("search_text") || u.searchParams.has("searchtext");
   } catch {
     return false;
   }
 }
+
+/** URL paths of a single listing on the cross-border marketplaces we know well; anything else there is a blog, guide or search page. */
+const LISTING_PATHS: [string, RegExp][] = [
+  ["aliexpress.com", /^\/(item|i)\/\d/],
+  ["alibaba.com", /^\/product-detail\//],
+  ["dhgate.com", /^\/(product|goods)\//],
+  ["wish.com", /^\/([a-z]{2}\/)?product\//],
+];
+
+/**
+ * A page on AliExpress, Alibaba, DHgate or Wish that is not a single listing: blogs (tech.dhgate.com, /blog/), buying guides,
+ * "/g/" keyword pages and "/pla/" ad blocks. Those platforms write them for any search term, so they say nothing about a seller.
+ */
+export function isMarketplaceNonListing(url: string, registrableDomain: string): boolean {
+  const rule = LISTING_PATHS.find(([d]) => isWithinDomains(registrableDomain, [d]));
+  if (!rule) return false;
+  try {
+    return !rule[1].test(new URL(url).pathname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/** The brand has product-category words and none of them occurs in the text (the brand name itself does not count). */
+export function offTopic(text: string, brand: BrandProfile): boolean {
+  if (!brand.categoryTerms.length) return false;
+  let t = text.toLowerCase();
+  // The brand name itself is no evidence, even when it contains a product word ("Fixture Toys Landscaping").
+  for (const n of [brand.name, ...brand.aliases]) t = t.split(n.toLowerCase()).join(" ");
+  return !brand.categoryTerms.some((term) => t.includes(term.toLowerCase()));
+}
+const OFF_TOPIC_SIGNAL = "none of the brand's product words in title or snippet (probably another product or meaning of the name)";
+
+/** Text without decorations: "L͎i͎t͎t͎l͎e͎" and mathematical bold letters become plain "Little". */
+export const plainText = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "");
 
 /** Social platforms: public posts/profiles found by search, assessed from search data only (never fetched). */
 export const SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "tiktok.com"];
@@ -58,7 +93,13 @@ const NOT_A_HANDLE = new Set([
 /** The account name of a social result: from the URL path, else "@handle" in the title. Lowercase, without "@". */
 export function socialHandle(url: string, title?: string): string | undefined {
   try {
-    const first = new URL(url).pathname.split("/").filter(Boolean)[0]?.toLowerCase();
+    const segs = new URL(url).pathname.split("/").filter(Boolean);
+    const first = segs[0]?.toLowerCase();
+    // Facebook pages without a username: /p/<Page-Name>-<id>/ (the name may be written in decorated characters).
+    if (first === "p" && segs[1]) {
+      const name = plainText(decodeURIComponent(segs[1])).toLowerCase().match(/^([a-z0-9][a-z0-9.-]{1,60})-\d{6,}$/)?.[1];
+      if (name) return name;
+    }
     if (first && !NOT_A_HANDLE.has(first.replace(/^@/, "")) && /^@?[a-z0-9._-]{2,50}$/.test(first)) return first.replace(/^@/, "");
   } catch {
     // unparsable URL: fall back to the title
@@ -79,12 +120,19 @@ export function assessSocial(c: Candidate, brand: BrandProfile): Assessment {
   const h = handle ? squash(handle) : "";
   if (h && tokens.includes(h))
     return mk("authorized_or_brand_owned", 2, [...signals, "account name equals the brand name: most likely the brand's own account"], ["confirmation that this is the brand's account"], "None, unless the brand says this is not their account.");
-  const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
+  const raw = `${c.title ?? ""} ${c.description ?? ""}`;
+  const text = plainText(raw).toLowerCase();
   let score = 15;
   let category: ThreatCategory = "insufficient_evidence";
+  // A shop word in a look-alike account name, a link to a shop or replica wording: never capped for missing product words.
+  let strong = false;
   if (names.some((n) => text.includes(n.toLowerCase()))) {
     score += 5;
     signals.push("brand name in the post or profile");
+  }
+  if ((raw.match(/[a-z][\u0300-\u036f]/gi)?.length ?? 0) >= 3 || /[\u{1D400}-\u{1D7FF}]/u.test(raw)) {
+    score += 10;
+    signals.push("name written in decorated characters (a way to slip past name filters)");
   }
   if (h && tokens.some((t) => h.includes(t))) {
     score += 25;
@@ -92,30 +140,44 @@ export function assessSocial(c: Candidate, brand: BrandProfile): Assessment {
     signals.push(`account name @${handle} contains the brand name but is not the brand's own name`);
     if (/outlet|sale|shop|store|official|officieel|korting|deals|nl$|be$/.test(h.replace(tokens.find((t) => h.includes(t)) ?? "", ""))) {
       score += 10;
+      strong = true;
       signals.push("account name adds a shop/sale/country word to the brand");
     }
   }
+  // Sale wording alone is common in retailer, influencer and sample-sale posts: it adds a little, not enough for review.
   if (SALE_WORDS.test(text)) {
-    score += 10;
+    score += 5;
     signals.push("sale/discount wording");
   }
   if (REPLICA_WORDS.test(text)) {
     score += 30;
     category = "suspected_counterfeit_listing";
     signals.push("replica/copy wording");
+    strong = true;
   }
   const linked = linkedDomains(text).filter((d) => !isWithinDomains(d, [...brand.officialDomains, ...brand.authorizedDomains, ...PLATFORM_DOMAINS, ...KNOWN_RETAILERS]));
   if (linked.length) {
     score += 15;
     signals.push(`sends people to ${linked.join(", ")}`);
   }
-  if (foundByPhoto(c)) {
-    score += 15;
+  const photo = foundByPhoto(c);
+  const named = names.some((n) => text.includes(n.toLowerCase()));
+  if (photo) {
+    score += named && !strong ? 5 : 15;
     signals.push(PHOTO_SIGNAL);
+  }
+  let cap = 70;
+  if (!photo && !strong && !linked.length && offTopic(text, brand)) {
+    cap = 20;
+    category = "insufficient_evidence";
+    signals.push(OFF_TOPIC_SIGNAL);
+  } else if (!photo && !linked.length && category === "insufficient_evidence" && COUPON_TITLE.test(text)) {
+    cap = 15;
+    signals.push("discount-code post (influencer or affiliate)");
   }
   return mk(
     category,
-    Math.min(score, 70),
+    Math.min(score, cap),
     signals,
     ["the account behind the post (who runs it, since when)", "screenshot of the post or profile", "whether the brand works with this account"],
     "Operator: open the post or profile in a normal browser, take a screenshot and check who runs the account.",
@@ -174,41 +236,50 @@ export function assessMetaAd(c: Candidate, brand: BrandProfile): Assessment {
 
 export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   if (c.provenance.some((p) => p.source === "meta_ad_library")) return assessMetaAd(c, brand);
-  if (isWithinDomains(c.registrableDomain, SOCIAL_DOMAINS)) return assessSocial(c, brand);
-  if (!c.provenance.some((p) => p.source === "dataforseo_google_shopping") && isPlatformSearchPage(c.url))
+  if (!c.provenance.some((p) => p.source === "dataforseo_google_shopping") && (isPlatformSearchPage(c.url) || isMarketplaceNonListing(c.url, c.registrableDomain)))
     return mk(
       "insufficient_evidence",
       10,
-      [`search/category page on ${c.registrableDomain}, not a single listing (platforms create these for any search term)`],
+      [`search, category, blog or guide page on ${c.registrableDomain}, not a single listing (platforms create these for any search term)`],
       ["an individual listing that sells the brand"],
       "Optional: open the page and look for individual listings; a suspect listing can be added manually.",
     );
+  if (isWithinDomains(c.registrableDomain, SOCIAL_DOMAINS)) return assessSocial(c, brand);
   const viaShopping = c.provenance.some((p) => p.source === "dataforseo_google_shopping");
   const where = viaShopping ? "Google Shopping offer" : `platform result on ${c.registrableDomain}`;
   const signals = [where];
   if (c.seller && [brand.name, ...brand.aliases].some((n) => c.seller?.toLowerCase().trim() === n.toLowerCase()))
     return mk("official", 0, [...signals, `seller is the brand itself (${c.seller})`], [], "none");
   const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
-  const brandInTitle = [brand.name, ...brand.aliases].some((n) => text.includes(n.toLowerCase()));
+  const names = [brand.name, ...brand.aliases].map((n) => n.toLowerCase());
+  // Google's snippet can name the brand for a page whose listing is something else (hidden text, "related" blocks).
+  const brandInTitle = names.some((n) => (c.title ?? "").toLowerCase().includes(n));
+  const brandInSnippet = !brandInTitle && names.some((n) => (c.description ?? "").toLowerCase().includes(n));
+  const photo = foundByPhoto(c);
+  const unrelatedWords = !photo && offTopic(text, brand);
   let score = 15;
   if (brandInTitle) {
     score += 10;
     signals.push("brand name in listing title");
-  } else signals.push("brand name not in listing title (may be generic product)");
-  if (brandInTitle && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES)) {
+  } else if (brandInSnippet) signals.push("brand name only in the search snippet, not in the listing title");
+  else signals.push("brand name not in listing title (may be generic product)");
+  if (brandInTitle && !unrelatedWords && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES)) {
     score += 10;
     signals.push(`branded listing on ${c.registrableDomain} (cross-border marketplace; brands rarely sell there themselves)`);
   }
   if (c.seller) signals.push(`seller: ${c.seller}`);
   if (c.price !== undefined) signals.push(`price: ${c.price} ${c.currency ?? ""}`.trim());
-  if (REPLICA_WORDS.test(text)) {
+  // Replica wording only counts when the listing names the brand ("Kopie Knuffel" on another brand's toy is no claim about ours).
+  if ((brandInTitle || brandInSnippet) && REPLICA_WORDS.test(text)) {
     score += 30;
     signals.push("replica/copy wording in listing");
   }
-  if (foundByPhoto(c)) {
-    score += 15;
-    signals.push(PHOTO_SIGNAL);
+  // Resellers that name the brand normally use its official photos; the photo says most when the brand is not named.
+  if (photo) {
+    score += brandInTitle ? 0 : 15;
+    signals.push(brandInTitle ? `${PHOTO_SIGNAL} (normal for a listing that names the brand)` : PHOTO_SIGNAL);
   }
+  if (unrelatedWords) signals.push(OFF_TOPIC_SIGNAL);
   const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));
   if (authorizedSeller) return mk("potential_legitimate_reseller", 5, [...signals, "seller matches authorized list"], [], "None.");
   return mk(
@@ -334,6 +405,7 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
     return mk("parked_or_for_sale", Math.min(score, 25), [...signals, "parked/for-sale/placeholder page"], missing, "Watchlist: monitor for activation.");
   }
   const photo = foundByPhoto(c);
+  const pageText = `${page.title ?? ""} ${page.description ?? ""}`;
   if (page.brandMentions === 0 && photo) {
     // The brand's photo on a page that does not name the brand: possibly sold under another name.
     const shop = page.shopSignals.length > 0;
@@ -367,10 +439,9 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
     );
   }
 
-  let lowerText = `${page.title ?? ""} ${page.description ?? ""}`.toLowerCase();
-  for (const n of [brand.name, ...brand.aliases]) lowerText = lowerText.split(n.toLowerCase()).join(" "); // brand name itself is not category evidence
-  const categoryHit = brand.categoryTerms.some((t) => lowerText.includes(t.toLowerCase()));
-  if (brand.categoryTerms.length && !categoryHit && !photo && page.officialLinks === 0 && page.shopSignals.length === 0) {
+  // Only a shop platform's name in the HTML (e.g. a WordPress site with the WooCommerce plugin) is no sign that it sells anything.
+  const sells = page.shopSignals.some((s) => !/^(woocommerce|shopify|cdn\.shopify\.com)$/i.test(s));
+  if (offTopic(pageText, brand) && !photo && page.officialLinks === 0 && !sells) {
     return mk(
       "unrelated_business",
       Math.min(score, 10),
