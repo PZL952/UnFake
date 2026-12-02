@@ -51,6 +51,12 @@ describe("deferred DataForSEO tasks", () => {
     vi.stubEnv("DATAFORSEO_PASSWORD", "fixture-password");
   });
 
+  it("with no time left (shared search deadline passed) posts the task and defers it without polling", async () => {
+    const err = await runSearch(q, new Budget(), { maxWaitMs: 0 }).catch((e) => e);
+    expect(err).toBeInstanceOf(SearchDeferred);
+    expect(calls.filter((u) => u.includes("/task_get/"))).toHaveLength(0);
+  });
+
   it("defers a task that is not ready in time and keeps its id", async () => {
     const budget = new Budget();
     const err = await runSearch(q, budget, { maxWaitMs: 60_000 }).catch((e) => e);
