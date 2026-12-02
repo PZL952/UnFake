@@ -20,7 +20,7 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
       {s.error && <Notice tone="red">{s.error}</Notice>}
       {s.status === "done" && (
         <p className="text-sm">
-          <Link className="link" href={`/ops/findings?brand=${s.brands?.id}`}>Review findings</Link> · <a className="link" href={`/ops/scans/${id}/report`} target="_blank" rel="noreferrer">Prospect report (HTML)</a>
+          <Link className="link" href={`/ops/findings?brand=${s.brands?.id}`}>Review findings</Link> · <a className="link" href={`/ops/scans/${id}/report`} target="_blank" rel="noreferrer">Prospect report (HTML)</a> · <a className="link" href={`/ops/brands/${s.brands?.id}/sales-report`} target="_blank" rel="noreferrer">Sales report (confirmed findings)</a>
         </p>
       )}
       <div className="grid gap-6 md:grid-cols-2">

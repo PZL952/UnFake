@@ -21,6 +21,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     db.from("scans").select("id, status, kind, created_at, metrics").eq("brand_id", id).order("created_at", { ascending: false }).limit(5),
     db.from("findings").select("review_status, score").eq("brand_id", id),
   ]);
+  const confirmed = (stats ?? []).filter((f) => f.review_status === "confirmed_threat").length;
   const toReview = (stats ?? []).filter((f) => f.review_status === "new" && f.score >= 30).length;
   const products = Array.isArray(b.products) ? (b.products as { name: string; gtin?: string; price?: number; image?: string }[]) : [];
   const searchReady = !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD);
@@ -53,6 +54,14 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           <p className="text-3xl font-semibold tabular-nums">{toReview}</p>
           <p className="text-sm text-stone-500">to review (score ≥ 30) of {stats?.length ?? 0} total</p>
           <p className="mt-3 text-sm"><Link className="link" href={`/ops/findings?brand=${id}`}>Open review queue</Link> · <Link className="link" href={`/ops/findings?brand=${id}&status=all&min=0`}>All findings</Link></p>
+          <div className="mt-4 border-t border-stone-100 pt-3">
+            {confirmed > 0 ? (
+              <a className="inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white shadow-xs hover:bg-brand-dark" href={`/ops/brands/${id}/sales-report`} target="_blank" rel="noreferrer">Sales report ({confirmed} confirmed)</a>
+            ) : (
+              <span className="inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white opacity-50" aria-disabled="true">Sales report</span>
+            )}
+            <p className="mt-1 text-xs text-stone-500">Teaser for a prospect: platform, photo, kind and price of each confirmed finding. No links, domains or sellers.{confirmed === 0 && " Confirm findings in the review queue first."}</p>
+          </div>
         </Card>
         <Card title="Authorization">
           {(auths ?? []).map((a) => (
