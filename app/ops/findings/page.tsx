@@ -100,7 +100,7 @@ export default async function Findings({ searchParams }: { searchParams: Promise
         <button name="review_status" value="dismissed" className={bulkButton} type="submit">Dismiss</button>
         <button name="review_status" value="watch" className={bulkButton} type="submit">Watch</button>
         {status !== "new" && <button name="review_status" value="new" className={bulkButton} type="submit">Back to new</button>}
-        <span className="text-xs text-stone-500">Applies to every URL on the selected domains. Confirming a threat stays one by one, on the finding page.</span>
+        <span className="text-xs text-stone-500">Applies to every URL on the selected domains. Confirming a threat stays one by one (Confirm on single-URL rows, or on the finding page).</span>
       </form>
 
       {sections.map(([orgId, o]) => (
@@ -149,6 +149,9 @@ export default async function Findings({ searchParams }: { searchParams: Promise
                         <input type="hidden" name="back" value={here} />
                         <button name="review_status" value="dismissed" className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100" type="submit">Dismiss</button>
                         <button name="review_status" value="watch" className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100" type="submit">Watch</button>
+                        {ids.length === 1 && f.review_status !== "confirmed_threat" && (
+                          <button name="review_status" value="confirmed_threat" className="rounded border border-red-300 px-2 py-0.5 text-xs text-red-800 hover:bg-red-50" type="submit" title="Confirmed fake: counts in the sales report">Confirm</button>
+                        )}
                       </form>
                       {more.length > 0 && <div className="mt-1 text-xs text-stone-400">applies to all {more.length + 1} URLs</div>}
                     </td>
