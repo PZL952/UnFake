@@ -110,6 +110,8 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Content sections on a light background; hero, closing call to action and footer stay dark. */}
+      <div className="light-zone">
       <section id="risico" className="scroll-mt-20 border-y border-white/10 bg-white/[0.02]">
         <div className="mx-auto max-w-6xl px-4 py-20 lg:py-24">
           <p className="text-sm font-semibold tracking-[0.14em] text-mint uppercase">Wat er op het spel staat</p>
@@ -325,7 +327,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="px-4 pb-24">
+      </div>
+
+      <section className="px-4 py-24">
         <div className="glow mx-auto max-w-6xl rounded-3xl border border-white/10 bg-panel px-6 py-16 text-center sm:px-12">
           <h2 className="text-4xl font-bold tracking-tight sm:text-5xl">
             Protect what&apos;s real<span className="text-mint">.</span>
