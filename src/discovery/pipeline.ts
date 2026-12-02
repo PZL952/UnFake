@@ -44,6 +44,9 @@ export interface DiscoveryResult {
   pendingSearch: PendingSearch[];
 }
 
+/** Search-found web pages fetched per scan (bounded run time). */
+const MAX_WEB_FETCHES = 40;
+
 /** Deferred tasks older than this are dropped (DataForSEO keeps results for a limited time). */
 const PENDING_SEARCH_MAX_AGE_MS = 3 * 86_400_000;
 
@@ -219,23 +222,33 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const isDomainSrc = (c: Candidate) =>
     c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed" || (p.source === "meta_ad_library" && !isListing(c)));
   const listings = [...store.values()].filter((c) => !isDomainSrc(c) && isListing(c));
-  // Search-found web pages (not marketplaces): inspect the found URL itself; cap to keep runs bounded.
-  const webHits = [...store.values()]
-    .filter((c) => !isDomainSrc(c) && !isListing(c) && !isWithinDomains(c.registrableDomain, brand.officialDomains))
-    .slice(0, 60);
+  // Pages stored by an older page extractor are inspected once more.
+  const oldFormat = (c: Candidate) => c.retrieval === "retrieved" && c.page !== undefined && c.page.extractor !== PAGE_EXTRACTOR;
+  const fresh = (c: Candidate) =>
+    !opts.reinspect && !oldFormat(c) && c.inspectedAt !== undefined && Date.now() - Date.parse(c.inspectedAt) < 86_400_000;
+  // Search-found web pages (not marketplaces): inspect the found URL itself. At most MAX_WEB_FETCHES fetches per
+  // scan: pages found by an official photo first, then never-inspected pages (newest first), then stale ones.
+  // Pages inspected before stay in the assessment; new pages over the cap wait for the next scan.
+  const allWeb = [...store.values()].filter((c) => !isDomainSrc(c) && !isListing(c) && !isWithinDomains(c.registrableDomain, brand.officialDomains));
+  const rank = (c: Candidate) => (c.provenance.some((p) => p.source === "dataforseo_search_by_image") ? 0 : c.inspectedAt === undefined ? 1 : 2);
+  const toFetch = allWeb
+    .filter((c) => !fresh(c))
+    .sort((a, b) => rank(a) - rank(b) || b.lastSeen.localeCompare(a.lastSeen))
+    .slice(0, MAX_WEB_FETCHES);
+  const fetchNow = new Set(toFetch);
+  const webHits = allWeb.filter((c) => fetchNow.has(c) || c.inspectedAt !== undefined);
   const officialHits = [...store.values()].filter((c) => !isDomainSrc(c) && isWithinDomains(c.registrableDomain, brand.officialDomains));
   const domainCands = [...store.values()].filter(isDomainSrc).concat(webHits);
   const fetchTarget = (c: Candidate, scheme: "https" | "http") =>
     isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
   metrics.marketplaceListings = listings.length;
-  metrics.searchWebPagesInspected = webHits.length;
-  // Pages stored by an older page extractor are inspected once more.
-  const oldFormat = (c: Candidate) => c.retrieval === "retrieved" && c.page !== undefined && c.page.extractor !== PAGE_EXTRACTOR;
-  const fresh = (c: Candidate) =>
-    !opts.reinspect && !oldFormat(c) && c.inspectedAt !== undefined && Date.now() - Date.parse(c.inspectedAt) < 86_400_000;
+  metrics.searchWebPagesInspected = toFetch.length;
+  const waiting = allWeb.filter((c) => c.inspectedAt === undefined && !fetchNow.has(c)).length;
+  if (waiting) metrics.searchWebPagesWaiting = `${waiting} new pages over the cap of ${MAX_WEB_FETCHES}; inspected by the next scan`;
   let skippedFresh = 0;
   await mapLimit(domainCands, 6, async (c) => {
-    if (fresh(c)) {
+    // Previously inspected web pages that did not make this scan's fetch list keep their stored facts.
+    if (fresh(c) || (!isDomainSrc(c) && !fetchNow.has(c))) {
       skippedFresh++;
       return;
     }
