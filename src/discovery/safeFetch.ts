@@ -11,6 +11,8 @@ export interface SafeFetchResult {
   chain: string[];
   contentType: string;
   body: string;
+  /** Raw bytes, only with `binary: true` (e.g. an image). */
+  data?: Buffer;
   bytes: number;
   truncated: boolean;
   error?: string;
@@ -22,6 +24,8 @@ export interface SafeFetchOptions {
   timeoutMs?: number;
   /** Accept broken TLS (record it as a signal). Never use for anything that sends data. */
   allowInvalidTls?: boolean;
+  /** Read any content type into `data` (capped like text) instead of decoding text only. */
+  binary?: boolean;
 }
 
 export class UnsafeUrlError extends Error {}
@@ -79,7 +83,7 @@ export async function safeFetch(raw: string, budget: Budget, opts: SafeFetchOpti
     const res = await fetch(u, {
       redirect: "manual",
       dispatcher: opts.allowInvalidTls ? lenientTlsDispatcher : untrustedDispatcher,
-      headers: { "user-agent": INSPECT_UA, accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1", "accept-language": "nl,en;q=0.8" },
+      headers: { "user-agent": INSPECT_UA, accept: opts.binary ? "image/*;q=0.9,*/*;q=0.1" : "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1", "accept-language": "nl,en;q=0.8" },
       signal: AbortSignal.timeout(opts.timeoutMs ?? 12000),
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
@@ -88,7 +92,7 @@ export async function safeFetch(raw: string, budget: Budget, opts: SafeFetchOpti
       continue;
     }
     const contentType = res.headers.get("content-type") ?? "";
-    const isText = /text\/html|application\/xhtml|text\/plain/i.test(contentType) || contentType === "";
+    const isText = opts.binary || /text\/html|application\/xhtml|text\/plain/i.test(contentType) || contentType === "";
     let bytes = 0;
     let truncated = false;
     const chunks: Buffer[] = [];
@@ -112,7 +116,8 @@ export async function safeFetch(raw: string, budget: Budget, opts: SafeFetchOpti
       finalUrl: u.toString(),
       chain,
       contentType,
-      body: Buffer.concat(chunks).toString("utf8"),
+      body: opts.binary ? "" : Buffer.concat(chunks).toString("utf8"),
+      data: opts.binary ? Buffer.concat(chunks) : undefined,
       bytes: Math.min(bytes, maxBytes),
       truncated,
     };
