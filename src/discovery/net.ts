@@ -31,7 +31,7 @@ export function isPublicIp(ip: string): boolean {
   return false;
 }
 
-const proxied = Boolean(process.env.HTTPS_PROXY || process.env.https_proxy);
+export const proxied = Boolean(process.env.HTTPS_PROXY || process.env.https_proxy);
 
 /**
  * Dispatcher for untrusted hosts. Direct mode: DNS is resolved at connect time and private targets
@@ -41,7 +41,7 @@ const proxied = Boolean(process.env.HTTPS_PROXY || process.env.https_proxy);
 type LookupCb = (err: Error | null, address: string | { address: string; family: number }[], family?: number) => void;
 
 /** DNS lookup that refuses non-public addresses at connect time (prevents DNS-rebinding SSRF). */
-function guardedLookup(hostname: string, options: { all?: boolean }, cb: LookupCb) {
+export function guardedLookup(hostname: string, options: { all?: boolean }, cb: LookupCb) {
   dnsLookup(hostname, { all: true }, (err, addrs) => {
     if (err) return cb(err, "", 4);
     const list = addrs.filter((a) => isPublicIp(a.address));

@@ -1,5 +1,6 @@
 import { isWithinDomains, sha256 } from "./normalize";
 import { contactLinks, extractProducts, PAGE_EXTRACTOR } from "./shopFacts";
+import { extractIdentifiers, legalLinks } from "./siteIds";
 import type { BrandProfile, PageFacts } from "./types";
 
 /**
@@ -91,7 +92,7 @@ function decode(s: string | undefined): string | undefined {
 
 export function inspectHtml(
   html: string,
-  ctx: { finalUrl: string; status: number; chain: string[]; bytes: number },
+  ctx: { finalUrl: string; status: number; chain: string[]; bytes: number; cookieDomains?: string[] },
   brand: BrandProfile,
 ): PageFacts {
   const text = html
@@ -152,5 +153,7 @@ export function inspectHtml(
     extractor: PAGE_EXTRACTOR,
     products: extractProducts(html, ctx.finalUrl, [brand.name, ...brand.aliases]),
     contactLinks: contactLinks(html, ctx.finalUrl),
+    identifiers: extractIdentifiers(html, ctx.finalUrl, ctx.cookieDomains),
+    legalLinks: legalLinks(html, ctx.finalUrl),
   };
 }

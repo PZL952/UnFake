@@ -1,3 +1,4 @@
+import { authenticityScore } from "./authenticityScore";
 import { hostOf, isWithinDomains, registrableDomain } from "./normalize";
 import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
@@ -324,6 +325,16 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
       "Ask brand to confirm ownership; add to authorized list.",
     );
 
+  const auth = authenticityScore(page?.authenticity?.evidence);
+  if (auth.exculpatory)
+    return mk(
+      "authorized_or_brand_owned",
+      5,
+      [`authenticity: ${auth.exculpatory.summary}`],
+      ["brand confirmation that this site is theirs or a partner's"],
+      "Ask the brand to confirm; add to the authorized list.",
+    );
+
   let score = 0;
   const kind = c.provenance.find((p) => p.source === "permutation_dns")?.detail;
   const label = d.split(".")[0] ?? "";
@@ -479,13 +490,18 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
     const ref = cheap.some((p) => p.official) ? "the brand's own or market price" : "the market price";
     signals.push(`${cheap.length} product(s) at least ${FAR_BELOW_PCT}% below ${ref} (up to ${worst}%)`);
   }
+  if (auth.signals.length) {
+    score += auth.delta;
+    signals.push(...auth.signals);
+    missing.push("human check of the authenticity evidence (no single item is proof)");
+  }
   missing.push("screenshot", "comparison against official prices/images", "payment/contact details review");
 
   const brandNamedDomain = matchesBrandToken(d, brand.domainTokens) !== null;
-  if (page.shopSignals.length && titleHasBrand && (young || shopKit || (brandNamedDomain && page.discountSignals.length > 0))) {
+  if (page.shopSignals.length && titleHasBrand && (young || shopKit || auth.network || (brandNamedDomain && page.discountSignals.length > 0))) {
     return mk("suspected_fake_webshop", Math.min(score, 100), signals, missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
   }
-  if (page.shopSignals.length && !young && !shopKit && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
+  if (page.shopSignals.length && !young && !shopKit && !auth.claimsBrand && !auth.network && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
     // Long-established stores stay below the review-queue threshold (30); newer ones stay in it.
     const established = !Number.isNaN(regAt) && now - regAt >= 2 * 365 * DAY;
     return mk(
@@ -496,7 +512,7 @@ export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = D
       "Check against authorized seller list.",
     );
   }
-  if (titleHasBrand) {
+  if (titleHasBrand || auth.claimsBrand) {
     return mk("suspected_impersonation", Math.min(score, 80), signals, missing, "Operator review: does the site present itself as the brand?");
   }
   if (photo) return mk("suspected_copied_content", Math.min(score, 60), signals, [...missing, "whether the brand licensed the photo"], "Operator: compare the photo with the official one; check who runs the site.");

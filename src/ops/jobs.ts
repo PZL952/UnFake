@@ -5,6 +5,8 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { IdentifierMatch } from "../discovery/authenticity";
+import type { StoredIdentifier } from "../discovery/authenticityStep";
 import { Budget, PILOT_DEFAULTS } from "../discovery/budget";
 import { nrdDays, runDiscovery } from "../discovery/pipeline";
 import type { PendingSearch } from "../discovery/sources/search";
@@ -134,6 +136,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     searchWaitMs: SEARCH_WAIT_MS,
     cacheDir,
     log,
+    lookupIdentifiers: (items) => lookupIdentifiers(db, items),
   });
 
   // Upsert discovery columns only; human review columns are never overwritten by a scan.
@@ -142,6 +145,8 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     const { error } = await db.from("findings").upsert(rows.slice(i, i + 500), { onConflict: "brand_id,candidate_key" });
     if (error) throw new Error(`saving findings: ${error.message}`);
   }
+  // Identifier store for cross-brand network discovery. Never fails the scan (e.g. before the migration is applied).
+  await saveIdentifiers(db, result.siteIdentifiers, { orgId: scan.org_id, brandId: b.id }).catch((e) => log(`saving identifiers: ${(e as Error).message}`));
   const { error: doneError } = await db
     .from("scans")
     .update({ status: "done", finished_at: new Date().toISOString(), metrics: result.metrics, pending_search: JSON.parse(JSON.stringify(result.pendingSearch)), usage: JSON.parse(JSON.stringify(budget.report())) })
@@ -162,6 +167,49 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
       scanUrl: `${base}/ops/scans/${scanId}`,
     });
     await n.notify(mail).catch((e) => log(`alert mail: ${(e as Error).message}`));
+  }
+}
+
+/** Identifier values seen before on any brand's sites (staff/service data; never shown to customers). */
+export async function lookupIdentifiers(db: Db, items: { kind: string; value: string }[]): Promise<IdentifierMatch[]> {
+  const wanted = new Set(items.map((i) => `${i.kind}|${i.value}`));
+  const values = [...new Set(items.map((i) => i.value))];
+  const out: IdentifierMatch[] = [];
+  for (let i = 0; i < values.length; i += 100) {
+    const { data, error } = await db
+      .from("site_identifiers")
+      .select("kind, value, registrable_domain, role, brand_id, source_url, brands(name)")
+      .in("value", values.slice(i, i + 100))
+      .limit(2000);
+    if (error) throw new Error(error.message);
+    for (const r of data ?? [])
+      if (wanted.has(`${r.kind}|${r.value}`))
+        out.push({
+          kind: r.kind as IdentifierMatch["kind"],
+          value: r.value,
+          registrableDomain: r.registrable_domain,
+          role: r.role === "official" ? "official" : "suspect",
+          brandId: r.brand_id,
+          brandName: r.brands?.name ?? undefined,
+          sourceUrl: r.source_url ?? undefined,
+        });
+  }
+  return out;
+}
+
+export async function saveIdentifiers(db: Db, ids: StoredIdentifier[], o: { orgId: string; brandId: string }) {
+  const seen = new Set<string>();
+  const rows = ids
+    .filter((i) => {
+      const k = `${i.registrableDomain}|${i.kind}|${i.value}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .map((i) => ({ org_id: o.orgId, brand_id: o.brandId, registrable_domain: i.registrableDomain, role: i.role, kind: i.kind, value: i.value.slice(0, 300), source_url: i.sourceUrl.slice(0, 1000), last_seen: i.observedAt }));
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await db.from("site_identifiers").upsert(rows.slice(i, i + 500), { onConflict: "brand_id,registrable_domain,kind,value" });
+    if (error) throw new Error(error.message);
   }
 }
 
