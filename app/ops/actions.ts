@@ -13,6 +13,7 @@ import { approverEmails, describeSend, sendMail } from "@/lib/mail";
 import { siteOrigin } from "@/lib/origin";
 import { serviceDb } from "@/lib/supabase";
 import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
+import { fillCategoryTerms, termsBudget } from "@/ops/categoryTerms";
 import { type AbuseContacts, COMPLAINT_TEMPLATES, draftComplaint, isTemplateKey, observationsFromFacts, templateRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
@@ -156,9 +157,26 @@ export async function createBrand(form: FormData) {
   } catch (e) {
     fail(orgPath(form, orgId), `invalid brand: ${(e as Error).message.slice(0, 200)}`);
   }
-  const { data, error } = await db.from("brands").insert({ org_id: orgId, ...fields }).select("id").single();
+  const { data, error } = await db.from("brands").insert({ org_id: orgId, ...fields }).select("*").single();
   if (error) fail(orgPath(form, orgId), error.message);
+  // No product words entered: the AI suggests them from the official site (a few seconds; the brand is saved either way).
+  if (!fields.category_terms.length) {
+    const t = await fillCategoryTerms(db, data, termsBudget(), { onlyIfEmpty: true });
+    if ("reason" in t) redirect(`/ops/brands/${data.id}?error=${encodeURIComponent(`Product words could not be suggested: ${t.reason}`)}`);
+    redirect(`/ops/brands/${data.id}?terms=ai`);
+  }
   redirect(`/ops/brands/${data.id}`);
+}
+
+/** Replaces the brand's product words with a fresh AI suggestion (operator button on the brand page). */
+export async function suggestBrandTerms(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const { data: brand } = await db.from("brands").select("*").eq("id", id).single();
+  if (!brand) fail("/ops", "brand not found");
+  const t = await fillCategoryTerms(db, brand, termsBudget());
+  if ("reason" in t) fail(`/ops/brands/${id}`, `Product words could not be suggested: ${t.reason}`);
+  redirect(`/ops/brands/${id}?terms=ai`);
 }
 
 export async function updateBrand(form: FormData) {

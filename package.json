@@ -8,6 +8,7 @@
   },
   "scripts": {
     "poc": "tsx scripts/poc.ts",
+    "terms": "tsx scripts/category-terms.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "biome check src scripts tests app proxy.ts",

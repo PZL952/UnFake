@@ -10,6 +10,7 @@ import { nrdDays, runDiscovery } from "../discovery/pipeline";
 import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
 import type { Database } from "../lib/database.types";
+import { fillCategoryTerms } from "./categoryTerms";
 import { brandProfile, candidateFromFinding, findingFromCandidate } from "./mapping";
 import { highScoreFindingsMail, type Mail } from "./notifications";
 
@@ -105,6 +106,12 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     maxFreeRequests: Number(process.env.MAX_FREE_REQUESTS_PER_RUN ?? 8000),
   });
   const cacheDir = process.env.DISCOVERY_CACHE_DIR ?? join(tmpdir(), "unfake-cache");
+  // Brands without product words (made before this existed, or from a free scan) get AI-suggested ones once.
+  if (!profile.categoryTerms.length) {
+    const t = await fillCategoryTerms(db, b, budget, { onlyIfEmpty: true });
+    if ("terms" in t) profile.categoryTerms = t.terms;
+    log("terms" in t ? `product words suggested by AI: ${t.terms.join(", ")}` : `no product words: ${t.reason}`);
+  }
   const nrd = await nrdDays(opts.nrdDays ?? 2, budget, cacheDir);
   // Paid search tasks that the brand's previous scan could not collect in time.
   const { data: prev } = await db
