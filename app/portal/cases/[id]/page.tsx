@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, Defanged, Notice } from "@/components/ui";
-import { isPlatformUrl } from "@/lib/platformLink";
 import { requireMember } from "@/lib/auth";
+import { isPlatformUrl } from "@/lib/platformLink";
 import { CASE_STATUS_NL, EVENT_NL, fmtDateNl } from "@/lib/portal";
 import { approveCase } from "../../actions";
 
