@@ -225,6 +225,12 @@ export function assessMetaAd(c: Candidate, brand: BrandProfile): Assessment {
     score += 10;
     signals.push("discount wording in the ad");
   }
+  // Without a lookalike advertiser or discount wording the ad gives no sign of selling the brand's goods (e.g. agencies,
+  // SaaS tools or events naming the brand as a client): keep it below the review threshold. Linked shops are still inspected.
+  if (category !== "suspected_impersonation" && !signals.includes("discount wording in the ad") && score >= 30) {
+    score = 25;
+    signals.push("no lookalike advertiser and no discount wording: not queued for review");
+  }
   return mk(
     category,
     Math.min(score, 70),

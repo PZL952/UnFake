@@ -141,6 +141,13 @@ describe("scoring Meta ads", () => {
     expect(reseller.category).toBe("potential_legitimate_reseller");
   });
 
+  it("keeps agency or tool ads that name the brand as a client below the review threshold", () => {
+    const a = assessListing(cand(adToHit({ id: "5", page_name: "Fixture Agency", ad_creative_bodies: ["Inside Fixture Brand's creator-to-paid setup"], ad_creative_link_captions: ["fixture-agency.example"] }, "Fixture Brand")), brand);
+    expect(a.score).toBeLessThan(30);
+    const shop = assessListing(cand(adToHit({ id: "6", page_name: "Fixture Deals", ad_creative_bodies: ["Fixture Brand -60% uitverkoop"], ad_creative_link_captions: ["fixture-deals.example"] }, "Fixture Brand")), brand);
+    expect(shop.score).toBeGreaterThanOrEqual(30);
+  });
+
   it("keeps an ordinary third-party ad below the review threshold", () => {
     const a = assessListing(cand(adToHit({ id: "4", page_name: "Fixture Speelgoedhuis", ad_creative_bodies: ["Fixture Brand houten speelgoed"] }, "Fixture Brand")), brand);
     expect(a.score).toBeLessThan(30);
