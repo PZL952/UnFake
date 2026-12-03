@@ -5,7 +5,7 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Budget, PILOT_DEFAULTS } from "../discovery/budget";
+import { Budget, BudgetExceeded, PILOT_DEFAULTS } from "../discovery/budget";
 import { nrdDays, runDiscovery } from "../discovery/pipeline";
 import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
@@ -77,6 +77,16 @@ export interface TickNotify {
   origin?: string;
 }
 
+/** Saves what was spent when a scan fails, so the scan page shows its usage instead of an empty table. */
+async function runDiscoveryKeepingUsage<T>(db: Db, scanId: string, budget: Budget, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (e) {
+    await db.from("scans").update({ usage: JSON.parse(JSON.stringify(budget.report())) }).eq("id", scanId);
+    throw e;
+  }
+}
+
 async function runScan(db: Db, scanId: string, log: (m: string) => void, n: TickNotify = {}) {
   const { data: scan } = await db.from("scans").select("*, brands(*)").eq("id", scanId).single();
   if (!scan?.brands) throw new Error(`scan ${scanId} not found`);
@@ -123,7 +133,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     .order("finished_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const result = await runDiscovery(profile, store, budget, {
+  const result = await runDiscoveryKeepingUsage(db, scanId, budget, () => runDiscovery(profile, store, budget, {
     typos: opts.typos ?? true,
     search: opts.search ?? false,
     nrd,
@@ -134,7 +144,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     searchWaitMs: SEARCH_WAIT_MS,
     cacheDir,
     log,
-  });
+  }));
 
   // Upsert discovery columns only; human review columns are never overwritten by a scan.
   const rows = result.candidates.map((c) => findingFromCandidate(c, { orgId: scan.org_id, brandId: b.id, scanId }));
@@ -205,7 +215,8 @@ export async function tick(
       ran.push({ id: job.id, kind: job.kind, ok: true });
     } catch (e) {
       const msg = (e as Error).message.slice(0, 1000);
-      const final = job.attempts >= job.max_attempts;
+      // A budget stop is final: a retry would pay for the same requests again.
+      const final = job.attempts >= job.max_attempts || e instanceof BudgetExceeded;
       await db
         .from("jobs")
         .update({ status: final ? "failed" : "queued", last_error: msg, locked_until: null, run_after: new Date(Date.now() + 5 * 60_000).toISOString(), finished_at: final ? new Date().toISOString() : null })
