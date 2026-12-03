@@ -63,12 +63,13 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
             {confirmed > 0 ? (
 <>
               <a className="inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white shadow-xs hover:bg-brand-dark" href={`/ops/brands/${id}/sales-report`} target="_blank" rel="noreferrer">Sales report ({confirmed} confirmed)</a>
-              <a className="ml-3 text-sm link" href={`/ops/brands/${id}/sales-report?teaser=1`} target="_blank" rel="noreferrer">without links</a>
+              <a className="ml-3 text-sm link" href={`/ops/brands/${id}/sales-report/pdf`}>PDF</a>
+              <a className="ml-3 text-sm link" href={`/ops/brands/${id}/sales-report/pdf?lang=en`}>PDF (English)</a>
               </>
             ) : (
               <span className="inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white opacity-50" aria-disabled="true">Sales report</span>
             )}
-            <p className="mt-1 text-xs text-stone-500">For a prospect: platform, photo, kind, price and URL of each confirmed finding, plus how many threats are still to review. "Without links" leaves the URLs out.{confirmed === 0 && " Confirm findings in the review queue first."}</p>
+            <p className="mt-1 text-xs text-stone-500">For a prospect: the 2–4 strongest confirmed findings in detail (screenshot, reasons, facts, action), the rest as a list, and counts of watched and unreviewed findings. Run urlscan on featured websites first for screenshots. The report page also offers HTML, English and a version without links.{confirmed === 0 && " Confirm findings in the review queue first."}</p>
           </div>
         </Card>
         <Card title="Authorization">

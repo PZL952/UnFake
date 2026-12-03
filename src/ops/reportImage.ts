@@ -10,11 +10,20 @@ import { safeFetch } from "../discovery/safeFetch";
 const MAX_BYTES = 4_000_000;
 
 /** Re-encodes image bytes to a small JPEG data URI; undefined if the bytes are not a usable image. */
-export async function toDataUri(bytes: Uint8Array): Promise<string | undefined> {
+export async function toDataUri(bytes: Uint8Array, opts: { width?: number; maxHeightRatio?: number } = {}): Promise<string | undefined> {
   try {
-    const out = await sharp(bytes, { limitInputPixels: 40_000_000, failOn: "error" })
-      .rotate()
-      .resize(640, 640, { fit: "inside", withoutEnlargement: true })
+    const width = opts.width ?? 640;
+    let img = sharp(bytes, { limitInputPixels: 40_000_000, failOn: "error" }).rotate();
+    if (opts.maxHeightRatio) {
+      // Page screenshots: keep the top of the page (header, hero, prices) instead of shrinking a very tall capture.
+      const m = await img.metadata();
+      const w = m.width ?? 0;
+      const h = m.height ?? 0;
+      const maxH = Math.round(w * opts.maxHeightRatio);
+      if (w && h > maxH) img = sharp(await img.extract({ left: 0, top: 0, width: w, height: maxH }).toBuffer());
+      img = img.resize(width, undefined, { withoutEnlargement: true });
+    } else img = img.resize(width, width, { fit: "inside", withoutEnlargement: true });
+    const out = await img
       .flatten({ background: "#ffffff" })
       .jpeg({ quality: 78, mozjpeg: true })
       .toBuffer();

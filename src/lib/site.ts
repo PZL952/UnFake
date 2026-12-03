@@ -55,4 +55,11 @@ export const COMPANY = {
   legalName: process.env.NEXT_PUBLIC_COMPANY_LEGAL_NAME || null,
   kvk: process.env.NEXT_PUBLIC_COMPANY_KVK || null,
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || null,
+  /** Sales contact shown in prospect reports. */
+  contactName: process.env.NEXT_PUBLIC_CONTACT_NAME || null,
+  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || null,
+  /** Meeting booking page (Calendly, Cal.com, …) for the free review call. */
+  bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || null,
+  /** Public website, only once the real domain is set (never the temporary deployment URL). */
+  website: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || null,
 };
