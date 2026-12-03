@@ -6,6 +6,8 @@ let ready = false;
 // Task ids whose task_get answers with a DataForSEO-side error.
 const broken = new Set<string>();
 let posts = 0;
+// Answer task_get with 40102 "No Search Results".
+let noResults = false;
 // How many task_get answers are "Task Not Found" before the task shows up.
 let notFound = 0;
 // How many task_get answers are 40101 "Internal SE Server Error".
@@ -24,6 +26,7 @@ vi.mock("../src/discovery/net", () => ({
       return { json: { status_code: 20000, tasks: [{ id: `fixture-task-${posts}`, status_code: 20100, status_message: "Task Created." }] } };
     }
     const id = url.split("/").pop() as string;
+    if (noResults) return { json: { status_code: 20000, tasks: [{ id, status_code: 40102, status_message: "No Search Results." }] } };
     if (notFound > 0) {
       notFound--;
       return { json: { status_code: 20000, tasks: [{ id, status_code: 40400, status_message: "Task Not Found." }] } };
@@ -54,6 +57,7 @@ describe("deferred DataForSEO tasks", () => {
     broken.clear();
     notFound = 0;
     se40101 = 0;
+    noResults = false;
     vi.stubEnv("DATAFORSEO_LOGIN", "fixture-login");
     vi.stubEnv("DATAFORSEO_PASSWORD", "fixture-password");
   });
@@ -140,5 +144,10 @@ describe("deferred DataForSEO tasks", () => {
   it("budgets a site: query at 5x the normal price", () => {
     expect(organicPrice('site:aliexpress.com "Fixture Brand"')).toBeCloseTo(0.003);
     expect(organicPrice('"Fixture Brand" sale -site:fixture.example')).toBeCloseTo(0.0006);
+  });
+
+  it("treats 40102 No Search Results as an empty result, not an error", async () => {
+    noResults = true;
+    expect(await runSearch(q, new Budget())).toEqual([]);
   });
 });

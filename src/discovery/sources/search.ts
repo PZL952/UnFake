@@ -180,6 +180,8 @@ async function dfsTask(
     const got = await dfsGet(`${base}/task_get/advanced/${id}`);
     const t = got.tasks?.[0];
     if (t?.status_code === 20000) return t.result?.[0]?.items ?? [];
+    // 40102 "No Search Results": the query simply found nothing; that is a result, not an error.
+    if (t?.status_code === 40102) return [];
     // An error on DataForSEO's side (e.g. "Internal SE Server Error"): post the task once more (paid again).
     if (t && REPOSTABLE(t.status_code) && !reposted) {
       reposted = true;
