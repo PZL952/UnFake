@@ -17,7 +17,7 @@ import { fillCategoryTerms, termsBudget } from "@/ops/categoryTerms";
 import { type AbuseContacts, COMPLAINT_TEMPLATES, draftComplaint, isTemplateKey, observationsFromFacts, templateRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
-import { brandProfile } from "@/ops/mapping";
+import { brandProfile, defaultDomainTokens, nameFromWebAddress } from "@/ops/mapping";
 import { approvalNeededMail, removedMail } from "@/ops/notifications";
 import { describeObservation, judgeTarget, observeTarget } from "@/ops/recheck";
 import { renderedCheck } from "@/ops/urlscanFinding";
@@ -132,11 +132,13 @@ function brandFields(form: FormData) {
     .split("\n")
     .map((line) => parseProductLine(line))
     .filter((p) => p !== undefined);
-  const name = s(form, "name");
-  const tokens = list(form, "domain_tokens").map((t) => t.toLowerCase());
+  const typed = s(form, "name");
+  // A website typed as the name ("https://merrachi.com") would make every search and lookalike check useless.
+  const name = nameFromWebAddress(typed) ?? typed;
+  const tokens = list(form, "domain_tokens").map((t) => t.toLowerCase()).filter((t) => !/^https?/.test(t));
   return {
     name,
-    domain_tokens: tokens.length ? tokens : [name.toLowerCase().replace(/[^a-z0-9]+/g, ""), name.toLowerCase().replace(/[^a-z0-9]+/g, "-")].filter((t, i, a) => t && a.indexOf(t) === i),
+    domain_tokens: tokens.length ? tokens : defaultDomainTokens(name),
     aliases: list(form, "aliases"),
     official_domains: domains(form, "official_domains"),
     authorized_domains: domains(form, "authorized_domains"),

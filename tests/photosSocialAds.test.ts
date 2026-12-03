@@ -55,9 +55,11 @@ describe("official product photos", () => {
     expect(qs.findIndex((q) => q.source === "dataforseo_search_by_image")).toBeLessThan(qs.findIndex((q) => q.q.startsWith("site:aliexpress.com")));
   });
 
-  it("flags a shop that shows the brand's photo without naming the brand as copied content", () => {
+  it("flags a shop that shows the brand's photo (verified on the page) without naming the brand as copied content", () => {
     const html = `<html><head><title>Cuddly rabbit - Fixture Kidsstore</title></head><body>Cuddly rabbit €12,95 <a href="/cart">winkelwagen</a> -60%</body></html>`;
-    const a = assessDomainCandidate(page("fixture-kidsstore.example", html, "dataforseo_search_by_image", "https://fixturetoys.example/img/bunny.jpg"), brand, NOW);
+    const c = page("fixture-kidsstore.example", html, "dataforseo_search_by_image", "https://fixturetoys.example/img/bunny.jpg");
+    c.photoCheck = { matched: true, bestDistance: 3, compared: 2, checkedAt: "" };
+    const a = assessDomainCandidate(c, brand, NOW);
     expect(a.category).toBe("suspected_copied_content");
     expect(a.score).toBeGreaterThanOrEqual(30);
     expect(a.signals.join()).toMatch(/official product photos/);

@@ -455,6 +455,28 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   const photo = foundByPhoto(c);
   const pageText = `${page.title ?? ""} ${page.description ?? ""}`;
   if (page.brandMentions === 0 && photo) {
+    // Google image search also returns visually similar pictures: only a verified match counts as the brand's photo.
+    const check = c.photoCheck;
+    if (check && check.compared > 0 && !check.matched)
+      return mk(
+        "unrelated_business",
+        10,
+        [...signals, `Google image search: a similar picture only; the official photo is not on the page (${check.compared} images compared)`, "page does not name the brand"],
+        [],
+        "Dismiss unless content changes.",
+      );
+    if (!check?.matched)
+      return mk(
+        "insufficient_evidence",
+        Math.min(score, 25),
+        [...signals, "Google image search result; could not check whether the page shows the official photo", "page does not name the brand"],
+        ["whether the page shows the official photo"],
+        "Operator: compare the page's images with the official photo.",
+      );
+    signals.push(`the official photo is on the page (difference ${check.bestDistance} of 64)`);
+    // A site registered 15+ years ago (e.g. a big brand's own store) is rarely a copier of a smaller brand.
+    const established = !Number.isNaN(regAt) && now - regAt >= 15 * 365 * DAY;
+    if (established) signals.push(`domain registered ${Math.floor((now - regAt) / (365 * DAY))} years ago (long-established site)`);
     // The brand's photo on a page that does not name the brand: possibly sold under another name.
     const shop = page.shopSignals.length > 0;
     const extra = [
@@ -463,7 +485,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     ];
     return mk(
       "suspected_copied_content",
-      Math.min(score + 15 + (shop ? 20 : 0) + (page.discountSignals.length ? 10 : 0), 60),
+      Math.min(score + 15 + (shop ? 20 : 0) + (page.discountSignals.length ? 10 : 0) - (established ? 25 : 0), 60),
       [...signals, PHOTO_SIGNAL, "page does not name the brand", ...extra],
       [...missing, "side-by-side comparison with the official photo", "whether the brand licensed the photo"],
       "Operator: compare the photo with the official one. If it is the brand's photo, a copyright notice to the host or platform is possible.",
