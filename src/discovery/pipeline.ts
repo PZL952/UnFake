@@ -337,7 +337,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const officialHashes = new Map<string, Promise<bigint | undefined>>();
   const officialHash = (u: string) => {
     let h = officialHashes.get(u);
-    if (!h) officialHashes.set(u, (h = hashUrl(u, budget)));
+    if (!h) {
+      h = hashUrl(u, budget);
+      officialHashes.set(u, h);
+    }
     return h;
   };
   const toCheck = domainCands.filter((c) => foundByPhoto(c) && !c.photoCheck && c.retrieval === "retrieved" && c.page?.imageUrls.length).slice(0, 30);
