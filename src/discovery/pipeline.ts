@@ -138,6 +138,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   metrics.nrdNamesScanned = nrd.reduce((n, d) => n + d.names.length, 0);
   metrics.nrdMatches = nrdMatches;
 
+  // Google Ads Transparency checks (step 3c and 5) get their own paid tasks, reserved before search plans its queries.
+  const googleAdsOn = opts.search !== false && dataForSeoConfigured() && opts.googleAds !== false;
+  const reservedPaid = googleAdsOn ? GOOGLE_ADS_TASKS : 0;
+
   // 3. Search APIs (only when credentials exist)
   let searchHits = 0;
   const pendingSearch: PendingSearch[] = [];
@@ -152,7 +156,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     // Already-paid tasks first (one check each, no new charge), then new queries that are not already pending.
     const work: { q: SearchQuery; taskId?: string; postedAt?: string }[] = [
       ...carried.map((p) => ({ q: p.query, taskId: p.taskId, postedAt: p.postedAt })),
-      ...planQueries(brand, limits.maxPaidRequests, sitePhotos).filter((q) => !carriedKeys.has(qkey(q))).map((q) => ({ q })),
+      ...planQueries(brand, Math.max(0, limits.maxPaidRequests - reservedPaid), sitePhotos).filter((q) => !carriedKeys.has(qkey(q))).map((q) => ({ q })),
     ];
     // Queued tasks take minutes and mostly wait at DataForSEO: post them all at once and share one deadline, so the
     // search phase never takes longer than searchWaitMs however many queries there are (a cron run has a hard limit).
@@ -233,7 +237,6 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
 
   // 3c. Google Ads Transparency (DataForSEO, normal priority = cheapest): advertiser accounts named like the brand.
   // Runs while domains are inspected; collected before assessment. Ads by suspicious domains are checked in step 5.
-  const googleAdsOn = opts.search !== false && dataForSeoConfigured() && opts.googleAds !== false;
   const advertiserStep = googleAdsOn ? findGoogleAdvertisers(brand, budget).catch((e) => e as Error) : undefined;
 
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
@@ -343,8 +346,9 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   }
   if (advertiserStep) {
     const r = await advertiserStep;
-    if (r instanceof BudgetExceeded) throw r;
-    if (r instanceof Error) metrics.googleAdsError = r.message.slice(0, 300);
+    // A budget stop only skips this check: the scan keeps everything else it found.
+    if (r instanceof BudgetExceeded) metrics.googleAdsStoppedBy = r.message;
+    else if (r instanceof Error) metrics.googleAdsError = r.message.slice(0, 300);
     else {
       metrics.googleAdvertisers = r.found;
       for (const a of r.named) {
@@ -374,8 +378,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         }
         if (ads.length) withAds++;
       } catch (e) {
-        if (e instanceof BudgetExceeded) throw e;
-        metrics.googleAdsDomainError = (e as Error).message.slice(0, 300);
+        if (e instanceof BudgetExceeded) metrics.googleAdsStoppedBy = e.message;
+        else metrics.googleAdsDomainError = (e as Error).message.slice(0, 300);
       }
     });
     if (targets.length) metrics.googleAdsDomainsChecked = targets.length;
@@ -453,6 +457,9 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   });
   return { metrics, candidates: all, reviewQueue: queue, pendingSearch };
 }
+
+/** Paid tasks one scan may use for Google Ads: advertisers + their ads + 3 suspicious domains. */
+export const GOOGLE_ADS_TASKS = 5;
 
 const adsFacts = (advertisers: GoogleAdvertiser[], creatives: GoogleAdCreative[]): GoogleAdsFacts => ({
   advertisers: advertisers.map((a) => ({ id: a.advertiserId, name: a.name, verified: a.verified, approxAds: a.approxAds, location: a.location })),
