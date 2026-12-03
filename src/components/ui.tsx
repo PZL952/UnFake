@@ -88,3 +88,21 @@ export function Notice({ tone = "gray", children }: { tone?: "red" | "amber" | "
 }
 
 export const fmtDate = (s: string | null | undefined) => (s ? new Date(s).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Amsterdam" }) : "–");
+
+/** A collapsed delete form: the operator types the exact name to confirm (no browser dialogs). */
+export function DeleteForm({ action, id, name, what, warning }: { action: (form: FormData) => Promise<void>; id: string; name: string; what: string; warning: string }) {
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer text-red-700">Delete {what}…</summary>
+      <form action={action} className="mt-2 space-y-2">
+        <input type="hidden" name="id" value={id} />
+        <p className="text-stone-600">{warning} This cannot be undone.</p>
+        <label>
+          Type <span className="font-mono">{name}</span> to confirm
+          <input name="confirm" required autoComplete="off" />
+        </label>
+        <Button type="submit" variant="danger">Delete {what}</Button>
+      </form>
+    </details>
+  );
+}

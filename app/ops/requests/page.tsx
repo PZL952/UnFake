@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
-import { convertScanRequest, setScanRequestStatus } from "../actions";
+import { convertScanRequest, deleteScanRequest, setScanRequestStatus } from "../actions";
 
 export const metadata = { title: "Scan requests" };
 
@@ -60,6 +60,10 @@ export default async function Requests({ searchParams }: { searchParams: Promise
                           <option value="spam">spam</option>
                         </select>
                         <Button type="submit" variant="secondary">Set</Button>
+                      </form>
+                      <form action={deleteScanRequest}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <button type="submit" className="text-xs text-red-700 hover:underline">Delete request</button>
                       </form>
                     </div>
                   )}
