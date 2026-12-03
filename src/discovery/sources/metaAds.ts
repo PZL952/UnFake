@@ -162,7 +162,7 @@ export interface MetaPageStat {
   hasNext: boolean;
 }
 
-/** Active ads reaching the brand's countries that mention the brand name (exact phrase). At most `maxPages` pages of 100. */
+/** Active ads reaching the brand's countries that mention the brand name (exact phrase). At most `maxPages` pages of 100 (default 5: a brand's own ads can fill the first pages). */
 export async function searchMetaAds(
   brand: BrandProfile,
   budget: Budget,
@@ -184,7 +184,7 @@ export async function searchMetaAds(
       access_token: token,
     });
     let next: string | undefined = `${graphBase()}/ads_archive?${params}`;
-    for (let page = 0; next && page < (opts.maxPages ?? 2); page++) {
+    for (let page = 0; next && page < (opts.maxPages ?? 5); page++) {
       budget.spend("meta-ad-library", "free");
       // paging.next embeds the token: it is only requested, never stored, logged or returned.
       type Page = { data?: MetaAd[]; paging?: { next?: string } };

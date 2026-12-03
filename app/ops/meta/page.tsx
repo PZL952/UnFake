@@ -40,7 +40,7 @@ export default async function MetaCheck({ searchParams }: { searchParams: Promis
     const pages: MetaPageStat[] = [];
     const t = Date.now();
     const profile = { ...chosen.profile, countries: ["NL", "BE"] };
-    const hits = await searchMetaAds(profile, new Budget(), { maxPages: 3, onPage: (p) => pages.push(p) }).catch((e: Error) => e);
+    const hits = await searchMetaAds(profile, new Budget(), { onPage: (p) => pages.push(p) }).catch((e: Error) => e);
     run = hits instanceof Error ? { hits: [], pages, error: hits.message, ms: Date.now() - t } : { hits, pages, ms: Date.now() - t };
   }
 
@@ -69,7 +69,7 @@ export default async function MetaCheck({ searchParams }: { searchParams: Promis
       </Card>
 
       <Card title="Live test search (NL + BE, all ad types, active ads)">
-        <p className="mb-3 text-sm text-stone-600">Runs the scan's own search and scoring, up to 3 pages of 100 per search term. Nothing is saved.</p>
+        <p className="mb-3 text-sm text-stone-600">Runs the scan's own search and scoring, up to 5 pages of 100 per search term. Nothing is saved.</p>
         <div className="flex flex-wrap gap-2 text-sm">
           {choices.map((c) => (
             <Link key={c.key} href={`/ops/meta?brand=${encodeURIComponent(c.key)}`} className={`rounded border px-2 py-1 ${c.key === pick ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 hover:bg-stone-50"}`}>
@@ -97,7 +97,7 @@ function Results({ run, brand }: { run: { hits: MetaAdHit[]; pages: MetaPageStat
       </p>
       <p className="text-stone-600">{Object.entries(byCat).map(([k, v]) => `${k.replaceAll("_", " ")}: ${v}`).join(" · ")}</p>
       <table>
-        <thead><tr><th>Score</th><th>Category</th><th>Advertiser</th><th>Links to</th><th>Ad</th></tr></thead>
+        <thead><tr><th>Score</th><th>Category</th><th>Advertiser</th><th>Links to</th><th>Ad</th><th>Why</th></tr></thead>
         <tbody>
           {scored.slice(0, 100).map(({ h, a }) => (
             <tr key={`${h.query}|${h.adId}`}>
@@ -106,6 +106,7 @@ function Results({ run, brand }: { run: { hits: MetaAdHit[]; pages: MetaPageStat
               <td>{h.advertiser || "unknown"}</td>
               <td>{h.linkDomains.join(", ") || "none"}</td>
               <td><a className="link" href={h.url} target="_blank" rel="noopener noreferrer">{h.adId}</a> <span className="text-stone-500">{h.title.slice(0, 80)}</span></td>
+              <td className="text-xs text-stone-500">{a.signals.slice(1).join("; ")}</td>
             </tr>
           ))}
         </tbody>
