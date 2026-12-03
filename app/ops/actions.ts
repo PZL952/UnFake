@@ -17,7 +17,7 @@ import { fillCategoryTerms, termsBudget } from "@/ops/categoryTerms";
 import { type AbuseContacts, COMPLAINT_TEMPLATES, draftComplaint, isTemplateKey, observationsFromFacts, templateRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
-import { brandProfile } from "@/ops/mapping";
+import { brandProfile, defaultDomainTokens, nameFromWebAddress } from "@/ops/mapping";
 import { approvalNeededMail, removedMail } from "@/ops/notifications";
 import { describeObservation, judgeTarget, observeTarget } from "@/ops/recheck";
 import { renderedCheck } from "@/ops/urlscanFinding";
@@ -132,11 +132,13 @@ function brandFields(form: FormData) {
     .split("\n")
     .map((line) => parseProductLine(line))
     .filter((p) => p !== undefined);
-  const name = s(form, "name");
-  const tokens = list(form, "domain_tokens").map((t) => t.toLowerCase());
+  const typed = s(form, "name");
+  // A website typed as the name ("https://merrachi.com") would make every search and lookalike check useless.
+  const name = nameFromWebAddress(typed) ?? typed;
+  const tokens = list(form, "domain_tokens").map((t) => t.toLowerCase()).filter((t) => !/^https?/.test(t));
   return {
     name,
-    domain_tokens: tokens.length ? tokens : [name.toLowerCase().replace(/[^a-z0-9]+/g, ""), name.toLowerCase().replace(/[^a-z0-9]+/g, "-")].filter((t, i, a) => t && a.indexOf(t) === i),
+    domain_tokens: tokens.length ? tokens : defaultDomainTokens(name),
     aliases: list(form, "aliases"),
     official_domains: domains(form, "official_domains"),
     authorized_domains: domains(form, "authorized_domains"),
@@ -652,4 +654,56 @@ export async function removeMember(form: FormData) {
   const { error } = await db.from("org_members").delete().eq("org_id", orgId).eq("user_id", s(form, "user_id"));
   if (error) fail(orgPath(form, orgId), error.message);
   done(orgPath(form, orgId));
+}
+
+// ------------------------------------------------------------------ deleting
+/** Evidence files are not removed by the database cascade: delete them from storage first. */
+async function removeEvidenceFiles(db: Awaited<ReturnType<typeof requireStaff>>["db"], paths: string[]) {
+  for (let i = 0; i < paths.length; i += 100) await db.storage.from("evidence").remove(paths.slice(i, i + 100));
+}
+
+/**
+ * Deletes a brand with its findings, scans and evidence. Refused when the brand has cases: those are the record of
+ * what was submitted to platforms and hosts.
+ */
+export async function deleteBrand(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const back = `/ops/brands/${id}`;
+  const { data: b } = await db.from("brands").select("id, name, org_id").eq("id", id).maybeSingle();
+  if (!b) fail("/ops", "brand not found");
+  if (s(form, "confirm") !== b.name) fail(back, `type the brand name "${b.name}" exactly to delete it`);
+  const { count } = await db.from("cases").select("id", { count: "exact", head: true }).eq("brand_id", id);
+  if (count) fail(back, `this brand has ${count} case(s); cases are kept as the enforcement record, so the brand cannot be deleted`);
+  const { data: ev } = await db.from("evidence").select("storage_path, findings!inner(brand_id)").eq("findings.brand_id", id).limit(5000);
+  await removeEvidenceFiles(db, (ev ?? []).map((e) => e.storage_path));
+  await db.from("jobs").delete().eq("dedupe_key", `scan:${id}`).in("status", ["queued"]);
+  const { error } = await db.from("brands").delete().eq("id", id);
+  if (error) fail(back, error.message);
+  done(`/ops/orgs/${b.org_id}`);
+}
+
+/** Deletes a prospect or customer with its brands, findings, scans, members and evidence. Refused when it has cases. */
+export async function deleteOrganization(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const back = `/ops/orgs/${id}?tab=details`;
+  const { data: o } = await db.from("organizations").select("id, name").eq("id", id).maybeSingle();
+  if (!o) fail("/ops/orgs", "organization not found");
+  if (s(form, "confirm") !== o.name) fail(back, `type the name "${o.name}" exactly to delete it`);
+  const { count } = await db.from("cases").select("id", { count: "exact", head: true }).eq("org_id", id);
+  if (count) fail(back, `this organization has ${count} case(s); cases are kept as the enforcement record, so it cannot be deleted`);
+  const { data: ev } = await db.from("evidence").select("storage_path").eq("org_id", id).limit(5000);
+  await removeEvidenceFiles(db, (ev ?? []).map((e) => e.storage_path));
+  const { error } = await db.from("organizations").delete().eq("id", id);
+  if (error) fail(back, error.message);
+  done("/ops/orgs?stage=prospect");
+}
+
+/** Deletes a free-scan request (spam or test). A request already converted keeps its prospect. */
+export async function deleteScanRequest(form: FormData) {
+  const { db } = await requireStaff();
+  const { error } = await db.from("scan_requests").delete().eq("id", s(form, "id"));
+  if (error) fail("/ops/requests", error.message);
+  done("/ops/requests");
 }

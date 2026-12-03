@@ -302,9 +302,17 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     signals.push("brand name in listing title");
   } else if (brandInSnippet) signals.push("brand name only in the search snippet, not in the listing title");
   else signals.push("brand name not in listing title (may be generic product)");
-  if (brandInTitle && !unrelatedWords && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES)) {
-    score += 10;
+  const highRisk = brandInTitle && !unrelatedWords && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES);
+  if (highRisk) {
+    score += 20;
     signals.push(`branded listing on ${c.registrableDomain} (cross-border marketplace; brands rarely sell there themselves)`);
+  }
+  // Far below the brand's own list price (EUR; marketplace prices are often USD, close enough for a 50% test).
+  const listPrices = brand.products.map((p) => p.price).filter((p): p is number => p !== undefined).sort((a, b) => a - b);
+  const refPrice = listPrices[Math.floor(listPrices.length / 2)];
+  if (brandInTitle && c.price !== undefined && c.price > 0 && refPrice && c.price < refPrice * 0.5) {
+    score += 15;
+    signals.push(`price ${c.price} ${c.currency ?? ""} is less than half the brand's typical list price (€${refPrice})`.replace("  ", " "));
   }
   if (c.seller) signals.push(`seller: ${c.seller}`);
   if (c.price !== undefined) signals.push(`price: ${c.price} ${c.currency ?? ""}`.trim());
@@ -314,9 +322,10 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     signals.push("replica/copy wording in listing");
   }
   // Resellers that name the brand normally use its official photos; the photo says most when the brand is not named.
+  // On a cross-border wholesale marketplace the brand's own photo next to its name is a classic counterfeit pattern.
   if (photo) {
-    score += brandInTitle ? 0 : 15;
-    signals.push(brandInTitle ? `${PHOTO_SIGNAL} (normal for a listing that names the brand)` : PHOTO_SIGNAL);
+    score += !brandInTitle ? 15 : highRisk ? 10 : 0;
+    signals.push(!brandInTitle ? PHOTO_SIGNAL : highRisk ? `${PHOTO_SIGNAL} on a cross-border marketplace` : `${PHOTO_SIGNAL} (normal for a listing that names the brand)`);
   }
   if (unrelatedWords) signals.push(OFF_TOPIC_SIGNAL);
   const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));
@@ -455,6 +464,28 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   const photo = foundByPhoto(c);
   const pageText = `${page.title ?? ""} ${page.description ?? ""}`;
   if (page.brandMentions === 0 && photo) {
+    // Google image search also returns visually similar pictures: only a verified match counts as the brand's photo.
+    const check = c.photoCheck;
+    if (check && check.compared > 0 && !check.matched)
+      return mk(
+        "unrelated_business",
+        10,
+        [...signals, `Google image search: a similar picture only; the official photo is not on the page (${check.compared} images compared)`, "page does not name the brand"],
+        [],
+        "Dismiss unless content changes.",
+      );
+    if (!check?.matched)
+      return mk(
+        "insufficient_evidence",
+        Math.min(score, 25),
+        [...signals, "Google image search result; could not check whether the page shows the official photo", "page does not name the brand"],
+        ["whether the page shows the official photo"],
+        "Operator: compare the page's images with the official photo.",
+      );
+    signals.push(`the official photo is on the page (difference ${check.bestDistance} of 64)`);
+    // A site registered 15+ years ago (e.g. a big brand's own store) is rarely a copier of a smaller brand.
+    const established = !Number.isNaN(regAt) && now - regAt >= 15 * 365 * DAY;
+    if (established) signals.push(`domain registered ${Math.floor((now - regAt) / (365 * DAY))} years ago (long-established site)`);
     // The brand's photo on a page that does not name the brand: possibly sold under another name.
     const shop = page.shopSignals.length > 0;
     const extra = [
@@ -463,7 +494,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     ];
     return mk(
       "suspected_copied_content",
-      Math.min(score + 15 + (shop ? 20 : 0) + (page.discountSignals.length ? 10 : 0), 60),
+      Math.min(score + 15 + (shop ? 20 : 0) + (page.discountSignals.length ? 10 : 0) - (established ? 25 : 0), 60),
       [...signals, PHOTO_SIGNAL, "page does not name the brand", ...extra],
       [...missing, "side-by-side comparison with the official photo", "whether the brand licensed the photo"],
       "Operator: compare the photo with the official one. If it is the brand's photo, a copyright notice to the host or platform is possible.",

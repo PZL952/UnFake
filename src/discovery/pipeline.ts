@@ -10,9 +10,10 @@ import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
 import { officialProductPhotos } from "./officialPhotos";
 import { generatePermutations, matchesBrandToken } from "./permutations";
+import { checkPagePhoto, hashUrl } from "./photoMatch";
 import { comparePrices, type MarketOffer } from "./priceCheck";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
-import { advertiserNamesBrand, assessDomainCandidate, assessListing, linkedDomains, PLATFORM_DOMAINS, SOCIAL_DOMAINS } from "./score";
+import { advertiserNamesBrand, assessDomainCandidate, assessListing, foundByPhoto, linkedDomains, PLATFORM_DOMAINS, SOCIAL_DOMAINS } from "./score";
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
 import { metaAdsConfigured, searchMetaAds } from "./sources/metaAds";
@@ -330,6 +331,35 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   }
   metrics.marketOffers = offers.length;
   if (pricesCompared) metrics.productsComparedWithMarket = pricesCompared;
+
+  // 4b. Pages found by Google image search: does the page really show the official photo, or only a similar one?
+  // Free (image fetches via safeFetch); once per page, at most 30 pages per scan.
+  const officialHashes = new Map<string, Promise<bigint | undefined>>();
+  const officialHash = (u: string) => {
+    let h = officialHashes.get(u);
+    if (!h) {
+      h = hashUrl(u, budget);
+      officialHashes.set(u, h);
+    }
+    return h;
+  };
+  const toCheck = domainCands.filter((c) => foundByPhoto(c) && !c.photoCheck && c.retrieval === "retrieved" && c.page?.imageUrls.length).slice(0, 30);
+  let photoMatches = 0;
+  await mapLimit(toCheck, 4, async (c) => {
+    const photos = c.provenance.filter((p) => p.source === "dataforseo_search_by_image").map((p) => p.query);
+    for (const photo of photos.slice(0, 2)) {
+      const official = await officialHash(photo);
+      if (official === undefined) continue;
+      const check = await checkPagePhoto(official, c.page?.imageUrls ?? [], budget).catch(() => undefined);
+      if (!check) continue;
+      if (!c.photoCheck || check.matched || (check.bestDistance ?? 64) < (c.photoCheck.bestDistance ?? 64)) c.photoCheck = check;
+      if (check.matched) {
+        photoMatches++;
+        break;
+      }
+    }
+  });
+  if (toCheck.length) metrics.photoPagesChecked = `${toCheck.length} checked, ${photoMatches} show the official photo`;
 
   // 5. Deterministic assessment; historical context for non-official candidates; re-assess
   for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);

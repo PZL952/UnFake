@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import { Badge, Button, Card, DeleteForm, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid } from "@/ops/caseFlow";
-import { addAuthorization, evidenceLink, revokeAuthorization, startScan, suggestBrandTerms, updateBrand } from "../../actions";
+import { addAuthorization, deleteBrand, evidenceLink, revokeAuthorization, startScan, suggestBrandTerms, updateBrand } from "../../actions";
 
 // Suggesting product words reads the official site and calls the AI provider.
 export const maxDuration = 60;
@@ -135,6 +135,9 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           <label>Max USD per run<input name="max_usd_per_run" type="number" step="0.01" min={0} max={20} defaultValue={String(b.max_usd_per_run)} /></label>
           <div className="md:col-span-3"><Button type="submit" variant="secondary">Save</Button></div>
         </form>
+        <div className="mt-3 border-t border-stone-100 pt-3">
+          <DeleteForm action={deleteBrand} id={id} name={b.name} what="brand" warning="Deletes this brand with all its findings, scans and evidence files. Not possible while the brand has cases." />
+        </div>
         <form action={suggestBrandTerms} className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-3 text-xs text-stone-500">
           <input type="hidden" name="id" value={id} />
           <Button type="submit" variant="secondary">Suggest product words with AI</Button>

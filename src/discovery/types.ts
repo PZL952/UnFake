@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PhotoCheck } from "./photoMatch";
 import type { PageProduct, ShopFacts } from "./shopFacts";
 
 /** Brand context supplied by the customer / operator. Never derived from untrusted pages. */
@@ -141,6 +142,8 @@ export interface Candidate {
   ad?: AdFacts;
   /** Google Ads Transparency Center: the advertiser account (advertiser findings) or the ads run for this domain. Observed facts. */
   googleAds?: GoogleAdsFacts;
+  /** For pages found by Google image search: whether the page really shows the official photo. */
+  photoCheck?: PhotoCheck;
   /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
   urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
   /** Deterministic assessment (observed facts -> rules). */

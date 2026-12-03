@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BarList, ColumnChart, Stat, Tabs } from "@/components/charts";
-import { Badge, Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import { Badge, Button, Card, DeleteForm, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { serviceDb } from "@/lib/supabase";
 import { authorizationValid } from "@/ops/caseFlow";
 import { CASE_PIPELINE, findingsPerDay, REVIEW_SCORE } from "@/ops/dashboard";
-import { createBrand, inviteMember, removeMember, setStage, updateOrg } from "../../actions";
+import { createBrand, deleteOrganization, inviteMember, removeMember, setStage, updateOrg } from "../../actions";
 
 /** Emails live in auth.users, which only the service role can read. */
 async function memberEmails(ids: string[]) {
@@ -229,6 +229,9 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
               <label className="col-span-2">Notes<textarea name="notes" rows={3} defaultValue={org.notes ?? ""} /></label>
               <div><Button type="submit" variant="secondary">Save</Button></div>
             </form>
+            <div className="mt-4 border-t border-stone-100 pt-3">
+              <DeleteForm action={deleteOrganization} id={id} name={org.name} what={org.stage === "customer" ? "customer" : "prospect"} warning="Deletes this organization with its brands, findings, scans, portal members and evidence files. Not possible while it has cases." />
+            </div>
           </Card>
           <Card title="Stage">
             {org.stage !== "customer" ? (

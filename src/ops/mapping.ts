@@ -14,11 +14,28 @@ export interface BrandRow {
   products: Json;
 }
 
+/** A brand name typed as a web address ("https://merrachi.com"): the site's name ("merrachi"); otherwise undefined. */
+export function nameFromWebAddress(name: string): string | undefined {
+  const t = name.trim();
+  if (!/^(https?:\/\/|www\.)/i.test(t) && !/^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(\/.*)?$/i.test(t)) return undefined;
+  const host = t.replace(/^https?:\/\//i, "").replace(/^www\./i, "").split(/[/?#]/)[0] ?? "";
+  const label = host.split(".")[0] ?? "";
+  return label.length >= 2 ? label.charAt(0).toUpperCase() + label.slice(1) : undefined;
+}
+
+/** Search tokens for a brand name ("Little Dutch" -> littledutch, little-dutch). */
+export const defaultDomainTokens = (name: string) =>
+  [name.toLowerCase().replace(/[^a-z0-9]+/g, ""), name.toLowerCase().replace(/[^a-z0-9]+/g, "-")].filter((t, i, a) => t && a.indexOf(t) === i);
+
 export function brandProfile(b: BrandRow): BrandProfile {
+  // Older brands may have their website as name: searches and lookalike domains need the plain name.
+  const fromUrl = nameFromWebAddress(b.name);
+  const name = fromUrl ?? b.name;
+  const tokens = fromUrl ? [...new Set([...defaultDomainTokens(name), ...b.domain_tokens.filter((t) => !/^https?/.test(t))])] : b.domain_tokens;
   return BrandProfileSchema.parse({
     id: b.id,
-    name: b.name,
-    domainTokens: b.domain_tokens,
+    name,
+    domainTokens: tokens,
     aliases: b.aliases,
     officialDomains: b.official_domains,
     authorizedDomains: b.authorized_domains,
