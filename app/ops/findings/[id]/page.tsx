@@ -90,6 +90,15 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
             <p className="mt-1 text-xs text-stone-500">Text as shown in the Ad Library. For a screenshot of the ad as evidence, use the urlscan.io button.</p>
           </Card>
         )}
+        {c.googleAds && (
+          <Card title="Google Ads Transparency Center">
+            <Facts rows={[
+              ["Advertiser", c.googleAds.advertisers.length ? c.googleAds.advertisers.map((a) => <div key={a.id}><a className="link" href={`https://adstransparency.google.com/advertiser/${encodeURIComponent(a.id)}`} rel="noreferrer noopener" target="_blank">{a.name || a.id}</a>{a.verified === true ? " · verified by Google" : a.verified === false ? " · not verified" : ""}{a.approxAds !== undefined ? ` · ~${a.approxAds} ads` : ""}</div>) : "no ads found"],
+              ["Ads", c.googleAds.creatives.length ? c.googleAds.creatives.map((x) => <div key={x.creativeId}>{x.url ? <a className="link" href={x.url} rel="noreferrer noopener" target="_blank">{x.format ?? "ad"}</a> : x.format ?? "ad"} · {x.firstShown?.slice(0, 10) ?? "?"} – {x.lastShown?.slice(0, 10) ?? "?"}{x.previewImage ? <> · <a className="link" href={x.previewImage} rel="noreferrer noopener" target="_blank">preview</a></> : null}</div>) : "none"],
+              ["Checked", fmtDate(c.googleAds.checkedAt)],
+            ]} />
+          </Card>
+        )}
         {photoQueries.length > 0 && (
           <Card title="Official product photo found here">
             <p className="text-sm">Google image search for this official photo returned this page:</p>

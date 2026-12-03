@@ -3,19 +3,13 @@ import { Badge, Card } from "@/components/ui";
 import { Budget } from "@/discovery/budget";
 import { assessMetaAd } from "@/discovery/score";
 import { type MetaAdHit, type MetaPageStat, metaTokenAlert, metaTokenInfo, searchMetaAds } from "@/discovery/sources/metaAds";
-import { type BrandProfile, BrandProfileSchema } from "@/discovery/types";
+import type { BrandProfile } from "@/discovery/types";
 import { requireStaff } from "@/lib/auth";
-import { brandProfile } from "@/ops/mapping";
-import littleDutch from "../../../fixtures/brands/little-dutch.json";
-import loop from "../../../fixtures/brands/loop-earplugs.json";
-import secrid from "../../../fixtures/brands/secrid.json";
+import { testBrandChoices } from "@/ops/testBrands";
 
 export const metadata = { title: "Meta Ad Library" };
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-
-/** Research brands (not customers): read-only test searches, nothing is stored. */
-const RESEARCH = [loop, littleDutch, secrid].map((b) => BrandProfileSchema.parse(b));
 
 const day = (s: string | null) => (s ? s.slice(0, 10) : "never");
 
@@ -26,12 +20,7 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : "never");
 export default async function MetaCheck({ searchParams }: { searchParams: Promise<{ brand?: string }> }) {
   const { db } = await requireStaff();
   const { brand: pick } = await searchParams;
-  const [info, { data: rows }] = await Promise.all([metaTokenInfo(), db.from("brands").select("*").order("name").limit(200)]);
-  const dbBrands = (rows ?? []).map(brandProfile);
-  const choices: { key: string; profile: BrandProfile; research: boolean }[] = [
-    ...dbBrands.map((p) => ({ key: p.id, profile: p, research: false })),
-    ...RESEARCH.map((p) => ({ key: `research:${p.id}`, profile: p, research: true })),
-  ];
+  const [info, choices] = await Promise.all([metaTokenInfo(), testBrandChoices(db)]);
   const alert = info && metaTokenAlert(info);
   const chosen = choices.find((c) => c.key === pick);
 

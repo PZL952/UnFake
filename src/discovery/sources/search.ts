@@ -78,7 +78,7 @@ const LOCATION: Record<string, number> = { NL: 2528, BE: 2056, DE: 2276, FR: 225
 const AMAZON_DOMAIN: Record<string, string> = { NL: "amazon.nl", BE: "amazon.com.be", DE: "amazon.de", FR: "amazon.fr" };
 
 /** USD per billing unit (Standard queue / Live), from dataforseo.com/pricing, checked 2026-11-30. */
-export const DFS_PRICE = { organicStd: 0.0006, shoppingPrio: 0.002, amazonPrio: 0.003, byImageStd: 0.0006 };
+export const DFS_PRICE = { organicStd: 0.0006, shoppingPrio: 0.002, amazonPrio: 0.003, byImageStd: 0.0006, adsStd: 0.0006 };
 /**
  * DataForSEO bills a Google query with a site: operator at 5x the normal price (observed 2026-12-02: $0.003 for
  * `site:aliexpress.com "Dopper"`, $0.0006 for `"Pink Gellac" sale korting -site:pinkgellac.com`).
@@ -266,4 +266,78 @@ export async function runSearch(q: SearchQuery, budget: Budget, opts: SearchRunO
     return (json?.organic_results ?? []).map((o) => ({ source: q.source, query: q.q, url: o.link, title: o.title, description: o.snippet }));
   }
   throw new Error(`unsupported source ${q.source}`);
+}
+
+/** A Google Ads advertiser account (Ads Transparency Center), as DataForSEO reports it. */
+export interface GoogleAdvertiser {
+  advertiserId: string;
+  name: string;
+  location?: string;
+  verified?: boolean;
+  approxAds?: number;
+}
+
+/** One ad in the Google Ads Transparency Center. Observed facts only. */
+export interface GoogleAdCreative {
+  advertiserId: string;
+  advertiser: string;
+  creativeId: string;
+  /** Public Ads Transparency Center page of this ad. */
+  url?: string;
+  verified?: boolean;
+  format?: string;
+  previewImage?: string;
+  firstShown?: string;
+  lastShown?: string;
+}
+
+export const adsTransparencyAdvertiserUrl = (id: string) => `https://adstransparency.google.com/advertiser/${encodeURIComponent(id)}`;
+
+/**
+ * Google Ads advertisers whose name matches the keyword (not ads that mention it). Normal-priority task, the cheapest.
+ * Docs: https://docs.dataforseo.com/v3/serp/google/ads_advertisers/task_post/
+ */
+export async function googleAdvertisers(keyword: string, budget: Budget, opts: SearchRunOptions = {}): Promise<GoogleAdvertiser[]> {
+  if (!opts.taskId) budget.spend("dataforseo", "paid", DFS_PRICE.adsStd);
+  const items = await dfsTask("serp/google/ads_advertisers", { keyword }, 1, opts, () => budget.spend("dataforseo", "paid", DFS_PRICE.adsStd));
+  const out: GoogleAdvertiser[] = [];
+  const add = (a: Record<string, unknown>, name: unknown) => {
+    const id = str(a.advertiser_id);
+    if (id) out.push({ advertiserId: id, name: (str(name) ?? "").slice(0, 200), location: str(a.location), verified: typeof a.verified === "boolean" ? a.verified : undefined, approxAds: num(a.approx_ads_count) });
+  };
+  for (const i of items) {
+    if (i.type === "ads_advertiser") add(i, i.title);
+    if (i.type === "ads_multi_account_advertiser" && Array.isArray(i.advertisers)) for (const a of i.advertisers as Record<string, unknown>[]) add(a, i.title);
+  }
+  return out;
+}
+
+/**
+ * Ads of up to 25 advertiser accounts, or of the advertiser behind a domain (first 40 results, one billed page).
+ * Docs: https://docs.dataforseo.com/v3/serp/google/ads_search/task_post/
+ */
+export async function googleAds(target: { advertiserIds: string[] } | { domain: string }, budget: Budget, opts: SearchRunOptions = {}): Promise<GoogleAdCreative[]> {
+  if (!opts.taskId) budget.spend("dataforseo", "paid", DFS_PRICE.adsStd);
+  const payload = "domain" in target ? { target: target.domain, depth: 40 } : { advertiser_ids: target.advertiserIds.slice(0, 25), depth: 40 };
+  const items = await dfsTask("serp/google/ads_search", payload, 1, opts, () => budget.spend("dataforseo", "paid", DFS_PRICE.adsStd));
+  return items
+    .filter((i) => i.type === "ads_search" && str(i.advertiser_id) && str(i.creative_id))
+    .map((i) => ({
+      advertiserId: str(i.advertiser_id) as string,
+      advertiser: (str(i.title) ?? "").slice(0, 200),
+      creativeId: str(i.creative_id) as string,
+      url: str(i.url),
+      verified: typeof i.verified === "boolean" ? i.verified : undefined,
+      format: str(i.format),
+      previewImage: str((i.preview_image as Record<string, unknown> | undefined)?.url),
+      firstShown: str(i.first_shown),
+      lastShown: str(i.last_shown),
+    }));
+}
+
+/** Remaining DataForSEO balance in USD (free call), to measure what a test actually cost. */
+export async function dataForSeoBalance(): Promise<number | undefined> {
+  const got = await dfsGet("appendix/user_data").catch(() => null);
+  const money = (got?.tasks?.[0]?.result?.[0] as { money?: { balance?: number } } | undefined)?.money;
+  return num(money?.balance);
 }
