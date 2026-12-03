@@ -35,6 +35,7 @@ export type SourceId =
   | "dataforseo_search_by_image"
   | "serpapi_google"
   | "meta_ad_library"
+  | "dataforseo_google_ads"
   | "manual";
 
 /** Retrieval state of a candidate: never conflate "not inspected" with "clean". */
@@ -138,12 +139,21 @@ export interface Candidate {
   page?: PageFacts;
   /** What a Meta Ad Library ad showed when last seen (only on ad findings). Observed facts, no assessment. */
   ad?: AdFacts;
+  /** Google Ads Transparency Center: the advertiser account (advertiser findings) or the ads run for this domain. Observed facts. */
+  googleAds?: GoogleAdsFacts;
   /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
   urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
   /** Deterministic assessment (observed facts -> rules). */
   assessment?: Assessment;
   /** Optional AI assessment, always kept separate from deterministic facts. */
   ai?: unknown;
+}
+
+export interface GoogleAdsFacts {
+  advertisers: { id: string; name: string; verified?: boolean; approxAds?: number; location?: string }[];
+  /** Up to 10 ads (format, preview image URL, Transparency Center link, first/last shown). */
+  creatives: { advertiserId: string; creativeId: string; url?: string; format?: string; previewImage?: string; firstShown?: string; lastShown?: string }[];
+  checkedAt: string;
 }
 
 export interface AdFacts {

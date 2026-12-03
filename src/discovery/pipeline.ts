@@ -12,18 +12,33 @@ import { officialProductPhotos } from "./officialPhotos";
 import { generatePermutations, matchesBrandToken } from "./permutations";
 import { comparePrices, type MarketOffer } from "./priceCheck";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
-import { assessDomainCandidate, assessListing, linkedDomains, PLATFORM_DOMAINS, SOCIAL_DOMAINS } from "./score";
+import { advertiserNamesBrand, assessDomainCandidate, assessListing, linkedDomains, PLATFORM_DOMAINS, SOCIAL_DOMAINS } from "./score";
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
 import { metaAdsConfigured, searchMetaAds } from "./sources/metaAds";
 import { fetchNrdDay } from "./sources/nrdFeed";
 import { type IpInfo, rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
-import { dataForSeoConfigured, MAX_IMAGE_QUERIES, type PendingSearch, planQueries, runSearch, SearchDeferred, type SearchQuery } from "./sources/search";
-import type { BrandProfile, Candidate, Provenance } from "./types";
+import {
+  adsTransparencyAdvertiserUrl,
+  dataForSeoConfigured,
+  type GoogleAdCreative,
+  type GoogleAdvertiser,
+  googleAds,
+  googleAdvertisers,
+  MAX_IMAGE_QUERIES,
+  type PendingSearch,
+  planQueries,
+  runSearch,
+  SearchDeferred,
+  type SearchQuery,
+} from "./sources/search";
+import type { BrandProfile, Candidate, GoogleAdsFacts, Provenance } from "./types";
 
 export interface DiscoveryOptions {
   typos: boolean;
   search?: boolean;
+  /** Google Ads Transparency checks (DataForSEO; on when search is on). */
+  googleAds?: boolean;
   reinspect?: boolean;
   nrd?: { date: string; names: string[] }[];
   maxPaidRequests?: number;
@@ -216,6 +231,11 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     }
   } else if (!metaAdsConfigured()) metrics.metaAdsSkipped = "no META_AD_LIBRARY_TOKEN configured";
 
+  // 3c. Google Ads Transparency (DataForSEO, normal priority = cheapest): advertiser accounts named like the brand.
+  // Runs while domains are inspected; collected before assessment. Ads by suspicious domains are checked in step 5.
+  const googleAdsOn = opts.search !== false && dataForSeoConfigured() && opts.googleAds !== false;
+  const advertiserStep = googleAdsOn ? findGoogleAdvertisers(brand, budget).catch((e) => e as Error) : undefined;
+
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
   const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
   // Lookalike domains, feed matches and shops linked from ads are inspected at their home page.
@@ -321,9 +341,46 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     c.clusterHints = hints.get(c.id);
     c.assessment = assessDomainCandidate(c, brand);
   }
+  if (advertiserStep) {
+    const r = await advertiserStep;
+    if (r instanceof BudgetExceeded) throw r;
+    if (r instanceof Error) metrics.googleAdsError = r.message.slice(0, 300);
+    else {
+      metrics.googleAdvertisers = r.found;
+      for (const a of r.named) {
+        const found = upsert(store, brand.id, adsTransparencyAdvertiserUrl(a.advertiserId), { source: "dataforseo_google_ads", query: brand.name, at: now() }, { title: a.name, seller: a.name, externalId: a.advertiserId });
+        if (found) {
+          found.googleAds = adsFacts([a], r.creatives.filter((x) => x.advertiserId === a.advertiserId));
+          listings.push(found);
+        }
+      }
+      metrics.googleAdvertisersNamed = r.named.length;
+    }
+  }
   for (const c of listings) c.assessment = assessListing(c, brand);
   for (const c of officialHits) c.assessment = { category: "official", score: 0, signals: ["official domain"], missingEvidence: [], nextStep: "none" };
   const queue = [...domainCands, ...listings].filter((c) => (c.assessment?.score ?? 0) >= 30).sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0));
+  // Google ads run by the most suspicious sites (max 3 domains per scan, one task each).
+  if (googleAdsOn) {
+    const targets = [...new Map(queue.filter((c) => (c.assessment?.score ?? 0) >= 60 && !isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS)).map((c) => [c.registrableDomain, c])).values()].slice(0, 3);
+    let withAds = 0;
+    await mapLimit(targets, 3, async (c) => {
+      try {
+        const ads = await googleAds({ domain: c.registrableDomain }, budget, { maxWaitMs: 240000 });
+        const advertisers = [...new Map(ads.map((x) => [x.advertiserId, { advertiserId: x.advertiserId, name: x.advertiser, verified: x.verified }])).values()];
+        for (const d of domainCands.filter((x) => x.registrableDomain === c.registrableDomain)) {
+          d.googleAds = adsFacts(advertisers, ads);
+          d.assessment = assessDomainCandidate(d, brand);
+        }
+        if (ads.length) withAds++;
+      } catch (e) {
+        if (e instanceof BudgetExceeded) throw e;
+        metrics.googleAdsDomainError = (e as Error).message.slice(0, 300);
+      }
+    });
+    if (targets.length) metrics.googleAdsDomainsChecked = targets.length;
+    metrics.googleAdsDomainsWithAds = withAds;
+  }
   await mapLimit(queue.slice(0, 25), 4, async (c) => {
     const ip = c.domain?.a[0];
     if (ip && /^\d+\.\d+\.\d+\.\d+$/.test(ip)) {
@@ -395,4 +452,18 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     durationSec: Math.round((Date.now() - t0) / 1000),
   });
   return { metrics, candidates: all, reviewQueue: queue, pendingSearch };
+}
+
+const adsFacts = (advertisers: GoogleAdvertiser[], creatives: GoogleAdCreative[]): GoogleAdsFacts => ({
+  advertisers: advertisers.map((a) => ({ id: a.advertiserId, name: a.name, verified: a.verified, approxAds: a.approxAds, location: a.location })),
+  creatives: creatives.slice(0, 10).map(({ advertiserId, creativeId, url, format, previewImage, firstShown, lastShown }) => ({ advertiserId, creativeId, url, format, previewImage, firstShown, lastShown })),
+  checkedAt: new Date().toISOString(),
+});
+
+/** Advertiser accounts whose name contains the brand name (at most 25) and their first 40 ads: two normal-priority tasks. */
+export async function findGoogleAdvertisers(brand: BrandProfile, budget: Budget) {
+  const all = await googleAdvertisers(brand.name, budget, { maxWaitMs: 240000 });
+  const named = [...new Map(all.filter((a) => advertiserNamesBrand(a.name, brand)).map((a) => [a.advertiserId, a])).values()].slice(0, 25);
+  const creatives = named.length ? await googleAds({ advertiserIds: named.map((a) => a.advertiserId) }, budget, { maxWaitMs: 240000 }) : [];
+  return { found: all.length, named, creatives };
 }

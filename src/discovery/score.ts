@@ -240,8 +240,41 @@ export function assessMetaAd(c: Candidate, brand: BrandProfile): Assessment {
   );
 }
 
+const LEGAL_FORM = /\b(b\.?v|n\.?v|bvba|sprl|srl|s\.?a|ltd|limited|inc|llc|gmbh|corp|co)\b\.?/g;
+const plainName = (s: string) => s.toLowerCase().replace(LEGAL_FORM, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Whether an advertiser name contains the brand name (legal forms and punctuation ignored). */
+export const advertiserNamesBrand = (name: string, brand: BrandProfile) => [brand.name, ...brand.aliases].map(plainName).some((n) => n && plainName(name).includes(n));
+
+/** A Google Ads advertiser account named like the brand (the candidate URL is its Ads Transparency Center page). */
+export function assessGoogleAdvertiser(c: Candidate, brand: BrandProfile): Assessment {
+  const adv = c.googleAds?.advertisers[0];
+  const shown = c.googleAds?.creatives.length ?? 0;
+  const name = plainName(adv?.name ?? c.seller ?? "");
+  const names = [brand.name, ...brand.aliases].map(plainName).filter(Boolean);
+  const signals = [
+    `Google Ads advertiser "${adv?.name ?? c.seller ?? "?"}"${adv?.verified ? " (identity verified by Google)" : adv?.verified === false ? " (not verified by Google)" : ""}`,
+    `${adv?.approxAds ?? shown} ads in the Ads Transparency Center`,
+  ];
+  if (names.includes(name))
+    return mk("insufficient_evidence", 10, [...signals, "name equals the brand name: probably the brand's own account"], ["whether this account belongs to the brand"], "Operator: confirm it is the brand's account, then dismiss.");
+  if (!names.some((n) => name.includes(n))) return mk("unrelated_business", 0, [...signals, "name does not contain the brand name"], [], "none");
+  let score = 35;
+  signals.push("advertiser name contains the brand name but is not the brand's name");
+  if (adv?.verified === false) {
+    score += 10;
+    signals.push("identity not verified by Google");
+  }
+  if (shown) {
+    score += 5;
+    signals.push(`${shown} ads visible`);
+  }
+  return mk("suspected_impersonation", score, signals, ["whether the advertiser is an authorized reseller", "where the ads link to", "ad images vs official photos"], "Operator: open the advertiser in the Ads Transparency Center and check its ads and landing pages.");
+}
+
 export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   if (c.provenance.some((p) => p.source === "meta_ad_library")) return assessMetaAd(c, brand);
+  if (c.host === "adstransparency.google.com" && c.googleAds) return assessGoogleAdvertiser(c, brand);
   if (!c.provenance.some((p) => p.source === "dataforseo_google_shopping") && (isPlatformSearchPage(c.url) || isMarketplaceNonListing(c.url, c.registrableDomain)))
     return mk(
       "insufficient_evidence",
@@ -300,7 +333,16 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
 /** HTTP answers that mean "not for you" rather than "not here". */
 const BLOCKED_STATUS = new Set([401, 403, 429, 503]);
 
+/** Domain assessment, plus whether the site is seen running Google ads (more reach, so more harm if it is fake). */
 export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = Date.now()): Assessment {
+  const a = assessDomain(c, brand, now);
+  const ads = c.googleAds?.creatives.length ?? 0;
+  if (!ads || a.category === "official" || a.score < 30) return a;
+  const adv = c.googleAds?.advertisers[0];
+  return { ...a, score: Math.min(100, a.score + 5), signals: [...a.signals, `runs Google ads: ${ads}${ads >= 40 ? "+" : ""} in the Ads Transparency Center${adv ? ` (advertiser "${adv.name}"${adv.verified ? ", verified by Google" : ""})` : ""}`] };
+}
+
+function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessment {
   const signals: string[] = [];
   const missing: string[] = [];
   const d = c.registrableDomain;
