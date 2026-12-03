@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
+import { metaTokenAlert, metaTokenInfo } from "@/discovery/sources/metaAds";
 import { sendMail } from "@/lib/mail";
 import { serviceDb } from "@/lib/supabase";
 import { tick } from "@/ops/jobs";
-import type { Mail } from "@/ops/notifications";
+import { type Mail, metaTokenMail } from "@/ops/notifications";
 import { recheckSubmittedCases } from "@/ops/recheck";
 import { renderedCheckBlockedFindings } from "@/ops/urlscanFinding";
 
@@ -30,7 +31,18 @@ export async function GET(req: Request) {
   const recheck = await recheckSubmittedCases(db, { ...n, log: (m) => console.error(m) }).catch((e) => ({ error: (e as Error).message }));
   // One blocked lookalike per tick gets a urlscan.io screenshot + rendered-page check (free; only with URLSCAN_API_KEY).
   const rendered = await renderedCheckBlockedFindings(db, { limit: 1, log: (m) => console.error(m) }).catch((e) => ({ error: (e as Error).message }));
+  // Once a day (first tick after 07:00 UTC): warn the operator from 7 days before the Meta token stops working.
+  const now = new Date();
+  const metaToken = now.getUTCHours() === 7 && now.getUTCMinutes() < 5 ? await checkMetaToken(n).catch((e) => ({ error: (e as Error).message })) : undefined;
   // New findings with a high score after a scan are mailed to the operator as well.
   const result = await tick(db, { worker: `cron-${Date.now()}`, maxJobs: 1, deadlineMs: 60_000, ...n });
-  return Response.json({ ...result, recheck, rendered });
+  return Response.json({ ...result, recheck, rendered, metaToken });
+}
+
+async function checkMetaToken(n: { origin: string; notify?: (m: Mail) => Promise<unknown> }) {
+  const info = await metaTokenInfo();
+  if (!info) return { skipped: "no token" };
+  const alert = metaTokenAlert(info);
+  if (alert && n.notify) await n.notify(metaTokenMail({ ...alert, url: `${n.origin}/ops/meta` }));
+  return { valid: info.valid, expiresAt: info.expiresAt, dataAccessExpiresAt: info.dataAccessExpiresAt, alerted: Boolean(alert && n.notify) };
 }

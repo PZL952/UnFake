@@ -5,6 +5,11 @@ const calls: string[] = [];
 vi.mock("../src/discovery/net", () => ({
   getJson: async (url: string) => {
     calls.push(url);
+    if (url.includes("/debug_token")) {
+      if (url.includes("fixture-expired-token")) return { status: 400, json: { error: { code: 190, error_subcode: 463, message: "Error validating access token: Session has expired. access_token=fixture-expired-token" } } };
+      return { status: 200, json: { data: { is_valid: true, type: "USER", application: "Fixture App", scopes: ["public_profile"], expires_at: 1798761600, data_access_expires_at: 1801353600 } } };
+    }
+    if (url.includes("fixture-throw-token")) throw new TypeError(`fetch failed for ${url}`);
     if (url.includes("fixture-bad-token")) return { status: 400, json: { error: { code: 190, message: "Invalid OAuth access token." } } };
     if (url.includes("after=p2"))
       return { status: 200, json: { data: [{ id: "3", page_name: "Fixture Brand", ad_creative_bodies: ["Onze nieuwe collectie"], ad_creative_link_captions: ["fixturebrand.example"] }] } };
@@ -21,7 +26,7 @@ vi.mock("../src/discovery/net", () => ({
   },
 }));
 
-const { adToHit, captionDomain, searchMetaAds, MetaAdsError } = await import("../src/discovery/sources/metaAds");
+const { adToHit, captionDomain, searchMetaAds, MetaAdsError, metaTokenInfo, metaTokenAlert, redactToken } = await import("../src/discovery/sources/metaAds");
 const { Budget } = await import("../src/discovery/budget");
 const { assessListing } = await import("../src/discovery/score");
 const { BrandProfileSchema } = await import("../src/discovery/types");
@@ -71,6 +76,48 @@ describe("Meta Ad Library source", () => {
     expect(err).toBeInstanceOf(MetaAdsError);
     expect(err.message).toBe("HTTP 400: 190 Invalid OAuth access token.");
     expect(err.message).not.toContain("fixture-bad-token");
+  });
+});
+
+describe("Meta token", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("redacts tokens in text and pagination URLs", () => {
+    expect(redactToken("https://graph.facebook.com/v27.0/ads_archive?after=x&access_token=EAAfixture123&limit=100", "")).toBe("https://graph.facebook.com/v27.0/ads_archive?after=x&access_token=[redacted]&limit=100");
+    expect(redactToken("token EAAfixture123 leaked", "EAAfixture123")).toBe("token [redacted] leaked");
+  });
+
+  it("keeps the token out of network errors and reports pages", async () => {
+    vi.stubEnv("META_AD_LIBRARY_TOKEN", "fixture-throw-token");
+    const err = await searchMetaAds(brand, new Budget()).catch((e) => e);
+    expect(err).toBeInstanceOf(MetaAdsError);
+    expect(err.message).not.toContain("fixture-throw-token");
+    vi.stubEnv("META_AD_LIBRARY_TOKEN", "fixture-token");
+    const pages: unknown[] = [];
+    await searchMetaAds(brand, new Budget(), { onPage: (p) => pages.push(p) });
+    expect(pages).toEqual([{ term: "Fixture Brand", page: 1, ads: 2, hasNext: true }, { term: "Fixture Brand", page: 2, ads: 1, hasNext: false }]);
+  });
+
+  it("reads expiry and permissions from debug_token, without the token", async () => {
+    vi.stubEnv("META_AD_LIBRARY_TOKEN", "fixture-good-token");
+    const info = await metaTokenInfo();
+    expect(info).toMatchObject({ valid: true, type: "USER", scopes: ["public_profile"], expiresAt: "2027-01-01T00:00:00.000Z", dataAccessExpiresAt: "2027-01-31T00:00:00.000Z" });
+    vi.stubEnv("META_AD_LIBRARY_TOKEN", "fixture-expired-token");
+    const bad = await metaTokenInfo();
+    expect(bad?.valid).toBe(false);
+    expect(JSON.stringify(bad)).not.toContain("fixture-expired-token");
+    expect(bad?.error).toContain("190/463");
+    vi.stubEnv("META_AD_LIBRARY_TOKEN", "");
+    expect(await metaTokenInfo()).toBeNull();
+  });
+
+  it("alerts from 7 days before the earliest end, and on an invalid token", () => {
+    const info = { valid: true, scopes: [], expiresAt: "2027-01-01T00:00:00.000Z", dataAccessExpiresAt: "2027-01-31T00:00:00.000Z" };
+    expect(metaTokenAlert(info, new Date("2026-12-23T23:00:00Z"))).toBeNull();
+    expect(metaTokenAlert(info, new Date("2026-12-25T00:00:00Z"))).toMatchObject({ daysLeft: 7, endsAt: "2027-01-01T00:00:00.000Z" });
+    expect(metaTokenAlert({ ...info, dataAccessExpiresAt: "2026-12-28T00:00:00.000Z" }, new Date("2026-12-25T00:00:00Z"))?.reason).toContain("data access");
+    expect(metaTokenAlert({ ...info, expiresAt: null, dataAccessExpiresAt: null }, new Date())).toBeNull();
+    expect(metaTokenAlert({ ...info, valid: false }, new Date())?.daysLeft).toBe(0);
   });
 });
 

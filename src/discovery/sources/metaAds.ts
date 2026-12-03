@@ -83,11 +83,93 @@ export function adToHit(ad: MetaAd, query: string): MetaAdHit {
 
 export class MetaAdsError extends Error {}
 
+const graphBase = () => `https://graph.facebook.com/${process.env.META_GRAPH_VERSION ?? "v27.0"}`;
+
+/** Removes access tokens from text: Graph pagination URLs (paging.next) and ad_snapshot_url embed the token. */
+export function redactToken(text: string, token = process.env.META_AD_LIBRARY_TOKEN): string {
+  let out = text.replace(/access_token=[^&\s"'<>]+/gi, "access_token=[redacted]");
+  if (token && token.length >= 8) out = out.split(token).join("[redacted]");
+  return out;
+}
+
+type GraphError = { message?: string; code?: number; error_subcode?: number };
+const graphError = (status: number, e?: GraphError) =>
+  redactToken(`HTTP ${status}${e ? `: ${e.code ?? ""}${e.error_subcode ? `/${e.error_subcode}` : ""} ${(e.message ?? "").slice(0, 200)}` : ""}`.trim());
+
+/** GET a Graph URL; network errors and API errors come back as MetaAdsError without the token. */
+async function graphGet<T>(url: string, timeoutMs: number): Promise<{ status: number; json: (T & { error?: GraphError }) | null }> {
+  try {
+    return await getJson<T & { error?: GraphError }>(url, { timeoutMs });
+  } catch (e) {
+    throw new MetaAdsError(redactToken(`request failed: ${(e as Error).message}`.slice(0, 300)));
+  }
+}
+
+export interface MetaTokenInfo {
+  valid: boolean;
+  type?: string;
+  app?: string;
+  scopes: string[];
+  /** ISO time; null = does not expire (or unknown when not valid). */
+  expiresAt: string | null;
+  /** After this the token can no longer read data, even if it has not expired. */
+  dataAccessExpiresAt: string | null;
+  error?: string;
+}
+
+/** What Meta says about the configured token (debug_token). Never returns the token itself. Null when unset. */
+export async function metaTokenInfo(): Promise<MetaTokenInfo | null> {
+  const token = process.env.META_AD_LIBRARY_TOKEN;
+  if (!token) return null;
+  const bad = (error: string): MetaTokenInfo => ({ valid: false, scopes: [], expiresAt: null, dataAccessExpiresAt: null, error });
+  type Debug = { data?: { is_valid?: boolean; type?: string; application?: string; scopes?: string[]; expires_at?: number; data_access_expires_at?: number; error?: GraphError } };
+  try {
+    const { status, json } = await graphGet<Debug>(`${graphBase()}/debug_token?${new URLSearchParams({ input_token: token, access_token: token })}`, 15000);
+    const d = json?.data;
+    if (status !== 200 || !d) return bad(graphError(status, json?.error));
+    const at = (n?: number) => (n ? new Date(n * 1000).toISOString() : null);
+    return {
+      valid: d.is_valid === true,
+      type: d.type,
+      app: d.application,
+      scopes: d.scopes ?? [],
+      expiresAt: at(d.expires_at),
+      dataAccessExpiresAt: at(d.data_access_expires_at),
+      error: d.error ? graphError(status, d.error) : undefined,
+    };
+  } catch (e) {
+    return bad((e as Error).message);
+  }
+}
+
+/** A reason to warn the operator: the token is invalid, or it (or its data access) ends within `warnDays`. */
+export function metaTokenAlert(info: MetaTokenInfo, now = new Date(), warnDays = 7): { daysLeft: number; endsAt?: string; reason: string } | null {
+  if (!info.valid) return { daysLeft: 0, reason: `the token is not valid${info.error ? ` (${info.error})` : ""}` };
+  const ends = [info.expiresAt, info.dataAccessExpiresAt].filter((s): s is string => Boolean(s)).sort();
+  const endsAt = ends[0];
+  if (!endsAt) return null;
+  const daysLeft = Math.floor((Date.parse(endsAt) - now.getTime()) / 86_400_000);
+  if (daysLeft > warnDays) return null;
+  const what = endsAt === info.expiresAt ? "the token expires" : "the token's data access ends";
+  return { daysLeft, endsAt, reason: daysLeft < 0 ? `${what.replace("expires", "expired").replace("ends", "ended")} on ${endsAt.slice(0, 10)}` : `${what} on ${endsAt.slice(0, 10)}` };
+}
+
+/** One fetched result page, for diagnostics. */
+export interface MetaPageStat {
+  term: string;
+  page: number;
+  ads: number;
+  hasNext: boolean;
+}
+
 /** Active ads reaching the brand's countries that mention the brand name (exact phrase). At most `maxPages` pages of 100. */
-export async function searchMetaAds(brand: BrandProfile, budget: Budget, opts: { maxPages?: number } = {}): Promise<MetaAdHit[]> {
+export async function searchMetaAds(
+  brand: BrandProfile,
+  budget: Budget,
+  opts: { maxPages?: number; onPage?: (p: MetaPageStat) => void } = {},
+): Promise<MetaAdHit[]> {
   const token = process.env.META_AD_LIBRARY_TOKEN;
   if (!token) return [];
-  const version = process.env.META_GRAPH_VERSION ?? "v27.0";
   const countries = (brand.countries.length ? brand.countries : ["NL", "BE"]).map((c) => c.toUpperCase());
   const hits: MetaAdHit[] = [];
   for (const term of [...new Set([brand.name, ...brand.aliases])].slice(0, 3)) {
@@ -101,17 +183,23 @@ export async function searchMetaAds(brand: BrandProfile, budget: Budget, opts: {
       limit: "100",
       access_token: token,
     });
-    let next: string | undefined = `https://graph.facebook.com/${version}/ads_archive?${params}`;
+    let next: string | undefined = `${graphBase()}/ads_archive?${params}`;
     for (let page = 0; next && page < (opts.maxPages ?? 2); page++) {
       budget.spend("meta-ad-library", "free");
-      const { status, json }: { status: number; json: { data?: MetaAd[]; paging?: { next?: string }; error?: { message?: string; code?: number } } | null } = await getJson(next, { timeoutMs: 30000 });
+      // paging.next embeds the token: it is only requested, never stored, logged or returned.
+      type Page = { data?: MetaAd[]; paging?: { next?: string } };
+      const res: Awaited<ReturnType<typeof graphGet<Page>>> = await graphGet<Page>(next, 30000).catch((e) => {
+        budget.error("meta-ad-library");
+        throw e;
+      });
+      const { status, json } = res;
       if (status !== 200 || !json?.data) {
         budget.error("meta-ad-library");
-        // The message never contains the token (it is only in the request URL, which we do not echo).
-        throw new MetaAdsError(`HTTP ${status}${json?.error ? `: ${json.error.code ?? ""} ${(json.error.message ?? "").slice(0, 200)}` : ""}`.trim());
+        throw new MetaAdsError(graphError(status, json?.error));
       }
       for (const ad of json.data) if (ad.id) hits.push(adToHit(ad, term));
       next = json.paging?.next;
+      opts.onPage?.({ term, page: page + 1, ads: json.data.length, hasNext: Boolean(next) });
     }
   }
   return hits;

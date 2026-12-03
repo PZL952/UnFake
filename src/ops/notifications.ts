@@ -73,3 +73,16 @@ export function authorizationSignedMail(p: { org: string; brand: string; signato
     text: `${p.signatory} heeft namens ${p.org} de machtiging voor ${p.brand} getekend in het portaal.\n\nBekijk in ops:\n${p.url}`,
   };
 }
+
+/** To the operator: the Meta Ad Library token stops working soon (or already did); Meta ad search is skipped until it is renewed. */
+export function metaTokenMail(p: { daysLeft: number; endsAt?: string; reason: string; url: string }): Mail {
+  const when = p.daysLeft <= 0 ? "werkt niet (meer)" : `verloopt over ${p.daysLeft} dag${p.daysLeft === 1 ? "" : "en"}`;
+  return {
+    subject: `Meta Ad Library-token ${when}`,
+    text:
+      `De Meta Ad Library-token ${when}${p.endsAt ? ` (${p.endsAt.slice(0, 10)})` : ""}. Meta: ${p.reason}.\n\n` +
+      "Zonder geldige token zoeken scans niet meer naar advertenties. Maak een nieuwe long-lived User Access Token aan " +
+      "en zet die in Vercel als META_AD_LIBRARY_TOKEN; daarna opnieuw deployen.\n\n" +
+      `Status: ${p.url}`,
+  };
+}
