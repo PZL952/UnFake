@@ -302,9 +302,17 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     signals.push("brand name in listing title");
   } else if (brandInSnippet) signals.push("brand name only in the search snippet, not in the listing title");
   else signals.push("brand name not in listing title (may be generic product)");
-  if (brandInTitle && !unrelatedWords && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES)) {
-    score += 10;
+  const highRisk = brandInTitle && !unrelatedWords && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES);
+  if (highRisk) {
+    score += 20;
     signals.push(`branded listing on ${c.registrableDomain} (cross-border marketplace; brands rarely sell there themselves)`);
+  }
+  // Far below the brand's own list price (EUR; marketplace prices are often USD, close enough for a 50% test).
+  const listPrices = brand.products.map((p) => p.price).filter((p): p is number => p !== undefined).sort((a, b) => a - b);
+  const refPrice = listPrices[Math.floor(listPrices.length / 2)];
+  if (brandInTitle && c.price !== undefined && c.price > 0 && refPrice && c.price < refPrice * 0.5) {
+    score += 15;
+    signals.push(`price ${c.price} ${c.currency ?? ""} is less than half the brand's typical list price (€${refPrice})`.replace("  ", " "));
   }
   if (c.seller) signals.push(`seller: ${c.seller}`);
   if (c.price !== undefined) signals.push(`price: ${c.price} ${c.currency ?? ""}`.trim());
@@ -314,9 +322,10 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     signals.push("replica/copy wording in listing");
   }
   // Resellers that name the brand normally use its official photos; the photo says most when the brand is not named.
+  // On a cross-border wholesale marketplace the brand's own photo next to its name is a classic counterfeit pattern.
   if (photo) {
-    score += brandInTitle ? 0 : 15;
-    signals.push(brandInTitle ? `${PHOTO_SIGNAL} (normal for a listing that names the brand)` : PHOTO_SIGNAL);
+    score += !brandInTitle ? 15 : highRisk ? 10 : 0;
+    signals.push(!brandInTitle ? PHOTO_SIGNAL : highRisk ? `${PHOTO_SIGNAL} on a cross-border marketplace` : `${PHOTO_SIGNAL} (normal for a listing that names the brand)`);
   }
   if (unrelatedWords) signals.push(OFF_TOPIC_SIGNAL);
   const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));

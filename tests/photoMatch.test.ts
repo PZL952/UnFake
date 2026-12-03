@@ -77,3 +77,24 @@ describe("brand name typed as a web address", () => {
     expect(p.domainTokens).toEqual(["fixturebrand"]);
   });
 });
+
+describe("branded listings on cross-border marketplaces", async () => {
+  const { assessListing } = await import("../src/discovery/score");
+  const brand = BrandProfileSchema.parse({ id: "fixture-brand", name: "Fixture Brand", domainTokens: ["fixturebrand"], officialDomains: ["fixturebrand.example"], products: [{ name: "Abaya", price: 90 }] });
+  const listing = (domain: string, source: "dataforseo_google_organic" | "dataforseo_search_by_image", price?: number): Candidate => ({
+    id: domain, brandId: brand.id, url: `https://www.${domain}/product-detail/fixture_1.html`, normalizedUrl: `https://www.${domain}/product-detail/fixture_1.html`, host: `www.${domain}`, registrableDomain: domain,
+    firstSeen: "", lastSeen: "", retrieval: "discovered", title: "Fixture Brand abaya wholesale", price, currency: "USD",
+    provenance: [{ source, query: source === "dataforseo_search_by_image" ? "https://fixturebrand.example/abaya.jpg" : 'site:alibaba.com "Fixture Brand"', at: "" }],
+  });
+
+  it("puts a branded Alibaba listing well into the review queue, higher with the official photo or a far lower price", () => {
+    const base = assessListing(listing("alibaba.com", "dataforseo_google_organic"), brand).score;
+    expect(base).toBeGreaterThanOrEqual(45);
+    expect(assessListing(listing("alibaba.com", "dataforseo_search_by_image"), brand).score).toBeGreaterThan(base);
+    expect(assessListing(listing("alibaba.com", "dataforseo_google_organic", 12), brand).score).toBeGreaterThan(base);
+  });
+
+  it("a branded listing on an ordinary marketplace stays lower", () => {
+    expect(assessListing(listing("bol.com", "dataforseo_google_organic"), brand).score).toBeLessThan(30);
+  });
+});
