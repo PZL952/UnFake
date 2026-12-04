@@ -102,6 +102,11 @@ export function scoreRun(r: RunFile, l: Labels[string] | undefined) {
       m[k] = (m[k] ?? 0) + 1;
       return m;
     }, {}),
+    queueLanes: queue.reduce<Record<string, number>>((m, c) => {
+      const k = c.assessment?.lane ?? "none";
+      m[k] = (m[k] ?? 0) + 1;
+      return m;
+    }, {}),
     dataforseoUsdEstimated: Number((dfs?.estUsd ?? 0).toFixed(4)),
     dataforseoUsdMeasured: r.balanceBefore !== undefined && r.balanceAfter !== undefined ? Number((r.balanceBefore - r.balanceAfter).toFixed(4)) : null,
     aiCalls: ai?.requests ?? 0,

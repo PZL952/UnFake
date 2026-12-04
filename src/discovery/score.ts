@@ -744,7 +744,8 @@ function mk(category: Assessment["category"], rawScore: number, signals: string[
   return { category, score: Math.max(0, rawScore), signals, missingEvidence, nextStep };
 }
 
-const DISMISSED: ThreatCategory[] = ["official", "authorized_or_brand_owned", "unrelated_business", "coupon_or_deal_site", "potential_legitimate_reseller"];
+// A "potential legitimate reseller" is not confirmed as authorized: it stays reviewable (unverified), never dismissed.
+const DISMISSED: ThreatCategory[] = ["official", "authorized_or_brand_owned", "unrelated_business", "coupon_or_deal_site"];
 const DORMANT: ThreatCategory[] = ["no_website", "inactive_or_suspended", "parked_or_for_sale"];
 
 /**

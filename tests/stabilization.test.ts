@@ -203,6 +203,10 @@ describe("fix 6 + 7: explicit reasons and separate lanes", () => {
     expect(a.signals.join(" ")).toMatch(/TLS handshake refused.*not proof of removal/);
     expect(laneOf(c)).toBe("unverified");
   });
+  it("never dismisses a possible reseller: it stays reviewable", () => {
+    const c = cand({ assessment: { category: "potential_legitimate_reseller", score: 35, signals: [], missingEvidence: [], nextStep: "" } });
+    expect(laneOf(c)).toBe("unverified");
+  });
   it("puts only a live, read page with a suspected category in the active lane", () => {
     const html = "<title>Fixture Toys Outlet - 70% korting</title><body>Fixture Toys trein €9,95. Add to cart. Checkout. Fixture Toys sale</body>";
     const c = cand({ domain: live, page: page(html) });
