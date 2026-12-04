@@ -1,5 +1,8 @@
 import type { Budget } from "../budget";
-import { getJson } from "../net";
+import { getJson, sleep } from "../net";
+
+/** Wait before the one retry after an RDAP 429. */
+const RDAP_RETRY_MS = 2000;
 
 let bootstrap: Map<string, string> | null = null;
 
@@ -22,6 +25,7 @@ interface RdapEntity {
   entities?: RdapEntity[];
 }
 interface RdapDomain {
+  status?: string[];
   events?: { eventAction: string; eventDate: string }[];
   entities?: RdapEntity[];
 }
@@ -32,6 +36,8 @@ export interface RdapResult {
   registrar?: string;
   /** The registrar's abuse mailbox (role address only), for complaint drafts. */
   registrarAbuseEmail?: string;
+  /** Registry status codes, lowercase ("client hold", "server hold", "inactive", ...). */
+  eppStatus?: string[];
 }
 
 function vcardField(e: RdapEntity, name: string): string | undefined {
@@ -84,10 +90,14 @@ export async function rdapDomain(domain: string, budget: Budget): Promise<RdapRe
   if (!base) return { status: "unsupported" };
   budget.spend(`rdap:${new URL(base).host}`, "free");
   try {
-    const { status, json } = await getJson<RdapDomain>(`${base}domain/${encodeURIComponent(domain)}`, {
-      headers: { accept: "application/rdap+json" },
-      timeoutMs: 15000,
-    });
+    const get = () => getJson<RdapDomain>(`${base}domain/${encodeURIComponent(domain)}`, { headers: { accept: "application/rdap+json" }, timeoutMs: 15000 });
+    let { status, json } = await get();
+    // Registries rate-limit RDAP (seen: .shop answered 429 within a scan). One polite retry before giving up.
+    if (status === 429) {
+      await sleep(RDAP_RETRY_MS);
+      budget.spend(`rdap:${new URL(base).host}`, "free");
+      ({ status, json } = await get());
+    }
     if (status === 404) return { status: "not_found" };
     if (status !== 200 || !json) return { status: "error" };
     const reg = json.events?.find((e) => e.eventAction === "registration")?.eventDate;
@@ -97,6 +107,7 @@ export async function rdapDomain(domain: string, budget: Budget): Promise<RdapRe
       registeredAt: reg,
       registrar: registrarEntity ? vcardName(registrarEntity) : undefined,
       registrarAbuseEmail: abuseEmail(registrarEntity?.entities) ?? abuseEmail(json.entities),
+      eppStatus: Array.isArray(json.status) ? json.status.filter((x): x is string => typeof x === "string").map((x) => x.toLowerCase()).slice(0, 10) : undefined,
     };
   } catch {
     budget.error(`rdap:${new URL(base).host}`);

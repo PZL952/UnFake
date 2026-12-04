@@ -6,7 +6,34 @@
 - **Phase 3 – internal ops MVP: built and tested locally** (local Supabase stack + `next build` + Playwright walk-through). Not deployed: needs a Supabase project and Vercel account.
 - Phases 4–5: not started.
 
-## Next tasks (in order)
+## Roadmap (single source; consolidated 2026-12-04 from the engine audit and the tasks below)
+Priority: detection accuracy, reliability, maintainability, commercial readiness. No new features until "Now" is done.
+
+**Done in the quality stabilization sprint (2026-12-04)**: brand's own advertiser companies and linked social accounts no
+longer flagged; marketplace listings carry platform + product id and are counted once across language/mobile URLs;
+platform, price and wholesale wording alone never imply infringement; broker redirects, for-sale pages and bot-check
+pages classified correctly; brand-relevant pages inspected first within the 40-fetch cap; every skipped page gets an
+explicit reason; every finding gets a lane (active / unverified / historical / dismissed); `pnpm benchmark`
+(`docs/benchmark/BENCHMARK.md`).
+
+**Now (blocking a paid launch)**
+1. Validate Meta Ad Library in production (`/ops/meta`): the token exists only in Vercel, never exercised from the engine.
+2. Ops review queue: filter on lane (hide `historical`/`dismissed` by default). Data is stored (`assessment.lane`); UI only.
+3. Lookalikes without DNS (NXDOMAIN) are dropped before RDAP, so registered-but-held domains (registrar hold) are
+   invisible. Plan: RDAP only for NXDOMAIN names of the strongest permutation kinds, rate-limited, into `historical`.
+4. Hand-label the holdout brands' queues after each engine change (`docs/benchmark/labels.json`).
+
+**Next**
+4b. Remaining false positives from the benchmark (`docs/benchmark/BENCHMARK.md`): shop-kit match on generic asset paths
+   (`/metrics/`) on long-established retailers; LinkedIn company pages not handled as social accounts.
+4c. Search recall: Little Dutch's two known fake shops were not found by search in the 2026-12-04 scans.
+5. More search pages per scan or a second pass (the 40-fetch cap still defers relevant pages on big brands).
+6. Name-variant generation ("by-<brand>", "<brand>-<country>" on new TLDs) measured on the benchmark first.
+7. Decide on Merklemap CT (€49/mo) against a benchmark bar set in advance (after first paying customer).
+
+**Deferred (scope freeze)**: CT subscriptions, extra providers, adaptive AI search, major UI changes, international expansion.
+
+## Earlier tasks (history)
 1. ~~Deploy~~ ✅ 2026-12-01: Supabase EU project, Vercel Pro at unfake-vert.vercel.app, cron tick verified, live Little Dutch scan with DataForSEO search (203 hits). Slow DataForSEO tasks are carried to the next scan (`scans.pending_search`).
 2. ~~Discovery quality~~ ✅ 2026-12-01: shop-kit fingerprint (unusual same-site asset directories such as `/modeqaf/`, shared by 2–8 domains → `shop_kit` hint, +15, counts as fake-shop evidence); known-retailer list (`src/discovery/retailers.ts`, exact domains, "not a fake shop" ≠ authorized); server-side markers for JS-rendered shops; resellers with domains ≥ 2 years old score ≤ 25 (out of the queue). On the Phase 2 Little Dutch data the review queue drops from 27 to 11 with all fake-shop URLs kept; on live pages wehkampoutlet.com and babyglunder.com are linked as one kit.
 3. Screenshot evidence ✅ built 2026-12-01: case page button "Screenshot (urlscan)" stores the urlscan.io screenshot + rendered DOM as hashed evidence, with the urlscan result URL as independent reference (free account; `URLSCAN_API_KEY`, default visibility unlisted). ⏳ not yet run against the real urlscan API (needs the key).

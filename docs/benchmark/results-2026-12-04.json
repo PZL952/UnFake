@@ -1,0 +1,501 @@
+{
+ "baseline": [
+  {
+   "brand": "bugaboo",
+   "candidates": 369,
+   "unassessed": 0,
+   "queue": 29,
+   "queueDomains": 19,
+   "confirmed": 0,
+   "falsePositives": 4,
+   "unresolved": 25,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 12,
+   "duplicateListings": 0,
+   "lanes": {
+    "none": 369
+   },
+   "queueLanes": {
+    "none": 29
+   },
+   "dataforseoUsdEstimated": 0.0682,
+   "dataforseoUsdMeasured": 0.0562,
+   "aiCalls": 0,
+   "seconds": 723
+  },
+  {
+   "brand": "dopper",
+   "candidates": 390,
+   "unassessed": 0,
+   "queue": 23,
+   "queueDomains": 18,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 23,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 3,
+   "duplicateListings": 0,
+   "lanes": {
+    "none": 390
+   },
+   "queueLanes": {
+    "none": 23
+   },
+   "dataforseoUsdEstimated": 0.055,
+   "dataforseoUsdMeasured": 0.055,
+   "aiCalls": 0,
+   "seconds": 730
+  },
+  {
+   "brand": "little-dutch",
+   "candidates": 424,
+   "unassessed": 0,
+   "queue": 14,
+   "queueDomains": 12,
+   "confirmed": 0,
+   "falsePositives": 2,
+   "unresolved": 12,
+   "historicalInQueue": 0,
+   "missedKnownActive": [
+    "babyglunder.com",
+    "wehkampoutlet.com"
+   ],
+   "listingsInQueue": 1,
+   "duplicateListings": 0,
+   "lanes": {
+    "none": 424
+   },
+   "queueLanes": {
+    "none": 14
+   },
+   "dataforseoUsdEstimated": 0.0586,
+   "dataforseoUsdMeasured": 0.0568,
+   "aiCalls": 0,
+   "seconds": 469
+  },
+  {
+   "brand": "loop-earplugs",
+   "candidates": 438,
+   "unassessed": 7,
+   "queue": 21,
+   "queueDomains": 17,
+   "confirmed": 5,
+   "falsePositives": 0,
+   "unresolved": 16,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 9,
+   "duplicateListings": 0,
+   "lanes": {
+    "none": 438
+   },
+   "queueLanes": {
+    "none": 21
+   },
+   "dataforseoUsdEstimated": 0.0538,
+   "dataforseoUsdMeasured": 0.0538,
+   "aiCalls": 0,
+   "seconds": 348
+  },
+  {
+   "brand": "merrachi",
+   "candidates": 288,
+   "unassessed": 10,
+   "queue": 12,
+   "queueDomains": 6,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 12,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 7,
+   "duplicateListings": 1,
+   "lanes": {
+    "none": 288
+   },
+   "queueLanes": {
+    "none": 12
+   },
+   "dataforseoUsdEstimated": 0.0526,
+   "dataforseoUsdMeasured": 0.0526,
+   "aiCalls": 0,
+   "seconds": 361
+  },
+  {
+   "brand": "secrid",
+   "candidates": 389,
+   "unassessed": 0,
+   "queue": 17,
+   "queueDomains": 16,
+   "confirmed": 0,
+   "falsePositives": 1,
+   "unresolved": 16,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 2,
+   "duplicateListings": 0,
+   "lanes": {
+    "none": 389
+   },
+   "queueLanes": {
+    "none": 17
+   },
+   "dataforseoUsdEstimated": 0.0622,
+   "dataforseoUsdMeasured": 0.0562,
+   "aiCalls": 0,
+   "seconds": 704
+  }
+ ],
+ "reassessed": [
+  {
+   "brand": "bugaboo",
+   "candidates": 369,
+   "unassessed": 0,
+   "queue": 27,
+   "queueDomains": 17,
+   "confirmed": 0,
+   "falsePositives": 2,
+   "unresolved": 25,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 12,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 37,
+    "unverified": 323,
+    "historical": 6,
+    "active": 3
+   },
+   "queueLanes": {
+    "unverified": 24,
+    "active": 3
+   },
+   "dataforseoUsdEstimated": 0.0682,
+   "dataforseoUsdMeasured": 0.0562,
+   "aiCalls": 0,
+   "seconds": 723
+  },
+  {
+   "brand": "dopper",
+   "candidates": 390,
+   "unassessed": 0,
+   "queue": 20,
+   "queueDomains": 17,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 20,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 3,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 59,
+    "unverified": 325,
+    "historical": 5,
+    "active": 1
+   },
+   "queueLanes": {
+    "unverified": 20
+   },
+   "dataforseoUsdEstimated": 0.055,
+   "dataforseoUsdMeasured": 0.055,
+   "aiCalls": 0,
+   "seconds": 730
+  },
+  {
+   "brand": "little-dutch",
+   "candidates": 424,
+   "unassessed": 0,
+   "queue": 12,
+   "queueDomains": 11,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 12,
+   "historicalInQueue": 0,
+   "missedKnownActive": [
+    "babyglunder.com",
+    "wehkampoutlet.com"
+   ],
+   "listingsInQueue": 1,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 52,
+    "unverified": 365,
+    "historical": 6,
+    "active": 1
+   },
+   "queueLanes": {
+    "unverified": 12
+   },
+   "dataforseoUsdEstimated": 0.0586,
+   "dataforseoUsdMeasured": 0.0568,
+   "aiCalls": 0,
+   "seconds": 469
+  },
+  {
+   "brand": "loop-earplugs",
+   "candidates": 438,
+   "unassessed": 0,
+   "queue": 22,
+   "queueDomains": 17,
+   "confirmed": 5,
+   "falsePositives": 0,
+   "unresolved": 17,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 10,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 39,
+    "unverified": 384,
+    "active": 4,
+    "historical": 11
+   },
+   "queueLanes": {
+    "active": 3,
+    "unverified": 19
+   },
+   "dataforseoUsdEstimated": 0.0538,
+   "dataforseoUsdMeasured": 0.0538,
+   "aiCalls": 0,
+   "seconds": 348
+  },
+  {
+   "brand": "merrachi",
+   "candidates": 288,
+   "unassessed": 0,
+   "queue": 13,
+   "queueDomains": 6,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 13,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 8,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 58,
+    "historical": 3,
+    "unverified": 226,
+    "active": 1
+   },
+   "queueLanes": {
+    "unverified": 10,
+    "historical": 2,
+    "active": 1
+   },
+   "dataforseoUsdEstimated": 0.0526,
+   "dataforseoUsdMeasured": 0.0526,
+   "aiCalls": 0,
+   "seconds": 361
+  },
+  {
+   "brand": "secrid",
+   "candidates": 389,
+   "unassessed": 0,
+   "queue": 17,
+   "queueDomains": 16,
+   "confirmed": 0,
+   "falsePositives": 1,
+   "unresolved": 16,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 2,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 41,
+    "unverified": 342,
+    "historical": 4,
+    "active": 2
+   },
+   "queueLanes": {
+    "unverified": 15,
+    "active": 2
+   },
+   "dataforseoUsdEstimated": 0.0622,
+   "dataforseoUsdMeasured": 0.0562,
+   "aiCalls": 0,
+   "seconds": 704
+  }
+ ],
+ "after": [
+  {
+   "brand": "bugaboo",
+   "candidates": 396,
+   "unassessed": 0,
+   "queue": 30,
+   "queueDomains": 18,
+   "confirmed": 0,
+   "falsePositives": 2,
+   "unresolved": 28,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 15,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 38,
+    "unverified": 349,
+    "historical": 6,
+    "active": 3
+   },
+   "queueLanes": {
+    "unverified": 27,
+    "active": 3
+   },
+   "dataforseoUsdEstimated": 0.0712,
+   "dataforseoUsdMeasured": 0.0544,
+   "aiCalls": 20,
+   "seconds": 364
+  },
+  {
+   "brand": "dopper",
+   "candidates": 405,
+   "unassessed": 0,
+   "queue": 23,
+   "queueDomains": 19,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 23,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 4,
+   "duplicateListings": 0,
+   "lanes": {
+    "unverified": 355,
+    "dismissed": 45,
+    "historical": 5
+   },
+   "queueLanes": {
+    "unverified": 23
+   },
+   "dataforseoUsdEstimated": 0.0586,
+   "dataforseoUsdMeasured": 0.052,
+   "aiCalls": 20,
+   "seconds": 818
+  },
+  {
+   "brand": "little-dutch",
+   "candidates": 416,
+   "unassessed": 0,
+   "queue": 8,
+   "queueDomains": 8,
+   "confirmed": 0,
+   "falsePositives": 2,
+   "unresolved": 6,
+   "historicalInQueue": 0,
+   "missedKnownActive": [
+    "babyglunder.com",
+    "wehkampoutlet.com"
+   ],
+   "listingsInQueue": 1,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 93,
+    "unverified": 316,
+    "historical": 6,
+    "active": 1
+   },
+   "queueLanes": {
+    "unverified": 8
+   },
+   "dataforseoUsdEstimated": 0.064,
+   "dataforseoUsdMeasured": 0.0544,
+   "aiCalls": 8,
+   "seconds": 525
+  },
+  {
+   "brand": "loop-earplugs",
+   "candidates": 400,
+   "unassessed": 0,
+   "queue": 22,
+   "queueDomains": 19,
+   "confirmed": 5,
+   "falsePositives": 0,
+   "unresolved": 17,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 7,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 33,
+    "unverified": 351,
+    "active": 5,
+    "historical": 11
+   },
+   "queueLanes": {
+    "unverified": 18,
+    "active": 4
+   },
+   "dataforseoUsdEstimated": 0.0538,
+   "dataforseoUsdMeasured": 0.0538,
+   "aiCalls": 20,
+   "seconds": 838
+  },
+  {
+   "brand": "merrachi",
+   "candidates": 269,
+   "unassessed": 0,
+   "queue": 14,
+   "queueDomains": 7,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 14,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 8,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 64,
+    "historical": 4,
+    "unverified": 199,
+    "active": 2
+   },
+   "queueLanes": {
+    "unverified": 10,
+    "historical": 2,
+    "active": 2
+   },
+   "dataforseoUsdEstimated": 0.0616,
+   "dataforseoUsdMeasured": 0.0424,
+   "aiCalls": 14,
+   "seconds": 678
+  },
+  {
+   "brand": "secrid",
+   "candidates": 394,
+   "unassessed": 0,
+   "queue": 11,
+   "queueDomains": 10,
+   "confirmed": 0,
+   "falsePositives": 0,
+   "unresolved": 11,
+   "historicalInQueue": 0,
+   "missedKnownActive": [],
+   "listingsInQueue": 2,
+   "duplicateListings": 0,
+   "lanes": {
+    "dismissed": 54,
+    "unverified": 335,
+    "historical": 4,
+    "active": 1
+   },
+   "queueLanes": {
+    "unverified": 10,
+    "active": 1
+   },
+   "dataforseoUsdEstimated": 0.0556,
+   "dataforseoUsdMeasured": 0.0556,
+   "aiCalls": 11,
+   "seconds": 710
+  }
+ ],
+ "_about": {
+  "date": "2026-12-04",
+  "baseline": "main @731661a, AI off, live scan",
+  "reassessed": "same candidates as baseline, re-assessed offline with this branch (controlled comparison)",
+  "after": "fresh live scan with this branch, AI on (OpenAI); search results differ from baseline",
+  "labels": "docs/benchmark/labels.json at commit time"
+ }
+}

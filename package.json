@@ -8,6 +8,7 @@
   },
   "scripts": {
     "poc": "tsx scripts/poc.ts",
+    "benchmark": "tsx scripts/benchmark.ts",
     "terms": "tsx scripts/category-terms.ts",
     "report:preview": "tsx --conditions=react-server scripts/sales-report-preview.ts",
     "test": "vitest run",

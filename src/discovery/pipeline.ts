@@ -8,12 +8,25 @@ import { clusterHints } from "./cluster";
 import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
-import { officialProductPhotos } from "./officialPhotos";
+import { officialProductPhotos, officialSocialAccounts } from "./officialPhotos";
 import { generatePermutations, matchesBrandToken } from "./permutations";
 import { checkPagePhoto, hashUrl } from "./photoMatch";
 import { comparePrices, type MarketOffer } from "./priceCheck";
+import { KNOWN_RETAILERS } from "./retailers";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
-import { advertiserNamesBrand, assessDomainCandidate, assessListing, foundByPhoto, linkedDomains, PLATFORM_DOMAINS, SOCIAL_DOMAINS } from "./score";
+import {
+  advertiserNamesBrand,
+  assessDomainCandidate,
+  assessListing,
+  deferredAssessment,
+  foundByPhoto,
+  laneOf,
+  linkedDomains,
+  listingFacts,
+  markDuplicateListings,
+  PLATFORM_DOMAINS,
+  SOCIAL_DOMAINS,
+} from "./score";
 import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from "./shopFacts";
 import { isDelegated, resolve } from "./sources/dns";
 import { metaAdsConfigured, searchMetaAds } from "./sources/metaAds";
@@ -151,6 +164,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     const entered = brand.products.filter((p) => p.image).length;
     const sitePhotos = entered >= MAX_IMAGE_QUERIES ? [] : await officialProductPhotos(brand, budget, { max: MAX_IMAGE_QUERIES - entered }).catch(() => []);
     metrics.photoSearches = `${Math.min(entered + sitePhotos.length, MAX_IMAGE_QUERIES)} (${entered} entered, ${sitePhotos.length} from the official site)`;
+    // The brand's own social accounts, linked from its official site: their posts are not look-alike accounts.
+    const own = await officialSocialAccounts(brand, budget).catch(() => []);
+    brand.officialSocial = [...new Set([...brand.officialSocial, ...own])];
+    if (own.length) metrics.officialSocialAccounts = own.join(", ").slice(0, 300);
     const qkey = (q: SearchQuery) => `${q.source}|${q.country}|${q.language}|${q.q}`;
     const carried = (opts.pendingSearch ?? []).filter((p) => Date.now() - Date.parse(p.postedAt) < PENDING_SEARCH_MAX_AGE_MS);
     const carriedKeys = new Set(carried.map((p) => qkey(p.query)));
@@ -250,25 +267,36 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const oldFormat = (c: Candidate) => c.retrieval === "retrieved" && c.page !== undefined && c.page.extractor !== PAGE_EXTRACTOR;
   const fresh = (c: Candidate) =>
     !opts.reinspect && !oldFormat(c) && c.inspectedAt !== undefined && Date.now() - Date.parse(c.inspectedAt) < 86_400_000;
-  // Search-found web pages (not marketplaces): inspect the found URL itself. At most MAX_WEB_FETCHES fetches per
-  // scan: pages found by an official photo first, then never-inspected pages (newest first), then stale ones.
-  // Pages inspected before stay in the assessment; new pages over the cap wait for the next scan.
+  // Search-found web pages (not marketplaces): inspect the found URL itself. At most MAX_WEB_FETCHES fetches per scan,
+  // most relevant first: pages whose host or search title carries the brand, then pages found by an official photo, then
+  // never-inspected pages (newest first), then stale ones. Pages of the brand's own sites (known from earlier scans) go
+  // last; known retailers are assessed without a fetch. Pages over the cap get an explicit "not inspected" assessment.
   const allWeb = [...store.values()].filter((c) => !isDomainSrc(c) && !isListing(c) && !isWithinDomains(c.registrableDomain, brand.officialDomains));
-  const rank = (c: Candidate) => (c.provenance.some((p) => p.source === "dataforseo_search_by_image") ? 0 : c.inspectedAt === undefined ? 1 : 2);
+  const ownSites = new Set(
+    [...store.values()].filter((c) => c.assessment && ["official", "authorized_or_brand_owned"].includes(c.assessment.category)).map((c) => c.registrableDomain),
+  );
+  const retailer = (c: Candidate) => isWithinDomains(c.registrableDomain, KNOWN_RETAILERS);
+  const rank = (c: Candidate) => inspectionRank(c, brand, ownSites);
   const toFetch = allWeb
-    .filter((c) => !fresh(c))
+    .filter((c) => !fresh(c) && !retailer(c))
     .sort((a, b) => rank(a) - rank(b) || b.lastSeen.localeCompare(a.lastSeen))
     .slice(0, MAX_WEB_FETCHES);
   const fetchNow = new Set(toFetch);
-  const webHits = allWeb.filter((c) => fetchNow.has(c) || c.inspectedAt !== undefined);
+  const webHits = allWeb.filter((c) => fetchNow.has(c) || c.inspectedAt !== undefined || retailer(c));
+  const deferredWeb = allWeb.filter((c) => !webHits.includes(c));
+  const capReason = `over the cap of ${MAX_WEB_FETCHES} page fetches in this scan; a later scan inspects it`;
+  for (const c of deferredWeb) {
+    c.retrieval = "not_inspected";
+    c.skipReason = capReason;
+    c.assessment = deferredAssessment(c, capReason);
+  }
   const officialHits = [...store.values()].filter((c) => !isDomainSrc(c) && isWithinDomains(c.registrableDomain, brand.officialDomains));
   const domainCands = [...store.values()].filter(isDomainSrc).concat(webHits);
   const fetchTarget = (c: Candidate, scheme: "https" | "http") =>
     isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
   metrics.marketplaceListings = listings.length;
   metrics.searchWebPagesInspected = toFetch.length;
-  const waiting = allWeb.filter((c) => c.inspectedAt === undefined && !fetchNow.has(c)).length;
-  if (waiting) metrics.searchWebPagesWaiting = `${waiting} new pages over the cap of ${MAX_WEB_FETCHES}; inspected by the next scan`;
+  if (deferredWeb.length) metrics.searchWebPagesWaiting = `${deferredWeb.length} new pages over the cap of ${MAX_WEB_FETCHES}; inspected by the next scan`;
   let skippedFresh = 0;
   await mapLimit(domainCands, 6, async (c) => {
     // Previously inspected web pages that did not make this scan's fetch list keep their stored facts.
@@ -277,13 +305,14 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       return;
     }
     c.inspectedAt = now();
+    delete c.skipReason;
     // Facts read from urlscan's rendered page survive a later scan in which the site blocks us again.
     const rendered = c.page?.via === "urlscan" ? c.page : undefined;
     try {
       const a = (await resolve(c.host, "A", budget)) ?? [];
       const mx = ((await resolve(c.registrableDomain, "MX", budget)) ?? []).length > 0;
       const rd = await rdapDomain(c.registrableDomain, budget);
-      c.domain = { resolves: a.length > 0, a: a.slice(0, 4), mx, registeredAt: rd.registeredAt, registrar: rd.registrar, registrarAbuseEmail: rd.registrarAbuseEmail, rdapStatus: rd.status };
+      c.domain = { resolves: a.length > 0, a: a.slice(0, 4), mx, registeredAt: rd.registeredAt, registrar: rd.registrar, registrarAbuseEmail: rd.registrarAbuseEmail, rdapStatus: rd.status, eppStatus: rd.eppStatus };
       if (a.length === 0) {
         c.retrieval = "unavailable";
         return;
@@ -309,6 +338,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     } catch (e) {
       if (e instanceof BudgetExceeded) {
         c.retrieval = "not_inspected";
+        c.skipReason = `budget stop: ${e.message}`;
         return;
       }
       c.retrieval = "unavailable";
@@ -391,7 +421,12 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       metrics.googleAdvertisersNamed = r.named.length;
     }
   }
-  for (const c of listings) c.assessment = assessListing(c, brand);
+  for (const c of listings) {
+    c.listing = listingFacts(c);
+    c.assessment = assessListing(c, brand);
+  }
+  const duplicateListings = markDuplicateListings(listings);
+  if (duplicateListings) metrics.duplicateListings = duplicateListings;
   for (const c of officialHits) c.assessment = { category: "official", score: 0, signals: ["official domain"], missingEvidence: [], nextStep: "none" };
   const queue = [...domainCands, ...listings].filter((c) => (c.assessment?.score ?? 0) >= 30).sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0));
   // Google ads run by the most suspicious sites (max 3 domains per scan, one task each).
@@ -468,8 +503,24 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   metrics.aiCalls = aiCalls;
   for (const c of store.values()) delete (c as Candidate & { _text?: string })._text;
 
-  // 6. Metrics + output
+  // 6. Metrics + output. Every candidate gets a lane; nothing leaves the scan without an assessment or a reason.
   const all = [...store.values()];
+  for (const c of all) if (c.assessment) c.assessment.lane = laneOf(c);
+  const count = (f: (c: Candidate) => boolean) => all.filter(f).length;
+  metrics.funnel = JSON.stringify({
+    candidates: all.length,
+    fetched: count((c) => c.inspectedAt !== undefined && c.retrieval !== "not_inspected"),
+    blockedOrBotCheck: count((c) => Boolean(c.page?.challengeSignals?.length) || [401, 403, 406, 429, 503].includes(c.page?.httpStatus ?? 0)),
+    fetchFailed: count((c) => Boolean(c.page?.error)),
+    notInspected: count((c) => c.retrieval === "not_inspected"),
+    unassessed: count((c) => !c.assessment),
+    duplicateListings,
+    lanes: all.reduce<Record<string, number>>((m, c) => {
+      const k = c.assessment?.lane ?? "none";
+      m[k] = (m[k] ?? 0) + 1;
+      return m;
+    }, {}),
+  });
   const byCat: Record<string, number> = {};
   for (const c of all) {
     const k = c.assessment?.category ?? "unassessed";
@@ -503,4 +554,46 @@ export async function findGoogleAdvertisers(brand: BrandProfile, budget: Budget)
   const named = [...new Map(all.filter((a) => advertiserNamesBrand(a.name, brand)).map((a) => [a.advertiserId, a])).values()].slice(0, 25);
   const creatives = named.length ? await googleAds({ advertiserIds: named.map((a) => a.advertiserId) }, budget, { maxWaitMs: 240000 }) : [];
   return { found: all.length, named, creatives };
+}
+
+/**
+ * Re-run the deterministic assessment on stored candidates with the current rules, without any network call
+ * (benchmark: compare rule changes on identical inputs). Mirrors the assessment steps of runDiscovery.
+ */
+export function reassessCandidates(cands: Candidate[], brand: BrandProfile): Candidate[] {
+  const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
+  const isDomainSrc = (c: Candidate) =>
+    c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed" || (p.source === "meta_ad_library" && !isListing(c)));
+  const official = (c: Candidate) => !isDomainSrc(c) && isWithinDomains(c.registrableDomain, brand.officialDomains);
+  const listings = cands.filter((c) => !isDomainSrc(c) && isListing(c));
+  const web = cands.filter((c) => !listings.includes(c) && !official(c));
+  const inspected = (c: Candidate) => isDomainSrc(c) || c.inspectedAt !== undefined || isWithinDomains(c.registrableDomain, KNOWN_RETAILERS);
+  const domainCands = web.filter(inspected);
+  for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);
+  const hints = clusterHints(domainCands);
+  for (const c of domainCands) {
+    c.clusterHints = hints.get(c.id);
+    c.assessment = assessDomainCandidate(c, brand);
+  }
+  for (const c of web.filter((x) => !inspected(x))) c.assessment = deferredAssessment(c, c.skipReason ?? `over the cap of ${MAX_WEB_FETCHES} page fetches in this scan`);
+  for (const c of listings) {
+    c.listing = listingFacts(c);
+    c.assessment = assessListing(c, brand);
+  }
+  markDuplicateListings(listings);
+  for (const c of cands.filter(official)) c.assessment = { category: "official", score: 0, signals: ["official domain"], missingEvidence: [], nextStep: "none" };
+  for (const c of cands) if (c.assessment) c.assessment.lane = laneOf(c);
+  return cands;
+}
+
+/**
+ * Order in which search-found web pages are fetched within the per-scan cap (lower first): the brand in the host or
+ * search title, then found by an official photo, then never inspected, then stale; the brand's own sites last.
+ */
+export function inspectionRank(c: Candidate, brand: BrandProfile, ownSites: Set<string>): number {
+  if (ownSites.has(c.registrableDomain)) return 4;
+  const names = [brand.name, ...brand.aliases].map((n) => n.toLowerCase());
+  if (matchesBrandToken(c.host, brand.domainTokens) !== null || names.some((n) => (c.title ?? "").toLowerCase().includes(n))) return 0;
+  if (c.provenance.some((p) => p.source === "dataforseo_search_by_image")) return 1;
+  return c.inspectedAt === undefined ? 2 : 3;
 }

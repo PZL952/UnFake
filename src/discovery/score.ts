@@ -2,7 +2,7 @@ import { hostOf, isWithinDomains, registrableDomain } from "./normalize";
 import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
 import { KNOWN_RETAILERS } from "./retailers";
-import type { Assessment, BrandProfile, Candidate, ThreatCategory } from "./types";
+import type { Assessment, BrandProfile, Candidate, Lane, ListingFacts, ThreatCategory } from "./types";
 
 const DAY = 86_400_000;
 
@@ -45,10 +45,88 @@ export function isPlatformSearchPage(url: string): boolean {
 /** URL paths of a single listing on the cross-border marketplaces we know well; anything else there is a blog, guide or search page. */
 const LISTING_PATHS: [string, RegExp][] = [
   ["aliexpress.com", /^\/(item|i)\/\d/],
-  ["alibaba.com", /^\/product-detail\//],
+  ["alibaba.com", /^\/(product-detail\/|product\/\d)/],
   ["dhgate.com", /^\/(product|goods)\//],
   ["wish.com", /^\/([a-z]{2}\/)?product\//],
 ];
+
+/** Platform product id patterns: [platform, path regex with the id as group 1]. */
+const PRODUCT_ID: [string, RegExp][] = [
+  ["alibaba.com", /^\/product-detail\/.*?[_-](\d{9,})\.html/i],
+  ["alibaba.com", /^\/product\/(\d{9,})\//i],
+  ["aliexpress.com", /^\/(?:item|i)\/(\d{6,})/i],
+  ["dhgate.com", /^\/(?:product|goods)\/.*?\/(\d{6,})\.html/i],
+  ["temu.com", /-g-(\d{6,})\.html/i],
+  ["amazon", /\/(?:dp|gp\/product)\/([A-Z0-9]{10})/],
+  ["ebay", /^\/itm\/(?:[^/]+\/)?(\d{9,})/i],
+  ["bol.com", /\/p\/[^/]+\/(\d{9,})/i],
+  ["marktplaats.nl", /\/(m\d{6,})/i],
+  ["2dehands.be", /\/(m\d{6,})/i],
+  ["vinted", /^\/items\/(\d{6,})/i],
+  ["etsy.com", /^\/(?:[a-z]{2}\/)?listing\/(\d{6,})/i],
+  ["wish.com", /\/product\/([a-f0-9]{16,})/i],
+];
+
+/**
+ * "platform:id" for a single marketplace listing, the same for every language subdomain or mobile URL of it
+ * (nl.aliexpress.com, dutch.alibaba.com, m.alibaba.com, ie.dhgate.com, ...). Undefined when the URL carries no id.
+ */
+export function listingKey(url: string): string | undefined {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return undefined;
+  }
+  const reg = registrableDomain(u.hostname) ?? "";
+  for (const [platform, re] of PRODUCT_ID) {
+    const match = platform.includes(".") ? isWithinDomains(reg, [platform]) : reg.split(".")[0] === platform;
+    if (!match) continue;
+    const id = u.pathname.match(re)?.[1];
+    if (id) return `${platform.split(".")[0]}:${id.toLowerCase()}`;
+  }
+  return undefined;
+}
+
+/** Wholesale, bulk and private-label wording: observed facts about how a listing is offered, not a verdict. */
+const WHOLESALE = [/\bwholesale\b/i, /groothandel/i, /gro(ß|ss)handel/i, /\bmoq\b/i, /\boem\b/i, /\bodm\b/i, /customi[sz]able|custom logo|maatwerk/i, /ready to ship/i, /low price/i, /factory (price|direct)/i];
+
+export const wholesaleSignals = (text: string) => [...new Set(WHOLESALE.map((p) => p.exec(text)?.[0]?.toLowerCase()).filter((x): x is string => Boolean(x)))];
+
+/** Listing facts read from the URL and search data (platform, product id, wholesale wording). */
+export function listingFacts(c: Candidate): ListingFacts {
+  const w = wholesaleSignals(`${c.title ?? ""} ${c.description ?? ""}`);
+  return { platform: c.registrableDomain, productId: listingKey(c.url)?.split(":")[1], wholesaleSignals: w.length ? w : undefined };
+}
+
+/**
+ * The same listing found under several URLs counts once: the copy with the highest score (then the shortest URL)
+ * keeps its assessment; the others get score 0 and say which URL they duplicate. Never drops a candidate.
+ */
+export function markDuplicateListings(listings: Candidate[]): number {
+  const groups = new Map<string, Candidate[]>();
+  for (const c of listings) {
+    const key = listingKey(c.url);
+    if (!key) continue;
+    groups.set(key, [...(groups.get(key) ?? []), c]);
+  }
+  let dupes = 0;
+  for (const [key, group] of groups) {
+    if (group.length < 2) continue;
+    const [primary, ...rest] = [...group].sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0) || a.url.length - b.url.length);
+    for (const c of rest) {
+      dupes++;
+      c.listing = { ...(c.listing ?? { platform: c.registrableDomain }), duplicateOf: primary?.url };
+      c.assessment = {
+        ...(c.assessment ?? mk("insufficient_evidence", 0, [], [], "")),
+        score: 0,
+        signals: [...(c.assessment?.signals ?? []), `same listing as ${primary?.url} (${key}): counted once`],
+        nextStep: "None: review the other URL of this listing.",
+      };
+    }
+  }
+  return dupes;
+}
 
 /**
  * A page on AliExpress, Alibaba, DHgate or Wish that is not a single listing: blogs (tech.dhgate.com, /blog/), buying guides,
@@ -110,6 +188,16 @@ export function socialHandle(url: string, title?: string): string | undefined {
 const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const SALE_WORDS = /-\s?\d{2}\s?%|\d{2}\s?% (korting|off)|uitverkoop|opheffingsuitverkoop|\bsale\b|\boutlet\b|gratis verzending|free shipping|clearance|goedkoop|\bkorting\b/;
 
+/** The brand's own social account names on one platform: linked from its official site, or listed by the operator. */
+export function officialHandles(brand: BrandProfile, platform: string): string[] {
+  const out = new Set<string>();
+  for (const entry of [...brand.officialSocial, ...brand.authorizedDomains]) {
+    const m = entry.toLowerCase().match(/^(?:https?:\/\/)?(?:www\.|m\.)?([a-z]+)\.com\/@?([a-z0-9._-]{2,50})\/?$/);
+    if (m && m[1] === platform) out.add(m[2] as string);
+  }
+  return [...out];
+}
+
 /** A public Instagram, Facebook or TikTok result (profile or post) that names the brand. */
 export function assessSocial(c: Candidate, brand: BrandProfile): Assessment {
   const platform = c.registrableDomain.split(".")[0] ?? c.registrableDomain;
@@ -120,6 +208,9 @@ export function assessSocial(c: Candidate, brand: BrandProfile): Assessment {
   const h = handle ? squash(handle) : "";
   if (h && tokens.includes(h))
     return mk("authorized_or_brand_owned", 2, [...signals, "account name equals the brand name: most likely the brand's own account"], ["confirmation that this is the brand's account"], "None, unless the brand says this is not their account.");
+  // Accounts the brand links from its own site, or that the operator listed as its own (authorized "instagram.com/name").
+  if (h && officialHandles(brand, platform).includes(h))
+    return mk("authorized_or_brand_owned", 0, [...signals, `@${handle} is linked from the brand's official site or listed as its own account`], [], "None.");
   const raw = `${c.title ?? ""} ${c.description ?? ""}`;
   const text = plainText(raw).toLowerCase();
   let score = 15;
@@ -246,21 +337,59 @@ const plainName = (s: string) => s.toLowerCase().replace(LEGAL_FORM, " ").replac
 /** Whether an advertiser name contains the brand name (legal forms and punctuation ignored). */
 export const advertiserNamesBrand = (name: string, brand: BrandProfile) => [brand.name, ...brand.aliases].map(plainName).some((n) => n && plainName(name).includes(n));
 
+/**
+ * Words that a company adds to its brand in its legal or advertiser name ("Bugaboo International BV", "Little Dutch
+ * Trading B.V."). They say nothing about selling: an account named brand + only these words is most likely the brand's own.
+ */
+const CORPORATE_WORDS = new Set([
+  "international", "trading", "group", "holding", "holdings", "europe", "global", "worldwide", "nederland", "netherlands",
+  "benelux", "belgium", "belgie", "deutschland", "germany", "france", "uk", "usa", "us", "company", "brands", "retail",
+  "distribution", "services", "industries", "enterprises", "ventures", "labs", "the",
+]);
+/** Words that turn a brand name into a shop or sale name ("Brand Outlet", "Brand Official Store"). */
+const SELLING_WORDS = /\b(shop|store|outlet|sale|sales|deals?|discount|korting|uitverkoop|official|officieel|webshop|online|boutique|fashion|kids|baby|factory|warehouse|clearance)\b/;
+
+/** The words of a name left after removing the brand name, legal forms and punctuation. */
+export function extraNameWords(name: string, brand: BrandProfile): string[] | undefined {
+  const plain = plainName(name);
+  const n = [brand.name, ...brand.aliases].map(plainName).filter(Boolean).find((x) => plain.includes(x));
+  if (!n) return undefined;
+  return plain.replace(n, " ").split(/\s+/).filter(Boolean);
+}
+
 /** A Google Ads advertiser account named like the brand (the candidate URL is its Ads Transparency Center page). */
 export function assessGoogleAdvertiser(c: Candidate, brand: BrandProfile): Assessment {
   const adv = c.googleAds?.advertisers[0];
   const shown = c.googleAds?.creatives.length ?? 0;
-  const name = plainName(adv?.name ?? c.seller ?? "");
-  const names = [brand.name, ...brand.aliases].map(plainName).filter(Boolean);
+  const raw = adv?.name ?? c.seller ?? "";
   const signals = [
     `Google Ads advertiser "${adv?.name ?? c.seller ?? "?"}"${adv?.verified ? " (identity verified by Google)" : adv?.verified === false ? " (not verified by Google)" : ""}`,
     `${adv?.approxAds ?? shown} ads in the Ads Transparency Center`,
   ];
-  if (names.includes(name))
+  const extra = extraNameWords(raw, brand);
+  if (!extra) return mk("unrelated_business", 0, [...signals, "name does not contain the brand name"], [], "none");
+  if (extra.length === 0)
     return mk("insufficient_evidence", 10, [...signals, "name equals the brand name: probably the brand's own account"], ["whether this account belongs to the brand"], "Operator: confirm it is the brand's account, then dismiss.");
-  if (!names.some((n) => name.includes(n))) return mk("unrelated_business", 0, [...signals, "name does not contain the brand name"], [], "none");
+  const rest = extra.join(" ");
+  // Brand + company words only ("Brand International BV"). Verified by Google = an identity check on a registered
+  // company of that name: treat as the brand's own company, not as a look-alike.
+  if (extra.every((w) => CORPORATE_WORDS.has(w))) {
+    return adv?.verified
+      ? mk("authorized_or_brand_owned", 5, [...signals, `brand name plus company words only ("${rest}"), identity verified by Google: most likely the brand's own company`], ["confirmation that this company is the brand owner"], "None, unless the brand says this is not their company.")
+      : mk("insufficient_evidence", 15, [...signals, `brand name plus company words only ("${rest}"): probably the brand's company, identity not verified`], ["whether this company belongs to the brand"], "Operator: check the company name with the brand.");
+  }
+  // Other extra words: a shop/sale word or one of the brand's product words makes it look like a seller of the brand.
+  const selling = SELLING_WORDS.test(rest) || brand.categoryTerms.some((t) => rest.includes(t.toLowerCase()));
+  if (!selling)
+    return mk(
+      "insufficient_evidence",
+      20,
+      [...signals, `advertiser name adds "${rest}" to the brand name: no shop, sale or product word (often another business with the same word)`],
+      ["what the advertiser sells", "where its ads link to"],
+      "Optional: open the advertiser in the Ads Transparency Center.",
+    );
   let score = 35;
-  signals.push("advertiser name contains the brand name but is not the brand's name");
+  signals.push(`advertiser name adds "${rest}" (shop, sale or product word) to the brand name`);
   if (adv?.verified === false) {
     score += 10;
     signals.push("identity not verified by Google");
@@ -285,6 +414,7 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     );
   if (isWithinDomains(c.registrableDomain, SOCIAL_DOMAINS)) return assessSocial(c, brand);
   const viaShopping = c.provenance.some((p) => p.source === "dataforseo_google_shopping");
+  const wholesale = wholesaleSignals(`${c.title ?? ""} ${c.description ?? ""}`);
   const where = viaShopping ? "Google Shopping offer" : `platform result on ${c.registrableDomain}`;
   const signals = [where];
   if (c.seller && [brand.name, ...brand.aliases].some((n) => c.seller?.toLowerCase().trim() === n.toLowerCase()))
@@ -317,10 +447,14 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   if (c.seller) signals.push(`seller: ${c.seller}`);
   if (c.price !== undefined) signals.push(`price: ${c.price} ${c.currency ?? ""}`.trim());
   // Replica wording only counts when the listing names the brand ("Kopie Knuffel" on another brand's toy is no claim about ours).
+  let category: ThreatCategory = "insufficient_evidence";
   if ((brandInTitle || brandInSnippet) && REPLICA_WORDS.test(text)) {
     score += 30;
+    category = "suspected_counterfeit_listing";
     signals.push("replica/copy wording in listing");
   }
+  // Observed only: how the brand is offered says nothing on its own about authorization or authenticity.
+  if (brandInTitle && wholesale.length) signals.push(`offered in bulk or as private label (${wholesale.slice(0, 3).join(", ")}): who supplies it is unknown`);
   // Resellers that name the brand normally use its official photos; the photo says most when the brand is not named.
   // On a cross-border wholesale marketplace the brand's own photo next to its name is a classic counterfeit pattern.
   if (photo) {
@@ -331,13 +465,21 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));
   if (authorizedSeller) return mk("potential_legitimate_reseller", 5, [...signals, "seller matches authorized list"], [], "None.");
   return mk(
-    "insufficient_evidence",
+    category,
     score,
     signals,
     ["seller identity vs authorized-seller list", "official price/product comparison", "listing images vs official photos"],
     "Operator: check seller against authorized list; compare price and photos.",
   );
 }
+
+/** Domain marketplaces and brokers: a lookalike that lands there is for sale, not a shop. */
+export const DOMAIN_BROKERS = [
+  "fruits.co", "afternic.com", "sedo.com", "dan.com", "hugedomains.com", "atom.com", "squadhelp.com", "brandbucket.com", "undeveloped.com",
+  "buydomains.com", "efty.com", "domainmarket.com", "sav.com", "uniregistry.com", "perfectdomain.com", "domainagents.com", "bodis.com",
+];
+/** A title that offers the domain itself for sale ("example.com is for sale", "Domein te koop", "Domain kaufen"). */
+const FOR_SALE_TITLE = /\b(is|are) for sale\b|domain (name )?for sale|\bte koop\b|zu verkaufen|\bkaufen\b|à vendre|buy this domain|premium domain/i;
 
 /** HTTP answers that mean "not for you" rather than "not here". */
 const BLOCKED_STATUS = new Set([401, 403, 429, 503]);
@@ -423,12 +565,15 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
       signals.push(`registered ${ageDays} days ago`);
     } else signals.push(`registered ${(ageDays / 365).toFixed(1)} years ago`);
   } else missing.push("registration date (RDAP unavailable for this TLD or redacted)");
+  const holds = (c.domain?.eppStatus ?? []).filter((x) => /hold/.test(x));
+  if (holds.length) signals.push(`registry status: ${holds.join(", ")} (switched off by the registrar or registry; not proof of fraud, nor of removal)`);
 
   if (!c.domain?.resolves) {
     return mk("no_website", Math.min(score, 25), [...signals, "no A record"], missing, "Watchlist: re-check later; no action possible.");
   }
   if (c.domain?.archivedSnapshot) signals.push(`public archive snapshot exists (${c.domain.archivedSnapshot.timestamp.slice(0, 8)})`);
-  if (page?.inactiveSignals?.length) {
+  const challenge = page?.challengeSignals?.length ? page.challengeSignals : undefined;
+  if (page?.inactiveSignals?.length && !challenge) {
     return mk(
       "inactive_or_suspended",
       Math.min(score, 30),
@@ -437,15 +582,20 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
       "Historical, not currently active: keep on watchlist; check archive for past abuse.",
     );
   }
-  if (page?.error?.includes("tls")) signals.push("TLS certificate invalid (expired, mismatched or self-signed)");
-  if (!page || page.error || page.httpStatus >= 400 || c.retrieval !== "retrieved") {
+  if (page?.error && /handshake|tlsv1_alert|alert_/i.test(page.error))
+    signals.push("TLS handshake refused: the host has no site set up for this name (e.g. a shop removed from its platform); status unknown, not proof of removal");
+  else if (page?.error?.includes("tls")) signals.push("TLS certificate invalid (expired, mismatched or self-signed)");
+  if (!page || page.error || page.httpStatus >= 400 || c.retrieval !== "retrieved" || challenge) {
     missing.push("page content (fetch failed or blocked)");
-    const blockedSignals = [...signals, page?.error ? `fetch: ${page.error}` : `http ${page?.httpStatus ?? "n/a"}`];
+    const blockedSignals = [
+      ...signals,
+      challenge ? `bot check page instead of the site (${challenge.slice(0, 2).join(", ")}): content not seen` : page?.error ? `fetch: ${page.error}` : `http ${page?.httpStatus ?? "n/a"}`,
+    ];
     // A domain carrying the brand name that refuses our scanner (403/401/429/503 or a refused connection) is worth a
     // human look: fake shops often show their page only to ordinary visitors. Not a verdict; it only reaches review.
     const portfolio = (c.clusterHints ?? []).some((h) => h.startsWith("brand_portfolio:"));
     const brandInDomain = exactToken || kind === "typo" || matchesBrandToken(d, brand.domainTokens);
-    const refused = page ? BLOCKED_STATUS.has(page.httpStatus) || /refused|reset|timeout/i.test(page.error ?? "") : false;
+    const refused = page ? Boolean(challenge) || BLOCKED_STATUS.has(page.httpStatus) || /refused|reset|timeout/i.test(page.error ?? "") : false;
     // Typo variants of short brand names (label of 7 letters or fewer) are often real words or old unrelated sites (doper.com, ratboy.com) behind a
     // bot wall; one that has existed for years gets no boost for refusing us.
     const snapAt = c.domain?.archivedSnapshot ? Date.parse(c.domain.archivedSnapshot.timestamp.replace(/^(\d{4})(\d{2})(\d{2}).*/, "$1-$2-$3")) : NaN;
@@ -458,9 +608,17 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     }
     return mk("insufficient_evidence", Math.min(score, 40), blockedSignals, missing, "Open in isolated browser / urlscan.io and capture screenshot.");
   }
-  if (page.parkedSignals.length && page.shopSignals.length === 0) {
-    return mk("parked_or_for_sale", Math.min(score, 25), [...signals, "parked/for-sale/placeholder page"], missing, "Watchlist: monitor for activation.");
+  // A domain-sale page wins over shop markers: brokers have their own checkout ("Buy now", cart) for the domain itself.
+  const atBroker = finalHost !== null && isWithinDomains(finalHost, DOMAIN_BROKERS);
+  const forSaleTitle = FOR_SALE_TITLE.test(page.title ?? "");
+  if (atBroker || (page.parkedSignals.length && (forSaleTitle || page.shopSignals.length === 0))) {
+    const why = atBroker ? `redirects to a domain marketplace (${finalHost})` : forSaleTitle ? "page title offers the domain for sale" : "parked/for-sale/placeholder page";
+    return mk("parked_or_for_sale", Math.min(score, 25), [...signals, why], missing, "Watchlist: monitor for activation.");
   }
+  // Redirected to another, non-official site: the content we read is that site's, so judge it by that site's name.
+  const servingDomain = finalHost ? (registrableDomain(finalHost) ?? d) : d;
+  const offSite = servingDomain !== d;
+  if (offSite) signals.push(`redirects to ${servingDomain}: the content assessed below is that site's`);
   const photo = foundByPhoto(c);
   const pageText = `${page.title ?? ""} ${page.description ?? ""}`;
   if (page.brandMentions === 0 && photo) {
@@ -560,7 +718,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   }
   missing.push("screenshot", "comparison against official prices/images", "payment/contact details review");
 
-  const brandNamedDomain = matchesBrandToken(d, brand.domainTokens) !== null;
+  const brandNamedDomain = matchesBrandToken(servingDomain, brand.domainTokens) !== null;
   if (page.shopSignals.length && titleHasBrand && (young || shopKit || (brandNamedDomain && page.discountSignals.length > 0))) {
     return mk("suspected_fake_webshop", Math.min(score, 100), signals, missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
   }
@@ -585,3 +743,26 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
 function mk(category: Assessment["category"], rawScore: number, signals: string[], missingEvidence: string[], nextStep: string): Assessment {
   return { category, score: Math.max(0, rawScore), signals, missingEvidence, nextStep };
 }
+
+// A "potential legitimate reseller" is not confirmed as authorized: it stays reviewable (unverified), never dismissed.
+const DISMISSED: ThreatCategory[] = ["official", "authorized_or_brand_owned", "unrelated_business", "coupon_or_deal_site"];
+const DORMANT: ThreatCategory[] = ["no_website", "inactive_or_suspended", "parked_or_for_sale"];
+
+/**
+ * The list a finding belongs on (see Lane). "active" needs a live page we actually read; listings, ads and social
+ * results are search data only and stay "unverified" until a person or a screenshot confirms them.
+ */
+export function laneOf(c: Candidate): Lane {
+  const a = c.assessment;
+  if (!a) return "unverified";
+  if (DISMISSED.includes(a.category) || c.listing?.duplicateOf) return "dismissed";
+  if (DORMANT.includes(a.category)) return "historical";
+  const readLivePage = c.retrieval === "retrieved" && !c.page?.error && !c.page?.challengeSignals?.length && !isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
+  return readLivePage && a.category.startsWith("suspected_") ? "active" : "unverified";
+}
+
+/** Assessment of a search-found page that this scan did not fetch (over the fetch cap): explicit, never silent. */
+export function deferredAssessment(c: Candidate, reason: string): Assessment {
+  return mk("insufficient_evidence", 0, [`not inspected: ${reason}`, ...(c.title ? [`search title: ${c.title.slice(0, 120)}`] : [])], ["page content"], "None now: a later scan inspects it.");
+}
+

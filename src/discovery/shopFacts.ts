@@ -61,7 +61,7 @@ const PAYMENTS: [string, RegExp][] = [
 const safeChar = (n: number) => (n > 31 && n <= 0x10ffff && !(n >= 0xd800 && n <= 0xdfff) ? String.fromCodePoint(n) : " ");
 
 /** Bump when page extraction improves, so pages stored by an older version are inspected once more. */
-export const PAGE_EXTRACTOR = 3;
+export const PAGE_EXTRACTOR = 4;
 
 const decodeEntities = (s: string) =>
   s
