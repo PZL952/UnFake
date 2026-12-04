@@ -72,6 +72,13 @@ const PARKED = [
   /zaparkowana/i, /domena [a-z0-9.-]{3,80} (jest )?na sprzeda/i, /dom[ée]na (je )?zaparkov/i,
 ];
 
+/** Bot-check and challenge pages: the site showed us a gate, not its content. Only checked on short pages. */
+const CHALLENGE = [
+  /verifying your connection/i, /just a moment\.\.\./i, /checking your browser/i, /attention required! \| cloudflare/i,
+  /enable javascript and cookies to continue/i, /please verify you are (a )?human/i, /ddos protection by/i, /sucuri website firewall/i,
+  /security check to access/i, /are you a robot/i,
+];
+
 const INACTIVE = [
   /page cannot be displayed/i, /this store is unavailable/i, /store is (closed|unavailable)/i, /dns points to prohibited ip/i,
   /account (has been )?suspended/i, /website (is )?(suspended|disabled)/i, /error 10\d\d/i, /site not found/i, /no such app/i,
@@ -145,6 +152,7 @@ export function inspectHtml(
     discountSignals: hit(DISCOUNT, text),
     parkedSignals: hit(PARKED, text.slice(0, 20000)),
     inactiveSignals: text.length < 4000 ? hit(INACTIVE, text) : [],
+    challengeSignals: text.length < 4000 ? hit(CHALLENGE, `${html.match(/<title[^>]*>([\s\S]{0,200}?)<\/title>/i)?.[1] ?? ""} ${text}`) : [],
     otherBrandsHint,
     prices,
     imageUrls: imgs,

@@ -23,6 +23,11 @@ export const BrandProfileSchema = z.object({
   countries: z.array(z.string().length(2)).default(["NL", "BE"]),
   /** Words that indicate the page is about this brand's product category (for relevance). */
   categoryTerms: z.array(z.string()).default([]),
+  /**
+   * The brand's own social accounts ("instagram.com/name", "tiktok.com/@name"), read from links on its official site
+   * during a scan. Not stored on the brand row; operators list extra own accounts in authorizedDomains the same way.
+   */
+  officialSocial: z.array(z.string()).default([]),
 });
 export type BrandProfile = z.infer<typeof BrandProfileSchema>;
 
@@ -73,6 +78,8 @@ export interface DomainFacts {
   /** Registrar abuse mailbox from RDAP (role address only, never a person's address). */
   registrarAbuseEmail?: string;
   rdapStatus?: "ok" | "not_found" | "error" | "unsupported";
+  /** Registry status codes from RDAP (e.g. "client hold", "server hold", "inactive"); absent on older findings. */
+  eppStatus?: string[];
   ipNetwork?: string;
   ipCountry?: string;
   /** Hosting network's abuse mailbox from RDAP (role address only) and known abuse form. */
@@ -97,6 +104,8 @@ export interface PageFacts {
   discountSignals: string[];
   parkedSignals: string[];
   inactiveSignals: string[];
+  /** Bot-check / challenge page text ("Verifying your connection", "Just a moment"): we saw a gate, not the site. */
+  challengeSignals?: string[];
   otherBrandsHint: number;
   prices: { amount: number; currency: string }[];
   imageUrls: string[];
@@ -146,6 +155,10 @@ export interface Candidate {
   photoCheck?: PhotoCheck;
   /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
   urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
+  /** Why this candidate was not (fully) processed in the last scan: fetch cap, budget stop, ... Absent when it was. */
+  skipReason?: string;
+  /** Marketplace listing facts from search data (platform product id, wholesale wording). Observed facts only. */
+  listing?: ListingFacts;
   /** Deterministic assessment (observed facts -> rules). */
   assessment?: Assessment;
   /** Optional AI assessment, always kept separate from deterministic facts. */
@@ -172,10 +185,29 @@ export interface AdFacts {
   lastSeen: string;
 }
 
+export interface ListingFacts {
+  platform: string;
+  /** The platform's own product / item id, when the URL carries one. */
+  productId?: string;
+  /** Another URL of the same listing (language subdomain, mobile site) that this candidate duplicates. */
+  duplicateOf?: string;
+  /** Wholesale / bulk / private-label wording in the title or snippet ("MOQ", "wholesale", "OEM"). */
+  wholesaleSignals?: string[];
+}
+
+/**
+ * Which list a finding belongs on. active: a live page we fetched that looks like a threat. unverified: we could not
+ * see enough (blocked, bot check, offline fetch, search data only). historical: dormant now (no website, parked, held,
+ * suspended): intelligence, not proof of past fraud or of removal. dismissed: official, authorized, unrelated, reseller.
+ */
+export type Lane = "active" | "unverified" | "historical" | "dismissed";
+
 export interface Assessment {
   category: ThreatCategory;
   score: number; // 0..100 investigation priority, NOT a probability of infringement
   signals: string[];
   missingEvidence: string[];
   nextStep: string;
+  /** Set by the pipeline after assessment (absent on older findings). */
+  lane?: Lane;
 }
