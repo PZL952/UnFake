@@ -79,3 +79,27 @@ export async function officialProductPhotos(brand: BrandProfile, budget: Budget,
   }
   return [...photos].slice(0, max);
 }
+
+const SOCIAL_LINK = /https?:\/\/(?:www\.)?(instagram|facebook|tiktok)\.com\/(@?[A-Za-z0-9._-]{2,50})\/?["'?#]/g;
+const NOT_ACCOUNT = /^(p|reel|reels|share|sharer|sharer\.php|dialog|plugins|tr|hashtag|explore|watch|groups|pages|profile\.php|policies|legal|help)$/i;
+
+/** Social accounts linked from a page ("instagram.com/name", "tiktok.com/@name"), lowercase. */
+export function socialAccountLinks(html: string): string[] {
+  const out = new Set<string>();
+  for (const m of decode(html).matchAll(SOCIAL_LINK)) {
+    const name = (m[2] as string).replace(/^@/, "");
+    if (!NOT_ACCOUNT.test(name)) out.add(`${m[1]}.com/${name.toLowerCase()}`);
+  }
+  return [...out];
+}
+
+/** Social accounts the brand links from the home page of its official domains (free: at most 2 page fetches). */
+export async function officialSocialAccounts(brand: BrandProfile, budget: Budget, opts: { fetch?: Fetch } = {}): Promise<string[]> {
+  const get = opts.fetch ?? ((url: string, b: Budget) => safeFetch(url, b));
+  const out = new Set<string>();
+  for (const d of brand.officialDomains.slice(0, 2)) {
+    const home = await get(`https://${d}/`, budget).catch(() => null);
+    if (home && home.status < 400) for (const a of socialAccountLinks(home.body)) out.add(a);
+  }
+  return [...out];
+}

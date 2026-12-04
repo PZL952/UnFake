@@ -77,12 +77,12 @@ describe("budget", () => {
 });
 
 describe("marketplace listings", () => {
-  it("never auto-accuses a listing; flags replica wording for review", async () => {
+  it("never infers counterfeit from platform alone; replica wording (the seller's own claim) is a suspicion for review", async () => {
     const { assessListing } = await import("../src/discovery/score.js");
     const base = cand({ registrableDomain: "bol.com", host: "www.bol.com", url: "https://www.bol.com/p/1", provenance: [] });
     expect(assessListing({ ...base, title: "Fixture Toys houten trein" }, brand).category).toBe("insufficient_evidence");
     const replica = assessListing({ ...base, title: "Fixture Toys replica trein" }, brand);
     expect(replica.score).toBeGreaterThanOrEqual(50);
-    expect(replica.category).toBe("insufficient_evidence");
+    expect(replica.category).toBe("suspected_counterfeit_listing");
   });
 });
