@@ -1,0 +1,47 @@
+{
+  "id": "merrachi",
+  "name": "Merrachi",
+  "domainTokens": [
+    "merrachi"
+  ],
+  "aliases": [],
+  "officialDomains": [
+    "merrachi.com"
+  ],
+  "authorizedDomains": [],
+  "keywords": [],
+  "products": [],
+  "countries": [
+    "NL",
+    "BE"
+  ],
+  "categoryTerms": [
+    "clothing",
+    "kleding",
+    "vêtement",
+    "scarf",
+    "sjaal",
+    "schal",
+    "écharpe",
+    "hijab",
+    "dress",
+    "jurk",
+    "kleid",
+    "robe",
+    "coat",
+    "jas",
+    "mantel",
+    "manteau",
+    "sweater",
+    "trui",
+    "pull",
+    "pant",
+    "broek",
+    "hose",
+    "skirt",
+    "rok",
+    "rock",
+    "jupe"
+  ],
+  "_note": "Research example only, not a customer. Official domain from public knowledge, unverified. Product words from the AI suggestion of 2026-12-04."
+}

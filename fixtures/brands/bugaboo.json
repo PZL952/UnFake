@@ -1,0 +1,44 @@
+{
+  "id": "bugaboo",
+  "name": "Bugaboo",
+  "domainTokens": [
+    "bugaboo"
+  ],
+  "aliases": [],
+  "officialDomains": [
+    "bugaboo.com"
+  ],
+  "authorizedDomains": [],
+  "keywords": [],
+  "products": [],
+  "countries": [
+    "NL",
+    "BE"
+  ],
+  "categoryTerms": [
+    "stroller",
+    "kinderwagen",
+    "poussette",
+    "car seat",
+    "autostoel",
+    "autositz",
+    "siège auto",
+    "high chair",
+    "kinderstoel",
+    "hochstuhl",
+    "chaise haute",
+    "playpen",
+    "box",
+    "laufstall",
+    "parc bébé",
+    "bassinet",
+    "reiswieg",
+    "babywanne",
+    "nacelle",
+    "baby rocker",
+    "wipstoel",
+    "babywippe",
+    "transat"
+  ],
+  "_note": "Research example only, not a customer. Official domain from public knowledge, unverified. Product words from the AI suggestion of 2026-12-04."
+}
