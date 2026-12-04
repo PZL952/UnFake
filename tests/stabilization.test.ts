@@ -215,3 +215,19 @@ describe("fix 6 + 7: explicit reasons and separate lanes", () => {
     expect(laneOf(c)).toBe("active");
   });
 });
+
+describe("saving findings", () => {
+  it("makes text cut in the middle of an emoji, and NUL, acceptable for Postgres jsonb", async () => {
+    const { jsonSafe } = await import("../src/ops/mapping");
+    const cut = "Fixture Toys 🚂".slice(0, -1); // half a surrogate pair
+    const out = JSON.stringify(jsonSafe({ title: cut, list: [`a\u0000b`], ok: "trein 🚂" }));
+    expect(out).not.toMatch(/\\ud[89ab][0-9a-f]{2}(?!\\udc)/i);
+    expect(out).not.toContain("\\u0000");
+    expect(JSON.parse(out)).toEqual({ title: "Fixture Toys �", list: ["ab"], ok: "trein 🚂" });
+  });
+  it("never cuts an emoji in half in a 'not inspected' assessment", () => {
+    const c = cand({ title: `${"x".repeat(119)}🚂 trein` });
+    const signal = deferredAssessment(c, "cap").signals[1] ?? "";
+    expect(signal.endsWith("🚂")).toBe(true);
+  });
+});

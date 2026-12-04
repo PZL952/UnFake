@@ -11,7 +11,7 @@ import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
 import type { Database } from "../lib/database.types";
 import { fillCategoryTerms } from "./categoryTerms";
-import { brandProfile, candidateFromFinding, findingFromCandidate } from "./mapping";
+import { brandProfile, candidateFromFinding, findingFromCandidate, jsonSafe } from "./mapping";
 import { highScoreFindingsMail, type Mail } from "./notifications";
 
 type Db = SupabaseClient<Database>;
@@ -154,7 +154,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
   }
   const { error: doneError } = await db
     .from("scans")
-    .update({ status: "done", finished_at: new Date().toISOString(), metrics: result.metrics, pending_search: JSON.parse(JSON.stringify(result.pendingSearch)), usage: JSON.parse(JSON.stringify(budget.report())) })
+    .update({ status: "done", finished_at: new Date().toISOString(), metrics: jsonSafe(result.metrics), pending_search: jsonSafe(result.pendingSearch), usage: jsonSafe(budget.report()) })
     .eq("id", scanId);
   if (doneError) throw new Error(`saving scan result: ${doneError.message}`);
 

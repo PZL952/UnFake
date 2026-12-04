@@ -763,6 +763,6 @@ export function laneOf(c: Candidate): Lane {
 
 /** Assessment of a search-found page that this scan did not fetch (over the fetch cap): explicit, never silent. */
 export function deferredAssessment(c: Candidate, reason: string): Assessment {
-  return mk("insufficient_evidence", 0, [`not inspected: ${reason}`, ...(c.title ? [`search title: ${c.title.slice(0, 120)}`] : [])], ["page content"], "None now: a later scan inspects it.");
+  return mk("insufficient_evidence", 0, [`not inspected: ${reason}`, ...(c.title ? [`search title: ${[...c.title].slice(0, 120).join("")}`] : [])], ["page content"], "None now: a later scan inspects it.");
 }
 

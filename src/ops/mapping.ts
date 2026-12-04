@@ -81,6 +81,16 @@ export function candidateFromFinding(f: FindingRow, brandId: string): Candidate 
   };
 }
 
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
+
+/**
+ * A JSON copy that Postgres accepts: text cut in the middle of an emoji leaves half a surrogate pair, which jsonb
+ * rejects ("invalid input syntax for type json"), and NUL is not allowed in jsonb text. Both are replaced.
+ */
+export function jsonSafe(v: object): NonNullable<Json> {
+  return JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === "string" ? x.replace(LONE_SURROGATE, "\uFFFD").split("\u0000").join("") : x)));
+}
+
 export function findingFromCandidate(c: Candidate, ids: { orgId: string; brandId: string; scanId: string }) {
   const { assessment, ai, id: _id, brandId: _b, ...facts } = c;
   return {
@@ -96,10 +106,10 @@ export function findingFromCandidate(c: Candidate, ids: { orgId: string; brandId
     last_scan_id: ids.scanId,
     retrieval: c.retrieval,
     inspected_at: c.inspectedAt ?? null,
-    facts: JSON.parse(JSON.stringify(facts)) as NonNullable<Json>,
+    facts: jsonSafe(facts),
     category: assessment?.category ?? null,
     score: assessment?.score ?? 0,
-    assessment: (assessment ?? null) as Json,
-    ai: (ai ?? null) as Json,
+    assessment: assessment ? jsonSafe(assessment) : null,
+    ai: ai ? jsonSafe(ai) : null,
   };
 }
