@@ -18,6 +18,58 @@ Metrics (review queue = score ≥ 30, as in ops):
 - Cost: DataForSEO measured from the account balance before and after; AI is the budget estimate ($0.002 per call).
 - Review time is not measured; queue size is the proxy.
 
+## Results 2026-12-07 (detection quality overhaul)
+
+Brands: Little Dutch, Pink Gellac, Secrid, Loop Earplugs, Bugaboo, Arte Antwerp, Merrachi, air up, plus Rains as the
+holdout (not used while writing the fixes). "Before" = `main` (ef18248) scanned fresh; "after" = fresh scans with this
+branch, rescored with the final rules. Both without AI, 40 paid requests per scan. Raw numbers:
+`results-2026-12-07.json`; per-domain loss trace: `trace-2026-12-07.json`.
+
+New in the tooling: `pnpm benchmark trace` places every `external` label (domains the user found through reverse-IP
+lists, security reports and similar sources; never used by the engine) in a loss stage: 1 never discovered,
+2 discovered but over a cap, 3 rejected by relevance, 4 unavailable and low score, 5 classified legit, 6 low score,
+or ok (queue / watchlist). Stages 7 (persistence) and 8 (ops queue filter) need the production database and are not
+measured here. New metrics: `queueEntities` (one per domain, listing, account or ad), `watchlist` (unreadable
+look-alikes at 20–29, not in the queue), `officialInQueue`, `evidenceComplete`.
+
+| Brand | Queue | Queue entities | False pos. | Confirmed | Missed known | Watchlist | Listings in queue |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| air up | 30 → 25 | 28 → 25 | 3 → 0 | 0 → 0 | 0 → 0 | 0 → 80 | 9 → 9 |
+| Arte Antwerp | 22 → 21 | 21 → 21 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 6 | 11 → 11 |
+| Bugaboo | 25 → 16 | 25 → 16 | 2 → 2 | 0 → 0 | 0 → 0 | 0 → 17 | 13 → 12 |
+| Little Dutch | 11 → 4 | 11 → 4 | 0 → 0 | 0 → 0 | 2 → 2 | 0 → 10 | 1 → 1 |
+| Loop Earplugs | 29 → 23 | 28 → 23 | 0 → 0 | 5 → 5 | 0 → 0 | 0 → 69 | 10 → 6 |
+| Merrachi | 20 → 16 | 18 → 11 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 7 | 10 → 7 |
+| Pink Gellac | 15 → 8 | 15 → 8 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 4 | 6 → 2 |
+| Rains (holdout) | 40 → 11 | 40 → 11 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 46 | 7 → 5 |
+| Secrid | 8 → 5 | 8 → 5 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 7 | 2 → 2 |
+| **Total** | **200 → 129** | **194 → 124** | **5 → 2** | **5 → 5** | **2 → 2** | **0 → 246** | **69 → 55** |
+
+"Before" had no watchlist: unreadable look-alikes were either in the queue at 30 or invisible below it.
+
+**External domains (47 labelled, 5 brands)**: discovered 15 → 19; in the queue 10 → 4; on the watchlist 1 → 11.
+The drop in the queue is a policy change, not a loss: the six that left the queue (airuponline.shop, littledutchfr.com,
+loop-earplugs-nl.com, getpinkgellac.shop, pinkgellacstore.shop, secrid-de.com) are sites nobody could read (blocked,
+no website); before they sat in the queue at exactly 30 with no content, now they are on the watchlist for a recheck.
+Of the 28 never discovered, 17 did not resolve when checked on 2026-12-07 (NXDOMAIN, including 12 of the 13 "random"
+domains that look obfuscated in the source list). The other 11 (for example airup.com.de, air-uposterreich.at,
+babyglunder.com) were not found by search, urlscan or permutations; reverse-IP expansion would be the next source.
+
+**air up's official Facebook account** (`facebook.com/airup.official`, 60 before) is no longer in the queue: the
+official site sits behind a bot checkpoint, and dotted handles never matched the official list (bug fixed).
+
+**Not measured, and why**: true recall and precision (no complete ground truth; only labels); analyst review time
+(queue entities is the proxy); AI cost (runs were without AI; the 2026-12-04 measurement was about $0.03 per brand);
+measured DataForSEO cost (runs ran in parallel on one balance, so the budget estimate is used: $0.538 before, $0.550
+after for 9 brands); stages 7–8 (no production database in the container). Archive copies (web.archive.org) cannot be
+fetched from the container, so the archive fallback for unreadable sites was exercised in tests only (0 of 15 per brand
+in these runs). Runtime: 6,609 s before, 6,053 s after (9 scans, parallel).
+
+**Remaining issues seen in these queues**: social posts and pages of other businesses whose name contains an
+everyday-word brand ("It Rains Fashion"); a scam-checker page (hellojacana.com) classified as a fake shop instead of a
+pointer; a gift card page matched by photo (maebe.co.uk); Bugaboo's two old domains (bugaboosales.com, bugabooshop.com)
+still at 45; Little Dutch's babyglunder.com and kleinestad.com still not found by any source.
+
 ## Results 2026-12-04 (quality stabilization sprint)
 
 Brands: Merrachi, Bugaboo, Little Dutch and Loop Earplugs (audit brands), plus Dopper and Secrid (holdouts, not used
