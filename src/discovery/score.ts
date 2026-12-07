@@ -566,7 +566,9 @@ export const DOMAIN_BROKERS = [
   "buydomains.com", "efty.com", "domainmarket.com", "sav.com", "uniregistry.com", "perfectdomain.com", "domainagents.com", "bodis.com",
 ];
 /** A title that offers the domain itself for sale ("example.com is for sale", "Domein te koop", "Domain kaufen"). */
-const FOR_SALE_TITLE = /\b(is|are) for sale\b|\.[a-z]{2,}\s+for sale\b|domain (name )?for sale|\bte koop\b|zu verkaufen|\bkaufen\b|à vendre|buy this domain|premium domain/i;
+const FOR_SALE_TITLE = /\b(is|are) for sale\b|domain (name )?for sale|\bte koop\b|zu verkaufen|\bkaufen\b|à vendre|buy this domain|premium domain/i;
+/** A title that can only mean the domain itself is for sale ("BrainstormCompute.com for sale"): enough on its own. */
+const DOMAIN_FOR_SALE_TITLE = /\b[a-z0-9-]+\.[a-z]{2,}\s+(is\s+)?for sale\b|domain (name )?for sale|buy this domain|this domain (is|may be) for sale/i;
 
 /** Country and market names in a domain label ("brand-belgium", "brandnederland", "brand-nl"). */
 const COUNTRY_LABEL = /(nederland|netherlands|holland|belgi[eu]|belgique|belgien|deutschland|germany|osterreich|oesterreich|austria|schweiz|suisse|swiss|france|espana|spain|italia|italy|portugal|polska|sverige|danmark|denmark|norge|suomi|finland|ireland|europe|benelux|(?:^|-|[a-z]{4,})(?:nl|be|de|fr|uk|eu|at|ch|es|it|pl|se|dk|no|fi)$)/;
@@ -715,7 +717,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   // A domain-sale page wins over shop markers: brokers have their own checkout ("Buy now", cart) for the domain itself.
   const atBroker = finalHost !== null && isWithinDomains(finalHost, DOMAIN_BROKERS);
   const forSaleTitle = FOR_SALE_TITLE.test(page.title ?? "");
-  if (atBroker || forSaleTitle || (page.parkedSignals.length && page.shopSignals.length === 0)) {
+  if (atBroker || DOMAIN_FOR_SALE_TITLE.test(page.title ?? "") || (page.parkedSignals.length && (forSaleTitle || page.shopSignals.length === 0))) {
     const why = atBroker ? `redirects to a domain marketplace (${finalHost})` : forSaleTitle ? "page title offers the domain for sale" : "parked/for-sale/placeholder page";
     return mk("parked_or_for_sale", Math.min(score, 25), [...signals, why], missing, "Watchlist: monitor for activation.");
   }
@@ -849,7 +851,8 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   if (page.shopSignals.length && !young && !shopKit && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
     // Long-established stores stay below the review-queue threshold (30); newer ones stay in it. Some registries (.nl,
     // .be) give no registration date: years of public archive history count as well.
-    const established = yearsOld >= 2;
+    // A store that does not carry the brand in its domain and is not known to be young is the ordinary reseller case.
+    const established = yearsOld >= 2 || (!brandNamedDomain && !young);
     return mk(
       "potential_legitimate_reseller",
       Math.min(score, established ? 25 : 35),

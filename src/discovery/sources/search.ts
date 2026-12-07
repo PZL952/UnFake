@@ -60,14 +60,6 @@ const LANG_WORDS: Record<string, { sale: string; store: string; scam: string; co
 };
 const COUNTRY_LANG: Record<string, string> = { NL: "nl", BE: "nl", DE: "de", AT: "de", CH: "de", FR: "fr", GB: "en", IE: "en" };
 
-/** Marketplaces searched together (one Google query with OR'ed site: operators, 20 results). */
-const PLATFORM_GROUPS = [
-  ["aliexpress.com", "alibaba.com", "dhgate.com"],
-  ["temu.com", "wish.com", "shein.com"],
-  ["ebay.com", "etsy.com"],
-  ["marktplaats.nl", "2dehands.be", "vinted.nl"],
-];
-
 /**
  * Deterministic query plan. Order matters: highest-yield queries first, so budget cuts drop the tail. Covers the
  * brand's countries plus English (international shop networks), and German/French when those countries are set.
@@ -105,7 +97,9 @@ export function planQueries(brand: BrandProfile, maxQueries: number, sitePhotos:
   const images = [...new Set([...brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)), ...sitePhotos])].slice(0, MAX_IMAGE_QUERIES);
   for (const img of images) out.push({ source: "dataforseo_search_by_image", q: img, country: "NL", language: "nl" });
   for (const d of SOCIAL_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} ${q} ${SOCIAL_SALE_WORDS}`, country: "NL", language: "nl" });
-  for (const group of PLATFORM_GROUPS) out.push({ source: "dataforseo_google_organic", q: `${q} (${group.map((d) => `site:${d}`).join(" OR ")})`, country: "NL", language: "nl" });
+  // One query per marketplace: grouping them with OR'ed site: operators was tried on the benchmark (2026-12-07) and
+  // returned far fewer listings per platform (DHgate listings in the air up queue fell from 7 to 0).
+  for (const d of SITE_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} ${q}`, country: "NL", language: "nl" });
   for (const kw of brand.keywords) organic(`${kw} ${exclude}`, "NL", "nl");
   // Distinctive product names with and without the brand: shops that copy the catalogue but not the brand name.
   for (const p of brand.products.slice(0, 10)) {
@@ -249,11 +243,8 @@ export async function runSearch(q: SearchQuery, budget: Budget, opts: SearchRunO
   };
   const repost = (usd: number) => () => budget.spend("dataforseo", "paid", usd);
   if (q.source === "dataforseo_google_organic") {
-    // Grouped marketplace queries (several site: operators) read 20 results: billed as two pages.
-    const depth = / OR site:/.test(q.q) ? 20 : 10;
-    const price = organicPrice(q.q) * (depth / 10);
-    spend(price);
-    const items = await dfsTask("serp/google/organic", { keyword: q.q, location_code: loc, language_code: q.language, depth }, 1, opts, repost(price));
+    spend(organicPrice(q.q));
+    const items = await dfsTask("serp/google/organic", { keyword: q.q, location_code: loc, language_code: q.language, depth: 10 }, 1, opts, repost(organicPrice(q.q)));
     return items
       .filter((i) => (i.type === "organic" || i.type === "shopping") && !String(i.url ?? "").includes("google.com/goto"))
       .map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) }))

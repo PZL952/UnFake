@@ -138,10 +138,13 @@ describe("marketplace listings", () => {
     expect(assessListing(listing("marktplaats.nl", "Fixture Toys houten speelgoed set"), brand).score).toBeLessThan(30);
     expect(assessListing(listing("aliexpress.com", "houten speelgoed set"), brand).score).toBeLessThan(30);
   });
-  it("plans grouped site: searches covering every platform", () => {
+  it("plans one site: search per platform", () => {
     const qs = planQueries(brand, 100).map((q) => q.q);
-    expect(qs).toContain('"Fixture Toys" (site:aliexpress.com OR site:alibaba.com OR site:dhgate.com)');
-    expect(qs.some((q) => q.includes("site:temu.com"))).toBe(true);
+    expect(qs).toContain('site:aliexpress.com "Fixture Toys"');
+    expect(qs).toContain('site:temu.com "Fixture Toys"');
+  });
+  it("fits the whole plan for three countries in 35 paid tasks (40 minus 5 for Google Ads)", () => {
+    expect(planQueries({ ...brand, countries: ["NL", "BE", "DE"] }, 100).length).toBeLessThanOrEqual(35);
   });
   it("plans store-impersonation and scam-report queries per language, plus English", () => {
     const qs = planQueries({ ...brand, countries: ["NL", "DE"] }, 100);

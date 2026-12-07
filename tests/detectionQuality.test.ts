@@ -250,3 +250,11 @@ describe("noise from benchmark scans (2026-12-07)", () => {
     expect(assessListing(l, brand).score).toBeLessThan(30);
   });
 });
+
+describe("shop titles with 'kaufen' are shops, not domain sales", () => {
+  it("keeps 'Brand Sale | Flasche kaufen' as a shop", () => {
+    const html = `<html><head><title>Fixture Toys Sale | Trein kaufen</title></head><body>Fixture Toys trein €9,95 <a href="/cart">Warenkorb</a> checkout -50%</body></html>`;
+    const a = assessDomainCandidate(cand({ domain: live, page: page(html) }), brand, NOW);
+    expect(a.category).not.toBe("parked_or_for_sale");
+  });
+});
