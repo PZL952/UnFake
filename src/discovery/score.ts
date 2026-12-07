@@ -573,6 +573,9 @@ const DOMAIN_FOR_SALE_TITLE = /\b[a-z0-9-]+\.[a-z]{2,}\s+(is\s+)?for sale\b|doma
 /** Country and market names in a domain label ("brand-belgium", "brandnederland", "brand-nl"). */
 const COUNTRY_LABEL = /(nederland|netherlands|holland|belgi[eu]|belgique|belgien|deutschland|germany|osterreich|oesterreich|austria|schweiz|suisse|swiss|france|espana|spain|italia|italy|portugal|polska|sverige|danmark|denmark|norge|suomi|finland|ireland|europe|benelux|(?:^|-|[a-z]{4,})(?:nl|be|de|fr|uk|eu|at|ch|es|it|pl|se|dk|no|fi)$)/;
 
+/** Phishing warning pages that hosts and CDNs put in front of a site they flagged. */
+const PHISHING_INTERSTITIAL = /suspected phishing|phishing (site|warning)|deceptive site ahead|this site has been reported as unsafe/i;
+
 /** Highest priority for a site whose content nobody has seen: just under the review queue (30). */
 export const WATCHLIST_MAX = 29;
 
@@ -673,6 +676,17 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     return mk("no_website", Math.min(score, 25), [...signals, "no A record"], missing, "Watchlist: re-check later; no action possible.");
   }
   if (c.domain?.archivedSnapshot) signals.push(`public archive snapshot exists (${c.domain.archivedSnapshot.timestamp.slice(0, 8)})`);
+  // The host or CDN itself shows a phishing warning instead of the site (Cloudflare "Suspected Phishing"): a dated
+  // external security warning. Strong for a brand-named domain; never our own verdict and never proof by itself.
+  if (page && PHISHING_INTERSTITIAL.test(`${page.title ?? ""}`) && matchesBrandToken(d, brand.domainTokens)) {
+    return mk(
+      "suspected_impersonation",
+      Math.min(Math.max(score + 25, 45), 70),
+      [...signals, `the host shows its own phishing warning instead of the site ("${(page.title ?? "").slice(0, 60)}"): an external security warning on a brand-named domain`],
+      [...missing, "what the site showed before the warning (archive, urlscan)"],
+      "Record the warning (screenshot) and check the archive; a takedown may already be under way at the host.",
+    );
+  }
   const challenge = page?.challengeSignals?.length ? page.challengeSignals : undefined;
   if (page?.inactiveSignals?.length && !challenge) {
     return mk(

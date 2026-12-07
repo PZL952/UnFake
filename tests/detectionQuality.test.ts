@@ -258,3 +258,13 @@ describe("shop titles with 'kaufen' are shops, not domain sales", () => {
     expect(a.category).not.toBe("parked_or_for_sale");
   });
 });
+
+describe("external security warnings", () => {
+  it("treats a host's own phishing warning on a brand-named domain as an external warning", () => {
+    const warn = page("<title>Suspected Phishing | Cloudflare</title><body>This website has been reported for potential phishing.</body>", undefined, 403);
+    const a = assessDomainCandidate(cand({ domain: live, page: warn, retrieval: "unavailable" }), brand, NOW);
+    expect(a.category).toBe("suspected_impersonation");
+    expect(a.score).toBeGreaterThanOrEqual(45);
+    expect(a.signals.join()).toMatch(/external security warning/);
+  });
+});
