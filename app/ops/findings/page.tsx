@@ -86,6 +86,11 @@ export default async function Findings({ searchParams }: { searchParams: Promise
         <label>Min score<input name="min" type="number" defaultValue={min} className="w-24" /></label>
         <label>Domain<input name="q" defaultValue={sp.q ?? ""} placeholder="e.g. littledutchbe" className="w-48" /></label>
         <Button variant="secondary" type="submit">Filter</Button>
+        {min >= 30 && (
+          <Link className="link" href={`/ops/findings?${params({ min: "20", category: "insufficient_evidence" })}`} title="Brand-named sites nobody could read yet (blocked, bot check, error): kept at 20-29 until a screenshot or earlier copy shows them">
+            Watchlist (unreadable look-alikes)
+          </Link>
+        )}
         <span className="text-stone-500">
           {domainCount} domains, {rows?.length ?? 0} URLs shown (max 500)
           {sp.category && <> · category {sp.category} <Link className="link" href={`/ops/findings?${params({ category: undefined })}`}>clear</Link></>}

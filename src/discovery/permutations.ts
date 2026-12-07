@@ -8,10 +8,26 @@ export const EXTRA_TLDS = ["net", "org", "fr", "co", "info", "site", "top", "xyz
 
 export const AFFIX_WORDS = [
   "outlet", "sale", "sales", "shop", "store", "official", "officialstore", "webshop", "online", "deals",
-  "discount", "korting", "uitverkoop", "aanbieding", "kopen", "nl", "be", "eu", "benelux", "nederland",
+  "discount", "korting", "uitverkoop", "aanbieding", "kopen", "eshop", "nl", "be", "eu", "benelux", "nederland",
   "belgie", "europe", "de", "fr", "uk", "store-nl", "factory", "warehouse", "clearance", "kids", "baby", "toys",
 ];
 const PREFIX_WORDS = ["shop", "buy", "the", "my", "official", "get", "outlet"];
+
+/**
+ * Country and market names that fake shops append to a brand ("brand-belgium.com", "brandschweiz.com",
+ * "brandnederland.top"), in the languages of the markets we cover and the English names used by international
+ * shop networks. Only on the TLDs those networks use most.
+ */
+export const COUNTRY_WORDS = [
+  "netherlands", "holland", "nederland-nl", "belgium", "belgique", "belgien", "vlaanderen", "deutschland", "germany",
+  "osterreich", "oesterreich", "austria", "schweiz", "suisse", "swiss", "france", "luxembourg", "espana", "spain", "italia",
+  "italy", "portugal", "polska", "sverige", "danmark", "denmark", "norge", "suomi", "finland", "ireland", "uk", "usa",
+];
+const COUNTRY_TLDS = ["com", "shop", "store", "online", "top"];
+
+/** Product words usable inside a domain name ("bottle" in "brandbottleuk.com"): ASCII, one word, 3 to 12 letters. */
+export const domainProductWords = (terms: string[]) =>
+  [...new Set(terms.map((t) => t.toLowerCase()).filter((t) => /^[a-z]{3,12}$/.test(t)))].slice(0, 4);
 
 const HOMOGLYPHS: Record<string, string[]> = {
   a: ["4"], e: ["3"], i: ["1", "l"], l: ["1", "i"], o: ["0"], s: ["5"], t: ["7"], c: ["k"], k: ["c"],
@@ -45,7 +61,7 @@ export interface Permutation {
   kind: "exact_tld" | "affix" | "typo";
 }
 
-export function generatePermutations(tokens: string[], opts: { typos?: boolean } = {}): Permutation[] {
+export function generatePermutations(tokens: string[], opts: { typos?: boolean; productWords?: string[] } = {}): Permutation[] {
   const seen = new Map<string, Permutation["kind"]>();
   const add = (label: string, tlds: string[], kind: Permutation["kind"]) => {
     if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(label) || label.includes("--")) return;
@@ -60,6 +76,16 @@ export function generatePermutations(tokens: string[], opts: { typos?: boolean }
     for (const w of AFFIX_WORDS) {
       add(`${token}${w}`, [...CORE_TLDS, "top", "site"], "affix");
       add(`${token}-${w}`, [...CORE_TLDS, "top", "site"], "affix");
+    }
+    for (const w of COUNTRY_WORDS) {
+      add(`${token}${w}`, COUNTRY_TLDS, "affix");
+      add(`${token}-${w}`, COUNTRY_TLDS, "affix");
+    }
+    // Brand + product word, alone or with a market ("brandbottle.com", "brandbottleuk.com", "brand-bottle-belgium.com").
+    for (const p of opts.productWords ?? []) {
+      add(`${token}${p}`, ["com", "shop", "store", "online"], "affix");
+      add(`${token}-${p}`, ["com", "shop"], "affix");
+      for (const w of ["nl", "be", "de", "uk", "eu", "shop", "store", "outlet", "sale", ...COUNTRY_WORDS.slice(0, 10)]) add(`${token}${p}${w}`, ["com"], "affix");
     }
     for (const w of PREFIX_WORDS) {
       add(`${w}${token}`, CORE_TLDS, "affix");

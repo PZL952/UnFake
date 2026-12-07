@@ -1,0 +1,13 @@
+{
+  "id": "air-up",
+  "name": "air up",
+  "domainTokens": ["airup", "air-up"],
+  "aliases": [],
+  "officialDomains": ["air-up.com"],
+  "authorizedDomains": [],
+  "keywords": [],
+  "products": [],
+  "countries": ["NL", "BE", "DE"],
+  "categoryTerms": ["bottle", "fles", "drinkfles", "waterfles", "flasche", "trinkflasche", "bouteille", "gourde", "pod", "pods", "aroma", "geur", "duft", "scent", "flavour", "flavor", "smaak", "geschmack", "drink", "trinken"],
+  "_note": "Research example only, not a customer. Official domain from public knowledge (air-up.com), unverified."
+}

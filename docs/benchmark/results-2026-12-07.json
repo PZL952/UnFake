@@ -1,0 +1,691 @@
+{
+  "note": "baseline = main before this branch; after = fresh scans with this branch, rescored with final rules. No AI. DataForSEO cost is the budget estimate (parallel runs share the balance).",
+  "baseline": [
+    {
+      "brand": "air-up",
+      "candidates": 473,
+      "unassessed": 0,
+      "queue": 30,
+      "queueDomains": 20,
+      "confirmed": 0,
+      "falsePositives": 3,
+      "unresolved": 27,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 9,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 78,
+        "unverified": 375,
+        "historical": 12,
+        "active": 8
+      },
+      "queueLanes": {
+        "unverified": 25,
+        "active": 5
+      },
+      "queueEntities": 28,
+      "watchlist": 0,
+      "candidateEntities": 445,
+      "urlsPerEntity": 1.06,
+      "officialInQueue": 3,
+      "evidenceComplete": "2/17",
+      "external": {
+        "total": 31,
+        "discovered": 5,
+        "inQueue": 3,
+        "onWatchlist": 1
+      },
+      "dataforseoUsdEstimated": 0.0678,
+      "dataforseoUsdMeasured": 0.4862,
+      "aiCalls": 0,
+      "seconds": 683
+    },
+    {
+      "brand": "arte-antwerp",
+      "candidates": 372,
+      "unassessed": 0,
+      "queue": 22,
+      "queueDomains": 11,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 22,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 11,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 39,
+        "active": 2,
+        "unverified": 326,
+        "historical": 5
+      },
+      "queueLanes": {
+        "active": 2,
+        "unverified": 19,
+        "historical": 1
+      },
+      "queueEntities": 21,
+      "watchlist": 0,
+      "candidateEntities": 330,
+      "urlsPerEntity": 1.13,
+      "officialInQueue": 0,
+      "evidenceComplete": "3/8",
+      "dataforseoUsdEstimated": 0.0562,
+      "dataforseoUsdMeasured": 0.4886,
+      "aiCalls": 0,
+      "seconds": 793
+    },
+    {
+      "brand": "bugaboo",
+      "candidates": 342,
+      "unassessed": 0,
+      "queue": 25,
+      "queueDomains": 14,
+      "confirmed": 0,
+      "falsePositives": 2,
+      "unresolved": 23,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 13,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 39,
+        "unverified": 295,
+        "historical": 6,
+        "active": 2
+      },
+      "queueLanes": {
+        "unverified": 23,
+        "active": 2
+      },
+      "queueEntities": 25,
+      "watchlist": 0,
+      "candidateEntities": 328,
+      "urlsPerEntity": 1.04,
+      "officialInQueue": 0,
+      "evidenceComplete": "2/12",
+      "dataforseoUsdEstimated": 0.0658,
+      "dataforseoUsdMeasured": 0.4862,
+      "aiCalls": 0,
+      "seconds": 699
+    },
+    {
+      "brand": "little-dutch",
+      "candidates": 396,
+      "unassessed": 0,
+      "queue": 11,
+      "queueDomains": 11,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 11,
+      "historicalInQueue": 0,
+      "missedKnownActive": [
+        "babyglunder.com",
+        "wehkampoutlet.com"
+      ],
+      "listingsInQueue": 1,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 47,
+        "unverified": 341,
+        "historical": 6,
+        "active": 2
+      },
+      "queueLanes": {
+        "unverified": 10,
+        "active": 1
+      },
+      "queueEntities": 11,
+      "watchlist": 0,
+      "candidateEntities": 375,
+      "urlsPerEntity": 1.06,
+      "officialInQueue": 0,
+      "evidenceComplete": "2/10",
+      "external": {
+        "total": 4,
+        "discovered": 1,
+        "inQueue": 1,
+        "onWatchlist": 0
+      },
+      "dataforseoUsdEstimated": 0.0634,
+      "dataforseoUsdMeasured": 0.4862,
+      "aiCalls": 0,
+      "seconds": 693
+    },
+    {
+      "brand": "loop-earplugs",
+      "candidates": 404,
+      "unassessed": 0,
+      "queue": 29,
+      "queueDomains": 23,
+      "confirmed": 5,
+      "falsePositives": 0,
+      "unresolved": 24,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 10,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 37,
+        "active": 9,
+        "unverified": 349,
+        "historical": 9
+      },
+      "queueLanes": {
+        "active": 7,
+        "unverified": 22
+      },
+      "queueEntities": 28,
+      "watchlist": 0,
+      "candidateEntities": 378,
+      "urlsPerEntity": 1.07,
+      "officialInQueue": 0,
+      "evidenceComplete": "9/18",
+      "external": {
+        "total": 4,
+        "discovered": 3,
+        "inQueue": 3,
+        "onWatchlist": 0
+      },
+      "dataforseoUsdEstimated": 0.0544,
+      "dataforseoUsdMeasured": null,
+      "aiCalls": 0,
+      "seconds": 839
+    },
+    {
+      "brand": "merrachi",
+      "candidates": 278,
+      "unassessed": 0,
+      "queue": 20,
+      "queueDomains": 11,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 20,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 10,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 56,
+        "unverified": 215,
+        "historical": 6,
+        "active": 1
+      },
+      "queueLanes": {
+        "unverified": 15,
+        "historical": 4,
+        "active": 1
+      },
+      "queueEntities": 18,
+      "watchlist": 0,
+      "candidateEntities": 240,
+      "urlsPerEntity": 1.16,
+      "officialInQueue": 0,
+      "evidenceComplete": "1/10",
+      "dataforseoUsdEstimated": 0.0556,
+      "dataforseoUsdMeasured": 0.4862,
+      "aiCalls": 0,
+      "seconds": 681
+    },
+    {
+      "brand": "pink-gellac",
+      "candidates": 387,
+      "unassessed": 0,
+      "queue": 15,
+      "queueDomains": 9,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 15,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 6,
+      "duplicateListings": 0,
+      "lanes": {
+        "active": 1,
+        "dismissed": 108,
+        "historical": 2,
+        "unverified": 276
+      },
+      "queueLanes": {
+        "active": 1,
+        "unverified": 14
+      },
+      "queueEntities": 15,
+      "watchlist": 0,
+      "candidateEntities": 351,
+      "urlsPerEntity": 1.1,
+      "officialInQueue": 0,
+      "evidenceComplete": "1/5",
+      "external": {
+        "total": 7,
+        "discovered": 5,
+        "inQueue": 2,
+        "onWatchlist": 0
+      },
+      "dataforseoUsdEstimated": 0.0556,
+      "dataforseoUsdMeasured": null,
+      "aiCalls": 0,
+      "seconds": 733
+    },
+    {
+      "brand": "rains",
+      "candidates": 480,
+      "unassessed": 0,
+      "queue": 40,
+      "queueDomains": 36,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 40,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 7,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 85,
+        "unverified": 371,
+        "historical": 20,
+        "active": 4
+      },
+      "queueLanes": {
+        "unverified": 36,
+        "active": 4
+      },
+      "queueEntities": 40,
+      "watchlist": 0,
+      "candidateEntities": 462,
+      "urlsPerEntity": 1.04,
+      "officialInQueue": 0,
+      "evidenceComplete": "3/28",
+      "dataforseoUsdEstimated": 0.0568,
+      "dataforseoUsdMeasured": 0.4886,
+      "aiCalls": 0,
+      "seconds": 816
+    },
+    {
+      "brand": "secrid",
+      "candidates": 361,
+      "unassessed": 0,
+      "queue": 8,
+      "queueDomains": 7,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 8,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 2,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 53,
+        "unverified": 303,
+        "historical": 4,
+        "active": 1
+      },
+      "queueLanes": {
+        "unverified": 7,
+        "active": 1
+      },
+      "queueEntities": 8,
+      "watchlist": 0,
+      "candidateEntities": 338,
+      "urlsPerEntity": 1.07,
+      "officialInQueue": 0,
+      "evidenceComplete": "1/6",
+      "external": {
+        "total": 1,
+        "discovered": 1,
+        "inQueue": 1,
+        "onWatchlist": 0
+      },
+      "dataforseoUsdEstimated": 0.0622,
+      "dataforseoUsdMeasured": null,
+      "aiCalls": 0,
+      "seconds": 672
+    }
+  ],
+  "after": [
+    {
+      "brand": "air-up",
+      "candidates": 569,
+      "unassessed": 0,
+      "queue": 25,
+      "queueDomains": 18,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 25,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 9,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 186,
+        "unverified": 358,
+        "historical": 18,
+        "active": 7
+      },
+      "queueLanes": {
+        "active": 5,
+        "historical": 3,
+        "unverified": 17
+      },
+      "queueEntities": 25,
+      "watchlist": 80,
+      "candidateEntities": 540,
+      "urlsPerEntity": 1.05,
+      "officialInQueue": 0,
+      "evidenceComplete": "3/14",
+      "external": {
+        "total": 31,
+        "discovered": 9,
+        "inQueue": 2,
+        "onWatchlist": 6
+      },
+      "dataforseoUsdEstimated": 0.0682,
+      "dataforseoUsdMeasured": 0.5288,
+      "aiCalls": 0,
+      "seconds": 810
+    },
+    {
+      "brand": "arte-antwerp",
+      "candidates": 382,
+      "unassessed": 0,
+      "queue": 21,
+      "queueDomains": 11,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 21,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 11,
+      "duplicateListings": 0,
+      "lanes": {
+        "unverified": 175,
+        "active": 5,
+        "dismissed": 196,
+        "historical": 6
+      },
+      "queueLanes": {
+        "active": 5,
+        "historical": 2,
+        "unverified": 14
+      },
+      "queueEntities": 21,
+      "watchlist": 6,
+      "candidateEntities": 333,
+      "urlsPerEntity": 1.15,
+      "officialInQueue": 0,
+      "evidenceComplete": "4/7",
+      "dataforseoUsdEstimated": 0.0602,
+      "dataforseoUsdMeasured": 0.3832,
+      "aiCalls": 0,
+      "seconds": 727
+    },
+    {
+      "brand": "bugaboo",
+      "candidates": 361,
+      "unassessed": 0,
+      "queue": 16,
+      "queueDomains": 6,
+      "confirmed": 0,
+      "falsePositives": 2,
+      "unresolved": 14,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 12,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 116,
+        "unverified": 234,
+        "historical": 7,
+        "active": 4
+      },
+      "queueLanes": {
+        "active": 4,
+        "unverified": 12
+      },
+      "queueEntities": 16,
+      "watchlist": 17,
+      "candidateEntities": 338,
+      "urlsPerEntity": 1.07,
+      "officialInQueue": 0,
+      "evidenceComplete": "3/4",
+      "dataforseoUsdEstimated": 0.0572,
+      "dataforseoUsdMeasured": 0.4718,
+      "aiCalls": 0,
+      "seconds": 704
+    },
+    {
+      "brand": "little-dutch",
+      "candidates": 405,
+      "unassessed": 0,
+      "queue": 4,
+      "queueDomains": 4,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 4,
+      "historicalInQueue": 0,
+      "missedKnownActive": [
+        "babyglunder.com",
+        "wehkampoutlet.com"
+      ],
+      "listingsInQueue": 1,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 140,
+        "unverified": 252,
+        "historical": 9,
+        "active": 4
+      },
+      "queueLanes": {
+        "active": 1,
+        "unverified": 3
+      },
+      "queueEntities": 4,
+      "watchlist": 10,
+      "candidateEntities": 380,
+      "urlsPerEntity": 1.07,
+      "officialInQueue": 0,
+      "evidenceComplete": "1/2",
+      "external": {
+        "total": 4,
+        "discovered": 1,
+        "inQueue": 0,
+        "onWatchlist": 1
+      },
+      "dataforseoUsdEstimated": 0.0578,
+      "dataforseoUsdMeasured": 0.5288,
+      "aiCalls": 0,
+      "seconds": 745
+    },
+    {
+      "brand": "loop-earplugs",
+      "candidates": 455,
+      "unassessed": 0,
+      "queue": 23,
+      "queueDomains": 19,
+      "confirmed": 5,
+      "falsePositives": 0,
+      "unresolved": 18,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 6,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 221,
+        "unverified": 211,
+        "active": 7,
+        "historical": 16
+      },
+      "queueLanes": {
+        "active": 6,
+        "unverified": 16,
+        "historical": 1
+      },
+      "queueEntities": 23,
+      "watchlist": 69,
+      "candidateEntities": 413,
+      "urlsPerEntity": 1.1,
+      "officialInQueue": 0,
+      "evidenceComplete": "8/14",
+      "external": {
+        "total": 4,
+        "discovered": 3,
+        "inQueue": 2,
+        "onWatchlist": 1
+      },
+      "dataforseoUsdEstimated": 0.0632,
+      "dataforseoUsdMeasured": 0.5288,
+      "aiCalls": 0,
+      "seconds": 758
+    },
+    {
+      "brand": "merrachi",
+      "candidates": 265,
+      "unassessed": 0,
+      "queue": 16,
+      "queueDomains": 5,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 16,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 7,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 130,
+        "unverified": 125,
+        "historical": 9,
+        "active": 1
+      },
+      "queueLanes": {
+        "historical": 7,
+        "unverified": 8,
+        "active": 1
+      },
+      "queueEntities": 11,
+      "watchlist": 7,
+      "candidateEntities": 215,
+      "urlsPerEntity": 1.23,
+      "officialInQueue": 0,
+      "evidenceComplete": "1/8",
+      "dataforseoUsdEstimated": 0.0626,
+      "dataforseoUsdMeasured": null,
+      "aiCalls": 0,
+      "seconds": 677
+    },
+    {
+      "brand": "pink-gellac",
+      "candidates": 418,
+      "unassessed": 0,
+      "queue": 8,
+      "queueDomains": 4,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 8,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 2,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 198,
+        "unverified": 215,
+        "active": 1,
+        "historical": 4
+      },
+      "queueLanes": {
+        "active": 1,
+        "unverified": 7
+      },
+      "queueEntities": 8,
+      "watchlist": 4,
+      "candidateEntities": 373,
+      "urlsPerEntity": 1.12,
+      "officialInQueue": 0,
+      "evidenceComplete": "1/2",
+      "external": {
+        "total": 7,
+        "discovered": 5,
+        "inQueue": 0,
+        "onWatchlist": 2
+      },
+      "dataforseoUsdEstimated": 0.059,
+      "dataforseoUsdMeasured": 0.5144,
+      "aiCalls": 0,
+      "seconds": 353
+    },
+    {
+      "brand": "rains",
+      "candidates": 590,
+      "unassessed": 0,
+      "queue": 11,
+      "queueDomains": 8,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 11,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 5,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 304,
+        "historical": 25,
+        "unverified": 257,
+        "active": 4
+      },
+      "queueLanes": {
+        "active": 4,
+        "unverified": 7
+      },
+      "queueEntities": 11,
+      "watchlist": 46,
+      "candidateEntities": 531,
+      "urlsPerEntity": 1.11,
+      "officialInQueue": 0,
+      "evidenceComplete": "3/4",
+      "dataforseoUsdEstimated": 0.0602,
+      "dataforseoUsdMeasured": 0.3302,
+      "aiCalls": 0,
+      "seconds": 583
+    },
+    {
+      "brand": "secrid",
+      "candidates": 385,
+      "unassessed": 0,
+      "queue": 5,
+      "queueDomains": 4,
+      "confirmed": 0,
+      "falsePositives": 0,
+      "unresolved": 5,
+      "historicalInQueue": 0,
+      "missedKnownActive": [],
+      "listingsInQueue": 2,
+      "duplicateListings": 0,
+      "lanes": {
+        "dismissed": 222,
+        "unverified": 153,
+        "historical": 8,
+        "active": 2
+      },
+      "queueLanes": {
+        "unverified": 4,
+        "active": 1
+      },
+      "queueEntities": 5,
+      "watchlist": 7,
+      "candidateEntities": 363,
+      "urlsPerEntity": 1.06,
+      "officialInQueue": 0,
+      "evidenceComplete": "1/3",
+      "external": {
+        "total": 1,
+        "discovered": 1,
+        "inQueue": 0,
+        "onWatchlist": 1
+      },
+      "dataforseoUsdEstimated": 0.062,
+      "dataforseoUsdMeasured": 0.5234,
+      "aiCalls": 0,
+      "seconds": 696
+    }
+  ]
+}

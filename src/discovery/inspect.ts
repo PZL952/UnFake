@@ -76,7 +76,7 @@ const PARKED = [
 const CHALLENGE = [
   /verifying your connection/i, /just a moment\.\.\./i, /checking your browser/i, /attention required! \| cloudflare/i,
   /enable javascript and cookies to continue/i, /please verify you are (a )?human/i, /ddos protection by/i, /sucuri website firewall/i,
-  /security check to access/i, /are you a robot/i,
+  /security check to access/i, /are you a robot/i, /vercel security checkpoint/i, /we are checking your browser/i,
 ];
 
 const INACTIVE = [

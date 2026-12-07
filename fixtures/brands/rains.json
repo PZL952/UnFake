@@ -1,0 +1,13 @@
+{
+  "id": "rains",
+  "name": "Rains",
+  "domainTokens": ["rains"],
+  "aliases": [],
+  "officialDomains": ["rains.com"],
+  "authorizedDomains": [],
+  "keywords": [],
+  "products": [],
+  "countries": ["NL", "BE"],
+  "categoryTerms": ["jacket", "jas", "regenjas", "rain jacket", "raincoat", "regenjacke", "imperméable", "veste", "bag", "tas", "rugzak", "backpack", "rucksack", "sac", "waterproof", "waterdicht", "wasserdicht"],
+  "_note": "Holdout research example (2026-12-07), not a customer. Set up from public knowledge only; queries and rules are not tuned to it."
+}

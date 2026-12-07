@@ -8,8 +8,8 @@ import { clusterHints } from "./cluster";
 import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
-import { officialProductPhotos, officialSocialAccounts } from "./officialPhotos";
-import { generatePermutations, matchesBrandToken } from "./permutations";
+import { officialProductPhotos, officialProperties } from "./officialPhotos";
+import { domainProductWords, generatePermutations, matchesBrandToken } from "./permutations";
 import { checkPagePhoto, hashUrl } from "./photoMatch";
 import { comparePrices, type MarketOffer } from "./priceCheck";
 import { KNOWN_RETAILERS } from "./retailers";
@@ -24,6 +24,7 @@ import {
   linkedDomains,
   listingFacts,
   markDuplicateListings,
+  markDuplicateSocial,
   PLATFORM_DOMAINS,
   SOCIAL_DOMAINS,
 } from "./score";
@@ -31,7 +32,7 @@ import { extractShopFacts, PAGE_EXTRACTOR, type ShopFacts, visibleText } from ".
 import { isDelegated, resolve } from "./sources/dns";
 import { metaAdsConfigured, searchMetaAds } from "./sources/metaAds";
 import { fetchNrdDay } from "./sources/nrdFeed";
-import { type IpInfo, rdapDomain, rdapIp, waybackSnapshot } from "./sources/rdap";
+import { type IpInfo, rdapDomain, rdapIp, waybackLatest, waybackSnapshot } from "./sources/rdap";
 import {
   adsTransparencyAdvertiserUrl,
   dataForSeoConfigured,
@@ -46,11 +47,14 @@ import {
   SearchDeferred,
   type SearchQuery,
 } from "./sources/search";
-import type { BrandProfile, Candidate, GoogleAdsFacts, Provenance } from "./types";
+import { urlscanDiscover } from "./sources/urlscanSearch";
+import type { BrandProfile, Candidate, GoogleAdsFacts, PageFacts, Provenance, UrlscanSighting } from "./types";
 
 export interface DiscoveryOptions {
   typos: boolean;
   search?: boolean;
+  /** Public urlscan.io search for brand-titled and brand-named hosts (free; on unless false). */
+  urlscanSearch?: boolean;
   /** Google Ads Transparency checks (DataForSEO; on when search is on). */
   googleAds?: boolean;
   reinspect?: boolean;
@@ -73,8 +77,21 @@ export interface DiscoveryResult {
   pendingSearch: PendingSearch[];
 }
 
-/** Search-found web pages fetched per scan (bounded run time). */
-const MAX_WEB_FETCHES = 40;
+/** Search-found web pages fetched per scan (bounded run time; free requests). */
+const MAX_WEB_FETCHES = 60;
+
+/** Sources whose candidates are whole domains, inspected at their home page. */
+const DOMAIN_SOURCES = new Set(["permutation_dns", "nrd_feed", "urlscan_search"]);
+
+/** A page we actually read that shows the brand (worth keeping as evidence when a later fetch fails). */
+export const isGoodPage = (p: PageFacts | undefined): p is PageFacts =>
+  Boolean(p && !p.error && p.httpStatus > 0 && p.httpStatus < 400 && !p.challengeSignals?.length && !p.inactiveSignals?.length && p.brandMentions > 0);
+
+/** Merge urlscan sightings, newest first, at most 3. */
+export function mergeSightings(old: UrlscanSighting[] | undefined, add: UrlscanSighting[]): UrlscanSighting[] {
+  const all = [...(old ?? []), ...add].filter((s, i, a) => a.findIndex((x) => x.resultUrl === s.resultUrl) === i);
+  return all.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3);
+}
 
 /** Deferred tasks older than this are dropped (DataForSEO keeps results for a limited time). */
 const PENDING_SEARCH_MAX_AGE_MS = 3 * 86_400_000;
@@ -118,8 +135,17 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const limits = { maxPaidRequests: opts.maxPaidRequests ?? PILOT_DEFAULTS.maxPaidRequests, maxAiCalls: opts.maxAiCalls ?? PILOT_DEFAULTS.maxAiCalls };
   const metrics: Record<string, number | string> = { brand: brand.name, startedAt: now() };
 
+  // 0. The brand's own properties linked from its official site (or the site's latest archive capture when the live
+  // site blocks us): its social accounts and brand-named domains it links to are not look-alikes. Free, <= 4 fetches.
+  const own = await officialProperties(brand, budget).catch(() => ({ social: [], domains: [], via: [] }));
+  brand.officialSocial = [...new Set([...brand.officialSocial, ...own.social])];
+  brand.officialLinked = [...new Set([...brand.officialLinked, ...own.domains])];
+  if (own.social.length) metrics.officialSocialAccounts = own.social.join(", ").slice(0, 300);
+  if (own.domains.length) metrics.officialLinkedDomains = own.domains.join(", ").slice(0, 300);
+  if (own.via.length) metrics.officialLinksReadFrom = own.via.join(", ");
+
   // 1. Lookalike domain generation -> registered? (NS delegation)
-  const perms = generatePermutations(brand.domainTokens, { typos: opts.typos });
+  const perms = generatePermutations(brand.domainTokens, { typos: opts.typos, productWords: domainProductWords(brand.categoryTerms) });
   metrics.permutationsGenerated = perms.length;
   const registered: { domain: string; kind: string }[] = [];
   let dnsErrors = 0;
@@ -152,6 +178,28 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   metrics.nrdNamesScanned = nrd.reduce((n, d) => n + d.names.length, 0);
   metrics.nrdMatches = nrdMatches;
 
+  // 2b. Public urlscan.io scans: hosts whose page title names the brand (also without the brand in the domain) or
+  // whose name starts with a brand token, plus brand-relevant hosts on the same dedicated IP. Free, bounded.
+  if (opts.urlscanSearch !== false) {
+    try {
+      const r = await urlscanDiscover(brand, budget, { skip: [...PLATFORM_DOMAINS, ...KNOWN_RETAILERS] });
+      const hosts = new Set<string>();
+      for (const h of r.hits) {
+        const c = upsert(store, brand.id, `https://${h.host}/`, { source: "urlscan_search", query: h.query, at: now(), detail: h.why.slice(0, 300) });
+        if (!c) continue;
+        hosts.add(h.host);
+        const { host: _h, query: _q, why: _w, ...seen } = h;
+        c.urlscanSeen = mergeSightings(c.urlscanSeen, [seen]);
+      }
+      metrics.urlscanSearches = r.searches;
+      metrics.urlscanHosts = hosts.size;
+      if (r.errors.length) metrics.urlscanErrors = `${r.errors.length} failed; first: ${r.errors[0]}`;
+    } catch (e) {
+      if (e instanceof BudgetExceeded) throw e;
+      metrics.urlscanErrors = (e as Error).message.slice(0, 300);
+    }
+  }
+
   // Google Ads Transparency checks (step 3c and 5) get their own paid tasks, reserved before search plans its queries.
   const googleAdsOn = opts.search !== false && dataForSeoConfigured() && opts.googleAds !== false;
   const reservedPaid = googleAdsOn ? GOOGLE_ADS_TASKS : 0;
@@ -164,10 +212,6 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     const entered = brand.products.filter((p) => p.image).length;
     const sitePhotos = entered >= MAX_IMAGE_QUERIES ? [] : await officialProductPhotos(brand, budget, { max: MAX_IMAGE_QUERIES - entered }).catch(() => []);
     metrics.photoSearches = `${Math.min(entered + sitePhotos.length, MAX_IMAGE_QUERIES)} (${entered} entered, ${sitePhotos.length} from the official site)`;
-    // The brand's own social accounts, linked from its official site: their posts are not look-alike accounts.
-    const own = await officialSocialAccounts(brand, budget).catch(() => []);
-    brand.officialSocial = [...new Set([...brand.officialSocial, ...own])];
-    if (own.length) metrics.officialSocialAccounts = own.join(", ").slice(0, 300);
     const qkey = (q: SearchQuery) => `${q.source}|${q.country}|${q.language}|${q.q}`;
     const carried = (opts.pendingSearch ?? []).filter((p) => Date.now() - Date.parse(p.postedAt) < PENDING_SEARCH_MAX_AGE_MS);
     const carriedKeys = new Set(carried.map((p) => qkey(p.query)));
@@ -260,8 +304,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
   const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
   // Lookalike domains, feed matches and shops linked from ads are inspected at their home page.
-  const isDomainSrc = (c: Candidate) =>
-    c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed" || (p.source === "meta_ad_library" && !isListing(c)));
+  const isDomainSrc = (c: Candidate) => c.provenance.some((p) => DOMAIN_SOURCES.has(p.source) || (p.source === "meta_ad_library" && !isListing(c)));
   const listings = [...store.values()].filter((c) => !isDomainSrc(c) && isListing(c));
   // Pages stored by an older page extractor are inspected once more.
   const oldFormat = (c: Candidate) => c.retrieval === "retrieved" && c.page !== undefined && c.page.extractor !== PAGE_EXTRACTOR;
@@ -304,6 +347,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       skippedFresh++;
       return;
     }
+    // The last page with real content survives a later fetch that fails, is blocked or finds no DNS.
+    const prevGood = isGoodPage(c.page) ? { ...c.page, seenAt: c.inspectedAt ?? c.lastSeen } : undefined;
     c.inspectedAt = now();
     delete c.skipReason;
     // Facts read from urlscan's rendered page survive a later scan in which the site blocks us again.
@@ -315,6 +360,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       c.domain = { resolves: a.length > 0, a: a.slice(0, 4), mx, registeredAt: rd.registeredAt, registrar: rd.registrar, registrarAbuseEmail: rd.registrarAbuseEmail, rdapStatus: rd.status, eppStatus: rd.eppStatus };
       if (a.length === 0) {
         c.retrieval = "unavailable";
+        if (prevGood) c.page = undefined;
         return;
       }
       const reason = (e: Error) => (e instanceof UnsafeUrlError ? `unsafe: ${e.message}` : fetchErrorReason(e));
@@ -347,9 +393,36 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         c.page = rendered;
         c.retrieval = "retrieved";
       }
+      if (isGoodPage(c.page) && c.retrieval === "retrieved") delete c.lastGoodPage;
+      else if (prevGood) c.lastGoodPage = prevGood;
     }
   });
   metrics.skippedAlreadyInspected = skippedFresh;
+
+  // 4a. Brand-named sites we cannot read now (blocked, bot check, no content, gone) and never read before: the latest
+  // public archive capture stands in as dated earlier evidence. Free, at most 15 per scan, never replaces a live page.
+  const needArchive = domainCands
+    .filter((c) => c.domain && !isGoodPage(c.page) && !c.lastGoodPage && matchesBrandToken(c.host, brand.domainTokens) !== null)
+    .filter((c) => !isWithinDomains(c.registrableDomain, [...brand.officialDomains, ...brand.authorizedDomains, ...brand.officialLinked]))
+    .slice(0, 15);
+  let archived = 0;
+  await mapLimit(needArchive, 3, async (c) => {
+    try {
+      const snap = await waybackLatest(c.host, budget);
+      if (!snap) return;
+      const res = await safeFetch(snap.rawUrl, budget);
+      if (res.status >= 400) return;
+      const original = snap.url.replace(/^https?:\/\/web\.archive\.org\/web\/\d{14}\//, "");
+      const p = inspectHtml(res.body, { finalUrl: /^https?:\/\//.test(original) ? original : c.url, status: 200, chain: [], bytes: res.bytes }, brand);
+      if (!isGoodPage(p)) return;
+      const t = snap.timestamp;
+      c.lastGoodPage = { ...p, via: "archive", seenAt: `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}T${t.slice(8, 10)}:${t.slice(10, 12)}:00Z` };
+      archived++;
+    } catch (e) {
+      if (e instanceof BudgetExceeded) throw e;
+    }
+  });
+  if (needArchive.length) metrics.archiveCopiesRead = `${archived} of ${needArchive.length} unreadable brand-named sites`;
 
   // Market price reference: similar Shopping/Amazon offers from this scan (no extra requests).
   const offers: MarketOffer[] = listings
@@ -425,7 +498,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     c.listing = listingFacts(c);
     c.assessment = assessListing(c, brand);
   }
-  const duplicateListings = markDuplicateListings(listings);
+  const duplicateListings = markDuplicateListings(listings) + markDuplicateSocial(listings);
   if (duplicateListings) metrics.duplicateListings = duplicateListings;
   for (const c of officialHits) c.assessment = { category: "official", score: 0, signals: ["official domain"], missingEvidence: [], nextStep: "none" };
   const queue = [...domainCands, ...listings].filter((c) => (c.assessment?.score ?? 0) >= 30).sort((a, b) => (b.assessment?.score ?? 0) - (a.assessment?.score ?? 0));
@@ -483,6 +556,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     page.shopFacts = await pending.catch(() => undefined);
   });
   if (contactPagesFetched) metrics.contactPagesFetched = contactPagesFetched;
+  // Merchant details can identify an established reseller: re-assess the domains whose details were just read.
+  for (const c of queue.slice(0, 25)) if (c.page?.shopFacts && domainCands.includes(c)) c.assessment = assessDomainCandidate(c, brand);
 
   let aiCalls = 0;
   const aiErrors: string[] = [];
@@ -532,11 +607,11 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     retrieved: all.filter((c) => c.retrieval === "retrieved").length,
     unavailable: all.filter((c) => c.retrieval === "unavailable").length,
     notInspected: all.filter((c) => c.retrieval === "not_inspected" || c.retrieval === "discovered").length,
-    reviewQueue: queue.length,
+    reviewQueue: queue.filter((c) => (c.assessment?.score ?? 0) >= 30).length,
     byCategory: JSON.stringify(byCat),
     durationSec: Math.round((Date.now() - t0) / 1000),
   });
-  return { metrics, candidates: all, reviewQueue: queue, pendingSearch };
+  return { metrics, candidates: all, reviewQueue: queue.filter((c) => (c.assessment?.score ?? 0) >= 30), pendingSearch };
 }
 
 /** Paid tasks one scan may use for Google Ads: advertisers + their ads + 3 suspicious domains. */
@@ -562,8 +637,7 @@ export async function findGoogleAdvertisers(brand: BrandProfile, budget: Budget)
  */
 export function reassessCandidates(cands: Candidate[], brand: BrandProfile): Candidate[] {
   const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
-  const isDomainSrc = (c: Candidate) =>
-    c.provenance.some((p) => p.source === "permutation_dns" || p.source === "nrd_feed" || (p.source === "meta_ad_library" && !isListing(c)));
+  const isDomainSrc = (c: Candidate) => c.provenance.some((p) => DOMAIN_SOURCES.has(p.source) || (p.source === "meta_ad_library" && !isListing(c)));
   const official = (c: Candidate) => !isDomainSrc(c) && isWithinDomains(c.registrableDomain, brand.officialDomains);
   const listings = cands.filter((c) => !isDomainSrc(c) && isListing(c));
   const web = cands.filter((c) => !listings.includes(c) && !official(c));
@@ -581,6 +655,7 @@ export function reassessCandidates(cands: Candidate[], brand: BrandProfile): Can
     c.assessment = assessListing(c, brand);
   }
   markDuplicateListings(listings);
+  markDuplicateSocial(listings);
   for (const c of cands.filter(official)) c.assessment = { category: "official", score: 0, signals: ["official domain"], missingEvidence: [], nextStep: "none" };
   for (const c of cands) if (c.assessment) c.assessment.lane = laneOf(c);
   return cands;

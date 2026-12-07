@@ -1,97 +1,320 @@
 {
-  "_about": "Manual labels for the detection benchmark (research brands, not customers). Used only by scripts/benchmark.ts to score runs; never read by the engine. Keys: a full URL (exact match), else a host or registrable domain. Labels: confirmed_threat = checked by hand: a non-official shop that presents itself as the brand, or a likely fake shop selling it (not proof of fraud); false_positive = checked, not a threat to this brand; legit = checked, legitimate reseller or the brand's own; historical = known past threat, not active now; unverified = could not be checked (blocked, offline, search data only). knownActive = threats known to be live on the label date; a run that does not queue them has missed them. Checked 2026-12-04.",
-  "merrachi": {
-    "knownActive": [],
-    "labels": {
-      "merrachi-nl.com": "historical",
-      "merrachi-nl.shop": "historical",
-      "merrachi-de.com": "historical",
-      "by-merrachi.shop": "historical",
-      "merrachifashion.shop": "historical",
-      "bymerrachi.com": "legit",
-      "merrachi.co.uk": "legit",
-      "merrrachi.com": "unverified",
-      "merrachii.com": "unverified",
-      "merrachishop.shop": "unverified",
-      "merrachi.es": "unverified",
-      "maebe.co.uk": "unverified"
-    }
-  },
-  "bugaboo": {
-    "knownActive": [],
-    "labels": {
-      "bugabooashland.com": "historical",
-      "thebugaboo.com": "false_positive",
-      "bugaboo.fr": "false_positive",
-      "https://adstransparency.google.com/advertiser/AR03913926593591902209": "legit",
-      "https://www.tiktok.com/@bugaboousa/video/7703692187556400415": "legit",
-      "bugaboosales.com": "false_positive",
-      "bugabooshop.com": "false_positive",
-      "gookinderwagen.nl": "legit",
-      "noari.es": "legit",
-      "bugaboonl.com": "unverified",
-      "bugaboobe.com": "unverified",
-      "bugaboo.pl": "unverified"
-    }
-  },
-  "little-dutch": {
-    "knownActive": [
-      "babyglunder.com",
-      "wehkampoutlet.com"
-    ],
-    "labels": {
-      "babyglunder.com": "confirmed_threat",
-      "wehkampoutlet.com": "confirmed_threat",
-      "little-dutch-nl.shop": "historical",
-      "littledutch-eu.shop": "historical",
-      "littledutcheu.shop": "historical",
-      "littledutchfbeu.shop": "historical",
-      "littledutch-en-eu.shop": "historical",
-      "little-dutch.toys": "historical",
-      "https://adstransparency.google.com/advertiser/AR05248478665963995137": "legit",
-      "https://adstransparency.google.com/advertiser/AR16024411286456500225": "false_positive",
-      "telstar-online.nl": "legit",
-      "lulabug.ie": "legit",
-      "mamasandpapas.hu": "legit",
-      "littledutchbe.com": "unverified",
-      "littledutchfr.com": "unverified",
-      "little-dutch.de": "unverified"
-    }
-  },
-  "loop-earplugs": {
-    "knownActive": [
-      "loop-earplugs.com",
-      "loopearplugs.site",
-      "loopearplugsshop.com",
-      "loopearplugss.com",
-      "loopearplugs-shop.top"
-    ],
-    "labels": {
-      "loop-earplugs.com": "confirmed_threat",
-      "loopearplugs.site": "confirmed_threat",
-      "loopearplugsshop.com": "confirmed_threat",
-      "loopearplugss.com": "confirmed_threat",
-      "loopearplugs-shop.top": "confirmed_threat",
-      "loopearpiugs.shop": "unverified",
-      "loop-earplugsdanmark.com": "historical",
-      "loop-earplugs-belgie.com": "historical",
-      "loopearplugssverige.com": "historical",
-      "loop-earplug.com": "historical",
-      "loop-earplugsschweiz.com": "historical",
-      "loopearplugs.at": "historical",
-      "loop-earplugs.com.mx": "historical"
-    }
-  },
-  "dopper": {
-    "knownActive": [],
-    "labels": {},
-    "note": "Holdout. Queue not yet hand-checked (all unverified)."
-  },
-  "secrid": {
-    "knownActive": [],
-    "labels": {
-      "deleye.be": "legit"
-    },
-    "note": "Holdout. deleye.be: Belgian multi-brand retailer (archive since 2001, Google-verified advertiser); flagged via a shop-kit match on the generic /metrics/ path shared with boozt.com. Other queue items not yet hand-checked."
+ "_about": "Manual labels for the detection benchmark (research brands, not customers). Used only by scripts/benchmark.ts to score runs; never read by the engine. Keys: a full URL (exact match), else a host or registrable domain. Labels: confirmed_threat = checked by hand: a non-official shop that presents itself as the brand, or a likely fake shop selling it (not proof of fraud); false_positive = checked, not a threat to this brand; legit = checked, legitimate reseller or the brand's own; historical = known past threat, not active now; unverified = could not be checked (blocked, offline, search data only). knownActive = threats known to be live on the label date; a run that does not queue them has missed them. Checked 2026-12-04. external = candidates supplied by outside research (benchmark inputs, not ground truth); `pnpm benchmark trace` reports where each one is lost in the pipeline. They are never fed to the engine.",
+ "merrachi": {
+  "knownActive": [],
+  "labels": {
+   "merrachi-nl.com": "historical",
+   "merrachi-nl.shop": "historical",
+   "merrachi-de.com": "historical",
+   "by-merrachi.shop": "historical",
+   "merrachifashion.shop": "historical",
+   "bymerrachi.com": "legit",
+   "merrachi.co.uk": "legit",
+   "merrrachi.com": "unverified",
+   "merrachii.com": "unverified",
+   "merrachishop.shop": "unverified",
+   "merrachi.es": "unverified",
+   "maebe.co.uk": "unverified"
   }
+ },
+ "bugaboo": {
+  "knownActive": [],
+  "labels": {
+   "bugabooashland.com": "historical",
+   "thebugaboo.com": "false_positive",
+   "bugaboo.fr": "false_positive",
+   "https://adstransparency.google.com/advertiser/AR03913926593591902209": "legit",
+   "https://www.tiktok.com/@bugaboousa/video/7703692187556400415": "legit",
+   "bugaboosales.com": "false_positive",
+   "bugabooshop.com": "false_positive",
+   "gookinderwagen.nl": "legit",
+   "noari.es": "legit",
+   "bugaboonl.com": "unverified",
+   "bugaboobe.com": "unverified",
+   "bugaboo.pl": "unverified"
+  }
+ },
+ "little-dutch": {
+  "knownActive": [
+   "babyglunder.com",
+   "wehkampoutlet.com"
+  ],
+  "labels": {
+   "babyglunder.com": "confirmed_threat",
+   "wehkampoutlet.com": "confirmed_threat",
+   "little-dutch-nl.shop": "historical",
+   "littledutch-eu.shop": "historical",
+   "littledutcheu.shop": "historical",
+   "littledutchfbeu.shop": "historical",
+   "littledutch-en-eu.shop": "historical",
+   "little-dutch.toys": "historical",
+   "https://adstransparency.google.com/advertiser/AR05248478665963995137": "legit",
+   "https://adstransparency.google.com/advertiser/AR16024411286456500225": "false_positive",
+   "telstar-online.nl": "legit",
+   "lulabug.ie": "legit",
+   "mamasandpapas.hu": "legit",
+   "littledutchbe.com": "unverified",
+   "littledutchfr.com": "unverified",
+   "little-dutch.de": "unverified"
+  },
+  "external": [
+   {
+    "domain": "babyglunder.com",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "kleinestad.com",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "littledutchfr.com",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "littledutch-eshop.cz",
+    "source": "user research 2026-12-06"
+   }
+  ]
+ },
+ "loop-earplugs": {
+  "knownActive": [
+   "loop-earplugs.com",
+   "loopearplugs.site",
+   "loopearplugsshop.com",
+   "loopearplugss.com",
+   "loopearplugs-shop.top"
+  ],
+  "labels": {
+   "loop-earplugs.com": "confirmed_threat",
+   "loopearplugs.site": "confirmed_threat",
+   "loopearplugsshop.com": "confirmed_threat",
+   "loopearplugss.com": "confirmed_threat",
+   "loopearplugs-shop.top": "confirmed_threat",
+   "loopearpiugs.shop": "unverified",
+   "loop-earplugsdanmark.com": "historical",
+   "loop-earplugs-belgie.com": "historical",
+   "loopearplugssverige.com": "historical",
+   "loop-earplug.com": "historical",
+   "loop-earplugsschweiz.com": "historical",
+   "loopearplugs.at": "historical",
+   "loop-earplugs.com.mx": "historical"
+  },
+  "external": [
+   {
+    "domain": "loop-earplugs.com",
+    "source": "user research 2026-12-06 (earlier Unfake finds)"
+   },
+   {
+    "domain": "loop-earplugs-nl.com",
+    "source": "user research 2026-12-06 (earlier Unfake finds)"
+   },
+   {
+    "domain": "loopearplugs.site",
+    "source": "user research 2026-12-06 (earlier Unfake finds)"
+   },
+   {
+    "domain": "loopaerplugs.com",
+    "source": "user research 2026-12-06 (earlier Unfake finds)"
+   }
+  ]
+ },
+ "dopper": {
+  "knownActive": [],
+  "labels": {},
+  "note": "Holdout. Queue not yet hand-checked (all unverified)."
+ },
+ "secrid": {
+  "knownActive": [],
+  "labels": {
+   "deleye.be": "legit"
+  },
+  "note": "Holdout. deleye.be: Belgian multi-brand retailer (archive since 2001, Google-verified advertiser); flagged via a shop-kit match on the generic /metrics/ path shared with boozt.com. Other queue items not yet hand-checked.",
+  "external": [
+   {
+    "domain": "secrid-de.com",
+    "source": "user research 2026-12-06"
+   }
+  ]
+ },
+ "air-up": {
+  "knownActive": [],
+  "labels": {
+   "facebook.com/airup.official": "legit",
+   "air-up.com": "legit"
+  },
+  "external": [
+   {
+    "domain": "airupwaterbottlebelgium.com",
+    "source": "unfake-scan-2026-12 (seen in the live ops scan)"
+   },
+   {
+    "domain": "bottle-club.shop",
+    "source": "unfake-scan-2026-12 (seen in the live ops scan)"
+   },
+   {
+    "domain": "air-up-belgium.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airup-netherlands.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airup-portugal.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airupbelgie.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airupbottleslovenija.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airupbottlesmalaysia.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airupbottleuk.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airupwaterbottlephilippines.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airupwaterbottlesingapore.com",
+    "source": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+   },
+   {
+    "domain": "airuponline.shop",
+    "source": "security reports (phishdestroy and similar, user research)"
+   },
+   {
+    "domain": "air-uposterreich.at",
+    "source": "security reports (phishdestroy and similar, user research)"
+   },
+   {
+    "domain": "airupnederland.top",
+    "source": "security reports (phishdestroy and similar, user research)"
+   },
+   {
+    "domain": "airup-sale.de",
+    "source": "security reports (phishdestroy and similar, user research)"
+   },
+   {
+    "domain": "air-upsale.de",
+    "source": "security reports (phishdestroy and similar, user research)"
+   },
+   {
+    "domain": "airupschweiz.com",
+    "source": "security reports (phishdestroy and similar, user research)"
+   },
+   {
+    "domain": "airup.com.de",
+    "source": "security reports (phishdestroy and similar, user research)"
+   },
+   {
+    "domain": "jqx-lszgnu.de",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "mtaho-cjqxel.com",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "fmtah-vcjqx.com",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "ryfmt-hovcjqx.com",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "vcjqx.ls.no",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "yfmta.ov.nz",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "yfmta.ovc.de",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "vcjqx.lsz.es",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "vcjqx.lsz.se",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "pwdkryfmtaho.com",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "cjqxelszgn.com",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "ovcjqxelszgn.com",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   },
+   {
+    "domain": "fmtahovcjqxe.se",
+    "source": "notourshop.com brand page (competitor; list appears obfuscated)"
+   }
+  ],
+  "note": "Benchmark candidates from external research are NOT verified ground truth. facebook.com/airup.official is linked from air up's own help site (shop.air-up.com), checked 2026-12-07."
+ },
+ "pink-gellac": {
+  "knownActive": [],
+  "labels": {
+   "pinkgellac-pro.com": "legit"
+  },
+  "external": [
+   {
+    "domain": "getpinkgellac.shop",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "pinkgellacstore.shop",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "pinkgellac-nl.shop",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "thepinkgellac.shop",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "mypinkgellac.shop",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "pinkgellacnl.shop",
+    "source": "user research 2026-12-06"
+   },
+   {
+    "domain": "outlcoa.com",
+    "source": "user research 2026-12-06"
+   }
+  ],
+  "note": "pinkgellac-pro.com is linked from pinkgellac.com (checked 2026-12-07)."
+ },
+ "arte-antwerp": {
+  "knownActive": [],
+  "labels": {},
+  "note": "Regression brand, queue not hand-checked."
+ },
+ "rains": {
+  "knownActive": [],
+  "labels": {},
+  "note": "Holdout (2026-12-07): no rule or query was written with this brand in mind. Queue not hand-checked."
+ }
 }

@@ -10,7 +10,8 @@ export const KNOWN_RETAILERS = [
   "wehkamp.nl", "debijenkorf.nl", "debijenkorf.be", "hema.nl", "hema.com", "blokker.nl", "action.com", "kruidvat.nl", "kruidvat.be",
   "fonq.nl", "fonq.be", "ikea.com", "decathlon.nl", "decathlon.be", "coolblue.nl", "coolblue.be", "mediamarkt.nl", "fnac.be", "vandenborre.be",
   // Fashion
-  "zalando.nl", "zalando.be", "aboutyou.nl", "boozt.com",
+  "zalando.nl", "zalando.be", "zalando.de", "zalando.fr", "zalando.at", "zalando.ch", "zalando.it", "zalando.es", "zalando.pl", "zalando.se",
+  "zalando.dk", "zalando.fi", "zalando.co.uk", "zalando.ie", "aboutyou.nl", "aboutyou.de", "boozt.com", "otrium.nl", "otrium.be", "otrium.com",
   // Toys, baby, kids
   "intertoys.nl", "prenatal.nl", "babypark.nl", "baby-dump.nl", "babydeals.be", "babyplanet.nl", "dreambaby.be", "dreamland.be", "heutink.nl",
 ];

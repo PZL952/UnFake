@@ -1,0 +1,13 @@
+{
+  "id": "arte-antwerp",
+  "name": "Arte Antwerp",
+  "domainTokens": ["arteantwerp", "arte-antwerp"],
+  "aliases": [],
+  "officialDomains": ["arte-antwerp.com"],
+  "authorizedDomains": [],
+  "keywords": [],
+  "products": [],
+  "countries": ["NL", "BE"],
+  "categoryTerms": ["clothing", "kleding", "vêtement", "kleidung", "hoodie", "sweater", "trui", "t-shirt", "shirt", "jacket", "jas", "veste", "jacke", "pants", "broek", "cap", "pet", "streetwear", "sneaker"],
+  "_note": "Research example only, not a customer. Official domain from public knowledge, unverified."
+}

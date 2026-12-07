@@ -16,6 +16,15 @@ pages classified correctly; brand-relevant pages inspected first within the 40-f
 explicit reason; every finding gets a lane (active / unverified / historical / dismissed); `pnpm benchmark`
 (`docs/benchmark/BENCHMARK.md`).
 
+**Done in the detection quality overhaul (2026-12-07, see `docs/benchmark/BENCHMARK.md`)**: discovery via public
+urlscan.io scans (brand in title or hostname, IP expansion outside shared networks); search queries in NL/DE/FR/EN per
+market; country/product-word permutations; official properties read from the official site (archive fallback when it
+is behind a bot check); word-bounded, Unicode-folded relevance (everyday-word brand names need a product word);
+availability kept separate from threat (earlier evidence from our own read, archive or urlscan kept; unreadable
+look-alikes on a 20–29 watchlist instead of the queue); dotted social handles fixed; established-audience accounts and
+neutral handles capped; host phishing warnings count as external warnings; listings that never name the brand dismissed;
+`pnpm benchmark trace` for loss stages. Queue 200 → 129 on 9 brands, false positives 5 → 2, confirmed unchanged.
+
 **Now (blocking a paid launch)**
 1. Validate Meta Ad Library in production (`/ops/meta`): the token exists only in Vercel, never exercised from the engine.
 2. Ops review queue: filter on lane (hide `historical`/`dismissed` by default). Data is stored (`assessment.lane`); UI only.
@@ -30,6 +39,16 @@ explicit reason; every finding gets a lane (active / unverified / historical / d
 5. More search pages per scan or a second pass (the 40-fetch cap still defers relevant pages on big brands).
 6. Name-variant generation ("by-<brand>", "<brand>-<country>" on new TLDs) measured on the benchmark first.
 7. Decide on Merklemap CT (€49/mo) against a benchmark bar set in advance (after first paying customer).
+
+**Next from the 2026-12-07 benchmark**
+8. A free urlscan.io API key in Vercel (`URLSCAN_API_KEY`): higher limits; then a rendered urlscan check for watchlist
+   items (blocked/unreadable look-alikes), within the cron time limit.
+9. Evaluate one reverse-IP source (11 known fake shops share IPs with found ones but were not discovered).
+10. Flag shared infrastructure across brands (same IP range hosting fakes of several brands).
+11. Queries from the official product catalogue (product names, not only brand + category).
+12. Ops: show the watchlist and the "earlier evidence" card in the queue view; lane filter (item 2).
+13. Remaining false-positive patterns: other businesses whose name contains an everyday-word brand, scam-checker pages
+    as pointers, photo matches on gift-card pages.
 
 **Deferred (scope freeze)**: CT subscriptions, extra providers, adaptive AI search, major UI changes, international expansion.
 

@@ -143,6 +143,17 @@ describe("marketplace listings", () => {
     expect(qs).toContain('site:aliexpress.com "Fixture Toys"');
     expect(qs).toContain('site:temu.com "Fixture Toys"');
   });
+  it("fits the whole plan for three countries in 35 paid tasks (40 minus 5 for Google Ads)", () => {
+    expect(planQueries({ ...brand, countries: ["NL", "BE", "DE"] }, 100).length).toBeLessThanOrEqual(35);
+  });
+  it("plans store-impersonation and scam-report queries per language, plus English", () => {
+    const qs = planQueries({ ...brand, countries: ["NL", "DE"] }, 100);
+    const text = qs.map((q) => q.q).join("\n");
+    expect(text).toMatch(/"Fixture Toys" \("officiële webshop"/);
+    expect(text).toMatch(/"Fixture Toys" \(fakeshop OR/);
+    expect(text).toMatch(/"Fixture Toys" \(scam OR/);
+    expect(qs.filter((q) => q.source === "dataforseo_google_shopping").map((q) => q.language)).toEqual(["nl", "de"]);
+  });
 });
 
 describe("page markers record the matched text", () => {

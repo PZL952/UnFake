@@ -1,0 +1,80 @@
+/**
+ * Cheap, deterministic brand and product relevance (no network, no AI). Used before any expensive step and by the
+ * scoring rules of every channel, so "is this about the brand?" is answered the same way everywhere.
+ *
+ * Product words make a result more relevant; they are never a mandatory filter for domains, social accounts or ads
+ * ("Brand Official Outlet", "Brand 80% off" name no product and can still be threats). Only marketplace listings,
+ * which always describe a product, use missing product words to set a result aside.
+ */
+import type { BrandProfile } from "./types";
+
+/** Text without decorations: "L͎i͎t͎t͎l͎e͎", mathematical bold and full-width letters become plain lowercase "little". */
+export const foldText = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The brand's names as word lists ("air up" -> ["air","up"]), with aliases. */
+const nameWords = (brand: BrandProfile) =>
+  [brand.name, ...brand.aliases]
+    .map((n) => foldText(n).split(/[^\p{L}\p{N}]+/u).filter(Boolean))
+    .filter((w) => w.length > 0);
+
+const patterns = new WeakMap<BrandProfile, RegExp>();
+
+/**
+ * One pattern for all written forms of the brand name: "air up", "Air-Up", "AIRUP", "air_up", "air up®", "airup's".
+ * Word-bounded, so "chair upholstery" does not name "air up" and "Loopy" does not name "Loop".
+ */
+export function brandPattern(brand: BrandProfile): RegExp {
+  const cached = patterns.get(brand);
+  if (cached) return cached;
+  const forms = new Set<string>();
+  for (const words of nameWords(brand)) {
+    forms.add(words.map(escapeRe).join("[\\s\\-_.·]*"));
+  }
+  for (const t of brand.domainTokens) forms.add(escapeRe(foldText(t)));
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...forms].join("|")})(?![\\p{L}\\p{N}])`, "u");
+  patterns.set(brand, re);
+  return re;
+}
+
+/** Whether a text names the brand (any written form, decorations ignored). */
+export const namesBrand = (text: string | undefined, brand: BrandProfile) => Boolean(text) && brandPattern(brand).test(foldText(text as string));
+
+/**
+ * Brand names made of short everyday words ("air up", "Loop", "Rains") also occur in unrelated text. For those, a
+ * marketplace listing or social post needs product context before it counts as being about the brand.
+ */
+export function isAmbiguousName(brand: BrandProfile): boolean {
+  const words = nameWords(brand)[0] ?? [];
+  return words.length > 0 && words.every((w) => w.length <= 5);
+}
+
+/** The brand's product words found in a text, with the brand name itself removed first ("Fixture Toys" is not "toys"). */
+export function productTerms(text: string, brand: BrandProfile): string[] {
+  const t = foldText(text).replace(new RegExp(brandPattern(brand).source, "gu"), " ");
+  // A term starts a word ("bottles", "drinkfles" for "fles" is a compound and still counts at its end); short terms
+  // (3 letters) must be a whole word, optionally plural, so "jas" does not match "Jason" and "pod" not "podcast".
+  const hit = (term: string) => {
+    const e = escapeRe(term);
+    const re = term.length <= 3 ? new RegExp(`(?<![\\p{L}\\p{N}])${e}(?:s|en|es|sen)?(?![\\p{L}\\p{N}])`, "u") : new RegExp(`${e}`, "u");
+    return re.test(t);
+  };
+  return [...new Set(brand.categoryTerms.map((x) => foldText(x)).filter((x) => x && hit(x)))];
+}
+
+export type Relevance =
+  /** Names the brand and one of its product words. */
+  | "brand_product"
+  /** Names the brand, no product word (fine for a domain or account name; weak for a listing). */
+  | "brand_only"
+  /** Product words but no brand name: a generic or competing product. */
+  | "category_only"
+  | "none";
+
+export function relevanceOf(text: string, brand: BrandProfile): Relevance {
+  const named = namesBrand(text, brand);
+  const product = brand.categoryTerms.length === 0 || productTerms(text, brand).length > 0;
+  if (named) return product ? "brand_product" : "brand_only";
+  return productTerms(text, brand).length ? "category_only" : "none";
+}

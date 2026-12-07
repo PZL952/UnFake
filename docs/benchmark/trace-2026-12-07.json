@@ -1,0 +1,399 @@
+{
+ "air-up": [
+  {
+   "domain": "airupwaterbottlebelgium.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "unfake-scan-2026-12 (seen in the live ops scan)"
+  },
+  {
+   "domain": "bottle-club.shop",
+   "score": 0,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "not_inspected",
+   "sources": [
+    "dataforseo_google_organic"
+   ],
+   "urls": 1,
+   "stage": "2_discovered_over_cap",
+   "reportedBy": "unfake-scan-2026-12 (seen in the live ops scan)"
+  },
+  {
+   "domain": "air-up-belgium.com",
+   "score": 29,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airup-netherlands.com",
+   "score": 29,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airup-portugal.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airupbelgie.com",
+   "score": 29,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airupbottleslovenija.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airupbottlesmalaysia.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airupbottleuk.com",
+   "score": 29,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airupwaterbottlephilippines.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airupwaterbottlesingapore.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "reverse-ip 196.196.13.226 (bgp.he.net, user research)"
+  },
+  {
+   "domain": "airuponline.shop",
+   "score": 25,
+   "category": "no_website",
+   "lane": "historical",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "security reports (phishdestroy and similar, user research)"
+  },
+  {
+   "domain": "air-uposterreich.at",
+   "stage": "1_never_discovered",
+   "reportedBy": "security reports (phishdestroy and similar, user research)"
+  },
+  {
+   "domain": "airupnederland.top",
+   "stage": "1_never_discovered",
+   "reportedBy": "security reports (phishdestroy and similar, user research)"
+  },
+  {
+   "domain": "airup-sale.de",
+   "score": 65,
+   "category": "suspected_fake_webshop",
+   "lane": "active",
+   "retrieval": "retrieved",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_in_queue",
+   "reportedBy": "security reports (phishdestroy and similar, user research)"
+  },
+  {
+   "domain": "air-upsale.de",
+   "score": 65,
+   "category": "suspected_fake_webshop",
+   "lane": "active",
+   "retrieval": "retrieved",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_in_queue",
+   "reportedBy": "security reports (phishdestroy and similar, user research)"
+  },
+  {
+   "domain": "airupschweiz.com",
+   "score": 25,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "security reports (phishdestroy and similar, user research)"
+  },
+  {
+   "domain": "airup.com.de",
+   "stage": "1_never_discovered",
+   "reportedBy": "security reports (phishdestroy and similar, user research)"
+  },
+  {
+   "domain": "jqx-lszgnu.de",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "mtaho-cjqxel.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "fmtah-vcjqx.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "ryfmt-hovcjqx.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "vcjqx.ls.no",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "yfmta.ov.nz",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "yfmta.ovc.de",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "vcjqx.lsz.es",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "vcjqx.lsz.se",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "pwdkryfmtaho.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "cjqxelszgn.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "ovcjqxelszgn.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  },
+  {
+   "domain": "fmtahovcjqxe.se",
+   "stage": "1_never_discovered",
+   "reportedBy": "notourshop.com brand page (competitor; list appears obfuscated)"
+  }
+ ],
+ "little-dutch": [
+  {
+   "domain": "babyglunder.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "kleinestad.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "littledutchfr.com",
+   "score": 25,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "littledutch-eshop.cz",
+   "stage": "1_never_discovered",
+   "reportedBy": "user research 2026-12-06"
+  }
+ ],
+ "loop-earplugs": [
+  {
+   "domain": "loop-earplugs.com",
+   "score": 90,
+   "category": "suspected_fake_webshop",
+   "lane": "active",
+   "retrieval": "retrieved",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_in_queue",
+   "reportedBy": "user research 2026-12-06 (earlier Unfake finds)"
+  },
+  {
+   "domain": "loop-earplugs-nl.com",
+   "score": 29,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "user research 2026-12-06 (earlier Unfake finds)"
+  },
+  {
+   "domain": "loopearplugs.site",
+   "score": 90,
+   "category": "suspected_fake_webshop",
+   "lane": "active",
+   "retrieval": "retrieved",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_in_queue",
+   "reportedBy": "user research 2026-12-06 (earlier Unfake finds)"
+  },
+  {
+   "domain": "loopaerplugs.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "user research 2026-12-06 (earlier Unfake finds)"
+  }
+ ],
+ "pink-gellac": [
+  {
+   "domain": "getpinkgellac.shop",
+   "score": 25,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "pinkgellacstore.shop",
+   "score": 29,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "pinkgellac-nl.shop",
+   "score": 15,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "retrieved",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "6_low_score",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "thepinkgellac.shop",
+   "score": 10,
+   "category": "no_website",
+   "lane": "historical",
+   "retrieval": "unavailable",
+   "sources": [
+    "dataforseo_google_organic"
+   ],
+   "urls": 1,
+   "stage": "4_unavailable_low_score",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "mypinkgellac.shop",
+   "stage": "1_never_discovered",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "pinkgellacnl.shop",
+   "score": 15,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "retrieved",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "6_low_score",
+   "reportedBy": "user research 2026-12-06"
+  },
+  {
+   "domain": "outlcoa.com",
+   "stage": "1_never_discovered",
+   "reportedBy": "user research 2026-12-06"
+  }
+ ],
+ "secrid": [
+  {
+   "domain": "secrid-de.com",
+   "score": 25,
+   "category": "insufficient_evidence",
+   "lane": "unverified",
+   "retrieval": "unavailable",
+   "sources": [
+    "permutation_dns"
+   ],
+   "urls": 1,
+   "stage": "ok_watchlist_unavailable",
+   "reportedBy": "user research 2026-12-06"
+  }
+ ]
+}

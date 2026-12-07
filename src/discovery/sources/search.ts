@@ -47,29 +47,65 @@ const SOCIAL_SALE_WORDS = "(sale OR korting OR outlet OR uitverkoop OR goedkoop 
 /** Official product photos searched with Google image search per scan (cheap; one SERP each). */
 export const MAX_IMAGE_QUERIES = 5;
 
-/** Deterministic query plan. Order matters: highest-yield queries first, so budget cuts drop the tail. */
+/**
+ * Words people and fake shops use around a brand name, per search language: outlet/sale, "official store" and
+ * country-store wording, and scam reports. Fake shops present themselves as the brand's (national) store; scam
+ * reports name them. Precise phrases, not product-category searches, so results are about the brand.
+ */
+const LANG_WORDS: Record<string, { sale: string; store: string; scam: string; country: string }> = {
+  nl: { sale: "(sale OR korting OR uitverkoop)", store: "(\"officiële webshop\" OR \"official store\" OR \"online shop\")", scam: "(nepwebshop OR \"nep webshop\" OR oplichting OR fraude)", country: "(nederland OR belgië OR belgie)" },
+  de: { sale: "(sale OR rabatt OR angebot)", store: "(\"offizieller shop\" OR \"official store\" OR onlineshop)", scam: "(fakeshop OR \"fake shop\" OR betrug OR warnung)", country: "(deutschland OR österreich OR schweiz)" },
+  fr: { sale: "(soldes OR promo OR destockage)", store: "(\"boutique officielle\" OR \"official store\")", scam: "(arnaque OR \"faux site\" OR escroquerie)", country: "(france OR belgique OR suisse)" },
+  en: { sale: "(sale OR clearance OR \"% off\")", store: "(\"official store\" OR \"official shop\")", scam: "(scam OR \"fake shop\" OR \"fake website\")", country: "(netherlands OR belgium OR europe)" },
+};
+const COUNTRY_LANG: Record<string, string> = { NL: "nl", BE: "nl", DE: "de", AT: "de", CH: "de", FR: "fr", GB: "en", IE: "en" };
+
+/**
+ * Deterministic query plan. Order matters: highest-yield queries first, so budget cuts drop the tail. Covers the
+ * brand's countries plus English (international shop networks), and German/French when those countries are set.
+ */
 export function planQueries(brand: BrandProfile, maxQueries: number, sitePhotos: string[] = []): SearchQuery[] {
   const out: SearchQuery[] = [];
   const name = brand.name;
-  const exclude = brand.officialDomains.map((d) => `-site:${d}`).join(" ");
-  for (const cc of brand.countries) {
-    const lang = cc === "BE" ? "nl" : cc === "DE" ? "de" : cc === "FR" ? "fr" : "nl";
-    out.push({ source: "dataforseo_google_organic", q: `"${name}" outlet ${exclude}`, country: cc, language: lang });
-    out.push({ source: "dataforseo_google_organic", q: `"${name}" sale korting ${exclude}`, country: cc, language: lang });
+  const q = `"${name}"`;
+  const exclude = [...brand.officialDomains, ...brand.officialLinked].map((d) => `-site:${d}`).join(" ");
+  const organic = (text: string, country: string, language: string) => out.push({ source: "dataforseo_google_organic", q: text.replace(/\s+/g, " ").trim(), country, language });
+  const markets = brand.countries.length ? brand.countries : ["NL"];
+  const langs = [...new Set(markets.map((cc) => COUNTRY_LANG[cc] ?? "nl"))];
+  // 1. Per market: outlet/sale and "official store" wording in its language.
+  for (const cc of markets) {
+    const w = LANG_WORDS[COUNTRY_LANG[cc] ?? "nl"] ?? (LANG_WORDS.nl as (typeof LANG_WORDS)["nl"]);
+    organic(`${q} outlet ${exclude}`, cc, COUNTRY_LANG[cc] ?? "nl");
+    organic(`${q} ${w.sale} ${exclude}`, cc, COUNTRY_LANG[cc] ?? "nl");
+  }
+  // 2. Shopping offers (one market per language) and Amazon.
+  for (const lang of langs) {
+    const cc = markets.find((c) => (COUNTRY_LANG[c] ?? "nl") === lang) ?? "NL";
     out.push({ source: "dataforseo_google_shopping", q: name, country: cc, language: lang });
   }
   out.push({ source: "dataforseo_amazon", q: name, country: "NL", language: "nl" });
-  out.push({ source: "dataforseo_google_organic", q: `site:bol.com "${name}"`, country: "NL", language: "nl" });
+  // 3. Store impersonation and scam reports, per language, plus English (international fake-shop networks).
+  for (const lang of [...langs, "en"].filter((l, i, a) => a.indexOf(l) === i)) {
+    const w = LANG_WORDS[lang] as (typeof LANG_WORDS)["nl"];
+    const cc = markets.find((c) => (COUNTRY_LANG[c] ?? "nl") === lang) ?? markets[0] ?? "NL";
+    organic(`${q} ${w.store} ${w.country} ${exclude}`, cc, lang);
+    organic(`${q} ${w.scam}`, cc, lang);
+  }
+  out.push({ source: "dataforseo_google_organic", q: `site:bol.com ${q}`, country: "NL", language: "nl" });
   // Stolen product photos: pages that show one of the brand's official photos.
   // Photos entered on the brand page first, then photos read from the official site.
   const images = [...new Set([...brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)), ...sitePhotos])].slice(0, MAX_IMAGE_QUERIES);
   for (const img of images) out.push({ source: "dataforseo_search_by_image", q: img, country: "NL", language: "nl" });
-  for (const d of SOCIAL_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} "${name}" ${SOCIAL_SALE_WORDS}`, country: "NL", language: "nl" });
-  for (const d of SITE_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} "${name}"`, country: "NL", language: "nl" });
-  for (const kw of brand.keywords) out.push({ source: "dataforseo_google_organic", q: `${kw} ${exclude}`, country: "NL", language: "nl" });
+  for (const d of SOCIAL_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} ${q} ${SOCIAL_SALE_WORDS}`, country: "NL", language: "nl" });
+  // One query per marketplace: grouping them with OR'ed site: operators was tried on the benchmark (2026-12-07) and
+  // returned far fewer listings per platform (DHgate listings in the air up queue fell from 7 to 0).
+  for (const d of SITE_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} ${q}`, country: "NL", language: "nl" });
+  for (const kw of brand.keywords) organic(`${kw} ${exclude}`, "NL", "nl");
+  // Distinctive product names with and without the brand: shops that copy the catalogue but not the brand name.
   for (const p of brand.products.slice(0, 10)) {
-    out.push({ source: "dataforseo_google_organic", q: `"${name}" "${p.name}" ${exclude}`, country: "NL", language: "nl" });
-    if (p.gtin) out.push({ source: "dataforseo_google_organic", q: `"${p.gtin}"`, country: "NL", language: "nl" });
+    organic(`${q} "${p.name}" ${exclude}`, "NL", "nl");
+    if (p.name.trim().split(/\s+/).length >= 2) organic(`"${p.name}" ${exclude}`, "NL", "nl");
+    if (p.gtin) organic(`"${p.gtin}"`, "NL", "nl");
   }
   return out.slice(0, maxQueries);
 }
