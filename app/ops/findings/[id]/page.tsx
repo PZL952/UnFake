@@ -54,6 +54,7 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
             ["Found via", (c.provenance ?? []).map((pr) => `${pr.source}${pr.query ? `: ${pr.query}` : ""}`).join("; ")],
             ["First / last seen", `${fmtDate(f.first_seen)} / ${fmtDate(f.last_seen)}`],
             ["Retrieval", `${f.retrieval}${p?.error ? ` (${p.error})` : ""}`],
+            ["Availability now", c.availability],
             ["Inspected", fmtDate(f.inspected_at)],
             ["Registered", d?.registeredAt?.slice(0, 10)],
             ["Registrar", d?.registrar ? `${d.registrar}${d.registrarAbuseEmail ? ` · abuse: ${d.registrarAbuseEmail}` : ""}` : undefined],
@@ -73,6 +74,27 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
             ["Cluster", c.clusterHints?.join("; ")],
           ]} />
         </Card>
+        {(c.lastGoodPage || c.urlscanSeen?.length) && (
+          <Card title="Earlier evidence (kept when the site is unreachable now)">
+            {c.lastGoodPage && (
+              <Facts rows={[
+                ["Seen", `${fmtDate(c.lastGoodPage.seenAt)} · ${c.lastGoodPage.via === "archive" ? "public archive copy (web.archive.org)" : "read by Unfake"}`],
+                ["Page title", c.lastGoodPage.title],
+                ["Brand mentions", c.lastGoodPage.brandMentions],
+                ["Shop markers", c.lastGoodPage.shopSignals.join(", ")],
+                ["Discount words", c.lastGoodPage.discountSignals.join(", ")],
+              ]} />
+            )}
+            {(c.urlscanSeen ?? []).map((u) => (
+              <p key={u.resultUrl} className="mt-2 text-sm">
+                urlscan.io public scan {fmtDate(u.at)}: “{u.title ?? "no title"}”{u.status ? ` · HTTP ${u.status}` : ""}{u.ip ? ` · ${u.ip}` : ""} ·{" "}
+                <a className="link" href={u.resultUrl} rel="noreferrer noopener" target="_blank">result</a>
+                {u.screenshot ? <> · <a className="link" href={u.screenshot} rel="noreferrer noopener" target="_blank">screenshot</a></> : null}
+              </p>
+            ))}
+            <p className="mt-2 text-xs text-stone-500">Dated observations, not proof of current activity. Re-check the site before any complaint.</p>
+          </Card>
+        )}
         {c.ad && (
           <Card title="Ad in the Meta Ad Library">
             <Facts rows={[

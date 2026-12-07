@@ -28,6 +28,11 @@ export const BrandProfileSchema = z.object({
    * during a scan. Not stored on the brand row; operators list extra own accounts in authorizedDomains the same way.
    */
   officialSocial: z.array(z.string()).default([]),
+  /**
+   * Brand-named web domains the official site links to (e.g. a professional webshop), read during a scan like
+   * officialSocial. Linked by the brand itself, so treated as brand-run or brand-endorsed; not stored on the brand row.
+   */
+  officialLinked: z.array(z.string()).default([]),
 });
 export type BrandProfile = z.infer<typeof BrandProfileSchema>;
 
@@ -42,6 +47,7 @@ export type SourceId =
   | "serpapi_google"
   | "meta_ad_library"
   | "dataforseo_google_ads"
+  | "urlscan_search"
   | "manual";
 
 /** Retrieval state of a candidate: never conflate "not inspected" with "clean". */
@@ -121,7 +127,7 @@ export interface PageFacts {
   shopFacts?: ShopFacts;
   error?: string;
   /** Set when these facts come from urlscan.io's rendered page because the site refused our own fetch. */
-  via?: "urlscan";
+  via?: "urlscan" | "archive";
 }
 
 export interface Candidate {
@@ -155,6 +161,18 @@ export interface Candidate {
   photoCheck?: PhotoCheck;
   /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
   urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
+  /**
+   * The last page we actually read with brand or shop content, kept when a later fetch fails or is blocked, so an
+   * empty response never erases earlier evidence. seenAt = when it was read.
+   */
+  lastGoodPage?: PageFacts & { seenAt: string };
+  /**
+   * Public urlscan.io scans of this host (other people's scans, found by urlscan search): what the site showed then.
+   * Third-party observations with their date; newest first, at most 3.
+   */
+  urlscanSeen?: UrlscanSighting[];
+  /** Current reachability, separate from any threat assessment (see Availability). */
+  availability?: Availability;
   /** Why this candidate was not (fully) processed in the last scan: fetch cap, budget stop, ... Absent when it was. */
   skipReason?: string;
   /** Marketplace listing facts from search data (platform product id, wholesale wording). Observed facts only. */
@@ -164,6 +182,30 @@ export interface Candidate {
   /** Optional AI assessment, always kept separate from deterministic facts. */
   ai?: unknown;
 }
+
+export interface UrlscanSighting {
+  /** When urlscan.io scanned it (ISO). */
+  at: string;
+  url: string;
+  title?: string;
+  status?: number;
+  ip?: string;
+  asn?: string;
+  /** Domain age urlscan reported at scan time. */
+  domainAgeDays?: number;
+  /** Public result page and screenshot. */
+  resultUrl: string;
+  screenshot?: string;
+}
+
+/**
+ * Reachability of a site at the last check. Not a verdict: an unreachable site is neither safe nor proven fraudulent.
+ * online: we read a page. blocked: 401/403/429 or refused. bot_check: a challenge page instead of the site.
+ * no_dns: the name does not resolve (removed, held or never set up). no_site: the host answers but has no site for
+ * this name (TLS refused, platform "store unavailable"). removed: 404/410. parked: a parking or for-sale page.
+ * error: timeout or 5xx. unknown: not checked.
+ */
+export type Availability = "online" | "blocked" | "bot_check" | "no_dns" | "no_site" | "removed" | "parked" | "error" | "unknown";
 
 export interface GoogleAdsFacts {
   advertisers: { id: string; name: string; verified?: boolean; approxAds?: number; location?: string }[];

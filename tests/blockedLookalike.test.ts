@@ -13,18 +13,21 @@ const cand = (domain: string, page: Partial<PageFacts>, over: Partial<Candidate>
 });
 
 describe("lookalike that refuses our scanner", () => {
-  it("reaches the review queue (score 30+) when the domain carries the brand name", () => {
+  it("keeps a brand-named domain that only refuses us on the watchlist (25), not in the review queue", () => {
     const a = assessDomainCandidate(cand("fixturetoysbe.com", { httpStatus: 403 }), brand, NOW);
     expect(a.category).toBe("insufficient_evidence");
-    expect(a.score).toBe(30);
-    expect(a.signals).toContain("site refuses our scanner while the domain carries the brand name");
+    expect(a.score).toBe(25);
+    expect(a.signals).toContain("site refuses our scanner while the domain carries the brand name (content unseen: watchlist)");
+    expect(assessDomainCandidate(cand("fixturetoysbe.com", { httpStatus: 406 }), brand, NOW).score).toBe(25);
   });
 
-  it("scores higher with a registration campaign, still capped at 40", () => {
+  it("stays on the watchlist (max 29) on name and registration signals alone, however many", () => {
     const a = assessDomainCandidate(cand("fixturetoysbe.com", { httpStatus: 403 }, { clusterHints: ["campaign: 4 lookalikes via Fixture Registrar within 12 months"] }), brand, NOW);
-    expect(a.score).toBe(30);
+    expect(a.score).toBe(29);
+    expect(a.signals.join()).toMatch(/content unseen: watchlist/);
+    expect(assessDomainCandidate(cand("fixturetoys-sale.com", { httpStatus: 403 }), brand, NOW).score).toBe(29);
     const young = assessDomainCandidate(cand("fixturetoysbe.com", { error: "connection refused" }, { clusterHints: ["campaign: x"], domain: { resolves: true, a: ["192.0.2.1"], mx: false, registeredAt: "2026-11-20T00:00:00Z" } }), brand, NOW);
-    expect(young.score).toBe(40);
+    expect(young.score).toBe(29);
   });
 
   it("does not lift unrelated domains, 404s, TLS errors or the brand's own portfolio", () => {

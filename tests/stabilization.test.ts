@@ -154,7 +154,7 @@ describe("fix 4: parked, broker, redirect and bot-check pages", () => {
     const a = assess(c);
     expect(a.category).toBe("insufficient_evidence");
     expect(a.signals.join(" ")).toMatch(/bot check page/);
-    expect(a.score).toBeGreaterThanOrEqual(30); // brand in domain + refused: reaches review, not dismissed
+    expect(a.score).toBeGreaterThanOrEqual(25); // brand in domain + refused: watchlist (content unseen), not dismissed
     expect(laneOf(c)).toBe("unverified");
   });
   it("judges a redirect by the site it lands on", () => {

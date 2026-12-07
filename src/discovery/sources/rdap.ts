@@ -154,3 +154,26 @@ export async function waybackSnapshot(domain: string, budget: Budget): Promise<{
     return undefined;
   }
 }
+
+/**
+ * The archive capture closest to now of a host's home page (Wayback availability API), for sites we cannot read
+ * today. Undefined when the archive has none. Free, one request.
+ */
+export async function waybackLatest(host: string, budget: Budget): Promise<{ url: string; rawUrl: string; timestamp: string } | undefined> {
+  budget.spend("archive.org", "free");
+  try {
+    const ts = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+    const { json } = await getJson<{ archived_snapshots?: { closest?: { url: string; timestamp: string; available: boolean; status?: string } } }>(
+      `https://archive.org/wayback/available?url=${encodeURIComponent(host)}&timestamp=${ts}`,
+      { timeoutMs: 20000 },
+    );
+    const s = json?.archived_snapshots?.closest;
+    if (!s?.available || (s.status && s.status !== "200")) return undefined;
+    // "id_" asks for the page as archived, without the archive's own toolbar and link rewriting.
+    const rawUrl = s.url.replace(/^http:/, "https:").replace(/\/web\/(\d{14})\//, "/web/$1id_/");
+    return { url: s.url, rawUrl, timestamp: s.timestamp };
+  } catch {
+    budget.error("archive.org");
+    return undefined;
+  }
+}

@@ -138,10 +138,18 @@ describe("marketplace listings", () => {
     expect(assessListing(listing("marktplaats.nl", "Fixture Toys houten speelgoed set"), brand).score).toBeLessThan(30);
     expect(assessListing(listing("aliexpress.com", "houten speelgoed set"), brand).score).toBeLessThan(30);
   });
-  it("plans one site: search per platform", () => {
+  it("plans grouped site: searches covering every platform", () => {
     const qs = planQueries(brand, 100).map((q) => q.q);
-    expect(qs).toContain('site:aliexpress.com "Fixture Toys"');
-    expect(qs).toContain('site:temu.com "Fixture Toys"');
+    expect(qs).toContain('"Fixture Toys" (site:aliexpress.com OR site:alibaba.com OR site:dhgate.com)');
+    expect(qs.some((q) => q.includes("site:temu.com"))).toBe(true);
+  });
+  it("plans store-impersonation and scam-report queries per language, plus English", () => {
+    const qs = planQueries({ ...brand, countries: ["NL", "DE"] }, 100);
+    const text = qs.map((q) => q.q).join("\n");
+    expect(text).toMatch(/"Fixture Toys" \("officiële webshop"/);
+    expect(text).toMatch(/"Fixture Toys" \(fakeshop OR/);
+    expect(text).toMatch(/"Fixture Toys" \(scam OR/);
+    expect(qs.filter((q) => q.source === "dataforseo_google_shopping").map((q) => q.language)).toEqual(["nl", "de"]);
   });
 });
 

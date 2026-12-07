@@ -10,7 +10,7 @@ export interface BudgetLimits {
 }
 
 export const PILOT_DEFAULTS: BudgetLimits = {
-  maxPaidRequests: 30,
+  maxPaidRequests: 40,
   maxAiCalls: 20,
   maxEstimatedUsd: 1.1, // ~ EUR 1
   maxFreeRequests: 5000,
