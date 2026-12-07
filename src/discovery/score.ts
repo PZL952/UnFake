@@ -851,8 +851,9 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   if (page.shopSignals.length && !young && !shopKit && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
     // Long-established stores stay below the review-queue threshold (30); newer ones stay in it. Some registries (.nl,
     // .be) give no registration date: years of public archive history count as well.
-    // A store that does not carry the brand in its domain and is not known to be young is the ordinary reseller case.
-    const established = yearsOld >= 2 || (!brandNamedDomain && !young);
+    // A multi-brand store without the brand in its domain whose age nobody knows (no RDAP date, no archive history) is
+    // the ordinary reseller case; a known young age keeps it in review.
+    const established = yearsOld >= 2 || (!brandNamedDomain && Number.isNaN(regAt) && Number.isNaN(snapAt));
     return mk(
       "potential_legitimate_reseller",
       Math.min(score, established ? 25 : 35),
