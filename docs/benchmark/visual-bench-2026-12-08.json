@@ -173,5 +173,239 @@
   "seedIp": "196.196.13.226",
   "domains": 8,
   "foundByAnyImageProvider": 2
+ },
+ "beforeAfter": {
+  "bugaboo": {
+   "candidates": [
+    342,
+    1980
+   ],
+   "queue": [
+    15,
+    24
+   ],
+   "queueDomains": [
+    4,
+    11
+   ],
+   "newQueueEntries": 9,
+   "newQueueBySource": {
+    "both": 1,
+    "engine": 3,
+    "only:gcv_web_detection+serpapi_lens": 2,
+    "only:serpapi_lens": 3
+   },
+   "lostQueueDomains": [],
+   "verifiedCopies": [
+    0,
+    92
+   ],
+   "sscdCopies": 0,
+   "providerImageCopies": 91,
+   "cost": [
+    {
+     "dataforseo": 0.066
+    },
+    {
+     "dataforseo": 0.071,
+     "google_vision": 0.042,
+     "serpapi_lens": 0.3
+    }
+   ],
+   "seconds": [
+    699,
+    995
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "little-dutch": {
+   "candidates": [
+    395,
+    2099
+   ],
+   "queue": [
+    5,
+    6
+   ],
+   "queueDomains": [
+    3,
+    5
+   ],
+   "newQueueEntries": 5,
+   "newQueueBySource": {
+    "engine": 1,
+    "only:serpapi_lens": 4
+   },
+   "lostQueueDomains": [
+    "facebook.com",
+    "dhgate.com"
+   ],
+   "verifiedCopies": [
+    23,
+    125
+   ],
+   "sscdCopies": 1,
+   "providerImageCopies": 121,
+   "cost": [
+    {
+     "dataforseo": 0.04
+    },
+    {
+     "dataforseo": 0.069,
+     "google_vision": 0.042,
+     "serpapi_lens": 0.3
+    }
+   ],
+   "seconds": [
+    360,
+    929
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "loop-earplugs": {
+   "candidates": [
+    402,
+    1920
+   ],
+   "queue": [
+    23,
+    27
+   ],
+   "queueDomains": [
+    20,
+    20
+   ],
+   "newQueueEntries": 4,
+   "newQueueBySource": {
+    "both": 1,
+    "only:gcv_web_detection+serpapi_lens": 1,
+    "only:serpapi_lens": 2
+   },
+   "lostQueueDomains": [
+    "loopearplugsverkooppunten.com",
+    "amazon.it",
+    "aliexpress.com"
+   ],
+   "verifiedCopies": [
+    13,
+    75
+   ],
+   "sscdCopies": 0,
+   "providerImageCopies": 74,
+   "cost": [
+    {
+     "dataforseo": 0.041
+    },
+    {
+     "dataforseo": 0.064,
+     "google_vision": 0.042,
+     "serpapi_lens": 0.3
+    }
+   ],
+   "seconds": [
+    440,
+    994
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "air-up": {
+   "candidates": [
+    549,
+    1340
+   ],
+   "queue": [
+    22,
+    20
+   ],
+   "queueDomains": [
+    17,
+    15
+   ],
+   "newQueueEntries": 0,
+   "newQueueBySource": {},
+   "lostQueueDomains": [
+    "trinkflaschen.net",
+    "facebook.com"
+   ],
+   "verifiedCopies": [
+    0,
+    50
+   ],
+   "sscdCopies": 7,
+   "providerImageCopies": 50,
+   "cost": [
+    {
+     "dataforseo": 0.047
+    },
+    {
+     "dataforseo": 0.056,
+     "google_vision": 0.028,
+     "serpapi_lens": 0.2
+    }
+   ],
+   "seconds": [
+    445,
+    796
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "secrid": {
+   "candidates": [
+    393,
+    657
+   ],
+   "queue": [
+    7,
+    6
+   ],
+   "queueDomains": [
+    6,
+    6
+   ],
+   "newQueueEntries": 0,
+   "newQueueBySource": {},
+   "lostQueueDomains": [],
+   "verifiedCopies": [
+    3,
+    70
+   ],
+   "sscdCopies": 0,
+   "providerImageCopies": 60,
+   "cost": [
+    {
+     "dataforseo": 0.047
+    },
+    {
+     "dataforseo": 0.064,
+     "google_vision": 0.014,
+     "serpapi_lens": 0.1
+    }
+   ],
+   "seconds": [
+    360,
+    877
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  }
+ },
+ "dataforseoImageBlock": {
+  "newBrandDomains": 55,
+  "dfsAllNewBrandDomains": 61,
+  "top10HasherMatch": "162/490",
+  "handCheckedRejected": {
+   "samePhoto": 7,
+   "sameProductOtherPhoto": 10,
+   "related": 3
+  }
+ },
+ "overlapNewBrandDomains": {
+  "union": 190,
+  "lensOnly": 86,
+  "visionOnly": 26,
+  "dfsOnly": 20,
+  "withoutRefs30_31": {
+   "union": 150,
+   "lensOnly": 72
+  }
  }
 }
