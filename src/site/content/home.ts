@@ -151,7 +151,7 @@ const nl = {
     ] as [string, string][],
     factsTitle: "Wat de cijfers zeggen",
     facts: [
-      { value: "4,7%", label: "van alle goederen die de EU invoert is namaak, samen bijna € 99 miljard", source: "OECD en EUIPO, 2025 (cijfers over 2021)", url: "https://www.oecd.org/en/publications/mapping-global-trade-in-fakes-2025_94d3b29f-en.html" },
+      { value: "4,7%", label: "van alle goederen die de EU invoert is namaak, samen bijna € 99 miljard", source: "OECD en EUIPO, 2025 (cijfers over 2021)", url: "https://www.oecd.org/en/publications/mapping-global-trade-in-fakes-2025_94d3b29f-en.html" },
       { value: "196 mln", label: "namaakartikelen in 2025 in beslag genomen in de EU, 67% meer dan in 2024", source: "Europese Commissie, oktober 2026", url: "https://taxation-customs.ec.europa.eu/news/eu-detains-record-196-million-counterfeit-items-worth-eur-63-billion-2025-2026-10-22_en" },
       { value: "+60%", label: "meer meldingen bij de Fraudehelpdesk in 2025, ruim 100.000 in totaal", source: "Fraudehelpdesk, Terugblik 2025", url: "https://www.fraudehelpdesk.nl/wp-content/uploads/2026/02/Terugblik-2025.pdf" },
     ],

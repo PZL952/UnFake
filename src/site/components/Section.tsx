@@ -1,54 +1,63 @@
 import type { ReactNode } from "react";
-import { container, grid12, h2, lead, note, section } from "./styles";
+import { container, grid12, h2, lead, section } from "./styles";
 
 /**
- * Editorial section: a narrow left column with a mono index and the heading, content to the right. Used for most
- * home and solution sections so the page reads as one document instead of stacked templates.
+ * Section shell with the compositions from DESIGN.md:
+ * - "split": heading and intro in the left 5 columns, content in columns 7-12 (`reverse` swaps sides);
+ * - "head": heading left, intro right, top-aligned, content full width below;
+ * - "center": centred heading and intro, content full width below.
  */
 export function Section({
   id,
-  index,
-  label,
   title,
   intro,
   children,
-  tone = "paper",
-  wide = false,
-  footer,
+  layout = "head",
+  reverse = false,
+  aside,
+  tone = "white",
 }: {
   id?: string;
-  index?: string;
-  label?: string;
   title: ReactNode;
   intro?: ReactNode;
   children?: ReactNode;
-  tone?: "paper" | "white" | "dark";
-  /** Heading above full-width content instead of beside it. */
-  wide?: boolean;
-  /** Full-width block below the section body. */
-  footer?: ReactNode;
+  layout?: "split" | "head" | "center";
+  reverse?: boolean;
+  /** Extra content under the heading in a split (steps, list, link). */
+  aside?: ReactNode;
+  tone?: "white" | "panel";
 }) {
-  const bg = tone === "dark" ? "bg-charcoal text-white" : tone === "white" ? "bg-white" : "";
-  const muted = tone === "dark" ? "text-white/60" : "";
-  return (
-    <section id={id} className={`scroll-mt-16 border-t ${tone === "dark" ? "border-charcoal" : "border-line"} ${bg}`}>
-      <div className={`${container} ${section}`}>
-        <div className={grid12}>
-          <header className={wide ? "lg:col-span-8" : "lg:col-span-4"}>
-            {(index || label) && (
-              <p className={`${note} ${muted}`}>
-                {index && <span className={tone === "dark" ? "text-mint" : "text-brand"}>{index}</span>}
-                {index && label && <span aria-hidden> / </span>}
-                {label}
-              </p>
-            )}
-            <h2 className={`${h2} mt-4`}>{title}</h2>
-            {intro && <div className={`${lead} ${muted} mt-5 max-w-[34rem]`}>{intro}</div>}
-          </header>
-          {!wide && <div className="mt-12 lg:col-span-7 lg:col-start-6 lg:mt-1">{children}</div>}
+  const bg = tone === "panel" ? "bg-panel" : "";
+  if (layout === "split") {
+    return (
+      <section id={id} className={`scroll-mt-16 ${bg}`}>
+        <div className={`${container} ${section} ${grid12} items-start gap-y-12`}>
+          <div className={`lg:col-span-5 ${reverse ? "lg:order-2 lg:col-start-8" : ""}`}>
+            <h2 className={h2}>{title}</h2>
+            {intro && <div className={`${lead} mt-5 max-w-[36rem]`}>{intro}</div>}
+            {aside && <div className="mt-10">{aside}</div>}
+          </div>
+          <div className={`${reverse ? "lg:order-1 lg:col-span-6 lg:col-start-1" : "lg:col-span-6 lg:col-start-7"}`}>{children}</div>
         </div>
-        {wide && <div className="mt-14 lg:mt-16">{children}</div>}
-        {footer}
+      </section>
+    );
+  }
+  const center = layout === "center";
+  return (
+    <section id={id} className={`scroll-mt-16 ${bg}`}>
+      <div className={`${container} ${section}`}>
+        {center ? (
+          <header className="mx-auto max-w-[46rem] text-center">
+            <h2 className={h2}>{title}</h2>
+            {intro && <div className={`${lead} mx-auto mt-5 max-w-[36rem]`}>{intro}</div>}
+          </header>
+        ) : (
+          <header className={`${grid12} items-start gap-y-5`}>
+            <h2 className={`${h2} lg:col-span-7`}>{title}</h2>
+            {intro && <div className={`${lead} lg:col-span-5 lg:pt-2`}>{intro}</div>}
+          </header>
+        )}
+        <div className="mt-12 lg:mt-16">{children}</div>
       </div>
     </section>
   );

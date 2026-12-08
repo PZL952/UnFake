@@ -6,8 +6,7 @@
   --color-brand-dark: #0a5c3a;
   /* Logo dot and accents on dark backgrounds. */
   --color-mint: #7ee2aa;
-  --color-ink: #0c0d0c;
-  --color-panel: #121815;
+  --color-ink: #0e0f0f;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -28,41 +27,50 @@ a.link { @apply text-brand underline-offset-2 hover:underline; }
 .mono { @apply font-mono text-xs break-all; }
 
 /*
- * Public site. Editorial and restrained: off-white paper, charcoal type, hairline rules, green only for actions and
- * the wordmark dot. Typefaces come from src/site/fonts.ts (CSS variables on <html>).
+ * Public site. Rules in DESIGN.md: white page, Inter with tight tracking, muted grey body copy, product imagery in
+ * soft grey panels, ink buttons, green only as the brand accent.
  */
 @theme {
-  --color-paper: #f6f5f1;
-  --color-line: #dfddd5;
-  --color-muted: #5f625c;
-  --color-charcoal: #131514;
-  --font-display: var(--nf-display), "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-muted: #5d605f;
+  --color-line: #e6e7e6;
+  --color-panel: #f4f5f4;
+  --color-panel-2: #eef0ee;
+  --color-tint: #eef6f1;
   --font-text: var(--nf-text), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono-site: var(--nf-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 .site {
-  @apply bg-paper text-charcoal;
+  @apply bg-white text-ink;
   font-family: var(--font-text);
+  font-size: 17px;
+  line-height: 1.55;
   overflow-wrap: break-word;
-  font-feature-settings: "cv11", "ss01";
+  font-feature-settings: "cv11", "ss03";
 }
 .site ::selection { background: #0f7a4d; color: #fff; }
 .site a.link { @apply text-brand underline underline-offset-4; }
-/* Grid and flex children may shrink below their content width, so long words or wide widgets never push the page
-   sideways on narrow phones or with enlarged system text. */
+/* Grid and flex children may shrink below their content width, so long words never push the page sideways. */
 .site :where(.grid, .flex) > * { min-width: 0; }
-.site :where(h1, h2, h3) { font-family: var(--font-display); hyphens: auto; }
-/* Mono annotations: indices, sources, technical labels. Unlayered so it also wins on headings. */
-.site .fmono { font-family: var(--font-mono-site); font-feature-settings: normal; letter-spacing: 0; font-weight: 400; }
-/* Large display type breaks only at spaces from tablet width up; phones keep hyphenation as an overflow guard. */
-@media (min-width: 640px) { .site .display { hyphens: manual; } }
-/* In the components layer so utility classes (size, leading, colour) can still override them. */
+.site :where(h1, h2, h3) { hyphens: manual; text-wrap: balance; }
 @layer components {
-  /* Display headings: tight, medium weight, balanced lines. */
-  .site .display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
-  .site .heading { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.022em; line-height: 1.1; text-wrap: balance; }
-  /* Product screenshots: framed by a hairline, no shadow. */
-  .site .shot { display: block; width: 100%; border: 1px solid var(--color-line); background: #fff; }
+  .site .t-h1 { font-size: min(2.5rem, 11.5vw); font-weight: 600; letter-spacing: -0.036em; line-height: 1.06; }
+  .site .t-h2 { font-size: min(2rem, 9.5vw); font-weight: 480; letter-spacing: -0.028em; line-height: 1.1; }
+  .site .t-h3 { font-size: 1.375rem; font-weight: 540; letter-spacing: -0.02em; line-height: 1.2; }
+  .site .t-lead { font-size: 1.0625rem; font-weight: 440; line-height: 1.55; color: var(--color-muted); }
+  .site .t-num { font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  @media (min-width: 640px) {
+    .site .t-h1 { font-size: 3.25rem; }
+    .site .t-h2 { font-size: 2.5rem; }
+    .site .t-lead { font-size: 1.125rem; }
+  }
+  @media (min-width: 1024px) {
+    .site .t-h1 { font-size: 4rem; }
+    .site .t-h2 { font-size: 3rem; }
+  }
+  /* Real product screenshots: ring plus one soft drop, as allowed in DESIGN.md. */
+  .site .shot {
+    display: block; width: 100%; height: auto; border-radius: 12px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(14, 15, 15, 0.08), 0 24px 48px -32px rgba(14, 15, 15, 0.35);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .site { scroll-behavior: smooth; }

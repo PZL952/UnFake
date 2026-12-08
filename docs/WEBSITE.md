@@ -46,14 +46,8 @@ coverage percentages, customer numbers.
 - +60% reports to Fraudehelpdesk in 2025 (101,734): Fraudehelpdesk *Terugblik 2025*.
 Removed: "tot 15% omzetverlies" (no citable source) and the 2024 figure of 112 million (superseded).
 
-## Art direction (2026-12-08)
-Editorial, typography-led, evidence-style. Do not reintroduce gradients, glow, pills, uppercase eyebrows, card grids,
-shadows, floating icons or mock dashboards.
-- Colours: paper `#f6f5f1`, charcoal `#131514`, hairlines `#dfddd5`, muted `#5f625c` (`app/globals.css`). Green
-  (`brand`) only for primary buttons, section indices and the wordmark dot. One dark section per page (process).
-- Type (`src/site/fonts.ts`, OFL, self-hosted by next/font): Inter Tight for display, Inter for text, IBM Plex Mono
-  (`.fmono`) for indices, sources, captions and technical labels.
-- Layout: 12-column grid (`styles.ts`), `Section.tsx` = mono index + heading left, content right; hairline rules
-  instead of cards; 5px button radius.
+## Design
+All visual rules for the public site live in [`DESIGN.md`](../DESIGN.md) (binding). Reference notes on Bustem,
+Red Points and the earlier Unfake site are in `design-references/`.
 - Product images: `public/media/product/*.webp`, real portal screenshots with fictitious data (Voorbeeldmerk BV,
   `.example` domains), always captioned as such. Regenerate by seeding a local Supabase and capturing the portal.

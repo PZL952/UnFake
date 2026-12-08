@@ -21,7 +21,7 @@ function LeadForm({ locale, kind, params }: { locale: Locale; kind: "scan" | "co
   const known: string[] = Object.values(COMMON[locale].errors);
   const error = params.error && known.includes(params.error) ? params.error : undefined;
   return (
-    <form action={submitLead} className="space-y-5 self-start border border-line bg-white p-6 sm:p-8 [&_input:not([type=checkbox]):not([type=radio])]:rounded-[5px] [&_input:not([type=checkbox]):not([type=radio])]:px-3.5 [&_input:not([type=checkbox]):not([type=radio])]:py-2.5 [&_input:not([type=checkbox]):not([type=radio])]:text-base [&_input:not([type=checkbox]):not([type=radio])]:shadow-none [&_label]:text-charcoal [&_textarea]:rounded-[5px] [&_textarea]:text-base [&_textarea]:shadow-none">
+    <form action={submitLead} className="space-y-5 self-start rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(14,15,15,0.08),0_24px_48px_-32px_rgba(14,15,15,0.35)] sm:p-8 lg:rounded-[24px] [&_input:not([type=checkbox]):not([type=radio])]:rounded-[12px] [&_input:not([type=checkbox]):not([type=radio])]:px-3.5 [&_input:not([type=checkbox]):not([type=radio])]:py-2.5 [&_input:not([type=checkbox]):not([type=radio])]:text-base [&_input:not([type=checkbox]):not([type=radio])]:shadow-none [&_label]:text-ink [&_textarea]:rounded-[12px] [&_textarea]:text-base [&_textarea]:shadow-none">
       {error && (
         <div role="alert">
           <Notice tone="red">{error}</Notice>
@@ -40,7 +40,7 @@ function LeadForm({ locale, kind, params }: { locale: Locale; kind: "scan" | "co
                 ["contact", f.kindContact],
               ] as const
             ).map(([v, label]) => (
-              <label key={v} className="flex cursor-pointer items-start gap-2 rounded-[5px] border border-line p-3 font-normal has-checked:border-charcoal">
+              <label key={v} className="flex cursor-pointer items-start gap-2 rounded-[12px] border border-line p-3 font-normal has-checked:border-ink">
                 <input type="radio" name="kind" value={v} defaultChecked={(params.kind ?? "demo") === v} className="mt-1 h-4 w-4 shrink-0 accent-brand" />
                 <span>{label}</span>
               </label>
@@ -111,7 +111,7 @@ function Thanks({ locale, title, text }: { locale: Locale; title: string; text: 
           <p className={note}>
             <span className="text-brand">✓</span> {locale === "nl" ? "Ontvangen" : "Received"}
           </p>
-          <h1 className="display mt-6 text-[2.5rem] sm:text-[3.5rem]">{title}</h1>
+          <h1 className="t-h1 mt-6">{title}</h1>
           <p className={`${lead} mt-6`}>{text}</p>
           <Link href={pathFor("home", locale)} className={`${btn.text} mt-10`}>
             {PAGES[locale].scan.back}
@@ -131,7 +131,7 @@ export function ScanPage({ locale, params }: { locale: Locale; params: FormParam
       <div className={`${container} ${grid12} gap-y-12 py-16 lg:py-24`}>
         <div className="lg:col-span-5">
           <p className={note}>{t.kicker}</p>
-          <h1 className="display mt-5 text-[2.5rem] sm:text-[3.5rem]">{t.title}</h1>
+          <h1 className="t-h1 mt-5">{t.title}</h1>
           <p className={`${lead} mt-6`}>{t.lead}</p>
         </div>
         <div className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
@@ -145,11 +145,11 @@ export function ScanPage({ locale, params }: { locale: Locale; params: FormParam
               </li>
             ))}
           </ul>
-          <h2 className="fmono mt-12 text-[13px] text-muted">{t.after}</h2>
+          <h2 className="mt-12 text-[15px] font-[580]">{t.after}</h2>
           <ol className="mt-4 border-t border-line">
             {t.afterSteps.map((x, i) => (
-              <li key={x} className="flex gap-4 border-b border-line py-3 text-charcoal/80">
-                <span className="fmono w-6 shrink-0 pt-0.5 text-[13px] text-muted">{String(i + 1).padStart(2, "0")}</span>
+              <li key={x} className="flex gap-4 border-b border-line py-3 text-ink/80">
+                <span className="w-6 shrink-0 pt-0.5 text-[13.5px] text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 {x}
               </li>
             ))}
@@ -168,7 +168,7 @@ export function ContactPage({ locale, params }: { locale: Locale; params: FormPa
       <div className={`${container} ${grid12} gap-y-12 py-16 lg:py-24`}>
         <div className="lg:col-span-5">
           <p className={note}>{t.kicker}</p>
-          <h1 className="display mt-5 text-[2.5rem] sm:text-[3.5rem]">{t.title}</h1>
+          <h1 className="t-h1 mt-5">{t.title}</h1>
           <p className={`${lead} mt-6`}>{t.lead}</p>
           {COMPANY.bookingUrl && (
             <div className="mt-10 border-t border-line pt-6">
@@ -206,32 +206,30 @@ export function AboutPage({ locale }: { locale: Locale }) {
   return (
     <main>
       <section>
-        <div className={`${container} ${grid12} gap-y-8 pt-16 pb-20 lg:pt-28 lg:pb-28`}>
-          <div className="lg:col-span-8">
-            <p className={note}>{t.kicker}</p>
-            <h1 className="display mt-5 text-[3rem] sm:text-[4.5rem] lg:text-[5.5rem]">{t.title}</h1>
-          </div>
-          <p className="text-xl leading-[1.55] text-charcoal/80 lg:col-span-7 lg:col-start-6">{t.lead}</p>
+        <div className={`${container} pt-16 pb-8 text-center lg:pt-28 lg:pb-12`}>
+          <p className={note}>{t.kicker}</p>
+          <h1 className="t-h1 mx-auto mt-5 max-w-[16ch]">{t.title}</h1>
+          <p className="t-lead mx-auto mt-6 max-w-[40rem]">{t.lead}</p>
         </div>
       </section>
-      <Section index="01" label={t.kicker} title={t.storyTitle}>
-        <div className="space-y-5 text-lg leading-[1.65] text-charcoal/85">
+      <Section layout="split" title={t.storyTitle}>
+        <div className="space-y-5 text-[18px] leading-[1.6]">
           {t.story.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
       </Section>
-      <Section index="02" label={t.kicker} title={t.principlesTitle} tone="white">
-        <dl className="grid gap-x-10 sm:grid-cols-2">
+      <Section layout="center" title={t.principlesTitle} tone="panel">
+        <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
           {t.principles.map(([title, text]) => (
-            <div key={title} className="border-t border-line py-5">
-              <dt className="font-medium">{title}</dt>
-              <dd className="mt-1.5 leading-relaxed text-muted">{text}</dd>
+            <div key={title} className="border-t border-[#e1e3e1] py-6">
+              <dt className="text-[17px] font-[560] tracking-[-0.01em]">{title}</dt>
+              <dd className="mt-1.5 text-[15.5px] leading-relaxed text-muted">{text}</dd>
             </div>
           ))}
         </dl>
       </Section>
-      <Section index="03" label={t.kicker} title={t.companyTitle}>
+      <Section layout="split" title={t.companyTitle}>
         <dl className="border-t border-line">
           {company
             .filter((r): r is [string, string] => Boolean(r[1]))
@@ -259,8 +257,8 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
   const t = PAGES[locale].privacy;
   const who = [COMPANY.legalName ?? COMPANY.name, COMPANY.kvk && `KvK ${COMPANY.kvk}`].filter(Boolean).join(", ");
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-5 py-16 leading-relaxed text-charcoal/80 lg:py-24 [&_h2]:mt-12 [&_h2]:font-medium [&_h2]:text-2xl [&_h2]:text-charcoal">
-      <h1 className="display text-[2.5rem] text-charcoal sm:text-[3.5rem]">{t.title}</h1>
+    <main className="mx-auto max-w-2xl space-y-6 px-5 py-16 leading-relaxed text-ink/80 lg:py-24 [&_h2]:mt-12 [&_h2]:font-medium [&_h2]:text-2xl [&_h2]:text-ink">
+      <h1 className="t-h1">{t.title}</h1>
       <p>
         {t.controller(who)}
         {COMPANY.email && (
