@@ -42,6 +42,22 @@ export function brandPattern(brand: BrandProfile): RegExp {
 export const namesBrand = (text: string | undefined, brand: BrandProfile) => Boolean(text) && brandPattern(brand).test(foldText(text as string));
 
 /**
+ * Like namesBrand, but a brand name that ends in one of its own product words ("Loop Earplugs") also counts when the
+ * text has the rest of the name plus a product word: marketplaces list "Loop Switch 2 oordopjes", not "Loop Earplugs".
+ */
+export function namesBrandOrCore(text: string | undefined, brand: BrandProfile): boolean {
+  if (!text) return false;
+  if (namesBrand(text, brand)) return true;
+  const words = nameWords(brand)[0] ?? [];
+  const terms = brand.categoryTerms.map((x) => foldText(x)).filter(Boolean);
+  const core = words.filter((w) => !terms.some((t) => w.startsWith(t.replace(/\s+/g, "")) || t.startsWith(w)));
+  if (!core.length || core.length === words.length) return false;
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${core.map(escapeRe).join("[\\s\\-_.·]*")}(?![\\p{L}\\p{N}])`, "u");
+  const t = foldText(text);
+  return re.test(t) && brand.categoryTerms.some((x) => t.includes(foldText(x)));
+}
+
+/**
  * Brand names made of short everyday words ("air up", "Loop", "Rains") also occur in unrelated text. For those, a
  * marketplace listing or social post needs product context before it counts as being about the brand.
  */

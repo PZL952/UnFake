@@ -75,6 +75,9 @@ export interface DiscoveryOptions {
   visualMonthUsed?: Record<string, number>;
   /** `${provider}|${image}` searched by a recent scan of this brand: not searched again (incremental scanning). */
   visualSearchedRecently?: string[];
+  /** Time (epoch ms) by which the scan should be done (a cron function has 800 s). Optional steps that would run past
+   * it are skipped and reported: photo search, and photo checks / SSCD near the end. */
+  deadlineAt?: number;
   /** Reverse IP lookups from suspicious sites (on unless false; free provider, small daily quota). */
   reverseIp?: boolean;
   cacheDir: string;
@@ -151,6 +154,14 @@ export function upsert(store: Map<string, Candidate>, brandId: string, url: stri
 
 export async function runDiscovery(brand: BrandProfile, store: Map<string, Candidate>, budget: Budget, opts: DiscoveryOptions): Promise<DiscoveryResult> {
   const t0 = Date.now();
+  const timeLeft = () => (opts.deadlineAt ?? Number.POSITIVE_INFINITY) - Date.now();
+  // Seconds per step, so a scan that nears the function's time limit shows where the time went.
+  const steps: Record<string, number> = {};
+  let lapAt = t0;
+  const lap = (name: string) => {
+    steps[name] = Math.round((Date.now() - lapAt) / 1000);
+    lapAt = Date.now();
+  };
   const nrd = opts.nrd ?? [];
   const limits = { maxPaidRequests: opts.maxPaidRequests ?? PILOT_DEFAULTS.maxPaidRequests, maxAiCalls: opts.maxAiCalls ?? PILOT_DEFAULTS.maxAiCalls };
   const metrics: Record<string, number | string> = { brand: brand.name, startedAt: now(), engineVersion: engineVersion() };
@@ -164,6 +175,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   if (own.domains.length) metrics.officialLinkedDomains = own.domains.join(", ").slice(0, 300);
   if (own.via.length) metrics.officialLinksReadFrom = own.via.join(", ");
 
+  lap("official");
   // 1. Lookalike domain generation -> registered? (NS delegation)
   const perms = generatePermutations(brand.domainTokens, { typos: opts.typos, productWords: domainProductWords(brand.categoryTerms) });
   metrics.permutationsGenerated = perms.length;
@@ -184,6 +196,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   for (const p of registered)
     upsert(store, brand.id, `https://${p.domain}/`, { source: "permutation_dns", query: p.domain, at: now(), detail: p.kind });
 
+  lap("lookalikes");
   // 2. Shared newly-registered-domain feed
   let nrdMatches = 0;
   for (const day of nrd) {
@@ -198,6 +211,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   metrics.nrdNamesScanned = nrd.reduce((n, d) => n + d.names.length, 0);
   metrics.nrdMatches = nrdMatches;
 
+  lap("nrd");
   // 2b. Public urlscan.io scans: hosts whose page title names the brand (also without the brand in the domain) or
   // whose name starts with a brand token, plus brand-relevant hosts on the same dedicated IP. Free, bounded.
   if (opts.urlscanSearch !== false) {
@@ -264,6 +278,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     metrics.referencePhotos = JSON.stringify(references.map((r) => ({ image: r.image, page: r.page, reason: r.reason }))).slice(0, 20000);
   }
 
+  lap("urlscan");
   // 3. Search APIs (only when credentials exist)
   let searchHits = 0;
   const pendingSearch: PendingSearch[] = [];
@@ -329,11 +344,14 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   }
   metrics.searchHits = searchHits;
 
+  lap("search");
   // 3a. Photo search with Cloud Vision web detection and Google Lens exact matches (own per-scan and monthly caps,
   // outside the shared paid-request limit). Discovery only: every hit is verified by our own photo check in step 4b.
   // A photo this provider searched for this brand recently is skipped (incremental scanning).
   const visualSearched: string[] = [];
-  if (visualOn && references.length) {
+  const visualTimeShort = visualOn && references.length > 0 && timeLeft() < 240_000;
+  if (visualTimeShort) metrics.visualSearchSkipped = `less than 4 minutes left in this scan (${Math.round(timeLeft() / 1000)} s): photo search waits for the next scan`;
+  if (visualOn && references.length && !visualTimeShort) {
     const recent = new Set(opts.visualSearchedRecently ?? []);
     const used = opts.visualMonthUsed ?? {};
     const providers = [
@@ -389,6 +407,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   }
   if (visualSearched.length) metrics.visualSearched = JSON.stringify(visualSearched).slice(0, 20000);
 
+  lap("photoSearch");
   // 3a'. Reverse IP from sites an earlier scan judged strongly suspicious: other domains on the same (non-shared)
   // server enter as ordinary domain candidates and are inspected and scored on their own. Bounded: depth 1, a few IPs.
   if (opts.reverseIp !== false && opts.search !== false) {
@@ -403,6 +422,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       metrics.reverseIp = `${rip.lookedUp.length} IPs looked up from ${rip.seeds} suspicious sites, ${rip.added} new domains${rip.skipped.length ? `; skipped ${rip.skipped.join(", ")}` : ""}${rip.errors.length ? `; ${rip.errors.join("; ")}` : ""}`;
   }
 
+  lap("reverseIp");
   // 3b. Meta Ad Library: active ads reaching the brand's countries that name the brand (free, token needed).
   if (opts.search !== false && metaAdsConfigured()) {
     try {
@@ -435,6 +455,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   // Runs while domains are inspected; collected before assessment. Ads by suspicious domains are checked in step 5.
   const advertiserStep = googleAdsOn ? findGoogleAdvertisers(brand, budget).catch((e) => e as Error) : undefined;
 
+  lap("ads");
   // 4. Enrich + inspect domain-level candidates (incremental: skip if inspected in last 24h)
   const isListing = (c: Candidate) => isWithinDomains(c.registrableDomain, PLATFORM_DOMAINS);
   // Lookalike domains, feed matches and shops linked from ads are inspected at their home page.
@@ -569,6 +590,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   metrics.marketOffers = offers.length;
   if (pricesCompared) metrics.productsComparedWithMarket = pricesCompared;
 
+  lap("inspect");
   // 4b. Google image search is discovery only: it also returns pages with merely similar pictures. Every page it found
   // is compared with the official photo (free; image fetches via safeFetch, deterministic hashes). Inspected pages use
   // their images; marketplace listings, social posts and pages not inspected in this scan get one light fetch. A page
@@ -579,7 +601,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   let sscdLeft = MAX_SSCD_CHECKS;
   const officialSscd = new Map<string, Promise<Float32Array | undefined>>();
   const sscdFor = (photo: string) => () => {
-    if (sscdLeft <= 0) return Promise.resolve(undefined);
+    if (sscdLeft <= 0 || timeLeft() < 120_000) return Promise.resolve(undefined);
     sscdLeft--;
     let e = officialSscd.get(photo);
     if (!e) {
@@ -604,7 +626,12 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   // pages that block us. A match says the provider saw the official photo on that page; the page itself is still
   // inspected where possible.
   const withProviderImage = photoCands.filter((c) => c.imageUrl && c.provenance.some((p) => isPhotoSource(p.source))).slice(0, MAX_PROVIDER_IMAGE_CHECKS);
+  let skippedForTime = 0;
   await mapLimit(withProviderImage, 6, async (c) => {
+    if (timeLeft() < 90_000) {
+      skippedForTime++;
+      return;
+    }
     const photos = c.provenance.filter((p) => isPhotoSource(p.source)).map((p) => p.query);
     const best = await bestOf(photos, [c.imageUrl as string], 1);
     if (best?.matched) {
@@ -614,6 +641,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   });
   const toCheck = photoCands.filter((c) => !c.photoCheck).slice(0, MAX_PHOTO_CHECKS);
   await mapLimit(toCheck, 6, async (c) => {
+    if (timeLeft() < 90_000) {
+      skippedForTime++;
+      return;
+    }
     const photos = c.provenance.filter((p) => isPhotoSource(p.source)).map((p) => p.query);
     const inspectedImages = c.retrieval === "retrieved" && !isListing(c) ? (c.page?.imageUrls ?? []) : [];
     const images = inspectedImages.length ? inspectedImages : await fetchPageImages(c.url, budget);
@@ -623,6 +654,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     const v = c.photoCheck.verdict ?? "unverifiable";
     verdicts[v] = (verdicts[v] ?? 0) + 1;
   });
+  if (skippedForTime) metrics.photoChecksSkipped = `${skippedForTime} photo checks skipped: under 90 s left in this scan (stay unverified; next scan checks them)`;
   if (MAX_SSCD_CHECKS - sscdLeft) metrics.sscdChecks = `${MAX_SSCD_CHECKS - sscdLeft} of max ${MAX_SSCD_CHECKS}`;
   if (toCheck.length || withProviderImage.length) metrics.photoChecks = `${withProviderImage.length + toCheck.length} checked (${withProviderImage.length} provider images first): ${Object.entries(verdicts).map(([v, n]) => `${n} ${v}`).join(", ")}`;
   // Per site: how many different official photos it was verified to show (copies of one photo count once).
@@ -636,6 +668,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       .join(", ")
       .slice(0, 500);
 
+  lap("photoCheck");
   // 5. Deterministic assessment; historical context for non-official candidates; re-assess
   for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);
   const needHistory = domainCands.filter((c) => (c.assessment?.score ?? 0) >= 10 && c.domain && !c.domain.archivedSnapshot);
@@ -750,6 +783,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   metrics.aiCalls = aiCalls;
   for (const c of store.values()) delete (c as Candidate & { _text?: string })._text;
 
+  lap("assess");
   // 6. Metrics + output. Every candidate gets a lane; nothing leaves the scan without an assessment or a reason.
   const all = [...store.values()];
   for (const c of all) if (c.assessment) c.assessment.lane = laneOf(c);
@@ -782,6 +816,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     reviewQueue: queue.filter((c) => (c.assessment?.score ?? 0) >= 30).length,
     byCategory: JSON.stringify(byCat),
     durationSec: Math.round((Date.now() - t0) / 1000),
+    stepSeconds: JSON.stringify(steps),
   });
   return { metrics, candidates: all, reviewQueue: queue.filter((c) => (c.assessment?.score ?? 0) >= 30), pendingSearch };
 }

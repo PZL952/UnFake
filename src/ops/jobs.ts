@@ -145,6 +145,8 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     visualSearchedRecently: visual.recent,
     // A cron tick may run 800 s; leave room for inspection and saving after search.
     searchWaitMs: SEARCH_WAIT_MS,
+    // Leave ~80 s of the 800 s function for saving results.
+    deadlineAt: Date.now() + 720_000,
     cacheDir,
     log,
   }));

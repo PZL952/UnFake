@@ -292,3 +292,16 @@ describe("external security warnings", () => {
     expect(a.signals.join()).toMatch(/external security warning/);
   });
 });
+
+describe("brand names that end in a product word", () => {
+  it("counts 'Loop Switch oordopjes' as naming 'Loop Earplugs', but not 'Loop' alone or another product", async () => {
+    const { namesBrandOrCore } = await import("../src/discovery/relevance");
+    const loop = BrandProfileSchema.parse({ id: "fixture-loop", name: "Fixture Earplugs", domainTokens: ["fixtureearplugs"], officialDomains: ["fixtureearplugs.example"], categoryTerms: ["oordop", "earplug", "ear plug"] });
+    expect(namesBrandOrCore("Fixture Switch 2 Aanpasbare Oordopjes", loop)).toBe(true);
+    expect(namesBrandOrCore("Fixture Experience 2 | Reusable Ear Plugs", loop)).toBe(true);
+    expect(namesBrandOrCore("Fixture furniture sale", loop)).toBe(false);
+    expect(namesBrandOrCore("Fixtures and fittings earplug", loop)).toBe(false);
+    // A name without product words is unchanged.
+    expect(namesBrandOrCore("Fixture trein", brand)).toBe(false);
+  });
+});

@@ -1,7 +1,7 @@
 import { hostOf, isWithinDomains, registrableDomain } from "./normalize";
 import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
-import { foldText, isAmbiguousName, namesBrand, productTerms } from "./relevance";
+import { foldText, isAmbiguousName, namesBrand, namesBrandOrCore, productTerms } from "./relevance";
 import { KNOWN_RETAILERS } from "./retailers";
 import { type Assessment, type Availability, type BrandProfile, type Candidate, isPhotoSource, type Lane, type ListingFacts, type ThreatCategory } from "./types";
 
@@ -527,7 +527,7 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   // Image search providers often give a page without its title: then the URL's words ("/Little-Dutch-2498-…/dp/…")
   // stand in for it, and a listing whose title is unknown is never called "does not name the brand".
   const titleUnknown = !c.title?.trim();
-  const brandInTitle = namesBrand(titleUnknown ? urlWords(c.url) : c.title, brand);
+  const brandInTitle = namesBrandOrCore(titleUnknown ? urlWords(c.url) : c.title, brand);
   const brandInSnippet = !brandInTitle && namesBrand(c.description, brand);
   const photo = photoVerified(c);
   const unrelatedWords = !photo && offTopic(text, brand);
