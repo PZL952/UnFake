@@ -838,9 +838,12 @@ export function reassessCandidates(cands: Candidate[], brand: BrandProfile): Can
  * search title, then found by an official photo, then never inspected, then stale; the brand's own sites last.
  */
 export function inspectionRank(c: Candidate, brand: BrandProfile, ownSites: Set<string>): number {
-  if (ownSites.has(c.registrableDomain)) return 4;
+  if (ownSites.has(c.registrableDomain)) return 5;
+  // The brand in the host first: photo search adds hundreds of pages with the brand in their title (mostly resellers),
+  // which pushed brand-named domains past the cap on 2026-12-08.
+  if (matchesBrandToken(c.host, brand.domainTokens) !== null) return 0;
   const names = [brand.name, ...brand.aliases].map((n) => n.toLowerCase());
-  if (matchesBrandToken(c.host, brand.domainTokens) !== null || names.some((n) => (c.title ?? "").toLowerCase().includes(n))) return 0;
-  if (c.provenance.some((p) => isPhotoSource(p.source))) return 1;
-  return c.inspectedAt === undefined ? 2 : 3;
+  if (names.some((n) => (c.title ?? "").toLowerCase().includes(n))) return 1;
+  if (c.provenance.some((p) => isPhotoSource(p.source))) return 2;
+  return c.inspectedAt === undefined ? 3 : 4;
 }

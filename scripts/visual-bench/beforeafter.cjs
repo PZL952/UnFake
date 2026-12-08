@@ -2,14 +2,14 @@
 // Before/after per brand: queue, new queue domains and which sources found them, verified photo copies, cost, time.
 const fs=require("node:fs");
 const brands=process.argv.slice(2).length?process.argv.slice(2):["bugaboo","little-dutch","loop-earplugs","air-up","secrid"];
-const beforeDir=b=>b==="bugaboo"?".cache/benchmark/baseline-reassessed-main":".cache/benchmark/after-recheck";
+const beforeDir=()=>process.env.BEFORE_DIR ?? ".cache/benchmark/vb-before";
 const VIS=new Set(["gcv_web_detection","serpapi_lens","reverse_ip"]);
 const load=f=>JSON.parse(fs.readFileSync(f,"utf8"));
 const q=r=>r.candidates.filter(c=>(c.assessment?.score??0)>=30);
 const dom=c=>c.registrableDomain||c.host;
 const out={};
 for(const b of brands){
- const B=load(`${beforeDir(b)}/${b}.json`),A=load(`.cache/benchmark/visual-after/${b}.json`);
+ const B=load(`${beforeDir(b)}/${b}.json`),A=load(`${process.env.AFTER_DIR ?? ".cache/benchmark/visual-after"}/${b}.json`);
  const qb=new Set(q(B).map(dom)),qa=q(A);
  const newQ=qa.filter(c=>!qb.has(dom(c)));
  const srcOf=c=>{const s=new Set(c.provenance.map(p=>p.source));const vis=[...s].filter(x=>VIS.has(x));const other=[...s].filter(x=>!VIS.has(x));return other.length===0?`only:${vis.join("+")}`:vis.length?"both":"engine";};
@@ -25,5 +25,5 @@ for(const b of brands){
   cost:[cost(B.usage),cost(A.usage)],seconds:[B.seconds,A.seconds],engine:A.metrics.engineVersion,
   newQueueSample:newQ.slice(0,40).map(c=>({url:c.url,score:c.assessment?.score,cat:c.assessment?.category,src:srcOf(c),photo:c.photoCheck?.verdict,title:(c.page?.title||c.title||"").slice(0,70)}))};
 }
-fs.writeFileSync(".cache/benchmark/visual-after/beforeafter.json",JSON.stringify(out,null,1));
+fs.writeFileSync(".cache/benchmark/beforeafter.json",JSON.stringify(out,null,1));
 for(const b in out){const o=out[b];console.log(b,JSON.stringify({...o,newQueueSample:undefined,lostQueueDomains:o.lostQueueDomains.length}));}

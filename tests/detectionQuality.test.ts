@@ -263,6 +263,9 @@ describe("noise from benchmark scans (2026-12-07)", () => {
     // A known title without the brand stays a possible photo copy.
     const copy = assessListing(cand({ registrableDomain: "amazon.nl", host: "www.amazon.nl", url: "https://www.amazon.nl/dp/B000000003", title: "Houten trein set", provenance: viaLens, photoCheck: photo }), brand);
     expect(copy.category).toBe("suspected_copied_content");
+    // Amazon best-seller lists and brand stores, TikTok Shop keyword pages: not listings.
+    for (const url of ["https://www.amazon.nl/gp/bestsellers/sports/16545740031", "https://www.amazon.nl/stores/FixtureToys/page/8AFDB8B3", "https://www.amazon.co.uk/Best-Sellers-Toys/zgbs/toys/1", "https://shop.tiktok.com/us/k/fixture-toys"])
+      expect(assessListing(cand({ registrableDomain: new URL(url).hostname.replace(/^(www|shop)\./, ""), host: new URL(url).hostname, url, title: "Fixture Toys trein", provenance: viaLens, photoCheck: photo }), brand).score).toBeLessThan(20);
     // bol.com category lists are not listings.
     expect(assessListing(cand({ registrableDomain: "bol.com", host: "www.bol.com", url: "https://www.bol.com/nl/nl/l/houten-treinen/36815/4268583886/", title: "Houten trein kopen? - Bol", provenance: viaLens, photoCheck: photo }), brand).score).toBeLessThan(20);
   });

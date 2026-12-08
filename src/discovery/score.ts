@@ -40,6 +40,9 @@ export function isPlatformSearchPage(url: string): boolean {
     const u = new URL(url);
     const p = u.pathname.toLowerCase();
     if (/\/w\/wholesale-|\/wholesale\/|\/popular\/|\/showroom\/|\/countrysearch\/|\/sch\/|\/search|\/zoeken|\/catalog|\/market\/|\/q\/|\/b\/|\/hot-products?\/|^\/discover\/|^\/clp\/|^\/live\//.test(p)) return true;
+    // Amazon best-seller lists and brand stores; TikTok Shop keyword pages.
+    if (/(^|\.)amazon\.[a-z.]+$/.test(u.hostname) && /\/(gp\/bestsellers|zgbs|best-sellers-|stores)\//.test(p)) return true;
+    if (u.hostname === "shop.tiktok.com" && /^\/[a-z]{2}\/k\//.test(p)) return true;
     // bol.com category lists ("/nl/nl/l/speelgoedauto-s-voor-4-jaar/10627/…").
     if (/(^|\.)bol\.com$/.test(u.hostname) && /^\/(nl|be)\/(nl|fr)\/l\//.test(p)) return true;
     if (/(^|\/)s\/?$/.test(p) && (u.searchParams.has("k") || u.searchParams.has("searchtext") || u.searchParams.has("q"))) return true;
