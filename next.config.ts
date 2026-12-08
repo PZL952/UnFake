@@ -11,6 +11,15 @@ const config: NextConfig = {
   // Type checking runs via `pnpm typecheck` (tsc) in CI and before commits.
   typescript: { ignoreBuildErrors: true },
   poweredByHeader: false,
+  // One branded 404 for unmatched URLs: the app has separate root layouts per language and for the private app.
+  experimental: { globalNotFound: true },
+  // Section anchors, not pages: send the bare solutions paths to the home-page section.
+  async redirects() {
+    return [
+      { source: "/oplossingen", destination: "/#oplossingen", permanent: false },
+      { source: "/en/solutions", destination: "/en#solutions", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

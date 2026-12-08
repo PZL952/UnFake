@@ -30,15 +30,29 @@ export function removedMail(p: { brand: string; title: string; url: string }): M
 }
 
 /** To the operator: a new free-scan request from the website. */
-export function scanRequestMail(p: { company: string; website: string; email: string; contactName?: string | null; message?: string | null; url: string }): Mail {
+export function scanRequestMail(p: {
+  company: string;
+  website: string;
+  email: string;
+  contactName?: string | null;
+  message?: string | null;
+  url: string;
+  /** Request type from the public site; default scan. */
+  kind?: "scan" | "demo" | "contact";
+  /** Language the visitor used on the site; default nl. */
+  locale?: "nl" | "en";
+}): Mail {
+  const what = p.kind === "demo" ? "demo-aanvraag" : p.kind === "contact" ? "contactaanvraag" : "scanaanvraag";
+  const lang = p.locale === "en" ? " (Engels)" : "";
   const lines = [
+    `Taal: ${p.locale === "en" ? "Engels, antwoord in het Engels" : "Nederlands"}`,
     `Bedrijf: ${p.company}`,
     `Website: ${p.website}`,
     `Contact: ${p.contactName ? `${p.contactName} <${p.email}>` : p.email}`,
     p.message ? `Bericht: ${p.message.slice(0, 500)}` : undefined,
   ].filter(Boolean);
   return {
-    subject: `Nieuwe scanaanvraag: ${p.company}`,
+    subject: `Nieuwe ${what}${lang}: ${p.company}`,
     text: `${lines.join("\n")}\n\nBekijk en zet om in ops:\n${p.url}`,
   };
 }
