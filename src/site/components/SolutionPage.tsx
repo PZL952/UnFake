@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { COMMON } from "../content/common";
+import { HOME } from "../content/home";
 import { SOLUTION_HEADINGS, SOLUTIONS } from "../content/solutions";
 import { anchorHref, type Locale, pathFor, type SolutionKey } from "../i18n";
 import { Faqs } from "./Faqs";
@@ -9,24 +9,26 @@ import { ArrowRight } from "./icons";
 import { breadcrumbLd, faqLd, JsonLd } from "./JsonLd";
 import { Section } from "./Section";
 import { btn, container, grid12, lead, note, panel } from "./styles";
+import { Compare } from "./visuals/Compare";
+import { CounterfeitScan } from "./visuals/CounterfeitScan";
+import { DomainNetwork } from "./visuals/DomainNetwork";
+import { EvidenceFile } from "./visuals/EvidenceFile";
 
-/** Product screenshot (fictitious demo data) that best fits each solution. */
-const SHOT: Record<SolutionKey, { file: string; w: number; h: number }> = {
-  fakeWebsites: { file: "case-approval", w: 2400, h: 1300 },
-  counterfeits: { file: "findings", w: 2400, h: 1350 },
-  marketplaces: { file: "findings", w: 2400, h: 1350 },
-  impersonation: { file: "overview", w: 2400, h: 1500 },
-  advertising: { file: "case-evidence", w: 1560, h: 1534 },
-  domains: { file: "overview", w: 2400, h: 1500 },
-};
+/** The illustrated visual that best explains each threat (DESIGN.md, Visual storytelling). */
+function Visual({ k, locale }: { k: SolutionKey; locale: Locale }) {
+  if (k === "fakeWebsites") return <Compare locale={locale} variant="shop" />;
+  if (k === "impersonation") return <Compare locale={locale} variant="social" />;
+  if (k === "advertising") return <Compare locale={locale} variant="ad" />;
+  if (k === "domains") return <DomainNetwork locale={locale} />;
+  return <CounterfeitScan locale={locale} />;
+}
 
 export function SolutionPage({ k, locale }: { k: SolutionKey; locale: Locale }) {
   const s = SOLUTIONS[locale][k];
   const h = SOLUTION_HEADINGS[locale];
   const c = COMMON[locale];
   const self = pathFor(`solution:${k}`, locale);
-  const shot = SHOT[k];
-  const square = shot.w / shot.h < 1.3;
+  const e = HOME[locale].stories.evidence;
   return (
     <main>
       <JsonLd data={breadcrumbLd([["Unfake", pathFor("home", locale)], [h.breadcrumb, anchorHref("solutions", locale)], [s.label, self]])} />
@@ -69,20 +71,9 @@ export function SolutionPage({ k, locale }: { k: SolutionKey; locale: Locale }) 
             </div>
           </div>
         </div>
-        <figure className={`${container} mt-14 lg:mt-20`}>
-          <div className={`${panel} p-3 sm:p-8 lg:p-12`}>
-            <Image
-              src={`/media/product/${shot.file}.webp`}
-              alt={h.shot}
-              width={shot.w}
-              height={shot.h}
-              priority
-              sizes="(min-width: 1200px) 1104px, 100vw"
-              className={`shot ${square ? "mx-auto max-w-[44rem]" : ""}`}
-            />
-          </div>
-          <figcaption className={`${note} mt-3`}>{h.shot}</figcaption>
-        </figure>
+        <div className={`${container} mt-14 lg:mt-20`}>
+          <Visual k={k} locale={locale} />
+        </div>
       </section>
 
       {/* The problem and what it costs: head row with the impact list. */}
@@ -95,6 +86,11 @@ export function SolutionPage({ k, locale }: { k: SolutionKey; locale: Locale }) 
             </div>
           ))}
         </dl>
+      </Section>
+
+      {/* Evidence: the same case file as on the home page. */}
+      <Section layout="split" title={e.title} intro={e.lead} reverse>
+        <EvidenceFile locale={locale} />
       </Section>
 
       {/* Detect, handle, receive: three columns in one panel. */}

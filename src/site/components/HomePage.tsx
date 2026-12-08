@@ -1,16 +1,22 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ENTERPRISE, PLANS } from "@/lib/site";
 import { COMMON } from "../content/common";
 import { FAQ } from "../content/faq";
-import { HOME, type Method } from "../content/home";
-import { SOLUTIONS } from "../content/solutions";
+import { HOME } from "../content/home";
 import { ANCHORS, type Locale, pathFor, type SolutionKey } from "../i18n";
 import { Faqs } from "./Faqs";
 import { ArrowRight, Check } from "./icons";
 import { faqLd, JsonLd, organizationLd } from "./JsonLd";
 import { Section } from "./Section";
 import { btn, container, grid12, lead, note, panel } from "./styles";
+import { Compare } from "./visuals/Compare";
+import { CounterfeitScan } from "./visuals/CounterfeitScan";
+import { DomainNetwork } from "./visuals/DomainNetwork";
+import { EvidenceFile } from "./visuals/EvidenceFile";
+import { HeroMonitor } from "./visuals/HeroMonitor";
+import { Lifecycle } from "./visuals/Lifecycle";
+import { PartnerFlow } from "./visuals/PartnerFlow";
+import { SourceWall } from "./visuals/SourceWall";
 
 /** Order of the solutions index: the threats brands ask about most come first. */
 const ORDER: SolutionKey[] = ["fakeWebsites", "counterfeits", "marketplaces", "impersonation", "advertising", "domains"];
@@ -53,14 +59,13 @@ export function HomePage({ locale }: { locale: Locale }) {
     ...PLANS.map((p) => ({ id: p.id, name: p.name, x: p[locale], href: `${pathFor("scan", locale)}?plan=${p.id}`, cta: t.pricing.startScan })),
     { id: ENTERPRISE.id, name: ENTERPRISE.name, x: ENTERPRISE[locale], href: `${pathFor("contact", locale)}?plan=${ENTERPRISE.id}`, cta: c.cta.contact },
   ];
-  const counted = t.coverage.groups.filter((g) => g.link !== "solution:fakeWebsites" && g.link !== "solution:domains");
 
   return (
     <main>
       <JsonLd data={organizationLd()} />
       <JsonLd data={faqLd(faqs)} />
 
-      {/* Hero: centred statement, scan bar, then the real product. */}
+      {/* Hero: centred statement and scan bar, then the monitoring visual. */}
       <section>
         <div className={`${container} pt-16 text-center sm:pt-24 lg:pt-28`}>
           <h1 className="t-h1 mx-auto max-w-[15ch]">{t.hero.title}</h1>
@@ -78,194 +83,81 @@ export function HomePage({ locale }: { locale: Locale }) {
           </ul>
         </div>
         <figure className={`${container} mt-16 lg:mt-20`}>
-          <div className={`${panel} p-3 sm:p-8 lg:p-12`}>
-            <Image
-              src="/media/product/case-approval.webp"
-              alt={t.hero.shotCaption}
-              width={2400}
-              height={1300}
-              priority
-              sizes="(min-width: 1200px) 1104px, 100vw"
-              className="shot"
-            />
+          <div className={`${panel} p-4 sm:p-8 lg:p-12`}>
+            <HeroMonitor locale={locale} />
           </div>
-          <figcaption className={`${note} mt-3 text-center`}>{t.hero.shotCaption}</figcaption>
+          <figcaption className={`${note} mt-3 text-center`}>{t.monitor.caption}</figcaption>
         </figure>
       </section>
 
-      {/* How it works: steps left, product right. */}
-      <Section
-        id={ANCHORS.how[locale]}
-        layout="split"
-        title={t.how.title}
-        intro={t.how.lead}
-        aside={
-          <>
-            <ol className="space-y-7 border-l border-line">
-              {t.how.steps.map((s, i) => (
-                <li key={s.title} className="relative pl-6">
-                  {i === 0 && <span aria-hidden className="absolute top-0 -left-px h-full w-px bg-ink" />}
-                  <p className="text-[13.5px] text-muted">
-                    {locale === "nl" ? "Stap" : "Step"} {i + 1} · {s.who}
-                  </p>
-                  <h3 className="t-h3 mt-1">{s.title}</h3>
-                  <p className="mt-1.5 text-[15.5px] leading-relaxed text-muted">{s.text}</p>
-                </li>
-              ))}
-            </ol>
-            <p className={`${note} mt-8 max-w-[34rem]`}>{t.how.note}</p>
-          </>
-        }
-      >
-        <figure className="lg:sticky lg:top-24">
-          <div className={`${panel} p-3 sm:p-6 lg:p-8`}>
-            <Image src="/media/product/findings.webp" alt={t.portal.shots.findings} width={2400} height={1350} sizes="(min-width: 1024px) 560px, 100vw" className="shot" />
-          </div>
-          <figcaption className={`${note} mt-3`}>{t.portal.shots.findings}</figcaption>
-        </figure>
+      {/* Sources: big and deliberately unspecific, shown as marks. */}
+      <Section id={ANCHORS.coverage[locale]} title={t.sources.title} intro={t.sources.lead}>
+        <SourceWall locale={locale} />
       </Section>
 
-      {/* Impact: head row, sourced figures in a bento, consequences as a list. */}
-      <Section title={t.impact.title} intro={t.impact.lead}>
+      {/* The managed loop, interactive. */}
+      <Section id={ANCHORS.how[locale]} title={t.flow.title} intro={t.flow.lead} tone="panel">
+        <Lifecycle locale={locale} />
+      </Section>
+
+      {/* What we find: one visual per threat, each answering "how do you spot it?". */}
+      <Section id={ANCHORS.solutions[locale]} layout="center" title={t.stories.title} intro={t.stories.lead}>
+        <Story kicker={t.stories.items.fakeWebsites.title} title={t.stories.webshop.title} text={t.stories.webshop.lead} more={`${t.stories.more} ${t.stories.items.fakeWebsites.title.toLowerCase()}`} href={pathFor("solution:fakeWebsites", locale)} wide>
+          <Compare locale={locale} variant="shop" />
+        </Story>
+        <Story kicker={t.stories.items.counterfeits.title} title={t.stories.counterfeit.title} text={t.stories.counterfeit.lead} more={`${t.stories.more} ${t.stories.items.counterfeits.title.toLowerCase()}`} href={pathFor("solution:counterfeits", locale)}>
+          <CounterfeitScan locale={locale} />
+        </Story>
+        <Story kicker={t.stories.items.domains.title} title={t.stories.network.title} text={t.stories.network.lead} more={`${t.stories.more} ${t.stories.items.domains.title.toLowerCase()}`} href={pathFor("solution:domains", locale)} reverse>
+          <DomainNetwork locale={locale} />
+        </Story>
+        <Story kicker={locale === "nl" ? "Onderzoek en bewijs" : "Investigation and evidence"} title={t.stories.evidence.title} text={t.stories.evidence.lead}>
+          <EvidenceFile locale={locale} />
+        </Story>
+
+        <div className="mt-20 lg:mt-28">
+          <p className="text-[13.5px] font-[540] text-muted">{t.stories.all}</p>
+          <ul className="mt-4 grid border-t border-line sm:grid-cols-2 lg:grid-cols-3">
+            {ORDER.map((k) => (
+              <li key={k} className="border-b border-line">
+                <Link href={pathFor(`solution:${k}`, locale)} className="group flex items-start justify-between gap-4 py-5 pr-2 sm:pr-8">
+                  <span>
+                    <span className="block text-[17px] font-[560] tracking-[-0.01em]">{t.stories.items[k].title}</span>
+                    <span className="mt-1 block text-[14.5px] leading-relaxed text-muted">{t.stories.items[k].threat}</span>
+                  </span>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-ink/30 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
+
+      {/* Impact: sourced market figures in a bento. */}
+      <Section title={t.impact.title} intro={t.impact.lead} tone="panel">
         <ul className="grid gap-3 lg:grid-cols-12 lg:grid-rows-2">
           {t.impact.facts.map((f, i) => (
             <li
               key={f.value}
-              className={`flex flex-col justify-between gap-8 rounded-[20px] p-7 lg:rounded-[24px] lg:p-9 ${i === 0 ? "bg-panel-2 lg:col-span-7 lg:row-span-2" : "bg-panel lg:col-span-5"}`}
+              className={`flex flex-col justify-between gap-8 rounded-[20px] p-7 lg:rounded-[24px] lg:p-9 ${i === 0 ? "bg-ink text-white lg:col-span-7 lg:row-span-2" : "bg-white lg:col-span-5"}`}
             >
               <p className={`t-num whitespace-nowrap ${i === 0 ? "text-[min(4.5rem,18vw)] lg:text-[7rem]" : "text-[min(3.5rem,14vw)] lg:text-[4rem]"}`}>{f.value}</p>
               <div>
                 <p className={`max-w-[28rem] leading-snug ${i === 0 ? "text-[19px] font-[500] tracking-[-0.015em]" : "text-[16px]"}`}>{f.label}</p>
-                <a href={f.url} target="_blank" rel="noopener noreferrer" className={`${note} mt-3 inline-block underline decoration-ink/20 underline-offset-4 hover:text-ink`}>
+                <a href={f.url} target="_blank" rel="noopener noreferrer" className={`mt-3 inline-block text-[13.5px] underline underline-offset-4 ${i === 0 ? "text-white/60 decoration-white/30 hover:text-white" : "text-muted decoration-ink/20 hover:text-ink"}`}>
                   {f.source}
                 </a>
               </div>
             </li>
           ))}
         </ul>
-        <p className={`${note} mt-4`}>{t.impact.factsNote}</p>
-        <dl className="mt-16 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-          {t.impact.items.map(([title, text]) => (
-            <div key={title} className="border-t border-line py-6">
-              <dt className="text-[17px] font-[560] tracking-[-0.01em]">{title}</dt>
-              <dd className="mt-1.5 text-[15.5px] leading-relaxed text-muted">{text}</dd>
-            </div>
-          ))}
-        </dl>
       </Section>
 
-      {/* Solutions: an index of rows, the whole row is the link. */}
-      <Section id={ANCHORS.solutions[locale]} layout="center" title={t.solutions.title} intro={t.solutions.lead} tone="panel">
-        <ol className="overflow-hidden rounded-[20px] bg-white lg:rounded-[24px]">
-          {ORDER.map((k, i) => {
-            const s = t.solutions.items[k];
-            return (
-              <li key={k} className={i > 0 ? "border-t border-line" : ""}>
-                <Link href={pathFor(`solution:${k}`, locale)} className={`${grid12} group gap-y-2 px-6 py-7 transition-colors hover:bg-[#fafbfa] lg:px-10 lg:py-8`}>
-                  <span className="text-[13.5px] text-muted tabular-nums lg:col-span-1 lg:pt-1">{pad(i)}</span>
-                  <h3 className="t-h3 lg:col-span-3">{s.title}</h3>
-                  <p className="text-[15.5px] leading-relaxed lg:col-span-4">{s.threat}</p>
-                  <p className="text-[14.5px] leading-relaxed text-muted lg:col-span-3">
-                    <span className="block text-[13px] font-[560] text-ink/70">{t.solutions.find}</span>
-                    {s.find}
-                  </p>
-                  <span className="hidden justify-end pt-1 text-ink/30 transition-colors group-hover:text-ink lg:col-span-1 lg:flex">
-                    <ArrowRight className="h-5 w-5" />
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
-      </Section>
-
-      {/* Coverage: counts per channel group, then how each channel is read. */}
-      <Section id={ANCHORS.coverage[locale]} title={t.coverage.title} intro={t.coverage.lead}>
-        <dl className="grid grid-cols-3 gap-4 border-b border-line pb-10 sm:gap-8">
-          {counted.map((g) => (
-            <div key={g.title}>
-              <dt className="sr-only">{g.title}</dt>
-              <dd className="t-num text-[2.5rem] sm:text-[3.5rem]">{g.items.length}</dd>
-              <dd className="mt-2 text-[14px] leading-snug text-muted">{g.title}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="divide-y divide-line">
-          {t.coverage.groups.map((g) => {
-            const methods = (Object.keys(t.coverage.legend) as Method[]).filter((m) => g.items.some(([, im]) => im === m));
-            const target = g.link.slice("solution:".length) as SolutionKey;
-            return (
-              <div key={g.title} className={`${grid12} gap-y-4 py-8`}>
-                <div className="lg:col-span-4">
-                  <h3 className="t-h3">{g.title}</h3>
-                  <Link href={pathFor(g.link, locale)} className={`${btn.text} mt-2 text-[14.5px]`}>
-                    {c.cta.learnMore} {SOLUTIONS[locale][target].label.toLowerCase()}
-                  </Link>
-                </div>
-                <dl className="space-y-4 lg:col-span-8">
-                  {methods.map((m) => (
-                    <div key={m} className="grid gap-x-6 gap-y-1 sm:grid-cols-[14rem_1fr]">
-                      <dt className="pt-0.5 text-[14px] text-muted">{t.coverage.legend[m]}</dt>
-                      <dd className="leading-relaxed">
-                        {g.items
-                          .filter(([, im]) => im === m)
-                          .map(([name]) => name)
-                          .join(" · ")}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            );
-          })}
-        </div>
-        <div className={`${grid12} mt-4 gap-y-3 border-t border-line pt-8`}>
-          <p className="leading-relaxed lg:col-span-8 lg:col-start-5">{t.coverage.note}</p>
-          <p className={`${note} lg:col-span-8 lg:col-start-5`}>{t.coverage.disclaimer}</p>
-        </div>
-      </Section>
-
-      {/* Portal: product left, features right. */}
-      <Section
-        id={ANCHORS.portal[locale]}
-        layout="split"
-        reverse
-        title={t.portal.title}
-        intro={t.portal.lead}
-        tone="panel"
-        aside={
-          <dl className="border-t border-[#e1e3e1]">
-            {t.portal.features.map(([title, text]) => (
-              <div key={title} className="border-b border-[#e1e3e1] py-4">
-                <dt className="font-[560]">{title}</dt>
-                <dd className="mt-1 text-[15.5px] leading-relaxed text-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        }
-      >
-        <figure>
-          <div className="relative lg:pb-[34%]">
-            <Image src="/media/product/report.webp" alt={t.portal.shots.report} width={2400} height={1500} sizes="(min-width: 1024px) 520px, 100vw" className="shot lg:w-[84%]" />
-            <Image
-              src="/media/product/case-evidence.webp"
-              alt={t.portal.shots.evidence}
-              width={1560}
-              height={1534}
-              sizes="(min-width: 1024px) 300px, 100vw"
-              className="shot mt-4 lg:absolute lg:right-0 lg:bottom-0 lg:mt-0 lg:w-[52%]"
-            />
-          </div>
-          <figcaption className={`${note} mt-4`}>
-            {t.portal.shots.report} · {t.portal.shots.evidence}. {t.portal.caption}
-          </figcaption>
-        </figure>
-      </Section>
-
-      {/* Principles: centred heading, four columns of short statements. */}
-      <Section layout="center" title={t.why.title}>
-        <dl className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-          {t.why.items.map(([title, text]) => (
+      {/* Managed service: your brand, Unfake, what you see. */}
+      <Section id={ANCHORS.portal[locale]} title={t.partner.title} intro={t.partner.lead}>
+        <PartnerFlow locale={locale} />
+        <dl className="mt-12 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+          {t.partner.points.map(([title, text]) => (
             <div key={title} className="border-t border-line py-6">
               <dt className="text-[17px] font-[560] tracking-[-0.01em]">{title}</dt>
               <dd className="mt-1.5 text-[15.5px] leading-relaxed text-muted">{text}</dd>
@@ -349,5 +241,27 @@ export function FinalCta({ locale, title, text }: { locale: Locale; title: strin
         </p>
       </div>
     </section>
+  );
+}
+
+/** One threat story on the home page: short copy beside (or above, when wide) its visual. */
+function Story({ kicker, title, text, more, href, reverse, wide, children }: { kicker: string; title: string; text: string; more?: string; href?: string; reverse?: boolean; wide?: boolean; children: React.ReactNode }) {
+  const copy = (
+    <div className={wide ? "lg:col-span-8" : `lg:col-span-4 ${reverse ? "lg:order-2 lg:col-start-9" : ""}`}>
+      <p className="text-[13.5px] font-[540] text-brand">{kicker}</p>
+      <h3 className="mt-3 text-[28px] leading-[1.15] font-[520] tracking-[-0.025em] sm:text-[32px]">{title}</h3>
+      <p className="mt-4 text-[16.5px] leading-relaxed text-muted">{text}</p>
+      {more && href && (
+        <Link href={href} className={`${btn.text} mt-5 text-[15px]`}>
+          {more} <ArrowRight />
+        </Link>
+      )}
+    </div>
+  );
+  return (
+    <div className={`${grid12} mt-20 items-center gap-y-8 first:mt-16 lg:mt-28 lg:first:mt-20`}>
+      {copy}
+      <div className={wide ? "lg:col-span-12" : `lg:col-span-8 ${reverse ? "lg:order-1" : ""}`}>{children}</div>
+    </div>
   );
 }

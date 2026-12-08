@@ -36,6 +36,8 @@ a.link { @apply text-brand underline-offset-2 hover:underline; }
   --color-panel: #f4f5f4;
   --color-panel-2: #eef0ee;
   --color-tint: #eef6f1;
+  --color-alert: #c8553d;
+  --color-alert-soft: #fbeee9;
   --font-text: var(--nf-text), "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 .site {
@@ -74,4 +76,37 @@ a.link { @apply text-brand underline-offset-2 hover:underline; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .site { scroll-behavior: smooth; }
+}
+
+/*
+ * Product visuals (DESIGN.md "Visual storytelling" and "Motion"). Motion explains a state change, runs only while
+ * the visual is on screen (`.uf-on` is set by useInView) and is switched off entirely for reduced motion.
+ */
+@keyframes uf-flow { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes uf-pulse { 0% { transform: scale(0.6); opacity: 0.55; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes uf-sweep { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+@keyframes uf-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes uf-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes uf-marquee { to { transform: translateX(-50%); } }
+.site .uf-dot { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 9999px; background: var(--color-brand); opacity: 0; }
+.site .uf-ring { position: absolute; inset: 0; border-radius: 9999px; border: 1px solid var(--ring, var(--color-brand)); opacity: 0; }
+.site .uf-sweep { position: absolute; inset: 0; pointer-events: none; transform: translateY(-100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(15, 122, 77, 0.10) 85%, rgba(15, 122, 77, 0.45) 100%); }
+.site .uf-bar { transform-origin: left; }
+.site .uf-track > ul { flex-wrap: wrap; row-gap: 1.25rem; }
+.site .uf-track > ul + ul { display: none; }
+/* Everything that moves lives here, so reduced motion simply never starts it (static, fully explained states). */
+@media (prefers-reduced-motion: no-preference) {
+  .site .uf-on .uf-dot { animation: uf-flow 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  .site .uf-on .uf-ring { animation: uf-pulse 2.4s ease-out infinite; }
+  .site .uf-on .uf-sweep { animation: uf-sweep 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  .site .uf-in { animation: uf-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both paused; }
+  .site .uf-on .uf-in { animation-play-state: running; }
+  .site .uf-on .uf-bar { animation: uf-bar var(--dur, 5s) linear both; }
+  .site .uf-marquee { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); overflow: hidden; }
+  .site .uf-track { animation: uf-marquee 60s linear infinite; }
+  .site .uf-track.uf-rev { animation-duration: 70s; animation-direction: reverse; }
+  .site .uf-marquee:hover .uf-track { animation-play-state: paused; }
+  .site .uf-track > ul { flex-wrap: nowrap; }
+  .site .uf-track > ul + ul { display: flex; }
 }

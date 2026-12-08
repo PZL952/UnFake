@@ -13,9 +13,9 @@ export const PLANS = [
       brands: "1 merk",
       frequency: "Wekelijkse scan",
       features: [
-        "1 merk: Google in Nederland en België, marketplaces, social media en domeinen wereldwijd",
+        "1 merk, bewaakt op webshops, marketplaces, social media en domeinen",
         "Wekelijkse scan op nep-webshops, lookalike-domeinen en nieuwe registraties",
-        "Zoekresultaten en marketplace-listings (o.a. bol en Amazon)",
+        "Duizenden bronnen, van zoekmachines tot marketplaces",
         "Beoordeling door een mens, niet alleen een algoritme",
         "Verwijderverzoeken bij hostingpartij, registrar en platform, na jouw akkoord",
         "Klantportaal en maandrapport",
@@ -26,9 +26,9 @@ export const PLANS = [
       brands: "1 brand",
       frequency: "Weekly scan",
       features: [
-        "1 brand: Google in the Netherlands and Belgium, plus marketplaces, social media and domains worldwide",
+        "1 brand, monitored across webshops, marketplaces, social media and domains",
         "Weekly scan for fake web shops, lookalike domains and new registrations",
-        "Search results and marketplace listings (including bol and Amazon)",
+        "Thousands of sources, from search engines to marketplaces",
         "Reviewed by a person, not just an algorithm",
         "Takedown requests via host, registrar and platform, after your approval",
         "Customer portal and monthly report",

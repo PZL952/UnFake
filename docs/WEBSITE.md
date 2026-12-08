@@ -49,5 +49,4 @@ Removed: "tot 15% omzetverlies" (no citable source) and the 2024 figure of 112 m
 ## Design
 All visual rules for the public site live in [`DESIGN.md`](../DESIGN.md) (binding). Reference notes on Bustem,
 Red Points and the earlier Unfake site are in `design-references/`.
-- Product images: `public/media/product/*.webp`, real portal screenshots with fictitious data (Voorbeeldmerk BV,
-  `.example` domains), always captioned as such. Regenerate by seeding a local Supabase and capturing the portal.
+- Product visuals are React components (`src/site/components/visuals/`), not screenshots; see DESIGN.md section 8.

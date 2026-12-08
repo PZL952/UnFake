@@ -10,7 +10,7 @@ const nl: Faq[] = [
   ],
   [
     "Wat monitort Unfake?",
-    "Lookalike- en nieuw geregistreerde domeinen, Google en Google Shopping, Amazon en andere marketplaces zoals bol, AliExpress, Alibaba, DHgate, eBay en Temu, openbare pagina's op Instagram, Facebook en TikTok, en advertenties in de openbare bibliotheken van Meta en Google. Ook zoeken we op je eigen productfoto's. We kijken alleen naar openbaar toegankelijke informatie.",
+    "Alles waar jouw merk online opduikt: duizenden webshops en nieuwe domeinen, de grote marketplaces, social media, advertenties en zoekmachines. Ook zoeken we op je eigen productfoto's. Onze bronnen groeien elke week, en we kijken alleen naar wat openbaar te zien is.",
   ],
   [
     "Wat zit er in een gratis merkscan?",
@@ -61,7 +61,7 @@ const en: Faq[] = [
   ],
   [
     "What does Unfake monitor?",
-    "Lookalike and newly registered domains, Google and Google Shopping, Amazon and other marketplaces such as bol, AliExpress, Alibaba, DHgate, eBay and Temu, public pages on Instagram, Facebook and TikTok, and ads in the public libraries of Meta and Google. We also search on your own product photos. We only look at publicly accessible information.",
+    "Everywhere your brand shows up online: thousands of webshops and new domains, the major marketplaces, social media, ads and search engines. We also search on your own product photos. Our sources grow every week, and we only look at what is publicly visible.",
   ],
   [
     "What is included in a free brand scan?",

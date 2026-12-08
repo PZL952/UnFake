@@ -41,7 +41,9 @@ describe("public-site content", () => {
       expect(en.metaDescription.length).toBeLessThanOrEqual(220);
     }
     expect(FAQ.en.length).toBe(FAQ.nl.length);
-    expect(HOME.en.coverage.groups.map((g) => g.items.map((i) => i[1]))).toEqual(HOME.nl.coverage.groups.map((g) => g.items.map((i) => i[1])));
+    expect(HOME.en.flow.steps.map((s) => s.key)).toEqual(HOME.nl.flow.steps.map((s) => s.key));
+    expect(HOME.en.stories.network.nodes.length).toBe(HOME.nl.stories.network.nodes.length);
+    expect(HOME.en.stories.counterfeit.listings.map((l) => l[2])).toEqual(HOME.nl.stories.counterfeit.listings.map((l) => l[2]));
   });
 
   it("uses unique page titles", () => {
