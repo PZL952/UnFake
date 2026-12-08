@@ -122,7 +122,7 @@ async function normalize() {
   const read = async (p: string, i: number) => JSON.parse(await readFile(join(raw(p), `${i}.json`), "utf8").catch(() => "null"));
   for (const [i, r] of refs.entries()) {
     const push = (provider: string, list: Omit<Row, "provider" | "ref" | "brand" | "rank" | "host">[]) =>
-      list.filter((x) => x.url).forEach((x, k) => rows.push({ provider, ref: i, brand: r.brand, rank: k + 1, host: host(x.url), ...x }));
+      rows.push(...list.filter((x) => x.url).map((x, k) => ({ provider, ref: i, brand: r.brand, rank: k + 1, host: host(x.url), ...x })));
     const d = await read("dataforseo", i);
     const items = (d?.response?.tasks?.[0]?.result?.[0]?.items ?? []) as Record<string, unknown>[];
     push(
@@ -146,7 +146,11 @@ async function normalize() {
     );
   }
   await writeFile(join(DIR, "results.json"), JSON.stringify(rows));
-  const by = (k: (r: Row) => string) => Object.entries(rows.reduce((a, r) => ({ ...a, [k(r)]: (a[k(r)] ?? 0) + 1 }), {} as Record<string, number>));
+  const by = (k: (r: Row) => string) => {
+    const a: Record<string, number> = {};
+    for (const r of rows) a[k(r)] = (a[k(r)] ?? 0) + 1;
+    return Object.entries(a);
+  };
   console.log("rows per provider", by((r) => r.provider));
   console.log("unique hosts per provider", Object.fromEntries([...new Set(rows.map((r) => r.provider))].map((p) => [p, new Set(rows.filter((r) => r.provider === p).map((r) => r.host)).size])));
 }
