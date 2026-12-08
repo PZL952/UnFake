@@ -17,7 +17,7 @@ import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { Budget } from "../src/discovery/budget";
 import { collectOfficialPhotos } from "../src/discovery/officialPhotos";
-import { compareImages, dHash, fingerprint, fingerprintUrl, hamming, type ImageFingerprint, PLAIN_BORDER, PLAIN_MAX, SAME_PHOTO_MAX_DISTANCE } from "../src/discovery/photoMatch";
+import { compareImages, dHash, fingerprint, fingerprintUrl, hamming, type ImageFingerprint, MATCH_CROP_MAX, MATCH_MAX_DHASH, MATCH_MAX_PHASH, PLAIN_BORDER, PLAIN_MAX, SAME_PHOTO_MAX_DISTANCE } from "../src/discovery/photoMatch";
 import { safeFetch } from "../src/discovery/safeFetch";
 import { BrandProfileSchema } from "../src/discovery/types";
 
@@ -113,17 +113,23 @@ interface Pair {
   /** dHash distance of the full pictures (the rule before this change). */
   legacyD: number;
   front: [number, number][];
+  cropFront: [number, number][];
 }
 
-/** All (dHash, pHash) distances of the variants compareImages tries, reduced to the Pareto front. */
+const paretoFront = (all: [number, number][]) => {
+  const front = all.filter(([d, q]) => !all.some(([d2, q2]) => d2 <= d && q2 <= q && (d2 < d || q2 < q)));
+  return [...new Map(front.map((f) => [f.join(","), f])).values()];
+};
+
+/** (dHash, pHash) distances of the variants compareImages tries, as Pareto fronts: whole picture, and crops/windows. */
 function distances(a: ImageFingerprint, b: ImageFingerprint): Omit<Pair, "brand" | "split" | "label" | "kind" | "ref" | "other"> {
   const dp = (x: { d: bigint; p: bigint }, y: { d: bigint; p: bigint }): [number, number] => [hamming(x.d, y.d), hamming(x.p, y.p)];
-  const all: [number, number][] = [dp(a.full, b.full), dp(a.mirrored, b.full), ...[...a.crops, ...a.windows].map((c) => dp(c, b.full)), ...b.crops.map((c) => dp(a.full, c))];
-  if (a.trimmed && b.trimmed) all.push(dp(a.trimmed, b.trimmed));
-  if (a.trimmed) all.push(dp(a.trimmed, b.full));
-  if (b.trimmed) all.push(dp(a.full, b.trimmed));
-  const front = all.filter(([d, q]) => !all.some(([d2, q2]) => d2 <= d && q2 <= q && (d2 < d || q2 < q)));
-  return { sha: a.sha256 === b.sha256, plain: Math.max(a.border, b.border) >= PLAIN_BORDER, legacyD: -1, front: [...new Map(front.map((f) => [f.join(","), f])).values()] };
+  const whole: [number, number][] = [dp(a.full, b.full), dp(a.mirrored, b.full)];
+  if (a.trimmed && b.trimmed) whole.push(dp(a.trimmed, b.trimmed));
+  const crop: [number, number][] = [...[...a.crops, ...a.windows].map((c) => dp(c, b.full)), ...b.crops.map((c) => dp(a.full, c))];
+  if (a.trimmed) crop.push(dp(a.trimmed, b.full));
+  if (b.trimmed) crop.push(dp(a.full, b.trimmed));
+  return { sha: a.sha256 === b.sha256, plain: Math.max(a.border, b.border) >= PLAIN_BORDER, legacyD: -1, front: paretoFront(whole), cropFront: paretoFront(crop) };
 }
 
 const splitOf = (url: string) => (Number.parseInt(createHash("sha256").update(url).digest("hex").slice(0, 2), 16) % 2 === 0 ? "calibration" : "holdout");
@@ -175,10 +181,14 @@ async function build(): Promise<Pair[]> {
 }
 
 type Rule = (p: Pair) => boolean;
-const ruleFor = (td: number, tp: number): Rule => (p) => {
-  const [maxD, maxP] = p.plain ? [Math.min(td, PLAIN_MAX.d), Math.min(tp, PLAIN_MAX.p)] : [td, tp];
-  return p.sha || p.front.some(([d, q]) => d <= maxD && q <= maxP);
-};
+const ruleFor =
+  (td: number, tp: number, cd = MATCH_CROP_MAX.d, cp = MATCH_CROP_MAX.p): Rule =>
+  (p) => {
+    const lim = (x: number, y: number): [number, number] => (p.plain ? [Math.min(x, PLAIN_MAX.d), Math.min(y, PLAIN_MAX.p)] : [x, y]);
+    const [maxD, maxP] = lim(td, tp);
+    const [cD, cP] = lim(Math.min(cd, td), Math.min(cp, tp));
+    return p.sha || p.front.some(([d, q]) => d <= maxD && q <= maxP) || p.cropFront.some(([d, q]) => d <= cD && q <= cP);
+  };
 /** The rule before this change: dHash of the full picture only, at most 10 bits. */
 const legacy: Rule = (p) => p.sha || p.legacyD <= SAME_PHOTO_MAX_DISTANCE;
 
@@ -222,15 +232,16 @@ async function evaluate() {
     chosen: { maxDHash: best.td, maxPHash: best.tp },
     pairs: { calibration: cal.length, holdout: hold.length, copies: pairs.filter((p) => p.label === "copy").length, notCopies: pairs.filter((p) => p.label === "not_copy").length },
     brands: [...new Set(pairs.map((p) => p.brand))],
+    production: { limits: { whole: [MATCH_MAX_DHASH, MATCH_MAX_PHASH], crop: [MATCH_CROP_MAX.d, MATCH_CROP_MAX.p] }, holdout: measure(hold, ruleFor(MATCH_MAX_DHASH, MATCH_MAX_PHASH)), holdoutByKind: byKind(hold, ruleFor(MATCH_MAX_DHASH, MATCH_MAX_PHASH)) },
     calibration: { after: measure(cal, chosen), before: measure(cal, legacy) },
     holdout: { after: measure(hold, chosen), before: measure(hold, legacy) },
     holdoutByKindAfter: byKind(hold, chosen),
     holdoutByKindBefore: byKind(hold, legacy),
     falsePositivesHoldout: hold.filter((p) => p.label === "not_copy" && chosen(p)).slice(0, 20),
-    falseNegativesHoldout: hold.filter((p) => p.label === "copy" && !chosen(p)).slice(0, 30).map((p) => ({ kind: p.kind, ref: p.ref, front: p.front })),
+    falseNegativesHoldout: hold.filter((p) => p.label === "copy" && !chosen(p)).slice(0, 30).map((p) => ({ kind: p.kind, ref: p.ref, front: p.front, cropFront: p.cropFront })),
     hardestNegatives: pairs
       .filter((p) => p.label === "not_copy")
-      .map((p) => ({ ...p, worst: Math.min(...p.front.map(([d, q]) => Math.max(d, q))) }))
+      .map((p) => ({ ...p, worst: Math.min(...[...p.front, ...p.cropFront].map(([d, q]) => Math.max(d, q))) }))
       .sort((a, b) => a.worst - b.worst)
       .slice(0, 10),
   };

@@ -1,6 +1,6 @@
 {
  "chosen": {
-  "maxDHash": 12,
+  "maxDHash": 8,
   "maxPHash": 14
  },
  "pairs": {
@@ -16,14 +16,52 @@
   "mountainsflame",
   "secrid"
  ],
+ "production": {
+  "limits": {
+   "whole": [
+    12,
+    14
+   ],
+   "crop": [
+    8,
+    10
+   ]
+  },
+  "holdout": {
+   "tp": 565,
+   "fp": 4,
+   "fn": 84,
+   "tn": 828,
+   "precision": 0.9929701230228472,
+   "recall": 0.8705701078582434,
+   "n": 1481
+  },
+  "holdoutByKind": {
+   "exact": "50/50",
+   "jpeg_q35": "49/50",
+   "resize_50": "49/50",
+   "resize_25_jpeg": "48/49",
+   "crop_center_10": "47/50",
+   "crop_offset_25": "22/50",
+   "mirror": "48/50",
+   "watermark": "45/50",
+   "text_banner": "34/50",
+   "color_adjust": "45/50",
+   "padding": "35/50",
+   "mirror_crop_jpeg": "44/50",
+   "webp_resize": "49/50",
+   "same_brand_other_photo": "4/688",
+   "other_brand_photo": "0/144"
+  }
+ },
  "calibration": {
   "after": {
-   "tp": 435,
+   "tp": 419,
    "fp": 0,
-   "fn": 46,
+   "fn": 62,
    "tn": 336,
    "precision": 1,
-   "recall": 0.9043659043659044,
+   "recall": 0.8711018711018711,
    "n": 817
   },
   "before": {
@@ -38,12 +76,12 @@
  },
  "holdout": {
   "after": {
-   "tp": 592,
-   "fp": 5,
-   "fn": 57,
-   "tn": 827,
-   "precision": 0.9916247906197655,
-   "recall": 0.9121725731895224,
+   "tp": 561,
+   "fp": 4,
+   "fn": 88,
+   "tn": 828,
+   "precision": 0.9929203539823008,
+   "recall": 0.864406779661017,
    "n": 1481
   },
   "before": {
@@ -60,17 +98,17 @@
   "exact": "50/50",
   "jpeg_q35": "49/50",
   "resize_50": "49/50",
-  "resize_25_jpeg": "48/49",
+  "resize_25_jpeg": "47/49",
   "crop_center_10": "47/50",
-  "crop_offset_25": "39/50",
+  "crop_offset_25": "22/50",
   "mirror": "48/50",
   "watermark": "45/50",
-  "text_banner": "36/50",
-  "color_adjust": "45/50",
-  "padding": "40/50",
-  "mirror_crop_jpeg": "47/50",
+  "text_banner": "34/50",
+  "color_adjust": "43/50",
+  "padding": "34/50",
+  "mirror_crop_jpeg": "44/50",
   "webp_resize": "49/50",
-  "same_brand_other_photo": "5/688",
+  "same_brand_other_photo": "4/688",
   "other_brand_photo": "0/144"
  },
  "holdoutByKindBefore": {
@@ -103,6 +141,12 @@
    "legacyD": 11,
    "front": [
     [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
      6,
      10
     ],
@@ -128,6 +172,12 @@
    "legacyD": 11,
    "front": [
     [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
      6,
      16
     ],
@@ -149,6 +199,12 @@
    "legacyD": 21,
    "front": [
     [
+     18,
+     16
+    ]
+   ],
+   "cropFront": [
+    [
      7,
      20
     ],
@@ -168,40 +224,17 @@
    "label": "not_copy",
    "kind": "same_brand_other_photo",
    "ref": "air-up/937d0bf62762.img",
-   "other": "air-up/6274b8d5e368.img",
-   "sha": false,
-   "plain": false,
-   "legacyD": 8,
-   "front": [
-    [
-     6,
-     20
-    ],
-    [
-     9,
-     10
-    ],
-    [
-     7,
-     12
-    ],
-    [
-     12,
-     8
-    ]
-   ]
-  },
-  {
-   "brand": "air-up",
-   "split": "holdout",
-   "label": "not_copy",
-   "kind": "same_brand_other_photo",
-   "ref": "air-up/937d0bf62762.img",
    "other": "air-up/73d22b94ac6e.img",
    "sha": false,
    "plain": false,
    "legacyD": 9,
    "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
     [
      6,
      14
@@ -221,10 +254,36 @@
     [
      8,
      18
-    ],
+    ]
+   ],
+   "cropFront": [
     [
      7,
      20
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-lavender-3-330x351.jpg",
+   "front": [
+    [
+     24,
+     42
+    ],
+    [
+     28,
+     30
+    ],
+    [
+     27,
+     32
+    ]
+   ],
+   "cropFront": [
+    [
+     10,
+     6
     ]
    ]
   },
@@ -236,6 +295,44 @@
      2,
      16
     ]
+   ],
+   "cropFront": [
+    [
+     10,
+     16
+    ],
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/gen-2-flair-flaschen-red-poppy-1-1-330x351.jpg",
+   "front": [
+    [
+     28,
+     26
+    ],
+    [
+     32,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     16
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     8,
+     14
+    ]
    ]
   },
   {
@@ -245,10 +342,36 @@
     [
      5,
      22
-    ],
+    ]
+   ],
+   "cropFront": [
     [
      7,
      18
+    ]
+   ]
+  },
+  {
+   "kind": "color_adjust",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-green-sage-1-330x351.jpg",
+   "front": [
+    [
+     10,
+     6
+    ]
+   ],
+   "cropFront": [
+    [
+     10,
+     32
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     17,
+     8
     ]
    ]
   },
@@ -259,6 +382,32 @@
     [
      7,
      4
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "mirror_crop_jpeg",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-green-sage-1-330x351.jpg",
+   "front": [
+    [
+     16,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     13,
+     4
+    ],
+    [
+     11,
+     6
     ]
    ]
   },
@@ -271,8 +420,18 @@
      4
     ],
     [
+     9,
+     14
+    ]
+   ],
+   "cropFront": [
+    [
      7,
      14
+    ],
+    [
+     14,
+     12
     ]
    ]
   },
@@ -284,12 +443,28 @@
      10,
      8
     ]
+   ],
+   "cropFront": [
+    [
+     13,
+     14
+    ],
+    [
+     15,
+     10
+    ]
    ]
   },
   {
    "kind": "text_banner",
    "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-up-Symbol-removebg-preview.png",
    "front": [
+    [
+     9,
+     18
+    ]
+   ],
+   "cropFront": [
     [
      7,
      18
@@ -305,8 +480,54 @@
    "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-433x325.jpg",
    "front": [
     [
+     24,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
      13,
      8
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-433x325.jpg",
+   "front": [
+    [
+     25,
+     26
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     12
+    ],
+    [
+     8,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-1-433x325.jpg",
+   "front": [
+    [
+     27,
+     36
+    ],
+    [
+     43,
+     30
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     12
     ]
    ]
   },
@@ -318,12 +539,108 @@
      6,
      20
     ]
+   ],
+   "cropFront": [
+    [
+     6,
+     24
+    ],
+    [
+     7,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-1-433x325.jpg",
+   "front": [
+    [
+     16,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     8
+    ],
+    [
+     4,
+     18
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Grau-1-433x325.jpg",
+   "front": [
+    [
+     11,
+     26
+    ]
+   ],
+   "cropFront": [
+    [
+     4,
+     12
+    ],
+    [
+     9,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.acties.nl/uploads/nl/ckeditor/air-up-kortingscode-gebruiken.jpg",
+   "front": [
+    [
+     37,
+     28
+    ],
+    [
+     27,
+     30
+    ],
+    [
+     26,
+     32
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     8
+    ],
+    [
+     7,
+     20
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     10,
+     18
+    ]
    ]
   },
   {
    "kind": "crop_offset_25",
    "ref": "https://static2.nl.pepper.com/images/400x/images/a/airup_kortingscode.png",
    "front": [
+    [
+     38,
+     28
+    ],
+    [
+     28,
+     30
+    ]
+   ],
+   "cropFront": [
     [
      12,
      18
@@ -350,6 +667,16 @@
      6,
      12
     ]
+   ],
+   "cropFront": [
+    [
+     16,
+     10
+    ],
+    [
+     13,
+     12
+    ]
    ]
   },
   {
@@ -360,12 +687,32 @@
      13,
      8
     ]
+   ],
+   "cropFront": [
+    [
+     18,
+     12
+    ],
+    [
+     17,
+     18
+    ]
    ]
   },
   {
    "kind": "crop_center_10",
    "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
    "front": [
+    [
+     26,
+     20
+    ],
+    [
+     11,
+     24
+    ]
+   ],
+   "cropFront": [
     [
      9,
      0
@@ -376,6 +723,12 @@
    "kind": "crop_offset_25",
    "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
    "front": [
+    [
+     26,
+     28
+    ]
+   ],
+   "cropFront": [
     [
      20,
      16
@@ -395,6 +748,12 @@
    "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
    "front": [
     [
+     16,
+     8
+    ]
+   ],
+   "cropFront": [
+    [
      13,
      10
     ],
@@ -412,6 +771,16 @@
      11,
      4
     ]
+   ],
+   "cropFront": [
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     12
+    ]
    ]
   },
   {
@@ -422,12 +791,32 @@
      9,
      6
     ]
+   ],
+   "cropFront": [
+    [
+     14,
+     16
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     16,
+     12
+    ]
    ]
   },
   {
    "kind": "mirror_crop_jpeg",
    "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
    "front": [
+    [
+     20,
+     18
+    ]
+   ],
+   "cropFront": [
     [
      10,
      8
@@ -442,147 +831,55 @@
      9,
      2
     ]
-   ]
-  },
-  {
-   "kind": "text_banner",
-   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614500/394/F300/4397afcc5c4e00694f87360c5b0d7885/Waterflessen/Air-Up-Drinkfles-Pro-3-Moss-Mint-Rvs-Fles-710-ml.webp",
-   "front": [
+   ],
+   "cropFront": [
     [
-     5,
-     18
+     12,
+     14
+    ],
+    [
+     14,
+     12
     ]
    ]
   },
   {
-   "kind": "padding",
-   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614661/394/F300/24029af5d0318e9730a521b5a031176d/Waterflessen/Air-Up-Drinkfles-Pro-3-Desert-Sand-Rvs-Fles-710-ml.webp",
+   "kind": "resize_25_jpeg",
+   "ref": "https://owp.klarna.com/product/3241618487/Air-Up-600ml-Gen-2-Blueberry.jpg",
    "front": [
     [
-     8,
+     9,
      6
-    ],
-    [
-     7,
-     12
     ]
-   ]
-  },
-  {
-   "kind": "crop_offset_25",
-   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614654/394/F300/ece17188ff601ca5ebe85d49ee83a467/Waterflessen/Air-Up-Drinkfles-Pro-3-Pink-Grenadine-Rvs-Fles-710-ml.webp",
-   "front": [
+   ],
+   "cropFront": [
     [
-     8,
-     24
-    ],
-    [
-     14,
-     14
-    ],
-    [
-     23,
-     12
-    ]
-   ]
-  },
-  {
-   "kind": "text_banner",
-   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614654/394/F300/ece17188ff601ca5ebe85d49ee83a467/Waterflessen/Air-Up-Drinkfles-Pro-3-Pink-Grenadine-Rvs-Fles-710-ml.webp",
-   "front": [
-    [
-     14,
-     18
-    ],
-    [
-     13,
-     26
-    ]
-   ]
-  },
-  {
-   "kind": "padding",
-   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614654/394/F300/ece17188ff601ca5ebe85d49ee83a467/Waterflessen/Air-Up-Drinkfles-Pro-3-Pink-Grenadine-Rvs-Fles-710-ml.webp",
-   "front": [
-    [
-     11,
-     8
-    ]
-   ]
-  },
-  {
-   "kind": "padding",
-   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614463/394/F300/e6c3f67e823143c906c1f8ff2eaf485a/Waterflessen/Air-Up-Drinkfles-Pro-3-Choco-Roze-Rvs-Fles-710-ml.webp",
-   "front": [
-    [
-     6,
-     14
-    ],
-    [
-     7,
-     4
-    ]
-   ]
-  },
-  {
-   "kind": "crop_offset_25",
-   "ref": "https://little-dutch.com/cdn/shop/files/0030021_houten-speelweegschaal-met-beweegbare-wijzer.jpg?v=1773432752",
-   "front": [
-    [
-     4,
-     24
-    ],
-    [
-     7,
-     14
-    ],
-    [
-     5,
-     20
-    ]
-   ]
-  },
-  {
-   "kind": "text_banner",
-   "ref": "https://little-dutch.com/cdn/shop/files/0030021_houten-speelweegschaal-met-beweegbare-wijzer.jpg?v=1773432752",
-   "front": [
-    [
-     5,
+     9,
      16
     ],
     [
-     7,
-     10
-    ]
-   ]
-  },
-  {
-   "kind": "padding",
-   "ref": "https://little-dutch.com/cdn/shop/files/0022994.jpg?v=1775158991",
-   "front": [
-    [
-     8,
-     0
+     11,
+     14
     ]
    ]
   },
   {
    "kind": "crop_offset_25",
-   "ref": "https://www.loopearplugs.com/cdn/shop/files/PDP_ENGAGE_KIDS_2_BERRY_BLUE_01.png?v=1759828353",
+   "ref": "https://owp.klarna.com/product/3241618487/Air-Up-600ml-Gen-2-Blueberry.jpg",
    "front": [
     [
-     8,
-     10
+     33,
+     30
+    ],
+    [
+     35,
+     24
     ]
-   ]
-  },
-  {
-   "kind": "crop_offset_25",
-   "ref": "https://www.loopearplugs.com/cdn/shop/files/PleasingLoveEnough.png?v=1778666835",
-   "front": [
+   ],
+   "cropFront": [
     [
-     10,
-     12
+     9,
+     14
     ]
    ]
   }
@@ -602,7 +899,9 @@
     [
      4,
      12
-    ],
+    ]
+   ],
+   "cropFront": [
     [
      11,
      6
@@ -634,6 +933,12 @@
    "legacyD": 30,
    "front": [
     [
+     15,
+     14
+    ]
+   ],
+   "cropFront": [
+    [
      8,
      8
     ]
@@ -651,6 +956,12 @@
    "plain": false,
    "legacyD": 11,
    "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
     [
      6,
      10
@@ -678,6 +989,12 @@
    "legacyD": 11,
    "front": [
     [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
      6,
      16
     ],
@@ -699,6 +1016,12 @@
    "plain": false,
    "legacyD": 21,
    "front": [
+    [
+     18,
+     16
+    ]
+   ],
+   "cropFront": [
     [
      7,
      20
@@ -730,6 +1053,12 @@
      20
     ],
     [
+     14,
+     10
+    ]
+   ],
+   "cropFront": [
+    [
      9,
      10
     ],
@@ -756,6 +1085,12 @@
    "legacyD": 9,
    "front": [
     [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
      6,
      14
     ],
@@ -780,10 +1115,24 @@
     [
      4,
      18
+    ]
+   ],
+   "cropFront": [
+    [
+     4,
+     24
+    ],
+    [
+     6,
+     18
     ],
     [
      7,
      12
+    ],
+    [
+     5,
+     22
     ],
     [
      8,
@@ -803,6 +1152,12 @@
    "plain": true,
    "legacyD": 11,
    "front": [
+    [
+     3,
+     18
+    ]
+   ],
+   "cropFront": [
     [
      3,
      12
@@ -832,6 +1187,20 @@
     [
      4,
      12
+    ]
+   ],
+   "cropFront": [
+    [
+     5,
+     18
+    ],
+    [
+     4,
+     24
+    ],
+    [
+     8,
+     16
     ]
    ],
    "worst": 12

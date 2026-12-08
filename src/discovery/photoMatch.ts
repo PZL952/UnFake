@@ -23,6 +23,11 @@ export const SAME_PHOTO_MAX_DISTANCE = 10;
 /** Both hashes must be at or below these (of 64 bits) for the same picture. Calibrated: see IMAGE_EVAL.md. */
 export const MATCH_MAX_DHASH = 12;
 export const MATCH_MAX_PHASH = 14;
+/**
+ * Stricter limits for a crop or border match: ~200 crop windows per official photo are tried, so a loose limit lets a
+ * different photo of the same product match somewhere (seen on real Little Dutch pages, 2026-12-08).
+ */
+export const MATCH_CROP_MAX = { d: 8, p: 10 };
 
 /** Pictures whose uniform border is at least this share of the area are "plain"; they get the stricter limits. */
 export const PLAIN_BORDER = 0.5;
@@ -248,13 +253,14 @@ export function compareImages(official: ImageFingerprint, candidate: ImageFinger
   if (official.sha256 === candidate.sha256) return { verdict: "exact_file", via: "file", dDistance: 0, pDistance: 0 };
   if (close(official.full, candidate.full, t)) return { verdict: "near_duplicate", via: "full", ...dist(official.full, candidate.full) };
   if (close(official.mirrored, candidate.full, t)) return { verdict: "modified_copy", via: "mirrored", ...dist(official.mirrored, candidate.full) };
+  const c = { d: Math.min(t.d, MATCH_CROP_MAX.d), p: Math.min(t.p, MATCH_CROP_MAX.p) };
   // Borders added or removed around a product on a plain background.
   if (official.trimmed && candidate.trimmed && close(official.trimmed, candidate.trimmed, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.trimmed, candidate.trimmed) };
-  if (official.trimmed && close(official.trimmed, candidate.full, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.trimmed, candidate.full) };
-  if (candidate.trimmed && close(official.full, candidate.trimmed, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.full, candidate.trimmed) };
+  if (official.trimmed && close(official.trimmed, candidate.full, c)) return { verdict: "modified_copy", via: "crop", ...dist(official.trimmed, candidate.full) };
+  if (candidate.trimmed && close(official.full, candidate.trimmed, c)) return { verdict: "modified_copy", via: "crop", ...dist(official.full, candidate.trimmed) };
   // The candidate is a crop of the official photo (a window of it), or the official photo with borders/padding added.
-  for (const c of [...official.crops, ...official.windows]) if (close(c, candidate.full, t)) return { verdict: "modified_copy", via: "crop", ...dist(c, candidate.full) };
-  for (const c of candidate.crops) if (close(official.full, c, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.full, c) };
+  for (const w of [...official.crops, ...official.windows]) if (close(w, candidate.full, c)) return { verdict: "modified_copy", via: "crop", ...dist(w, candidate.full) };
+  for (const w of candidate.crops) if (close(official.full, w, c)) return { verdict: "modified_copy", via: "crop", ...dist(official.full, w) };
   return { verdict: "no_copy", ...dist(official.full, candidate.full) };
 }
 

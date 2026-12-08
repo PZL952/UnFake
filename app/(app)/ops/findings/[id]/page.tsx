@@ -8,7 +8,16 @@ import { PLATFORM_DOMAINS, SOCIAL_DOMAINS, socialHandle } from "@/discovery/scor
 import type { Candidate } from "@/discovery/types";
 import { requireStaff } from "@/lib/auth";
 import { adLibraryPageUrl } from "@/lib/portal";
+import { fetchReportImage } from "@/ops/reportImage";
 import { checkFindingViaUrlscan, createCase, evidenceLink, reviewFinding } from "../../actions";
+
+const PHOTO_VERDICT: Record<string, string> = {
+  exact_file: "identical file (copy of the official photo)",
+  near_duplicate: "same photo, resized or recompressed",
+  modified_copy: "same photo, edited (mirrored, cropped or borders added)",
+  no_copy: "not the official photo (similar picture only)",
+  unverifiable: "could not be checked (page or images unreadable)",
+};
 
 // The urlscan check waits for the scan (up to ~2 minutes).
 export const maxDuration = 180;
@@ -36,6 +45,11 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
   const p = c.page;
   const photoQueries = [...new Set((c.provenance ?? []).filter((pr) => pr.source === "dataforseo_search_by_image").map((pr) => pr.query))].filter((u) => u.startsWith("https://"));
   const handle = isWithinDomains(f.registrable_domain, SOCIAL_DOMAINS) ? socialHandle(f.url, c.title) : undefined;
+  const check = c.photoCheck;
+  const officialSrc = check?.officialImage ?? photoQueries[0];
+  const [officialImg, pageImg] = photoQueries.length
+    ? await Promise.all([officialSrc ? fetchReportImage([officialSrc]) : undefined, check?.bestImage ? fetchReportImage([check.bestImage]) : undefined])
+    : [undefined, undefined];
   return (
     <>
       <p className="text-sm"><Link className="link" href={`/ops/brands/${f.brands?.id}`}>{f.brands?.name}</Link> · <Link className="link" href="/ops/findings">Review queue</Link></p>
@@ -122,17 +136,38 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
           </Card>
         )}
         {photoQueries.length > 0 && (
-          <Card title="Official product photo found here">
-            <p className="text-sm">Google image search for this official photo returned this page:</p>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {photoQueries.map((src) => (
-                <a key={src} href={src} rel="noreferrer noopener" target="_blank" title={src}>
-                  {/* biome-ignore lint/performance/noImgElement: the brand's own photo, shown as entered */}
-                  <img src={src} alt="Official product reference" referrerPolicy="no-referrer" className="h-28 w-28 rounded border border-stone-200 object-contain" />
-                </a>
-              ))}
+          <Card title="Photo comparison (Google image search)">
+            <p className="text-sm">
+              Google image search for an official photo returned this page. Google also returns merely similar pictures, so the page&apos;s own images were compared with the official photo:{" "}
+              <span className={check?.matched ? "font-semibold text-red-700" : "font-semibold"}>{PHOTO_VERDICT[check?.verdict ?? "unverifiable"]}</span>
+              {check?.compared ? ` (${check.compared} images compared)` : ""}.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-3">
+              <figure>
+                {officialImg ? (
+                  // biome-ignore lint/performance/noImgElement: a re-encoded data URI, not a remote image
+                  <img src={officialImg} alt="Official product reference" className="h-48 w-full rounded border border-stone-200 object-contain" />
+                ) : (
+                  <div className="flex h-48 items-center justify-center rounded border border-stone-200 text-xs text-stone-500">official photo unavailable</div>
+                )}
+                <figcaption className="mt-1 text-xs text-stone-500">
+                  Official · <a className="link" href={officialSrc} rel="noreferrer noopener" target="_blank">open</a>
+                </figcaption>
+              </figure>
+              <figure>
+                {pageImg ? (
+                  // biome-ignore lint/performance/noImgElement: a re-encoded data URI, not a remote image
+                  <img src={pageImg} alt="Closest match on this page" className="h-48 w-full rounded border border-stone-200 object-contain" />
+                ) : (
+                  <div className="flex h-48 items-center justify-center rounded border border-stone-200 text-xs text-stone-500">no page image to show</div>
+                )}
+                <figcaption className="mt-1 text-xs text-stone-500">{check?.bestImage ? <>Closest image on this page · <Defanged url={check.bestImage} /></> : "This page"}</figcaption>
+              </figure>
             </div>
-            <p className="mt-2 text-xs text-stone-500">A match means Google found the same or a very similar image. Authorized resellers often use official photos too: compare before acting.</p>
+            <p className="mt-2 text-xs text-stone-500">
+              {check?.bestDistance !== undefined ? `Hash differences ${check.bestDistance} (dHash) and ${check.bestPDistance ?? "?"} (pHash) of 64 bits; 0 is identical. Not a probability. ` : ""}
+              Images are fetched by the server and re-encoded; the suspect site never sees your browser. Authorized resellers and shops with the same supplier use the same photos: check before acting.
+            </p>
           </Card>
         )}
         {handle && (

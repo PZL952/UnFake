@@ -39,11 +39,11 @@ describe("photo match", () => {
 
   it("classifies identical files, mirrored and cropped copies, and different pictures", async () => {
     const orig = await band(800, 600);
-    const official = (await fingerprint(orig)) as ImageFingerprint;
+    const official = (await fingerprint(orig, { windows: true })) as ImageFingerprint;
     const fp = async (b: Buffer) => (await fingerprint(b)) as ImageFingerprint;
     expect(compareImages(official, await fp(orig)).verdict).toBe("exact_file");
     expect(compareImages(official, await fp(await sharp(orig).flop().png().toBuffer()))).toMatchObject({ verdict: "modified_copy", via: "mirrored" });
-    expect(compareImages(official, await fp(await sharp(orig).extract({ left: 120, top: 90, width: 560, height: 420 }).png().toBuffer()))).toMatchObject({ verdict: "modified_copy", via: "crop" });
+    expect(compareImages(official, await fp(await sharp(orig).extract({ left: 80, top: 60, width: 640, height: 480 }).png().toBuffer()))).toMatchObject({ verdict: "modified_copy", via: "crop" });
     expect(compareImages(official, await fp(await stripes())).verdict).toBe("no_copy");
     expect(await fingerprint(Buffer.from("<svg onload=alert(1)>"))).toBeUndefined();
   });
