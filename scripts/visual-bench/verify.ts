@@ -27,5 +27,5 @@ async function work() {
 await Promise.all(Array.from({ length: 8 }, work));
 await writeFile(".cache/vb/verify.json", JSON.stringify(out));
 const t: Record<string, Record<string, number>> = {};
-for (const o of out) { (t[o.provider] ??= {})[o.verdict] = (t[o.provider][o.verdict] ?? 0) + 1; }
+for (const o of out) { const m = (t[o.provider] ??= {}); m[o.verdict] = (m[o.verdict] ?? 0) + 1; }
 console.log(pick.length, t);

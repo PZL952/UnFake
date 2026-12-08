@@ -18,4 +18,4 @@ for (const [k, o] of sel.entries()) {
   console.log(k, o.ref, o.rank, row.host, (row.title ?? "").slice(0, 60));
 }
 const rowsN = Math.ceil(sel.length / 4);
-await sharp({ create: { width: 4 * (2 * S + 30), height: rowsN * (S + 30), channels: 3, background: "#eee" } }).composite(tiles).png().toFile(out);
+await sharp({ create: { width: 4 * (2 * S + 30), height: rowsN * (S + 30), channels: 3, background: "#eee" } }).composite(tiles).png().toFile(out ?? "pairs.png");
