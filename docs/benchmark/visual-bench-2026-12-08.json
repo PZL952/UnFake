@@ -1,0 +1,177 @@
+{
+ "date": "2026-12-08",
+ "refs": 50,
+ "providers": {
+  "dataforseo": {
+   "rows": 395,
+   "hosts": 182,
+   "ok": "49/50",
+   "costUsd": 0.029,
+   "medianSec": 127.6
+  },
+  "serpapi_exact": {
+   "rows": 16001,
+   "hosts": 3502,
+   "ok": "50/50",
+   "costUsd": 0,
+   "medianSec": 5.6,
+   "top10SamePhotoByHasher": "313/482",
+   "handCheckOfRejected": "10/16 same photo, 6/16 same product other photo, 0 unrelated"
+  },
+  "gcv": {
+   "rows": 2071,
+   "hosts": 609,
+   "ok": "50/50",
+   "costUsd": 0,
+   "medianSec": 1.2,
+   "fullSamePhotoByHasher": "131/135",
+   "partialSamePhotoByHasher": "98/169"
+  },
+  "serpapi_products": "discontinued by SerpApi"
+ },
+ "brandDomains": {
+  "dataforseo": {
+   "bugaboo": {
+    "n": 1,
+    "inEngineQueue": 0,
+    "seenNotQueued": 1,
+    "newToEngine": 0
+   },
+   "little-dutch": {
+    "n": 0,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 0
+   },
+   "loop-earplugs": {
+    "n": 4,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 3
+   },
+   "air-up": {
+    "n": 11,
+    "inEngineQueue": 0,
+    "seenNotQueued": 2,
+    "newToEngine": 9
+   },
+   "secrid": {
+    "n": 0,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 0
+   }
+  },
+  "serpapi_exact": {
+   "bugaboo": {
+    "n": 4,
+    "inEngineQueue": 0,
+    "seenNotQueued": 1,
+    "newToEngine": 3
+   },
+   "little-dutch": {
+    "n": 2,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 1
+   },
+   "loop-earplugs": {
+    "n": 103,
+    "inEngineQueue": 5,
+    "seenNotQueued": 20,
+    "newToEngine": 78
+   },
+   "air-up": {
+    "n": 67,
+    "inEngineQueue": 2,
+    "seenNotQueued": 12,
+    "newToEngine": 53
+   },
+   "secrid": {
+    "n": 4,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 3
+   }
+  },
+  "gcv": {
+   "bugaboo": {
+    "n": 1,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 1
+   },
+   "little-dutch": {
+    "n": 1,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 0
+   },
+   "loop-earplugs": {
+    "n": 36,
+    "inEngineQueue": 2,
+    "seenNotQueued": 2,
+    "newToEngine": 32
+   },
+   "air-up": {
+    "n": 29,
+    "inEngineQueue": 1,
+    "seenNotQueued": 3,
+    "newToEngine": 25
+   },
+   "secrid": {
+    "n": 1,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 1
+   }
+  }
+ },
+ "newUnion": {
+  "total": 172,
+  "live": 158,
+  "nxdomain": 14,
+  "lensOnly": 111,
+  "gcvOnly": 32,
+  "both": 27
+ },
+ "sample32": {
+  "fakeShopTitle": 25,
+  "possiblyLegit": 4,
+  "marketplace": 1,
+  "unclear": 2
+ },
+ "dinov3Cosine": {
+  "samePhotoHash": {
+   "n": 60,
+   "min": 0.872,
+   "median": 0.945
+  },
+  "samePhotoHand": {
+   "n": 10,
+   "min": 0.614,
+   "median": 0.879
+  },
+  "otherPhotoSameProduct": {
+   "n": 15,
+   "min": 0.571,
+   "median": 0.847,
+   "max": 0.945
+  },
+  "otherProductSameBrand": {
+   "n": 225,
+   "median": 0.44,
+   "max": 0.93
+  },
+  "otherBrand": {
+   "n": 1000,
+   "median": 0.126,
+   "max": 0.549
+  }
+ },
+ "reverseIp": {
+  "seedIp": "196.196.13.226",
+  "domains": 8,
+  "foundByAnyImageProvider": 2
+ }
+}
