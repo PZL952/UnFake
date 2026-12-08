@@ -1,0 +1,840 @@
+{
+ "chosen": {
+  "maxDHash": 12,
+  "maxPHash": 14
+ },
+ "pairs": {
+  "calibration": 817,
+  "holdout": 1481,
+  "copies": 1130,
+  "notCopies": 1168
+ },
+ "brands": [
+  "air-up",
+  "little-dutch",
+  "loop-earplugs",
+  "mountainsflame",
+  "secrid"
+ ],
+ "calibration": {
+  "after": {
+   "tp": 435,
+   "fp": 0,
+   "fn": 46,
+   "tn": 336,
+   "precision": 1,
+   "recall": 0.9043659043659044,
+   "n": 817
+  },
+  "before": {
+   "tp": 296,
+   "fp": 14,
+   "fn": 185,
+   "tn": 322,
+   "precision": 0.9548387096774194,
+   "recall": 0.6153846153846154,
+   "n": 817
+  }
+ },
+ "holdout": {
+  "after": {
+   "tp": 592,
+   "fp": 5,
+   "fn": 57,
+   "tn": 827,
+   "precision": 0.9916247906197655,
+   "recall": 0.9121725731895224,
+   "n": 1481
+  },
+  "before": {
+   "tp": 381,
+   "fp": 6,
+   "fn": 268,
+   "tn": 826,
+   "precision": 0.9844961240310077,
+   "recall": 0.5870570107858244,
+   "n": 1481
+  }
+ },
+ "holdoutByKindAfter": {
+  "exact": "50/50",
+  "jpeg_q35": "49/50",
+  "resize_50": "49/50",
+  "resize_25_jpeg": "48/49",
+  "crop_center_10": "47/50",
+  "crop_offset_25": "39/50",
+  "mirror": "48/50",
+  "watermark": "45/50",
+  "text_banner": "36/50",
+  "color_adjust": "45/50",
+  "padding": "40/50",
+  "mirror_crop_jpeg": "47/50",
+  "webp_resize": "49/50",
+  "same_brand_other_photo": "5/688",
+  "other_brand_photo": "0/144"
+ },
+ "holdoutByKindBefore": {
+  "exact": "50/50",
+  "jpeg_q35": "47/50",
+  "resize_50": "47/50",
+  "resize_25_jpeg": "47/49",
+  "crop_center_10": "7/50",
+  "crop_offset_25": "1/50",
+  "mirror": "5/50",
+  "watermark": "44/50",
+  "text_banner": "40/50",
+  "color_adjust": "44/50",
+  "padding": "1/50",
+  "mirror_crop_jpeg": "2/50",
+  "webp_resize": "46/50",
+  "same_brand_other_photo": "6/688",
+  "other_brand_photo": "0/144"
+ },
+ "falsePositivesHoldout": [
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/6274b8d5e368.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     6,
+     10
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     3,
+     16
+    ]
+   ]
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/73d22b94ac6e.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     6,
+     16
+    ],
+    [
+     7,
+     10
+    ]
+   ]
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/3f79d82bc890.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 21,
+   "front": [
+    [
+     7,
+     20
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     10,
+     6
+    ]
+   ]
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/937d0bf62762.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 8,
+   "front": [
+    [
+     6,
+     20
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     12,
+     8
+    ]
+   ]
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/937d0bf62762.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 9,
+   "front": [
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     10
+    ]
+   ]
+  }
+ ],
+ "falseNegativesHoldout": [
+  {
+   "kind": "text_banner",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-lavender-1-330x351.jpg",
+   "front": [
+    [
+     8,
+     18
+    ],
+    [
+     7,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-lavender-3-330x351.jpg",
+   "front": [
+    [
+     2,
+     16
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/gen-2-flair-flaschen-red-poppy-2-330x351.jpg",
+   "front": [
+    [
+     5,
+     22
+    ],
+    [
+     7,
+     18
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-green-sage-1-330x351.jpg",
+   "front": [
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  {
+   "kind": "resize_25_jpeg",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-up-Symbol-removebg-preview.png",
+   "front": [
+    [
+     11,
+     4
+    ],
+    [
+     7,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "watermark",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-up-Symbol-removebg-preview.png",
+   "front": [
+    [
+     10,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-up-Symbol-removebg-preview.png",
+   "front": [
+    [
+     7,
+     18
+    ],
+    [
+     21,
+     16
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-433x325.jpg",
+   "front": [
+    [
+     13,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-1-433x325.jpg",
+   "front": [
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://static2.nl.pepper.com/images/400x/images/a/airup_kortingscode.png",
+   "front": [
+    [
+     12,
+     18
+    ],
+    [
+     22,
+     6
+    ],
+    [
+     21,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "jpeg_q35",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     9,
+     4
+    ],
+    [
+     6,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "resize_50",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     13,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "crop_center_10",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     9,
+     0
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     20,
+     16
+    ],
+    [
+     24,
+     10
+    ],
+    [
+     21,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "mirror",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     13,
+     10
+    ],
+    [
+     15,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "watermark",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     11,
+     4
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     9,
+     6
+    ]
+   ]
+  },
+  {
+   "kind": "mirror_crop_jpeg",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     10,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "webp_resize",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     9,
+     2
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614500/394/F300/4397afcc5c4e00694f87360c5b0d7885/Waterflessen/Air-Up-Drinkfles-Pro-3-Moss-Mint-Rvs-Fles-710-ml.webp",
+   "front": [
+    [
+     5,
+     18
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614661/394/F300/24029af5d0318e9730a521b5a031176d/Waterflessen/Air-Up-Drinkfles-Pro-3-Desert-Sand-Rvs-Fles-710-ml.webp",
+   "front": [
+    [
+     8,
+     6
+    ],
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614654/394/F300/ece17188ff601ca5ebe85d49ee83a467/Waterflessen/Air-Up-Drinkfles-Pro-3-Pink-Grenadine-Rvs-Fles-710-ml.webp",
+   "front": [
+    [
+     8,
+     24
+    ],
+    [
+     14,
+     14
+    ],
+    [
+     23,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614654/394/F300/ece17188ff601ca5ebe85d49ee83a467/Waterflessen/Air-Up-Drinkfles-Pro-3-Pink-Grenadine-Rvs-Fles-710-ml.webp",
+   "front": [
+    [
+     14,
+     18
+    ],
+    [
+     13,
+     26
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614654/394/F300/ece17188ff601ca5ebe85d49ee83a467/Waterflessen/Air-Up-Drinkfles-Pro-3-Pink-Grenadine-Rvs-Fles-710-ml.webp",
+   "front": [
+    [
+     11,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://hwimages.beslist.net/beslist-images/pim/4260633614463/394/F300/e6c3f67e823143c906c1f8ff2eaf485a/Waterflessen/Air-Up-Drinkfles-Pro-3-Choco-Roze-Rvs-Fles-710-ml.webp",
+   "front": [
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     4
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://little-dutch.com/cdn/shop/files/0030021_houten-speelweegschaal-met-beweegbare-wijzer.jpg?v=1773432752",
+   "front": [
+    [
+     4,
+     24
+    ],
+    [
+     7,
+     14
+    ],
+    [
+     5,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://little-dutch.com/cdn/shop/files/0030021_houten-speelweegschaal-met-beweegbare-wijzer.jpg?v=1773432752",
+   "front": [
+    [
+     5,
+     16
+    ],
+    [
+     7,
+     10
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://little-dutch.com/cdn/shop/files/0022994.jpg?v=1775158991",
+   "front": [
+    [
+     8,
+     0
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.loopearplugs.com/cdn/shop/files/PDP_ENGAGE_KIDS_2_BERRY_BLUE_01.png?v=1759828353",
+   "front": [
+    [
+     8,
+     10
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.loopearplugs.com/cdn/shop/files/PleasingLoveEnough.png?v=1778666835",
+   "front": [
+    [
+     10,
+     12
+    ]
+   ]
+  }
+ ],
+ "hardestNegatives": [
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/74152a100453.img",
+   "other": "loop-earplugs/c36390b1f585.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 8,
+   "front": [
+    [
+     4,
+     12
+    ],
+    [
+     11,
+     6
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     3,
+     16
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "worst": 8
+  },
+  {
+   "brand": "mountainsflame",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "mountainsflame/1ef4090a3819.img",
+   "other": "mountainsflame/7b83e5cba49e.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 30,
+   "front": [
+    [
+     8,
+     8
+    ]
+   ],
+   "worst": 8
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/6274b8d5e368.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     6,
+     10
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     3,
+     16
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/73d22b94ac6e.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     6,
+     16
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/3f79d82bc890.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 21,
+   "front": [
+    [
+     7,
+     20
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/937d0bf62762.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 8,
+   "front": [
+    [
+     6,
+     20
+    ],
+    [
+     9,
+     10
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     12,
+     8
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/937d0bf62762.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 9,
+   "front": [
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/2ccf96406c4f.img",
+   "other": "loop-earplugs/c36390b1f585.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 10,
+   "front": [
+    [
+     4,
+     18
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/2cc58919830f.img",
+   "other": "loop-earplugs/c36390b1f585.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 11,
+   "front": [
+    [
+     3,
+     12
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/c36390b1f585.img",
+   "other": "loop-earplugs/74152a100453.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 8,
+   "front": [
+    [
+     4,
+     12
+    ]
+   ],
+   "worst": 12
+  }
+ ]
+}

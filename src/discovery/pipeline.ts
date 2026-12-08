@@ -218,7 +218,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const officialPrint = (u: string) => {
     let f = officialPrints.get(u);
     if (!f) {
-      f = fingerprintUrl(u, budget);
+      f = fingerprintUrl(u, budget, { windows: true });
       officialPrints.set(u, f);
     }
     return f;

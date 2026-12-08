@@ -22,7 +22,11 @@ import { safeFetch } from "./safeFetch";
 export const SAME_PHOTO_MAX_DISTANCE = 10;
 /** Both hashes must be at or below these (of 64 bits) for the same picture. Calibrated: see IMAGE_EVAL.md. */
 export const MATCH_MAX_DHASH = 12;
-export const MATCH_MAX_PHASH = 12;
+export const MATCH_MAX_PHASH = 14;
+
+/** Pictures whose uniform border is at least this share of the area are "plain"; they get the stricter limits. */
+export const PLAIN_BORDER = 0.5;
+export const PLAIN_MAX = { d: 6, p: 8 };
 
 export type PhotoVerdict = "exact_file" | "near_duplicate" | "modified_copy" | "no_copy" | "unverifiable";
 /** Verdicts that are evidence of the photo being used. */
@@ -40,14 +44,20 @@ export interface ImageFingerprint {
   height: number;
   full: HashPair;
   mirrored: HashPair;
-  /** Centre and corner crops of the picture. */
+  /** The picture without a uniform border (product photos on plain backgrounds), when it has one. */
+  trimmed?: HashPair;
+  /** Share of the picture that is uniform border (0-1): a small object on white carries little detail to compare. */
+  border: number;
+  /** Centre and corner crops of the picture (for a candidate that adds borders or padding around the photo). */
   crops: HashPair[];
+  /** Official photos only: crops at several scales and positions, plain and mirrored (a copier's crop). */
+  windows: HashPair[];
 }
 
 const MAX_PIXELS = 40_000_000;
 
 /** Grey 9x8 → 64-bit difference hash. */
-function dFromGrey(px: Buffer): bigint {
+function dFromGrey(px: ArrayLike<number>): bigint {
   let h = 0n;
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) h = (h << 1n) | ((px[y * 9 + x] as number) > (px[y * 9 + x + 1] as number) ? 1n : 0n);
   return h;
@@ -56,8 +66,8 @@ function dFromGrey(px: Buffer): bigint {
 const N = 32;
 const COS = Array.from({ length: N }, (_, k) => Array.from({ length: N }, (_, n) => Math.cos(((2 * n + 1) * k * Math.PI) / (2 * N))));
 
-/** Grey 32x32 → 64-bit DCT perceptual hash (8x8 lowest frequencies without the DC term, against their median). */
-function pFromGrey(px: Buffer): bigint {
+/** Grey 32x32 → 64-bit DCT perceptual hash (8x8 lowest frequencies, against the median of the non-DC terms). */
+function pFromGrey(px: ArrayLike<number>): bigint {
   const rows: number[][] = [];
   for (let y = 0; y < N; y++) {
     const r: number[] = [];
@@ -82,18 +92,62 @@ function pFromGrey(px: Buffer): bigint {
   return h;
 }
 
-async function pair(img: ReturnType<typeof sharp>): Promise<HashPair> {
-  const [d9, p32] = await Promise.all([
-    img.clone().resize(9, 8, { fit: "fill" }).raw().toBuffer(),
-    img.clone().resize(N, N, { fit: "fill" }).raw().toBuffer(),
-  ]);
-  return { d: dFromGrey(d9), p: pFromGrey(p32) };
+/** A grey picture (one byte per pixel). */
+interface Grey {
+  data: Uint8Array;
+  width: number;
+  height: number;
 }
 
-/** Fingerprint of image bytes, or undefined if the bytes are not a decodable raster image. */
-export async function fingerprint(bytes: Uint8Array): Promise<ImageFingerprint | undefined> {
+/**
+ * Box-average a region of a grey picture to a gw x gh grid (all hashes use this one resampler, so a window cut from a
+ * picture and the same region saved as its own picture hash alike). Integral image for speed.
+ */
+function grid(sum: Float64Array, g: Grey, x0: number, y0: number, w: number, h: number, gw: number, gh: number, mirror: boolean): Float64Array {
+  const W = g.width + 1;
+  const out = new Float64Array(gw * gh);
+  const at = (x: number, y: number) => sum[y * W + x] as number;
+  for (let j = 0; j < gh; j++) {
+    const ya = Math.floor(y0 + (j * h) / gh);
+    const yb = Math.max(ya + 1, Math.floor(y0 + ((j + 1) * h) / gh));
+    for (let i = 0; i < gw; i++) {
+      const xa = Math.floor(x0 + (i * w) / gw);
+      const xb = Math.max(xa + 1, Math.floor(x0 + ((i + 1) * w) / gw));
+      const v = (at(xb, yb) - at(xa, yb) - at(xb, ya) + at(xa, ya)) / ((xb - xa) * (yb - ya));
+      out[j * gw + (mirror ? gw - 1 - i : i)] = v;
+    }
+  }
+  return out;
+}
+
+function integral(g: Grey): Float64Array {
+  const W = g.width + 1;
+  const sum = new Float64Array(W * (g.height + 1));
+  for (let y = 0; y < g.height; y++) {
+    let row = 0;
+    for (let x = 0; x < g.width; x++) {
+      row += g.data[y * g.width + x] as number;
+      sum[(y + 1) * W + x + 1] = (sum[y * W + x + 1] as number) + row;
+    }
+  }
+  return sum;
+}
+
+function regionPair(sum: Float64Array, g: Grey, x0: number, y0: number, w: number, h: number, mirror = false): HashPair {
+  return { d: dFromGrey(grid(sum, g, x0, y0, w, h, 9, 8, mirror)), p: pFromGrey(grid(sum, g, x0, y0, w, h, N, N, mirror)) };
+}
+
+/** Window scales and positions searched for a crop of the official photo (computed for official photos only). */
+const WINDOW_SCALES = [0.6, 0.7, 0.8, 0.9];
+const WINDOW_STEPS = 4;
+
+/**
+ * Fingerprint of image bytes, or undefined if the bytes are not a decodable raster image. With `windows` (official
+ * photos), also hashes of crops at several scales and positions, plain and mirrored, so a copier's crop is found.
+ */
+export async function fingerprint(bytes: Uint8Array, opts: { windows?: boolean } = {}): Promise<ImageFingerprint | undefined> {
   try {
-    // Normalise once: flatten transparency on white, grey, at most 512 px; every hash is taken from this.
+    // Normalise once: orientation, transparency on white, grey, at most 512 px; every hash comes from this picture.
     const { data, info } = await sharp(bytes, { limitInputPixels: MAX_PIXELS, failOn: "error" })
       .rotate()
       .flatten({ background: "#ffffff" })
@@ -102,20 +156,52 @@ export async function fingerprint(bytes: Uint8Array): Promise<ImageFingerprint |
       .raw()
       .toBuffer({ resolveWithObject: true });
     if (info.width < 16 || info.height < 16) return undefined;
-    const base = () => sharp(data, { raw: { width: info.width, height: info.height, channels: 1 } });
-    const crop = (fx: number, fy: number, fw: number, fh: number) =>
-      base().extract({ left: Math.floor(info.width * fx), top: Math.floor(info.height * fy), width: Math.max(8, Math.floor(info.width * fw)), height: Math.max(8, Math.floor(info.height * fh)) });
-    const [full, mirrored, ...crops] = await Promise.all([
-      pair(base()),
-      pair(base().flop()),
-      pair(crop(0.075, 0.075, 0.85, 0.85)),
-      pair(crop(0.15, 0.15, 0.7, 0.7)),
-      pair(crop(0, 0, 0.8, 0.8)),
-      pair(crop(0.2, 0, 0.8, 0.8)),
-      pair(crop(0, 0.2, 0.8, 0.8)),
-      pair(crop(0.2, 0.2, 0.8, 0.8)),
-    ]);
-    return { sha256: createHash("sha256").update(bytes).digest("hex"), width: info.width, height: info.height, full: full as HashPair, mirrored: mirrored as HashPair, crops };
+    const g: Grey = { data: new Uint8Array(data.buffer, data.byteOffset, info.width * info.height), width: info.width, height: info.height };
+    const sum = integral(g);
+    const { width: W, height: H } = g;
+    // Borders added or removed (product on a plain background): the picture without its uniform border.
+    let trimmed: HashPair | undefined;
+    let border = 0;
+    try {
+      const t = await sharp(data, { raw: { width: W, height: H, channels: 1 } }).trim({ threshold: 12 }).raw().toBuffer({ resolveWithObject: true });
+      if (t.info.width >= 16 && t.info.height >= 16 && (t.info.width < W || t.info.height < H)) {
+        const tg: Grey = { data: new Uint8Array(t.data.buffer, t.data.byteOffset, t.info.width * t.info.height), width: t.info.width, height: t.info.height };
+        trimmed = regionPair(integral(tg), tg, 0, 0, tg.width, tg.height);
+        border = 1 - (tg.width * tg.height) / (W * H);
+      }
+    } catch {
+      /* nothing to trim */
+    }
+    const crops = [
+      [0.075, 0.075, 0.85, 0.85],
+      [0.15, 0.15, 0.7, 0.7],
+      [0, 0, 0.8, 0.8],
+      [0.2, 0, 0.8, 0.8],
+      [0, 0.2, 0.8, 0.8],
+      [0.2, 0.2, 0.8, 0.8],
+    ].map(([x, y, w, h]) => regionPair(sum, g, (x as number) * W, (y as number) * H, (w as number) * W, (h as number) * H));
+    const windows: HashPair[] = [];
+    if (opts.windows)
+      for (const s of WINDOW_SCALES)
+        for (let iy = 0; iy <= WINDOW_STEPS; iy++)
+          for (let ix = 0; ix <= WINDOW_STEPS; ix++) {
+            const w = W * s;
+            const h = H * s;
+            const x = ((W - w) * ix) / WINDOW_STEPS;
+            const y = ((H - h) * iy) / WINDOW_STEPS;
+            windows.push(regionPair(sum, g, x, y, w, h), regionPair(sum, g, x, y, w, h, true));
+          }
+    return {
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+      width: W,
+      height: H,
+      full: regionPair(sum, g, 0, 0, W, H),
+      mirrored: regionPair(sum, g, 0, 0, W, H, true),
+      trimmed,
+      border,
+      crops,
+      windows,
+    };
   } catch {
     return undefined;
   }
@@ -153,13 +239,21 @@ export interface ImageComparison {
 const close = (a: HashPair, b: HashPair, t: { d: number; p: number }) => hamming(a.d, b.d) <= t.d && hamming(a.p, b.p) <= t.p;
 
 /** Compare a candidate image with the official one. Thresholds can be overridden for the evaluation. */
-export function compareImages(official: ImageFingerprint, candidate: ImageFingerprint, t = { d: MATCH_MAX_DHASH, p: MATCH_MAX_PHASH }): ImageComparison {
+export function compareImages(official: ImageFingerprint, candidate: ImageFingerprint, limits = { d: MATCH_MAX_DHASH, p: MATCH_MAX_PHASH }): ImageComparison {
+  // A small object on a large plain background (most of the picture is border) carries little detail: two different
+  // products photographed the same way hash alike, so such pictures must match more closely.
+  const plain = Math.max(official.border, candidate.border) >= PLAIN_BORDER;
+  const t = plain ? { d: Math.min(limits.d, PLAIN_MAX.d), p: Math.min(limits.p, PLAIN_MAX.p) } : limits;
   const dist = (a: HashPair, b: HashPair) => ({ dDistance: hamming(a.d, b.d), pDistance: hamming(a.p, b.p) });
   if (official.sha256 === candidate.sha256) return { verdict: "exact_file", via: "file", dDistance: 0, pDistance: 0 };
   if (close(official.full, candidate.full, t)) return { verdict: "near_duplicate", via: "full", ...dist(official.full, candidate.full) };
   if (close(official.mirrored, candidate.full, t)) return { verdict: "modified_copy", via: "mirrored", ...dist(official.mirrored, candidate.full) };
-  // The candidate is a crop of the official photo, or the official photo with borders/padding added.
-  for (const c of official.crops) if (close(c, candidate.full, t)) return { verdict: "modified_copy", via: "crop", ...dist(c, candidate.full) };
+  // Borders added or removed around a product on a plain background.
+  if (official.trimmed && candidate.trimmed && close(official.trimmed, candidate.trimmed, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.trimmed, candidate.trimmed) };
+  if (official.trimmed && close(official.trimmed, candidate.full, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.trimmed, candidate.full) };
+  if (candidate.trimmed && close(official.full, candidate.trimmed, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.full, candidate.trimmed) };
+  // The candidate is a crop of the official photo (a window of it), or the official photo with borders/padding added.
+  for (const c of [...official.crops, ...official.windows]) if (close(c, candidate.full, t)) return { verdict: "modified_copy", via: "crop", ...dist(c, candidate.full) };
   for (const c of candidate.crops) if (close(official.full, c, t)) return { verdict: "modified_copy", via: "crop", ...dist(official.full, c) };
   return { verdict: "no_copy", ...dist(official.full, candidate.full) };
 }
@@ -168,11 +262,11 @@ export function compareImages(official: ImageFingerprint, candidate: ImageFinger
 export const comparisonScore = (c: ImageComparison) => c.dDistance + c.pDistance;
 
 /** Fingerprint of the image at a URL (free request; undefined when unreachable, blocked or not an image). */
-export async function fingerprintUrl(url: string, budget: Budget): Promise<ImageFingerprint | undefined> {
+export async function fingerprintUrl(url: string, budget: Budget, opts: { windows?: boolean } = {}): Promise<ImageFingerprint | undefined> {
   try {
     const res = await safeFetch(url, budget, { binary: true, maxBytes: 6_000_000, timeoutMs: 8000, maxRedirects: 3 });
     if (!res.ok || res.truncated || !res.data?.length || !/^image\//i.test(res.contentType)) return undefined;
-    return await fingerprint(res.data);
+    return await fingerprint(res.data, opts);
   } catch {
     return undefined;
   }
