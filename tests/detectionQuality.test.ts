@@ -249,6 +249,23 @@ describe("noise from benchmark scans (2026-12-07)", () => {
     const b = assessListing({ ...l, photoCheck: { matched: false, verdict: "no_copy", compared: 5, checkedAt: "" } }, rainy);
     expect(b.category).toBe("unrelated_business");
   });
+  it("reads a listing's URL words when the image search gave no title, and never calls an unknown title brand-less", () => {
+    const photo = { matched: true, verdict: "modified_copy" as const, via: "crop" as const, compared: 1, checkedAt: "", source: "provider_image" as const };
+    const viaLens = [{ source: "serpapi_lens" as const, query: "https://fixturetoys.com/a.jpg", at: "" }];
+    // Reseller listing that names the brand in its URL: the official photo is normal there.
+    const named = assessListing(cand({ registrableDomain: "amazon.nl", host: "www.amazon.nl", url: "https://www.amazon.nl/Fixture-Toys-Houten-Trein/dp/B000000001", provenance: viaLens, photoCheck: photo }), brand);
+    expect(named.score).toBeLessThan(30);
+    expect(named.signals).toContain("brand name in listing title");
+    // No title and nothing in the URL: unknown, below review until a scan reads it.
+    const unknown = assessListing(cand({ registrableDomain: "amazon.nl", host: "www.amazon.nl", url: "https://www.amazon.nl/dp/B000000002", provenance: viaLens, photoCheck: photo }), brand);
+    expect(unknown.category).toBe("insufficient_evidence");
+    expect(unknown.score).toBeLessThan(30);
+    // A known title without the brand stays a possible photo copy.
+    const copy = assessListing(cand({ registrableDomain: "amazon.nl", host: "www.amazon.nl", url: "https://www.amazon.nl/dp/B000000003", title: "Houten trein set", provenance: viaLens, photoCheck: photo }), brand);
+    expect(copy.category).toBe("suspected_copied_content");
+    // bol.com category lists are not listings.
+    expect(assessListing(cand({ registrableDomain: "bol.com", host: "www.bol.com", url: "https://www.bol.com/nl/nl/l/houten-treinen/36815/4268583886/", title: "Houten trein kopen? - Bol", provenance: viaLens, photoCheck: photo }), brand).score).toBeLessThan(20);
+  });
   it("treats second-hand marketplace brand pages abroad as platform pages, not shops", () => {
     const l = cand({ registrableDomain: "vinted.de", host: "www.vinted.de", url: "https://www.vinted.de/catalog/248-wallets/brand/1-fixture-toys", title: "Wallets Fixture Toys | Vinted", provenance: [] });
     expect(assessListing(l, brand).score).toBeLessThan(30);

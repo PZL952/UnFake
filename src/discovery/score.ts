@@ -40,6 +40,8 @@ export function isPlatformSearchPage(url: string): boolean {
     const u = new URL(url);
     const p = u.pathname.toLowerCase();
     if (/\/w\/wholesale-|\/wholesale\/|\/popular\/|\/showroom\/|\/countrysearch\/|\/sch\/|\/search|\/zoeken|\/catalog|\/market\/|\/q\/|\/b\/|\/hot-products?\/|^\/discover\/|^\/clp\/|^\/live\//.test(p)) return true;
+    // bol.com category lists ("/nl/nl/l/speelgoedauto-s-voor-4-jaar/10627/…").
+    if (/(^|\.)bol\.com$/.test(u.hostname) && /^\/(nl|be)\/(nl|fr)\/l\//.test(p)) return true;
     if (/(^|\/)s\/?$/.test(p) && (u.searchParams.has("k") || u.searchParams.has("searchtext") || u.searchParams.has("q"))) return true;
     return u.searchParams.has("search_text") || u.searchParams.has("searchtext");
   } catch {
@@ -175,6 +177,15 @@ export function isMarketplaceNonListing(url: string, registrableDomain: string):
     return !rule[1].test(new URL(url).pathname.toLowerCase());
   } catch {
     return false;
+  }
+}
+
+/** The words of a URL's path, for a page whose title is unknown ("/Little-Dutch-2498-Kitchen/dp/B0…" → "little dutch 2498 kitchen dp b0…"). */
+export function urlWords(url: string): string {
+  try {
+    return decodeURIComponent(new URL(url).pathname).replace(/[-_/+.]+/g, " ").trim();
+  } catch {
+    return "";
   }
 }
 
@@ -510,7 +521,10 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     return mk("official", 0, [...signals, `seller is the brand itself (${c.seller})`], [], "none");
   const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
   // Google's snippet can name the brand for a page whose listing is something else (hidden text, "related" blocks).
-  const brandInTitle = namesBrand(c.title, brand);
+  // Image search providers often give a page without its title: then the URL's words ("/Little-Dutch-2498-…/dp/…")
+  // stand in for it, and a listing whose title is unknown is never called "does not name the brand".
+  const titleUnknown = !c.title?.trim();
+  const brandInTitle = namesBrand(titleUnknown ? urlWords(c.url) : c.title, brand);
   const brandInSnippet = !brandInTitle && namesBrand(c.description, brand);
   const photo = photoVerified(c);
   const unrelatedWords = !photo && offTopic(text, brand);
@@ -548,6 +562,14 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   // photo says most when the listing does not name the brand: a possible design or photo copy, or a counterfeit sold
   // under another name. A merely similar picture adds nothing (similar-looking products are not infringements).
   const crossBorder = isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES);
+  if (photo && !brandInTitle && titleUnknown)
+    return mk(
+      "insufficient_evidence",
+      20,
+      [...signals, photoSignal(c), "listing title unknown (not read yet): whether it names the brand is unknown"],
+      ["the listing title and seller"],
+      "Optional: open the listing; a later scan reads it.",
+    );
   if (photo && !brandInTitle && !REPLICA_WORDS.test(text))
     return mk(
       "suspected_copied_content",
