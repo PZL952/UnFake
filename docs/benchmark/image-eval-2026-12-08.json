@@ -1,0 +1,1209 @@
+{
+ "chosen": {
+  "maxDHash": 8,
+  "maxPHash": 14
+ },
+ "pairs": {
+  "calibration": 817,
+  "holdout": 1481,
+  "copies": 1130,
+  "notCopies": 1168
+ },
+ "brands": [
+  "air-up",
+  "little-dutch",
+  "loop-earplugs",
+  "mountainsflame",
+  "secrid"
+ ],
+ "production": {
+  "limits": {
+   "whole": [
+    12,
+    14
+   ],
+   "crop": [
+    8,
+    10
+   ]
+  },
+  "holdout": {
+   "tp": 565,
+   "fp": 4,
+   "fn": 84,
+   "tn": 828,
+   "precision": 0.9929701230228472,
+   "recall": 0.8705701078582434,
+   "n": 1481
+  },
+  "holdoutByKind": {
+   "exact": "50/50",
+   "jpeg_q35": "49/50",
+   "resize_50": "49/50",
+   "resize_25_jpeg": "48/49",
+   "crop_center_10": "47/50",
+   "crop_offset_25": "22/50",
+   "mirror": "48/50",
+   "watermark": "45/50",
+   "text_banner": "34/50",
+   "color_adjust": "45/50",
+   "padding": "35/50",
+   "mirror_crop_jpeg": "44/50",
+   "webp_resize": "49/50",
+   "same_brand_other_photo": "4/688",
+   "other_brand_photo": "0/144"
+  }
+ },
+ "calibration": {
+  "after": {
+   "tp": 419,
+   "fp": 0,
+   "fn": 62,
+   "tn": 336,
+   "precision": 1,
+   "recall": 0.8711018711018711,
+   "n": 817
+  },
+  "before": {
+   "tp": 296,
+   "fp": 14,
+   "fn": 185,
+   "tn": 322,
+   "precision": 0.9548387096774194,
+   "recall": 0.6153846153846154,
+   "n": 817
+  }
+ },
+ "holdout": {
+  "after": {
+   "tp": 561,
+   "fp": 4,
+   "fn": 88,
+   "tn": 828,
+   "precision": 0.9929203539823008,
+   "recall": 0.864406779661017,
+   "n": 1481
+  },
+  "before": {
+   "tp": 381,
+   "fp": 6,
+   "fn": 268,
+   "tn": 826,
+   "precision": 0.9844961240310077,
+   "recall": 0.5870570107858244,
+   "n": 1481
+  }
+ },
+ "holdoutByKindAfter": {
+  "exact": "50/50",
+  "jpeg_q35": "49/50",
+  "resize_50": "49/50",
+  "resize_25_jpeg": "47/49",
+  "crop_center_10": "47/50",
+  "crop_offset_25": "22/50",
+  "mirror": "48/50",
+  "watermark": "45/50",
+  "text_banner": "34/50",
+  "color_adjust": "43/50",
+  "padding": "34/50",
+  "mirror_crop_jpeg": "44/50",
+  "webp_resize": "49/50",
+  "same_brand_other_photo": "4/688",
+  "other_brand_photo": "0/144"
+ },
+ "holdoutByKindBefore": {
+  "exact": "50/50",
+  "jpeg_q35": "47/50",
+  "resize_50": "47/50",
+  "resize_25_jpeg": "47/49",
+  "crop_center_10": "7/50",
+  "crop_offset_25": "1/50",
+  "mirror": "5/50",
+  "watermark": "44/50",
+  "text_banner": "40/50",
+  "color_adjust": "44/50",
+  "padding": "1/50",
+  "mirror_crop_jpeg": "2/50",
+  "webp_resize": "46/50",
+  "same_brand_other_photo": "6/688",
+  "other_brand_photo": "0/144"
+ },
+ "falsePositivesHoldout": [
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/6274b8d5e368.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     6,
+     10
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     3,
+     16
+    ]
+   ]
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/73d22b94ac6e.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     6,
+     16
+    ],
+    [
+     7,
+     10
+    ]
+   ]
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/3f79d82bc890.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 21,
+   "front": [
+    [
+     18,
+     16
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     20
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     10,
+     6
+    ]
+   ]
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/937d0bf62762.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 9,
+   "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     10
+    ]
+   ]
+  }
+ ],
+ "falseNegativesHoldout": [
+  {
+   "kind": "text_banner",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-lavender-1-330x351.jpg",
+   "front": [
+    [
+     8,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-lavender-3-330x351.jpg",
+   "front": [
+    [
+     24,
+     42
+    ],
+    [
+     28,
+     30
+    ],
+    [
+     27,
+     32
+    ]
+   ],
+   "cropFront": [
+    [
+     10,
+     6
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-lavender-3-330x351.jpg",
+   "front": [
+    [
+     2,
+     16
+    ]
+   ],
+   "cropFront": [
+    [
+     10,
+     16
+    ],
+    [
+     6,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/gen-2-flair-flaschen-red-poppy-1-1-330x351.jpg",
+   "front": [
+    [
+     28,
+     26
+    ],
+    [
+     32,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     16
+    ],
+    [
+     10,
+     4
+    ],
+    [
+     8,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/gen-2-flair-flaschen-red-poppy-2-330x351.jpg",
+   "front": [
+    [
+     5,
+     22
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     18
+    ]
+   ]
+  },
+  {
+   "kind": "color_adjust",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-green-sage-1-330x351.jpg",
+   "front": [
+    [
+     10,
+     6
+    ]
+   ],
+   "cropFront": [
+    [
+     10,
+     32
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     17,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-green-sage-1-330x351.jpg",
+   "front": [
+    [
+     7,
+     4
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "mirror_crop_jpeg",
+   "ref": "https://www.airup-sale.de/wp-content/uploads/2026/05/the-straw-flaschen-green-sage-1-330x351.jpg",
+   "front": [
+    [
+     16,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     13,
+     4
+    ],
+    [
+     11,
+     6
+    ]
+   ]
+  },
+  {
+   "kind": "resize_25_jpeg",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-up-Symbol-removebg-preview.png",
+   "front": [
+    [
+     11,
+     4
+    ],
+    [
+     9,
+     14
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     14
+    ],
+    [
+     14,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "watermark",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-up-Symbol-removebg-preview.png",
+   "front": [
+    [
+     10,
+     8
+    ]
+   ],
+   "cropFront": [
+    [
+     13,
+     14
+    ],
+    [
+     15,
+     10
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-up-Symbol-removebg-preview.png",
+   "front": [
+    [
+     9,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     18
+    ],
+    [
+     21,
+     16
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-433x325.jpg",
+   "front": [
+    [
+     24,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     13,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-433x325.jpg",
+   "front": [
+    [
+     25,
+     26
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     12
+    ],
+    [
+     8,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-1-433x325.jpg",
+   "front": [
+    [
+     27,
+     36
+    ],
+    [
+     43,
+     30
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-1-433x325.jpg",
+   "front": [
+    [
+     6,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     6,
+     24
+    ],
+    [
+     7,
+     20
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Deep-Blue-1-433x325.jpg",
+   "front": [
+    [
+     16,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     8
+    ],
+    [
+     4,
+     18
+    ]
+   ]
+  },
+  {
+   "kind": "padding",
+   "ref": "https://www.air-upsale.de/wp-content/uploads/2024/12/Air-Up-1L-3-Pods-Gen-2-Flasche-Grau-1-433x325.jpg",
+   "front": [
+    [
+     11,
+     26
+    ]
+   ],
+   "cropFront": [
+    [
+     4,
+     12
+    ],
+    [
+     9,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://www.acties.nl/uploads/nl/ckeditor/air-up-kortingscode-gebruiken.jpg",
+   "front": [
+    [
+     37,
+     28
+    ],
+    [
+     27,
+     30
+    ],
+    [
+     26,
+     32
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     8
+    ],
+    [
+     7,
+     20
+    ],
+    [
+     11,
+     10
+    ],
+    [
+     10,
+     18
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://static2.nl.pepper.com/images/400x/images/a/airup_kortingscode.png",
+   "front": [
+    [
+     38,
+     28
+    ],
+    [
+     28,
+     30
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     18
+    ],
+    [
+     22,
+     6
+    ],
+    [
+     21,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "jpeg_q35",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     9,
+     4
+    ],
+    [
+     6,
+     12
+    ]
+   ],
+   "cropFront": [
+    [
+     16,
+     10
+    ],
+    [
+     13,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "resize_50",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     13,
+     8
+    ]
+   ],
+   "cropFront": [
+    [
+     18,
+     12
+    ],
+    [
+     17,
+     18
+    ]
+   ]
+  },
+  {
+   "kind": "crop_center_10",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     26,
+     20
+    ],
+    [
+     11,
+     24
+    ]
+   ],
+   "cropFront": [
+    [
+     9,
+     0
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     26,
+     28
+    ]
+   ],
+   "cropFront": [
+    [
+     20,
+     16
+    ],
+    [
+     24,
+     10
+    ],
+    [
+     21,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "mirror",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     16,
+     8
+    ]
+   ],
+   "cropFront": [
+    [
+     13,
+     10
+    ],
+    [
+     15,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "watermark",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     11,
+     4
+    ]
+   ],
+   "cropFront": [
+    [
+     14,
+     14
+    ],
+    [
+     15,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "text_banner",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     9,
+     6
+    ]
+   ],
+   "cropFront": [
+    [
+     14,
+     16
+    ],
+    [
+     15,
+     14
+    ],
+    [
+     16,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "mirror_crop_jpeg",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     20,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     10,
+     8
+    ]
+   ]
+  },
+  {
+   "kind": "webp_resize",
+   "ref": "https://kortingscodes.bazaar.nl/wp-content/uploads/thumbs_dir/air-up-225tjh11x88i40rge6o94am3myr3bpe9mjl5fe38bf78.webp",
+   "front": [
+    [
+     9,
+     2
+    ]
+   ],
+   "cropFront": [
+    [
+     12,
+     14
+    ],
+    [
+     14,
+     12
+    ]
+   ]
+  },
+  {
+   "kind": "resize_25_jpeg",
+   "ref": "https://owp.klarna.com/product/3241618487/Air-Up-600ml-Gen-2-Blueberry.jpg",
+   "front": [
+    [
+     9,
+     6
+    ]
+   ],
+   "cropFront": [
+    [
+     9,
+     16
+    ],
+    [
+     11,
+     14
+    ]
+   ]
+  },
+  {
+   "kind": "crop_offset_25",
+   "ref": "https://owp.klarna.com/product/3241618487/Air-Up-600ml-Gen-2-Blueberry.jpg",
+   "front": [
+    [
+     33,
+     30
+    ],
+    [
+     35,
+     24
+    ]
+   ],
+   "cropFront": [
+    [
+     9,
+     14
+    ]
+   ]
+  }
+ ],
+ "hardestNegatives": [
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/74152a100453.img",
+   "other": "loop-earplugs/c36390b1f585.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 8,
+   "front": [
+    [
+     4,
+     12
+    ]
+   ],
+   "cropFront": [
+    [
+     11,
+     6
+    ],
+    [
+     2,
+     24
+    ],
+    [
+     3,
+     16
+    ],
+    [
+     7,
+     8
+    ]
+   ],
+   "worst": 8
+  },
+  {
+   "brand": "mountainsflame",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "mountainsflame/1ef4090a3819.img",
+   "other": "mountainsflame/7b83e5cba49e.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 30,
+   "front": [
+    [
+     15,
+     14
+    ]
+   ],
+   "cropFront": [
+    [
+     8,
+     8
+    ]
+   ],
+   "worst": 8
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/6274b8d5e368.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     6,
+     10
+    ],
+    [
+     4,
+     14
+    ],
+    [
+     3,
+     16
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/73d22b94ac6e.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 11,
+   "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     6,
+     16
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/3f79d82bc890.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 21,
+   "front": [
+    [
+     18,
+     16
+    ]
+   ],
+   "cropFront": [
+    [
+     7,
+     20
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/937d0bf62762.img",
+   "other": "air-up/6274b8d5e368.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 8,
+   "front": [
+    [
+     6,
+     20
+    ],
+    [
+     14,
+     10
+    ]
+   ],
+   "cropFront": [
+    [
+     9,
+     10
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     12,
+     8
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "air-up",
+   "split": "holdout",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "air-up/937d0bf62762.img",
+   "other": "air-up/73d22b94ac6e.img",
+   "sha": false,
+   "plain": false,
+   "legacyD": 9,
+   "front": [
+    [
+     10,
+     20
+    ]
+   ],
+   "cropFront": [
+    [
+     6,
+     14
+    ],
+    [
+     7,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/2ccf96406c4f.img",
+   "other": "loop-earplugs/c36390b1f585.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 10,
+   "front": [
+    [
+     4,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     4,
+     24
+    ],
+    [
+     6,
+     18
+    ],
+    [
+     7,
+     12
+    ],
+    [
+     5,
+     22
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/2cc58919830f.img",
+   "other": "loop-earplugs/c36390b1f585.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 11,
+   "front": [
+    [
+     3,
+     18
+    ]
+   ],
+   "cropFront": [
+    [
+     3,
+     12
+    ],
+    [
+     11,
+     8
+    ],
+    [
+     5,
+     10
+    ]
+   ],
+   "worst": 10
+  },
+  {
+   "brand": "loop-earplugs",
+   "split": "calibration",
+   "label": "not_copy",
+   "kind": "same_brand_other_photo",
+   "ref": "loop-earplugs/c36390b1f585.img",
+   "other": "loop-earplugs/74152a100453.img",
+   "sha": false,
+   "plain": true,
+   "legacyD": 8,
+   "front": [
+    [
+     4,
+     12
+    ]
+   ],
+   "cropFront": [
+    [
+     5,
+     18
+    ],
+    [
+     4,
+     24
+    ],
+    [
+     8,
+     16
+    ]
+   ],
+   "worst": 12
+  }
+ ]
+}

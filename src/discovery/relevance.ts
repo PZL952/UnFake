@@ -78,3 +78,30 @@ export function relevanceOf(text: string, brand: BrandProfile): Relevance {
   if (named) return product ? "brand_product" : "brand_only";
   return productTerms(text, brand).length ? "category_only" : "none";
 }
+
+function editDistance(a: string, b: string): number {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0] as number;
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = row[j] as number;
+      row[j] = Math.min((row[j] as number) + 1, (row[j - 1] as number) + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return row[b.length] as number;
+}
+
+/**
+ * A brand name that is one or two letters away from its own official domain ("MauntainsFlame" for mountainsflame.nl)
+ * is probably a typo: every search and the Meta ad search use the name, so a typo silently costs findings. Returns
+ * the domain label it differs from, or undefined when the name matches a domain (or is not close to any).
+ */
+export function brandNameTypo(brand: BrandProfile): string | undefined {
+  const name = foldText(brand.name).replace(/[^a-z0-9]/g, "");
+  if (name.length < 5) return undefined;
+  const labels = brand.officialDomains.map((d) => foldText(d.replace(/^www\./, "").split(".")[0] ?? "").replace(/[^a-z0-9]/g, ""));
+  if (labels.some((l) => l === name || l.includes(name) || name.includes(l))) return undefined;
+  return labels.find((l) => l.length >= 5 && editDistance(name, l) <= 2);
+}

@@ -239,11 +239,15 @@ describe("noise from benchmark scans (2026-12-07)", () => {
     expect(productTerms("Jason Drip", rainy)).toEqual([]);
     expect(productTerms("Drip jassen sale", rainy)).toEqual(["jas"]);
   });
-  it("keeps image-search-only listings that do not name the brand apart, below review (design-copy candidates)", () => {
+  it("keeps unverified image-search-only listings that do not name the brand below review", () => {
     const l = cand({ registrableDomain: "amazon.com", host: "www.amazon.com", url: "https://www.amazon.com/dp/B000000001", title: "Smartphone 128GB unlocked", provenance: [{ source: "dataforseo_search_by_image", query: "https://drip.example/a.jpg", at: "" }] });
+    // Not verified (Amazon could not be read): unable to verify, watchlist at most.
     const a = assessListing(l, rainy);
-    expect(a.category).toBe("suspected_copied_content");
+    expect(a.category).toBe("insufficient_evidence");
     expect(a.score).toBeLessThan(30);
+    // Verified not to show the official photo: a similar picture of another product.
+    const b = assessListing({ ...l, photoCheck: { matched: false, verdict: "no_copy", compared: 5, checkedAt: "" } }, rainy);
+    expect(b.category).toBe("unrelated_business");
   });
   it("treats second-hand marketplace brand pages abroad as platform pages, not shops", () => {
     const l = cand({ registrableDomain: "vinted.de", host: "www.vinted.de", url: "https://www.vinted.de/catalog/248-wallets/brand/1-fixture-toys", title: "Wallets Fixture Toys | Vinted", provenance: [] });

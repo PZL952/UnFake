@@ -7,6 +7,7 @@
  */
 import type { Budget } from "./budget";
 import { isWithinDomains, registrableDomain } from "./normalize";
+import { compareImages, type ImageFingerprint } from "./photoMatch";
 import { safeFetch } from "./safeFetch";
 import { extractProducts } from "./shopFacts";
 import type { BrandProfile } from "./types";
@@ -19,7 +20,7 @@ const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&#x2F;/gi, "/").
 
 /** A photo URL we can hand to image search: https, not a logo, icon or video preview. */
 export const usablePhoto = (u: string | undefined): u is string =>
-  !!u && /^https:\/\/\S+$/i.test(u) && !/\.svg(\?|$)|logo|icon|placeholder|sprite|preview_images|favicon/i.test(u);
+  !!u && /^https:\/\/\S+$/i.test(u) && !/\.svg(\?|$)|logo|icon|placeholder|sprite|preview_images|favicon|gift-?card|cadeau-?(bon|kaart)|size-?(chart|guide)|maattabel/i.test(u);
 
 function abs(href: string, base: string): string | undefined {
   try {
@@ -37,47 +38,233 @@ export function ogImage(html: string, base: string): string | undefined {
   return m?.[1] ? abs(m[1], base) : undefined;
 }
 
-/** Same-site product page links on a page, in order of appearance. */
-export function productLinks(html: string, base: string, officialDomains: string[]): string[] {
-  const out = new Set<string>();
+/** Pages that are never product pages: service, account, legal and content pages. */
+const NOT_PRODUCT =
+  /\/(about|over-?ons|contact|klantenservice|customer-?service|service|faq|help|blog|news|nieuws|magazine|stories|inspiratie|inspiration|privacy|cookie|cookies|terms|voorwaarden|algemene-voorwaarden|disclaimer|account|login|inloggen|register|cart|winkelwagen|basket|checkout|wishlist|verlanglijst|search|zoeken|careers|jobs|vacatures|stores|winkels|store-locator|dealers|retour|returns|shipping|verzending|bezorging|giftcard|gift-card|cadeaukaart|cadeaubon|tags?|brands|merken|sitemap)(\/|\.html|$)/i;
+const ASSET = /\.(css|js|json|xml|txt|pdf|jpe?g|png|gif|webp|avif|svg|ico|woff2?|mp4)$/i;
+/** Locale prefixes that say nothing about the page ("/en-us/", "/nl/", "/us-en/"). */
+const LOCALE = /^\/[a-z]{2}(?:[-_][a-z]{2})?(?=\/|$)/i;
+
+/**
+ * How likely a same-site link is a product page: 3 = product path (/products/x), 2 = a leaf .html page (Lightspeed,
+ * Magento: /eettafel-napoli.html), 1 = a deeper path (/strollers/fox-5/), 0 = other (top-level categories).
+ * Undefined for links that are not same-site pages, or are service, legal or account pages.
+ */
+export function productLinkRank(u: URL, officialDomains: string[]): number | undefined {
+  if (!/^https?:$/.test(u.protocol) || !isWithinDomains(u.hostname, officialDomains) || ASSET.test(u.pathname) || NOT_PRODUCT.test(u.pathname)) return undefined;
+  if (PRODUCT_PATH.test(u.pathname)) return 3;
+  const path = u.pathname.replace(LOCALE, "");
+  const parts = path.split("/").filter(Boolean);
+  if (/\.html?$/i.test(path) && parts.length >= 1) return 2;
+  if (parts.length >= 2) return 1;
+  return 0;
+}
+
+/** Same-site page links with their product rank, in order of appearance, query strings removed. */
+function rankedLinks(html: string, base: string, officialDomains: string[]): { url: string; rank: number }[] {
+  const out = new Map<string, number>();
   for (const m of html.matchAll(/href=["']([^"'#]+)["']/gi)) {
     const u = abs(m[1] as string, base);
     if (!u) continue;
     const url = new URL(u);
-    if (!isWithinDomains(url.hostname, officialDomains) || !PRODUCT_PATH.test(url.pathname)) continue;
     url.search = "";
-    out.add(url.toString());
+    const rank = productLinkRank(url, officialDomains);
+    if (rank === undefined) continue;
+    const key = url.toString();
+    if (!out.has(key)) out.set(key, rank);
   }
-  return [...out];
+  return [...out].map(([url, rank]) => ({ url, rank }));
 }
 
-/** Up to `max` product photos from the official site. */
-export async function officialProductPhotos(brand: BrandProfile, budget: Budget, opts: { max?: number; fetch?: Fetch } = {}): Promise<string[]> {
-  const max = opts.max ?? 5;
-  const get = opts.fetch ?? ((url: string, b: Budget) => safeFetch(url, b));
-  const page = async (url: string) => {
-    const res = await get(url, budget).catch(() => null);
-    return res && res.status < 400 ? res : null;
+/** Same-site product page links on a page, in order of appearance: product paths (/products/x) and leaf .html pages. */
+export function productLinks(html: string, base: string, officialDomains: string[]): string[] {
+  return rankedLinks(html, base, officialDomains)
+    .filter((l) => l.rank >= 2)
+    .map((l) => l.url);
+}
+
+/** Whether a page is one product's page: og:type product, product price meta, or a JSON-LD Product with an offer. */
+export function isProductPage(html: string): boolean {
+  return (
+    /<meta[^>]+property=["']og:type["'][^>]*content=["'](?:og:)?product["']/i.test(html) ||
+    /<meta[^>]+content=["'](?:og:)?product["'][^>]*property=["']og:type["']/i.test(html) ||
+    /<meta[^>]+property=["'](?:product|og):price:amount["']/i.test(html) ||
+    /"@type"\s*:\s*(?:\[[^\]]*)?"Product"[\s\S]{0,4000}?"offers"/i.test(html)
+  );
+}
+
+const https = (u: string | undefined) => u?.replace(/^http:\/\//i, "https://");
+
+/** Product photo URLs on a product page: og:image first, then JSON-LD product images (other angles). At most 4. */
+export function productPagePhotos(html: string, base: string, brandName: string): string[] {
+  const out: string[] = [];
+  const push = (u: string | undefined) => {
+    const img = https(u && decode(u));
+    if (usablePhoto(img) && !out.includes(img)) out.push(img);
   };
-  const photos = new Set<string>();
-  const seenHome = new Set<string>();
-  const links: string[] = [];
+  push(ogImage(html, base));
+  for (const p of extractProducts(html, base, [brandName])) push(p.image);
+  for (const m of html.matchAll(/"image"\s*:\s*\[([^\]]{0,3000})\]/g))
+    for (const u of (m[1] as string).matchAll(/"(https?:[^"]+)"/g)) push(abs((u[1] as string).replace(/\\\//g, "/"), base));
+  return out.slice(0, 4);
+}
+
+/** A URL's shape: path depth without the locale prefix, and whether it ends in .html ("1", "1.html", "2"). */
+function shapeOf(u: string): string {
+  try {
+    const path = new URL(u).pathname.replace(LOCALE, "");
+    return `${path.split("/").filter(Boolean).length}${/\.html?$/i.test(path) ? ".html" : ""}`;
+  } catch {
+    return "";
+  }
+}
+
+/** URLs in a sitemap (or sitemap index), at most `max`. */
+function sitemapUrls(xml: string, max = 300): string[] {
+  return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => decode(m[1] as string)).slice(0, max);
+}
+
+export interface OfficialPhotoResult {
+  /** Photo URLs to search, most useful first, at most `max`. */
+  photos: string[];
+  /** Product pages read. */
+  productPages: number;
+  /** Pages fetched (home, sitemap, category and product pages). */
+  pagesFetched: number;
+  /** Photos left out because they repeat another photo or appear on several products (banners, size charts). */
+  dropped: number;
+  /** Why no photos were found, when none were. */
+  reason?: string;
+}
+
+/** Reference photos this close (dHash and pHash, of 64 bits) are one photo twice (resized or recompressed): search only one. */
+const NEAR_DUPLICATE_REFERENCE = { d: 6, p: 6 };
+
+/**
+ * Up to `max` distinctive product photos from the official site (free: page fetches via safeFetch, at most
+ * `maxPages`). Product pages are found by links on the home page, on category pages it links to, and in the
+ * sitemap; a page counts as a product page by its markup (og:type product, JSON-LD Product with an offer), so any
+ * shop system works. One photo per product first, other angles after. Photos on three or more products (banners,
+ * size charts) are left out; with `fingerprint`, so are repeats of a photo already kept (resized copies).
+ */
+export async function collectOfficialPhotos(
+  brand: BrandProfile,
+  budget: Budget,
+  opts: { max?: number; maxPages?: number; fetch?: Fetch; fingerprint?: (url: string) => Promise<ImageFingerprint | undefined> } = {},
+): Promise<OfficialPhotoResult> {
+  const max = opts.max ?? 12;
+  const maxPages = opts.maxPages ?? 36;
+  const get = opts.fetch ?? ((url: string, b: Budget) => safeFetch(url, b));
+  let pagesFetched = 0;
+  const page = async (url: string) => {
+    if (pagesFetched >= maxPages) return null;
+    pagesFetched++;
+    const res = await get(url, budget).catch(() => null);
+    return res && res.status < 400 && res.body && !GATE.test(res.body.slice(0, 5000)) ? res : null;
+  };
+  const queue = new Map<string, number>();
+  const seen = new Set<string>();
+  const add = (links: { url: string; rank: number }[]) => {
+    for (const l of links) if (!seen.has(l.url) && (queue.get(l.url) ?? -1) < l.rank) queue.set(l.url, l.rank);
+  };
+  const perProduct: string[][] = [];
+  const usedOn = new Map<string, number>();
+  // Links on the home page are mostly navigation; links that only appear on a category page are mostly product tiles.
+  const navLinks = new Set<string>();
+  const productShapes = new Set<string>();
+  const otherShapes = new Map<string, number>();
+  let homes = 0;
   for (const d of brand.officialDomains.slice(0, 2)) {
     const home = await page(`https://${d}/`);
-    if (!home || seenHome.has(home.finalUrl)) continue;
-    seenHome.add(home.finalUrl);
-    links.push(...productLinks(home.body, home.finalUrl, brand.officialDomains));
+    if (!home || seen.has(home.finalUrl)) continue;
+    homes++;
+    seen.add(home.finalUrl);
+    const links = rankedLinks(home.body, home.finalUrl, brand.officialDomains);
+    for (const l of links) navLinks.add(l.url);
+    add(links);
+    // Product cards and JSON-LD item lists on the home page name product URLs directly.
+    add(extractProducts(home.body, home.finalUrl, [brand.name]).flatMap((p) => (p.url && productLinkRank(new URL(p.url), brand.officialDomains) !== undefined ? [{ url: p.url, rank: 3 }] : [])));
   }
-  for (const url of [...new Set(links)].slice(0, max + 2)) {
-    if (photos.size >= max) break;
+  if (homes && brand.officialDomains[0]) {
+    const sm = await page(`https://${brand.officialDomains[0]}/sitemap.xml`);
+    if (sm) {
+      let urls = sitemapUrls(sm.body);
+      // A sitemap index: open the product sitemap (Shopify, WooCommerce and Yoast name it so), else the first one.
+      if (/<sitemapindex/i.test(sm.body)) {
+        const child = urls.find((u) => /product/i.test(u)) ?? urls[0];
+        const sub = child ? await page(child) : null;
+        urls = sub ? sitemapUrls(sub.body) : [];
+      }
+      add(
+        urls.flatMap((u) => {
+          try {
+            const url = new URL(u);
+            const rank = productLinkRank(url, brand.officialDomains);
+            return rank !== undefined ? [{ url: url.toString(), rank }] : [];
+          } catch {
+            return [];
+          }
+        }),
+      );
+    }
+  }
+  // Best-ranked links first; a page that is not a product page (a category) adds its links, its own (non-navigation)
+  // links ranked as likely products.
+  while (perProduct.length < max && pagesFetched < maxPages && queue.size) {
+    // Learn from what was read: a URL shape (path depth, .html) that gave product pages is tried first; a shape that
+    // gave three non-product pages is tried last. Shops differ (/products/x, /x.html, /en-us/x/), so no fixed rule fits.
+    const priority = (u: string, rank: number) => {
+      const sh = shapeOf(u);
+      return rank + (productShapes.has(sh) ? 5 : 0) - ((otherShapes.get(sh) ?? 0) >= 3 ? 4 : 0);
+    };
+    const [url] = [...queue].sort((a, b) => priority(b[0], b[1]) - priority(a[0], a[1]))[0] as [string, number];
+    queue.delete(url);
+    if (seen.has(url)) continue;
+    seen.add(url);
     const p = await page(url);
     if (!p) continue;
-    // Shopify and others write og:image as http:// on their own https site.
-    const og = ogImage(p.body, p.finalUrl)?.replace(/^http:\/\//i, "https://");
-    const img = og ?? extractProducts(p.body, p.finalUrl, [brand.name]).find((x) => usablePhoto(x.image))?.image;
-    if (usablePhoto(img)) photos.add(img);
+    seen.add(p.finalUrl);
+    const product = isProductPage(p.body) || (PRODUCT_PATH.test(new URL(p.finalUrl).pathname) && Boolean(ogImage(p.body, p.finalUrl)));
+    if (!product) otherShapes.set(shapeOf(url), (otherShapes.get(shapeOf(url)) ?? 0) + 1);
+    else productShapes.add(shapeOf(url));
+    if (!product) {
+      add(rankedLinks(p.body, p.finalUrl, brand.officialDomains).map((l) => (navLinks.has(l.url) ? l : { url: l.url, rank: Math.max(l.rank, 2) })));
+      continue;
+    }
+    const photos = productPagePhotos(p.body, p.finalUrl, brand.name);
+    if (!photos.length) continue;
+    perProduct.push(photos);
+    for (const ph of photos) usedOn.set(ph, (usedOn.get(ph) ?? 0) + 1);
   }
-  return [...photos].slice(0, max);
+  // One photo per product first (variety), then other angles.
+  const ordered: string[] = [];
+  for (let i = 0; i < 4; i++) for (const ps of perProduct) if (ps[i] && !ordered.includes(ps[i] as string)) ordered.push(ps[i] as string);
+  let dropped = 0;
+  const kept: string[] = [];
+  const keptPrints: ImageFingerprint[] = [];
+  for (const u of ordered) {
+    if (kept.length >= max) break;
+    if ((usedOn.get(u) ?? 0) >= 3) {
+      dropped++;
+      continue;
+    }
+    if (opts.fingerprint) {
+      const f = await opts.fingerprint(u);
+      if (!f || keptPrints.some((k) => compareImages(k, f, NEAR_DUPLICATE_REFERENCE).verdict !== "no_copy")) {
+        dropped++;
+        continue;
+      }
+      keptPrints.push(f);
+    }
+    kept.push(u);
+  }
+  const reason = kept.length ? undefined : !homes ? "official site unreadable (blocked, bot check or error)" : !perProduct.length ? "no product pages found on the official site" : "no usable product photos";
+  return { photos: kept, productPages: perProduct.length, pagesFetched, dropped, reason };
+}
+
+/** Up to `max` product photos from the official site (see collectOfficialPhotos). */
+export async function officialProductPhotos(brand: BrandProfile, budget: Budget, opts: { max?: number; fetch?: Fetch } = {}): Promise<string[]> {
+  return (await collectOfficialPhotos(brand, budget, { max: opts.max ?? 5, fetch: opts.fetch })).photos;
 }
 
 const SOCIAL_LINK = /https?:\/\/(?:www\.)?(instagram|facebook|tiktok)\.com\/(@?[A-Za-z0-9._-]{2,50})\/?["'?#]/g;

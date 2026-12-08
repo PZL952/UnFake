@@ -25,6 +25,13 @@ look-alikes on a 20–29 watchlist instead of the queue); dotted social handles 
 neutral handles capped; host phishing warnings count as external warnings; listings that never name the brand dismissed;
 `pnpm benchmark trace` for loss stages. Queue 200 → 129 on 9 brands, false positives 5 → 2, confirmed unchanged.
 
+**Done in the reverse image search rework (2026-12-08, see `docs/benchmark/IMAGE_EVAL.md`)**: official product
+photos read on any shop system (markup-based, sitemap, category pages; 0 → 4–7 photo searches for MountainsFlame, Secrid,
+Little Dutch); every image-search hit verified (SHA-256, dHash + pHash, mirrored, crop windows, plain-background
+guard) with stored verdicts; only verified copies score; side-by-side photo comparison in ops; brand-name typo
+warning. Offline holdout: precision 98.4 % → 99.3 %, recall 58.7 % → 87.1 %; 40/42 hand-checked real matches the same
+photo (2 colour variants of one render).
+
 **Now (blocking a paid launch)**
 1. Validate Meta Ad Library in production (`/ops/meta`): the token exists only in Vercel, never exercised from the engine.
 2. Ops review queue: filter on lane (hide `historical`/`dismissed` by default). Data is stored (`assessment.lane`); UI only.
@@ -49,6 +56,12 @@ neutral handles capped; host phishing warnings count as external warnings; listi
 12. Ops: show the watchlist and the "earlier evidence" card in the queue view; lane filter (item 2).
 13. Remaining false-positive patterns: other businesses whose name contains an everyday-word brand, scam-checker pages
     as pointers, photo matches on gift-card pages.
+
+**Next from the image search rework (2026-12-08)**
+14. Brands whose official site blocks us (air up): ask for 5–10 product photo URLs at onboarding (brand page field exists).
+15. Google Cloud Vision Web Detection as a second image source (exact-match lists), on the image benchmark, after approval.
+16. Ads: Meta Ad Library search only matches text; add searches on product names and on look-alike domains already
+    found; Google Ads checks for every suspicious queue domain instead of at most 3.
 
 **Deferred (scope freeze)**: CT subscriptions, extra providers, adaptive AI search, major UI changes, international expansion.
 
