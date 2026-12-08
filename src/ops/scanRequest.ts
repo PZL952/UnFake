@@ -18,17 +18,31 @@ export type ParseResult = { ok: true; value: ScanRequestInput } | { ok: false; e
 
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[a-z]{2,24}$/i;
 
-/** Validate form fields. `hp` is a hidden honeypot field that people never fill in. */
-export function parseScanRequest(get: (k: string) => string): ParseResult {
+export interface ParseMessages {
+  company: string;
+  website: string;
+  email: string;
+  consent: string;
+}
+
+const DUTCH: ParseMessages = {
+  company: "Vul de naam van je bedrijf of merk in.",
+  website: "Vul een geldige website in, bijvoorbeeld jouwmerk.nl.",
+  email: "Vul een geldig e-mailadres in.",
+  consent: "Geef toestemming om contact met je op te nemen.",
+};
+
+/** Validate form fields. `hp` is a hidden honeypot field that people never fill in. Messages default to Dutch. */
+export function parseScanRequest(get: (k: string) => string, m: ParseMessages = DUTCH): ParseResult {
   if (get("hp")) return { ok: false, error: "spam", spam: true };
   const company = get("company").slice(0, 200);
   const rawSite = get("website");
   const email = get("email").toLowerCase();
-  if (!company) return { ok: false, error: "Vul de naam van je bedrijf of merk in." };
+  if (!company) return { ok: false, error: m.company };
   const website = normalizeWebsite(rawSite.slice(0, 300));
-  if (!website) return { ok: false, error: "Vul een geldige website in, bijvoorbeeld jouwmerk.nl." };
-  if (!EMAIL.test(email) || email.length > 320) return { ok: false, error: "Vul een geldig e-mailadres in." };
-  if (get("consent") !== "on") return { ok: false, error: "Geef toestemming om contact met je op te nemen." };
+  if (!website) return { ok: false, error: m.website };
+  if (!EMAIL.test(email) || email.length > 320) return { ok: false, error: m.email };
+  if (get("consent") !== "on") return { ok: false, error: m.consent };
   return {
     ok: true,
     value: { company, website, email, contact_name: get("contact_name").slice(0, 200) || null, message: get("message").slice(0, 2000) || null },

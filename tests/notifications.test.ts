@@ -24,6 +24,11 @@ describe("notification texts", () => {
     expect(m.text).toContain("Contact: Jan <jan@fixture.example>");
     expect(m.text).not.toContain("Bericht:");
   });
+  it("names the request type and language of an English demo request", () => {
+    const m = scanRequestMail({ company: "Fixture Ltd", website: "https://fixture.example", email: "a@fixture.example", url: "https://unfake.example/ops/requests", kind: "demo", locale: "en" });
+    expect(m.subject).toBe("Nieuwe demo-aanvraag (Engels): Fixture Ltd");
+    expect(m.text).toContain("Taal: Engels, antwoord in het Engels");
+  });
 });
 
 describe("sendMail", () => {

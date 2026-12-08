@@ -15,7 +15,7 @@ export default function OpengraphImage() {
         Protect what&apos;s real<span style={{ color: "#7ee2aa" }}>.</span>
       </div>
       <div style={{ display: "flex", marginTop: 28, fontSize: 36, color: "rgba(255,255,255,0.65)" }}>
-        Nep-webshops verkopen jouw merk. Wij halen ze offline.
+        AI-gestuurde merkbescherming. Beheerd door experts.
       </div>
     </div>,
     size,
