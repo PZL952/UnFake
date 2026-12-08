@@ -8,10 +8,11 @@ import { clusterHints } from "./cluster";
 import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
-import { officialProductPhotos, officialProperties } from "./officialPhotos";
+import { collectOfficialPhotos, officialProperties } from "./officialPhotos";
 import { domainProductWords, generatePermutations, matchesBrandToken } from "./permutations";
-import { checkPagePhoto, hashUrl } from "./photoMatch";
+import { checkPagePhoto, fetchPageImages, fingerprintUrl, type ImageFingerprint, type PhotoCheck } from "./photoMatch";
 import { comparePrices, type MarketOffer } from "./priceCheck";
+import { brandNameTypo } from "./relevance";
 import { KNOWN_RETAILERS } from "./retailers";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
 import {
@@ -79,6 +80,8 @@ export interface DiscoveryResult {
 
 /** Search-found web pages fetched per scan (bounded run time; free requests). */
 const MAX_WEB_FETCHES = 60;
+/** Candidates found by image search whose images are compared with the official photo per scan (free requests). */
+const MAX_PHOTO_CHECKS = 60;
 
 /** Sources whose candidates are whole domains, inspected at their home page. */
 const DOMAIN_SOURCES = new Set(["permutation_dns", "nrd_feed", "urlscan_search"]);
@@ -204,14 +207,39 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const googleAdsOn = opts.search !== false && dataForSeoConfigured() && opts.googleAds !== false;
   const reservedPaid = googleAdsOn ? GOOGLE_ADS_TASKS : 0;
 
+  const typo = brandNameTypo(brand);
+  if (typo) {
+    metrics.brandNameWarning = `brand name "${brand.name}" differs from its own domain "${typo}" by one or two letters: probably a typo (searches use the name)`;
+    opts.log?.(`warning: ${metrics.brandNameWarning}`);
+  }
+
+  // Fingerprints of official photos, fetched once per scan (free; used to pick distinct photos and to verify matches).
+  const officialPrints = new Map<string, Promise<ImageFingerprint | undefined>>();
+  const officialPrint = (u: string) => {
+    let f = officialPrints.get(u);
+    if (!f) {
+      f = fingerprintUrl(u, budget);
+      officialPrints.set(u, f);
+    }
+    return f;
+  };
+  let photoPlan = { entered: 0, site: 0 };
+
   // 3. Search APIs (only when credentials exist)
   let searchHits = 0;
   const pendingSearch: PendingSearch[] = [];
   if (opts.search !== false && dataForSeoConfigured()) {
     // Official product photos for the stolen-photo search: read from the brand's own site unless the operator entered enough.
+    // Distinctive photos only: repeats of one photo and pictures used on several products (banners) are left out.
     const entered = brand.products.filter((p) => p.image).length;
-    const sitePhotos = entered >= MAX_IMAGE_QUERIES ? [] : await officialProductPhotos(brand, budget, { max: MAX_IMAGE_QUERIES - entered }).catch(() => []);
-    metrics.photoSearches = `${Math.min(entered + sitePhotos.length, MAX_IMAGE_QUERIES)} (${entered} entered, ${sitePhotos.length} from the official site)`;
+    const site = entered >= MAX_IMAGE_QUERIES ? undefined : await collectOfficialPhotos(brand, budget, { max: MAX_IMAGE_QUERIES - entered, fingerprint: officialPrint }).catch(() => undefined);
+    const sitePhotos = site?.photos ?? [];
+    photoPlan = { entered, site: sitePhotos.length };
+    metrics.officialPhotosRead = site
+      ? `${sitePhotos.length} distinctive photos from ${site.productPages} product pages (${site.pagesFetched} pages fetched, ${site.dropped} repeats/banners left out)${site.reason ? `; ${site.reason}` : ""}`
+      : entered >= MAX_IMAGE_QUERIES
+        ? "not needed (enough photos entered)"
+        : "failed";
     const qkey = (q: SearchQuery) => `${q.source}|${q.country}|${q.language}|${q.q}`;
     const carried = (opts.pendingSearch ?? []).filter((p) => Date.now() - Date.parse(p.postedAt) < PENDING_SEARCH_MAX_AGE_MS);
     const carriedKeys = new Set(carried.map((p) => qkey(p.query)));
@@ -220,6 +248,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
       ...carried.map((p) => ({ q: p.query, taskId: p.taskId, postedAt: p.postedAt })),
       ...planQueries(brand, Math.max(0, limits.maxPaidRequests - reservedPaid), sitePhotos).filter((q) => !carriedKeys.has(qkey(q))).map((q) => ({ q })),
     ];
+    const imageQueries = work.filter((w) => w.q.source === "dataforseo_search_by_image" && !w.taskId).length;
+    metrics.photoSearches = `${imageQueries} (${photoPlan.entered} entered, ${photoPlan.site} from the official site)`;
     // Queued tasks take minutes and mostly wait at DataForSEO: post them all at once and share one deadline, so the
     // search phase never takes longer than searchWaitMs however many queries there are (a cron run has a hard limit).
     // Tasks not ready by the deadline are deferred to the next scan without paying again.
@@ -435,34 +465,42 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   metrics.marketOffers = offers.length;
   if (pricesCompared) metrics.productsComparedWithMarket = pricesCompared;
 
-  // 4b. Pages found by Google image search: does the page really show the official photo, or only a similar one?
-  // Free (image fetches via safeFetch); once per page, at most 30 pages per scan.
-  const officialHashes = new Map<string, Promise<bigint | undefined>>();
-  const officialHash = (u: string) => {
-    let h = officialHashes.get(u);
-    if (!h) {
-      h = hashUrl(u, budget);
-      officialHashes.set(u, h);
-    }
-    return h;
-  };
-  const toCheck = domainCands.filter((c) => foundByPhoto(c) && !c.photoCheck && c.retrieval === "retrieved" && c.page?.imageUrls.length).slice(0, 30);
-  let photoMatches = 0;
-  await mapLimit(toCheck, 4, async (c) => {
+  // 4b. Google image search is discovery only: it also returns pages with merely similar pictures. Every page it found
+  // is compared with the official photo (free; image fetches via safeFetch, deterministic hashes). Inspected pages use
+  // their images; marketplace listings, social posts and pages not inspected in this scan get one light fetch. A page
+  // that cannot be read stays "unverifiable" and earns no photo points. Once per candidate, at most MAX_PHOTO_CHECKS.
+  const toCheck = [...domainCands, ...listings, ...deferredWeb].filter((c) => foundByPhoto(c) && !c.photoCheck).slice(0, MAX_PHOTO_CHECKS);
+  const verdicts: Record<string, number> = {};
+  await mapLimit(toCheck, 6, async (c) => {
     const photos = c.provenance.filter((p) => p.source === "dataforseo_search_by_image").map((p) => p.query);
-    for (const photo of photos.slice(0, 2)) {
-      const official = await officialHash(photo);
-      if (official === undefined) continue;
-      const check = await checkPagePhoto(official, c.page?.imageUrls ?? [], budget).catch(() => undefined);
-      if (!check) continue;
-      if (!c.photoCheck || check.matched || (check.bestDistance ?? 64) < (c.photoCheck.bestDistance ?? 64)) c.photoCheck = check;
-      if (check.matched) {
-        photoMatches++;
-        break;
+    const inspectedImages = c.retrieval === "retrieved" && !isListing(c) ? (c.page?.imageUrls ?? []) : [];
+    const images = inspectedImages.length ? inspectedImages : await fetchPageImages(c.url, budget);
+    const source = inspectedImages.length ? "inspection" : "photo_check";
+    let best: PhotoCheck | undefined;
+    if (images?.length)
+      for (const photo of [...new Set(photos)].slice(0, 3)) {
+        const official = await officialPrint(photo);
+        if (!official) continue;
+        const check = await checkPagePhoto(official, images, budget, { officialImage: photo }).catch(() => undefined);
+        if (!check) continue;
+        if (!best || check.matched || (!best.matched && (check.bestDistance ?? 64) + (check.bestPDistance ?? 64) < (best.bestDistance ?? 64) + (best.bestPDistance ?? 64))) best = check;
+        if (check.matched) break;
       }
-    }
+    c.photoCheck = { ...(best ?? { matched: false, verdict: "unverifiable", compared: 0, checkedAt: new Date().toISOString(), officialImage: photos[0] }), source };
+    const v = c.photoCheck.verdict ?? "unverifiable";
+    verdicts[v] = (verdicts[v] ?? 0) + 1;
   });
-  if (toCheck.length) metrics.photoPagesChecked = `${toCheck.length} checked, ${photoMatches} show the official photo`;
+  if (toCheck.length) metrics.photoChecks = `${toCheck.length} checked: ${Object.entries(verdicts).map(([v, n]) => `${n} ${v}`).join(", ")}`;
+  // Per site: how many different official photos it was verified to show (copies of one photo count once).
+  const photosPerSite = new Map<string, Set<string>>();
+  for (const c of [...domainCands, ...listings, ...deferredWeb])
+    if (c.photoCheck?.matched && c.photoCheck.officialImage) photosPerSite.set(c.registrableDomain, (photosPerSite.get(c.registrableDomain) ?? new Set()).add(c.photoCheck.officialImage));
+  if (photosPerSite.size)
+    metrics.sitesShowingOfficialPhotos = [...photosPerSite]
+      .sort((a, b) => b[1].size - a[1].size)
+      .map(([d, set]) => `${d}: ${set.size}`)
+      .join(", ")
+      .slice(0, 500);
 
   // 5. Deterministic assessment; historical context for non-official candidates; re-assess
   for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);

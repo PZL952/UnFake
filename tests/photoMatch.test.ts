@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { Budget } from "../src/discovery/budget";
-import { checkPagePhoto, dHash, hamming, SAME_PHOTO_MAX_DISTANCE } from "../src/discovery/photoMatch";
+import { checkPagePhoto, compareImages, dHash, fingerprint, hamming, type ImageFingerprint, pageImageUrls, SAME_PHOTO_MAX_DISTANCE } from "../src/discovery/photoMatch";
 import { assessDomainCandidate } from "../src/discovery/score";
 import { BrandProfileSchema, type Candidate } from "../src/discovery/types";
 import { brandProfile, nameFromWebAddress } from "../src/ops/mapping";
@@ -23,16 +23,39 @@ describe("photo match", () => {
   });
 
   it("checks a page's images and skips logos", async () => {
-    const official = (await dHash(await band(800, 600))) as bigint;
-    const hashes: Record<string, bigint | undefined> = {
+    const official = (await fingerprint(await band(800, 600))) as ImageFingerprint;
+    const prints: Record<string, ImageFingerprint | undefined> = {
       "https://fixture-shop.example/logo.png": official,
-      "https://fixture-shop.example/a.jpg": await dHash(await stripes()),
-      "https://fixture-shop.example/b.jpg": await dHash(await band(300, 225)),
+      "https://fixture-shop.example/a.jpg": await fingerprint(await stripes()),
+      "https://fixture-shop.example/b.jpg": await fingerprint(await band(300, 225)),
     };
-    const hit = await checkPagePhoto(official, Object.keys(hashes), new Budget(), { hash: async (u) => hashes[u] });
-    expect(hit).toMatchObject({ matched: true, bestImage: "https://fixture-shop.example/b.jpg", compared: 2 });
-    const miss = await checkPagePhoto(official, ["https://fixture-shop.example/a.jpg"], new Budget(), { hash: async (u) => hashes[u] });
-    expect(miss.matched).toBe(false);
+    const hit = await checkPagePhoto(official, Object.keys(prints), new Budget(), { fingerprint: async (u: string) => prints[u] });
+    expect(hit).toMatchObject({ matched: true, verdict: "near_duplicate", bestImage: "https://fixture-shop.example/b.jpg", compared: 2 });
+    const miss = await checkPagePhoto(official, ["https://fixture-shop.example/a.jpg"], new Budget(), { fingerprint: async (u: string) => prints[u] });
+    expect(miss).toMatchObject({ matched: false, verdict: "no_copy", compared: 1 });
+    const none = await checkPagePhoto(official, ["https://fixture-shop.example/gone.jpg"], new Budget(), { fingerprint: async () => undefined });
+    expect(none).toMatchObject({ matched: false, verdict: "unverifiable", compared: 0 });
+  });
+
+  it("classifies identical files, mirrored and cropped copies, and different pictures", async () => {
+    const orig = await band(800, 600);
+    const official = (await fingerprint(orig)) as ImageFingerprint;
+    const fp = async (b: Buffer) => (await fingerprint(b)) as ImageFingerprint;
+    expect(compareImages(official, await fp(orig)).verdict).toBe("exact_file");
+    expect(compareImages(official, await fp(await sharp(orig).flop().png().toBuffer()))).toMatchObject({ verdict: "modified_copy", via: "mirrored" });
+    expect(compareImages(official, await fp(await sharp(orig).extract({ left: 120, top: 90, width: 560, height: 420 }).png().toBuffer()))).toMatchObject({ verdict: "modified_copy", via: "crop" });
+    expect(compareImages(official, await fp(await stripes())).verdict).toBe("no_copy");
+    expect(await fingerprint(Buffer.from("<svg onload=alert(1)>"))).toBeUndefined();
+  });
+
+  it("reads a page's main and gallery images", () => {
+    const html = `<meta property="og:image" content="/img/main.jpg"><img src="data:image/gif;base64,AA"><img data-src="https://cdn.fixture-shop.example/a.jpg?x=1&amp;y=2"><img src="/s.jpg" srcset="/s.jpg 300w, /l.jpg 1200w">`;
+    expect(pageImageUrls(html, "https://fixture-shop.example/p")).toEqual([
+      "https://fixture-shop.example/img/main.jpg",
+      "https://cdn.fixture-shop.example/a.jpg?x=1&y=2",
+      "https://fixture-shop.example/s.jpg",
+      "https://fixture-shop.example/l.jpg",
+    ]);
   });
 });
 
@@ -90,11 +113,25 @@ describe("branded listings on cross-border marketplaces", async () => {
   it("puts a branded Alibaba listing well into the review queue, higher with the official photo or a far lower price", () => {
     const base = assessListing(listing("alibaba.com", "dataforseo_google_organic"), brand).score;
     expect(base).toBeGreaterThanOrEqual(45);
-    expect(assessListing(listing("alibaba.com", "dataforseo_search_by_image"), brand).score).toBeGreaterThan(base);
+    const photo = { ...listing("alibaba.com", "dataforseo_search_by_image"), photoCheck: { matched: true, verdict: "near_duplicate" as const, compared: 2, checkedAt: "" } };
+    expect(assessListing(photo, brand).score).toBeGreaterThan(base);
+    // Found by image search but not verified: no extra points.
+    expect(assessListing(listing("alibaba.com", "dataforseo_search_by_image"), brand).score).toBe(base);
     expect(assessListing(listing("alibaba.com", "dataforseo_google_organic", 12), brand).score).toBeGreaterThan(base);
   });
 
   it("a branded listing on an ordinary marketplace stays lower", () => {
     expect(assessListing(listing("bol.com", "dataforseo_google_organic"), brand).score).toBeLessThan(30);
+  });
+});
+
+describe("brand name typo warning", async () => {
+  const { brandNameTypo } = await import("../src/discovery/relevance");
+  const mk = (name: string, officialDomains: string[]) => BrandProfileSchema.parse({ id: "fixture-x", name, domainTokens: ["fixturex"], officialDomains });
+  it("flags a name one or two letters off its own domain, not a different or matching name", () => {
+    expect(brandNameTypo(mk("Fixture Mauntain", ["fixturemountain.example"]))).toBe("fixturemountain");
+    expect(brandNameTypo(mk("Fixture Mountain", ["fixturemountain.example"]))).toBeUndefined();
+    expect(brandNameTypo(mk("Fixture Mountain", ["www.fixture-mountain.example"]))).toBeUndefined();
+    expect(brandNameTypo(mk("Totally Other", ["fixturemountain.example"]))).toBeUndefined();
   });
 });

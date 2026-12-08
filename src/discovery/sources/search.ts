@@ -44,8 +44,12 @@ export const SITE_SEARCH_PLATFORMS = [
 export const SOCIAL_SEARCH_PLATFORMS = ["instagram.com", "facebook.com", "tiktok.com"];
 const SOCIAL_SALE_WORDS = "(sale OR korting OR outlet OR uitverkoop OR goedkoop OR aanbieding)";
 
-/** Official product photos searched with Google image search per scan (cheap; one SERP each). */
-export const MAX_IMAGE_QUERIES = 5;
+/**
+ * Official product photos searched with Google image search per scan (cheap: one SERP each, ~$0.0006). At most 30% of
+ * a scan's search queries (at least 3), so a small paid-request limit still leaves room for text searches.
+ */
+export const MAX_IMAGE_QUERIES = 12;
+export const imageQueryCap = (maxQueries: number) => Math.min(MAX_IMAGE_QUERIES, Math.max(3, Math.floor(maxQueries * 0.3)));
 
 /**
  * Words people and fake shops use around a brand name, per search language: outlet/sale, "official store" and
@@ -94,7 +98,7 @@ export function planQueries(brand: BrandProfile, maxQueries: number, sitePhotos:
   out.push({ source: "dataforseo_google_organic", q: `site:bol.com ${q}`, country: "NL", language: "nl" });
   // Stolen product photos: pages that show one of the brand's official photos.
   // Photos entered on the brand page first, then photos read from the official site.
-  const images = [...new Set([...brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)), ...sitePhotos])].slice(0, MAX_IMAGE_QUERIES);
+  const images = [...new Set([...brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)), ...sitePhotos])].slice(0, imageQueryCap(maxQueries));
   for (const img of images) out.push({ source: "dataforseo_search_by_image", q: img, country: "NL", language: "nl" });
   for (const d of SOCIAL_SEARCH_PLATFORMS) out.push({ source: "dataforseo_google_organic", q: `site:${d} ${q} ${SOCIAL_SALE_WORDS}`, country: "NL", language: "nl" });
   // One query per marketplace: grouping them with OR'ed site: operators was tried on the benchmark (2026-12-07) and

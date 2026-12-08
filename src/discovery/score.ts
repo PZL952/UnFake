@@ -193,9 +193,21 @@ export { foldText };
 /** Social platforms: public posts/profiles found by search, assessed from search data only (never fetched). */
 export const SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "tiktok.com"];
 
-const PHOTO_SIGNAL = "Google image search: shows one of the brand's official product photos";
-/** Whether a candidate was found by searching one of the brand's official product photos. */
+/** Whether a candidate was found by searching one of the brand's official product photos (discovery only, not evidence). */
 export const foundByPhoto = (c: Candidate) => c.provenance.some((p) => p.source === "dataforseo_search_by_image");
+/**
+ * Whether the candidate's page was verified to show one of the brand's official photos (identical file, resized or
+ * recompressed, mirrored or cropped; see photoMatch.ts). Google's visual similarity alone never counts.
+ */
+export const photoVerified = (c: Candidate) => foundByPhoto(c) && c.photoCheck?.matched === true;
+const VIA: Record<string, string> = { file: "identical file", full: "same picture, resized or recompressed", mirrored: "same picture, mirrored", crop: "same picture, cropped or with borders" };
+/** Signal for a verified photo copy. */
+const photoSignal = (c: Candidate) => `shows one of the brand's official product photos (verified: ${VIA[c.photoCheck?.via ?? ""] ?? "image comparison"})`;
+/** Signal for a candidate found by image search whose page was not shown to carry the official photo. Adds no points. */
+const photoUnverifiedSignal = (c: Candidate) =>
+  c.photoCheck?.verdict === "no_copy"
+    ? `found via Google image search, but none of its ${c.photoCheck.compared} readable images is the official photo (similar picture only; no points)`
+    : "found via Google image search; its images could not be checked (similar picture only until verified; no points)";
 
 /** Path segments that are platform pages, not account names. */
 const NOT_A_HANDLE = new Set([
@@ -312,12 +324,12 @@ export function assessSocial(c: Candidate, brand: BrandProfile): Assessment {
     score += 15;
     signals.push(`sends people to ${linked.join(", ")}`);
   }
-  const photo = foundByPhoto(c);
+  const photo = photoVerified(c);
   const named = namesBrand(raw, brand);
   if (photo) {
     score += named && !strong ? 5 : 15;
-    signals.push(PHOTO_SIGNAL);
-  }
+    signals.push(photoSignal(c));
+  } else if (foundByPhoto(c)) signals.push(photoUnverifiedSignal(c));
   const audience = audienceSize(raw);
   if (audience !== undefined && audience >= 20_000) signals.push(`about ${audience.toLocaleString("en")} followers or likes (an established account; followers can be bought, so this only lowers priority)`);
   let cap = 70;
@@ -494,7 +506,7 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   // Google's snippet can name the brand for a page whose listing is something else (hidden text, "related" blocks).
   const brandInTitle = namesBrand(c.title, brand);
   const brandInSnippet = !brandInTitle && namesBrand(c.description, brand);
-  const photo = foundByPhoto(c);
+  const photo = photoVerified(c);
   const unrelatedWords = !photo && offTopic(text, brand);
   let score = 15;
   if (brandInTitle) {
@@ -525,18 +537,23 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   }
   // Observed only: how the brand is offered says nothing on its own about authorization or authenticity.
   if (brandInTitle && wholesale.length) signals.push(`offered in bulk or as private label (${wholesale.slice(0, 3).join(", ")}): who supplies it is unknown`);
-  // Resellers that name the brand normally use its official photos; the photo says most when the brand is not named.
-  // On a cross-border wholesale marketplace the brand's own photo next to its name is a classic counterfeit pattern.
-  // Google image search also returns merely similar pictures, and a listing page is never fetched to check: a listing
-  // that does not name the brand and was found only by its picture is a possible design or photo copy, kept apart and
-  // below the review queue until someone compares it (similar-looking products are not infringements by themselves).
-  const crossBorderCategoryMatch = isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES) && productTerms(text, brand).length > 0;
-  if (photo && !brandInTitle && !brandInSnippet && !REPLICA_WORDS.test(text) && !crossBorderCategoryMatch)
-    return mk("suspected_copied_content", Math.min(score + 5, 20), [...signals, "possible design or photo copy: Google image search similarity only, not verified"], ["side-by-side comparison with the official product and photo"], "Optional: compare with the official product (design copies are judged separately from counterfeits).");
+  // Google image search is discovery only: a listing counts as showing the brand's photo only when its images were
+  // compared and one is the official photo. Resellers that name the brand normally use its official photos, so the
+  // photo says most when the listing does not name the brand: a possible design or photo copy, or a counterfeit sold
+  // under another name. A merely similar picture adds nothing (similar-looking products are not infringements).
+  const crossBorder = isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES);
+  if (photo && !brandInTitle && !REPLICA_WORDS.test(text))
+    return mk(
+      "suspected_copied_content",
+      crossBorder ? 40 : 35,
+      [...signals, photoSignal(c), "listing does not name the brand", ...(crossBorder ? [`on ${c.registrableDomain} (cross-border marketplace)`] : [])],
+      ["side-by-side comparison with the official product and photo", "whether the seller is a licensed partner or uses supplier photos"],
+      "Operator: compare the listing photo with the official one (shown side by side); a copyright notice to the platform is possible if it is the brand's photo.",
+    );
   if (photo) {
-    score += !brandInTitle ? 15 : highRisk ? 10 : 0;
-    signals.push(!brandInTitle ? PHOTO_SIGNAL : highRisk ? `${PHOTO_SIGNAL} on a cross-border marketplace` : `${PHOTO_SIGNAL} (normal for a listing that names the brand)`);
-  }
+    score += highRisk ? 10 : 0;
+    signals.push(highRisk ? `${photoSignal(c)} on a cross-border marketplace` : `${photoSignal(c)} (normal for a listing that names the brand)`);
+  } else if (foundByPhoto(c)) signals.push(photoUnverifiedSignal(c));
   if (unrelatedWords) signals.push(OFF_TOPIC_SIGNAL);
   const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));
   if (authorizedSeller) return mk("potential_legitimate_reseller", 5, [...signals, "seller matches authorized list"], [], "None.");
@@ -544,6 +561,10 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   // for the brand), or one that names it but sells something outside the brand's products (insoles for "air up").
   // Kept as a record with its reason, out of every review list. A photo match or replica wording overrides this.
   if (!photo && category !== "suspected_counterfeit_listing") {
+    // Found by image search but its images could not be read (blocked, login wall): unable to verify, kept on the
+    // watchlist below review. Checked and not the photo: a similar picture of another product.
+    if (!brandInTitle && foundByPhoto(c) && c.photoCheck?.verdict !== "no_copy")
+      return mk("insufficient_evidence", Math.min(score, 20), signals, ["whether the listing shows the official photo (side by side)"], "Optional: compare the listing photo with the official one.");
     if (!brandInTitle)
       return mk("unrelated_business", Math.min(score, 5), [...signals, brandInSnippet ? "brand only in the search snippet: the listing itself sells another or a generic product" : "listing does not name the brand: a generic or competing product"], [], "None.");
     // A name made of everyday words ("air up" insoles) is probably not the brand; a distinctive name probably is, and
@@ -755,12 +776,12 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     if (!check?.matched)
       return mk(
         "insufficient_evidence",
-        Math.min(score, 25),
-        [...signals, "Google image search result; could not check whether the page shows the official photo", "page does not name the brand"],
+        Math.min(score, 20),
+        [...signals, photoUnverifiedSignal(c), "page does not name the brand"],
         ["whether the page shows the official photo"],
         "Operator: compare the page's images with the official photo.",
       );
-    signals.push(`the official photo is on the page (difference ${check.bestDistance} of 64)`);
+    signals.push(`the official photo is on the page (${VIA[check.via ?? ""] ?? "image comparison"}; hash differences ${check.bestDistance}/${check.bestPDistance ?? "?"} of 64)`);
     // A site registered 15+ years ago (e.g. a big brand's own store) is rarely a copier of a smaller brand.
     const established = !Number.isNaN(regAt) && now - regAt >= 15 * 365 * DAY;
     if (established) signals.push(`domain registered ${Math.floor((now - regAt) / (365 * DAY))} years ago (long-established site)`);
@@ -773,7 +794,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     return mk(
       "suspected_copied_content",
       Math.min(score + 15 + (shop ? 20 : 0) + (page.discountSignals.length ? 10 : 0) - (established ? 25 : 0), 60),
-      [...signals, PHOTO_SIGNAL, "page does not name the brand", ...extra],
+      [...signals, photoSignal(c), "page does not name the brand", ...extra],
       [...missing, "side-by-side comparison with the official photo", "whether the brand licensed the photo"],
       "Operator: compare the photo with the official one. If it is the brand's photo, a copyright notice to the host or platform is possible.",
     );
@@ -830,10 +851,10 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     score += 10;
     signals.push(`discount language: ${page.discountSignals.slice(0, 4).join(", ")}`);
   }
-  if (photo) {
+  if (photoVerified(c)) {
     score += 15;
-    signals.push(PHOTO_SIGNAL);
-  }
+    signals.push(photoSignal(c));
+  } else if (photo) signals.push(photoUnverifiedSignal(c));
   const cheap = farBelowMarket(page.products);
   if (cheap.length >= 2 || (cheap.length === 1 && (page.products?.length ?? 0) <= 2)) {
     score += 15;
@@ -879,7 +900,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   if (titleHasBrand) {
     return mk("suspected_impersonation", Math.min(score, 80), signals, missing, "Operator review: does the site present itself as the brand?");
   }
-  if (photo) return mk("suspected_copied_content", Math.min(score, 60), signals, [...missing, "whether the brand licensed the photo"], "Operator: compare the photo with the official one; check who runs the site.");
+  if (photoVerified(c)) return mk("suspected_copied_content", Math.min(score, 60), signals, [...missing, "whether the brand licensed the photo"], "Operator: compare the photo with the official one; check who runs the site.");
   return mk("insufficient_evidence", Math.min(score, 45), signals, missing, "Operator review.");
 }
 

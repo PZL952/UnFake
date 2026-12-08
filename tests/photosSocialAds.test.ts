@@ -299,14 +299,62 @@ describe("paid-search review (7 research brands, 2026-12-02)", async () => {
 });
 
 describe("photo matches on listings that name the brand", () => {
+  const verified = { matched: true, verdict: "near_duplicate" as const, via: "full" as const, bestDistance: 2, bestPDistance: 4, compared: 3, checkedAt: "" };
   it("keeps a branded marketplace listing with the official photo below the review queue (resellers use those photos)", () => {
-    const a = assessListing(listing("https://www.bol.com/nl/nl/p/fixture-bunny/9300000000001/", "Fixture Toys Bunny speelgoed", "", "dataforseo_search_by_image"), brand);
+    const a = assessListing({ ...listing("https://www.bol.com/nl/nl/p/fixture-bunny/9300000000001/", "Fixture Toys Bunny speelgoed", "", "dataforseo_search_by_image"), photoCheck: verified }, brand);
     expect(a.score).toBeLessThan(30);
     expect(a.signals.join()).toMatch(/normal for a listing that names the brand/);
   });
 
-  it("still flags an unbranded listing with the official photo", () => {
-    const a = assessListing(listing("https://www.aliexpress.com/item/1005001234567891.html", "Cute plush rabbit speelgoed", "", "dataforseo_search_by_image"), brand);
-    expect(a.score).toBeGreaterThanOrEqual(30);
+  it("flags an unbranded listing only when it was verified to show the official photo", () => {
+    const l = listing("https://www.aliexpress.com/item/1005001234567891.html", "Cute plush rabbit speelgoed", "", "dataforseo_search_by_image");
+    expect(assessListing({ ...l, photoCheck: verified }, brand)).toMatchObject({ category: "suspected_copied_content" });
+    expect(assessListing({ ...l, photoCheck: verified }, brand).score).toBeGreaterThanOrEqual(30);
+    // Google's visual similarity alone (not checked, or checked and not the photo) earns nothing.
+    expect(assessListing(l, brand).score).toBeLessThan(30);
+    expect(assessListing({ ...l, photoCheck: { matched: false, verdict: "no_copy", compared: 6, bestDistance: 24, checkedAt: "" } }, brand).score).toBeLessThan(30);
+  });
+
+  it("a listing whose snippet names the brand but was only found by a similar picture stays out of the queue", () => {
+    const l = listing("https://www.bol.com/nl/nl/p/fixture-lamp/9300000000002/", "Nagellamp LED 48W", "Fixture Toys knuffel en meer", "dataforseo_search_by_image");
+    expect(assessListing(l, brand).score).toBeLessThan(30);
+  });
+});
+
+describe("official photos on any shop system", async () => {
+  const { collectOfficialPhotos } = await import("../src/discovery/officialPhotos");
+  const { Budget } = await import("../src/discovery/budget");
+  const { BrandProfileSchema } = await import("../src/discovery/types");
+  const b = BrandProfileSchema.parse({ id: "fixture-furniture", name: "Fixture Furniture", domainTokens: ["fixturefurniture"], officialDomains: ["fixturefurniture.example"] });
+  const product = (img: string) => `<meta property="og:type" content="product"><meta property="og:image" content="${img}">`;
+  const fetchFrom = (site: Record<string, string>) => async (url: string) => (site[url] !== undefined ? { status: 200, finalUrl: url, body: site[url] as string } : { status: 404, finalUrl: url, body: "" });
+  const budget = () => new Budget({ maxPaidRequests: 0, maxAiCalls: 0, maxEstimatedUsd: 0, maxFreeRequests: 100 });
+
+  it("reads leaf .html product pages (Lightspeed) and skips service pages and banners", async () => {
+    const site: Record<string, string> = {
+      "https://fixturefurniture.example/": `<a href="/eettafel-napoli.html">a</a><a href="/bank-roma.html">b</a><a href="/stoel-nova.html">c</a><a href="/service/contact.html">s</a><a href="/collection/">all</a>`,
+      "https://fixturefurniture.example/eettafel-napoli.html": `${product("https://cdn.fixturefurniture.example/napoli.jpg")}<img src="https://cdn.fixturefurniture.example/banner-sale.jpg">`,
+      "https://fixturefurniture.example/bank-roma.html": product("https://cdn.fixturefurniture.example/roma.jpg"),
+      "https://fixturefurniture.example/stoel-nova.html": product("https://cdn.fixturefurniture.example/nova.jpg"),
+    };
+    const r = await collectOfficialPhotos(b, budget(), { fetch: fetchFrom(site) });
+    expect(r.photos).toEqual(["https://cdn.fixturefurniture.example/napoli.jpg", "https://cdn.fixturefurniture.example/roma.jpg", "https://cdn.fixturefurniture.example/nova.jpg"]);
+    expect(r.productPages).toBe(3);
+  });
+
+  it("finds product pages through category pages and the sitemap, and says why when the site is unreadable", async () => {
+    const site: Record<string, string> = {
+      "https://fixturefurniture.example/": `<a href="/nl/tafels/">Tafels</a>`,
+      "https://fixturefurniture.example/nl/tafels/": `<a href="/nl/tafels/">Tafels</a><a href="/nl/tafel-oslo/">Oslo</a>`,
+      "https://fixturefurniture.example/nl/tafel-oslo/": `<script type="application/ld+json">{"@type":"Product","name":"Oslo","image":["https://cdn.fixturefurniture.example/oslo-1.jpg","https://cdn.fixturefurniture.example/oslo-2.jpg"],"offers":{"price":"499"}}</script>`,
+      "https://fixturefurniture.example/sitemap.xml": `<urlset><url><loc>https://fixturefurniture.example/nl/kast-bergen/</loc></url></urlset>`,
+      "https://fixturefurniture.example/nl/kast-bergen/": product("https://cdn.fixturefurniture.example/bergen.jpg"),
+    };
+    const r = await collectOfficialPhotos(b, budget(), { fetch: fetchFrom(site) });
+    expect(r.photos).toEqual(expect.arrayContaining(["https://cdn.fixturefurniture.example/oslo-1.jpg", "https://cdn.fixturefurniture.example/bergen.jpg", "https://cdn.fixturefurniture.example/oslo-2.jpg"]));
+    // One photo per product first, other angles after.
+    expect(r.photos.at(-1)).toBe("https://cdn.fixturefurniture.example/oslo-2.jpg");
+    const blocked = await collectOfficialPhotos(b, budget(), { fetch: async (url: string) => ({ status: 200, finalUrl: url, body: "<title>Just a moment...</title>" }) });
+    expect(blocked).toMatchObject({ photos: [], reason: expect.stringMatching(/unreadable/) });
   });
 });
