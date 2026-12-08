@@ -1,13 +1,77 @@
 {
   "id": "air-up",
   "name": "air up",
-  "domainTokens": ["airup", "air-up"],
+  "domainTokens": [
+    "airup",
+    "air-up"
+  ],
   "aliases": [],
-  "officialDomains": ["air-up.com"],
+  "officialDomains": [
+    "air-up.com"
+  ],
   "authorizedDomains": [],
   "keywords": [],
-  "products": [],
-  "countries": ["NL", "BE", "DE"],
-  "categoryTerms": ["bottle", "fles", "drinkfles", "waterfles", "flasche", "trinkflasche", "bouteille", "gourde", "pod", "pods", "aroma", "geur", "duft", "scent", "flavour", "flavor", "smaak", "geschmack", "drink", "trinken"],
-  "_note": "Research example only, not a customer. Official domain from public knowledge (air-up.com), unverified."
+  "products": [
+    {
+      "name": "Click 600ml Rose Cobalt",
+      "image": "https://owp.klarna.com/product/3335422091/Air-Up-Click-Rose-Cobalt-600ml.jpg"
+    },
+    {
+      "name": "Dolphin Mini Sipper 600ml",
+      "image": "https://owp.klarna.com/product/3226887122/Air-Up-Dolphin-Mini-Sipper-600ml.jpg"
+    },
+    {
+      "name": "Click 600ml Turtle Green",
+      "image": "https://owp.klarna.com/product/3253593396/Air-Up-Click-Turtle-Green-600ml.jpg"
+    },
+    {
+      "name": "Gen 2 600ml Blueberry",
+      "image": "https://owp.klarna.com/product/3241618487/Air-Up-600ml-Gen-2-Blueberry.jpg"
+    },
+    {
+      "name": "Click 800ml Midnight Black",
+      "image": "https://owp.klarna.com/product/3253951769/Air-Up-800ml-Click-Midnight-Black.jpg"
+    },
+    {
+      "name": "Bottle 650ml",
+      "image": "https://owp.klarna.com/product/3226468555/Air-Up-650ml.jpg"
+    },
+    {
+      "name": "Pods bestseller",
+      "image": "https://hwimages.beslist.net/beslist-images/pim/4260633614500/394/F300/4397afcc5c4e00694f87360c5b0d7885/Waterflessen/Air-Up-Drinkfles-Pro-3-Moss-Mint-Rvs-Fles-710-ml.webp"
+    },
+    {
+      "name": "Bottle",
+      "image": "https://hwimages.beslist.net/beslist-images/pim/4260633615682/394/F300/d947bec85e3c0671e886120c66aac4d1/Waterflessen/Air-Up-Pods-Bosvruchten-IJsthee-Perzik-Watermeloen-Kers-Appel-5-Smaken-Geurpods-voor.webp"
+    }
+  ],
+  "countries": [
+    "NL",
+    "BE",
+    "DE"
+  ],
+  "categoryTerms": [
+    "bottle",
+    "fles",
+    "drinkfles",
+    "waterfles",
+    "flasche",
+    "trinkflasche",
+    "bouteille",
+    "gourde",
+    "pod",
+    "pods",
+    "aroma",
+    "geur",
+    "duft",
+    "scent",
+    "flavour",
+    "flavor",
+    "smaak",
+    "geschmack",
+    "drink",
+    "trinken"
+  ],
+  "_note": "Research example only, not a customer. Official domain from public knowledge (air-up.com), unverified.",
+  "_productsNote": "Product photos entered as an operator would (2026-12-08): air-up.com blocks automated reads (429), so photos come from price-comparison listings (Klarna, beslist) of genuine products, never from suspected fake shops."
 }
