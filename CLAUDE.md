@@ -22,6 +22,10 @@
 - Secrets only in env (`.env` is gitignored; see `.env.example`). No personal data from RDAP/WHOIS is stored.
 - Test fixtures must be clearly fictional (`fixture-*`); research brands (`fixtures/brands/`) are not customers.
 
+## Frontend (public site)
+- Every change to the marketing site (`app/(site)`, `app/(en)`, `src/site/`, site styles in `app/globals.css`) must follow `DESIGN.md` (tokens, type scale, spacing, compositions, forbidden patterns, QA sizes). If a change needs a new pattern, update `DESIGN.md` in the same PR.
+- Copy: native Dutch (not translated), "je", no prices on the site, hero line fixed. Content lives in `src/site/content` (nl + en together).
+
 ## Conventions
 - `pnpm test` (vitest; integration tests need `pnpm db:start`), `pnpm typecheck` (tsc), `pnpm lint` (biome). Run all three before committing. `next build` skips type checks (TS 7); tsc is the type gate.
 - Imports inside `src/` are extensionless (Next/Turbopack does not map `.js` to `.ts`). Schema changes = new file in `supabase/migrations/` + `supabase gen types typescript --local > src/lib/database.types.ts`.

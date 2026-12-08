@@ -50,7 +50,7 @@ export const ANCHORS = {
   coverage: { nl: "dekking", en: "coverage" },
   how: { nl: "hoe-het-werkt", en: "how-it-works" },
   portal: { nl: "portaal", en: "portal" },
-  pricing: { nl: "prijzen", en: "pricing" },
+  pricing: { nl: "pakketten", en: "packages" },
   faq: { nl: "vragen", en: "faq" },
 } as const satisfies Record<string, Record<Locale, string>>;
 

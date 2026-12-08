@@ -10,7 +10,9 @@ Rebuilt 2026-12-08. One codebase, two languages: Dutch at the existing URLs (def
 - Root layouts: `app/(site)/layout.tsx` (`<html lang="nl">`), `app/(en)/layout.tsx` (`lang="en"`),
   `app/(app)/layout.tsx` (ops, portal, login, account; unchanged pages, never indexed). `app/global-not-found.tsx`
   serves the 404 (experimental `globalNotFound` flag in `next.config.ts`).
-- Prices and plan texts: `src/lib/site.ts` (`PLANS`, `ENTERPRISE`), both languages side by side. Prices unchanged.
+- Plan texts: `src/lib/site.ts` (`PLANS`, `ENTERPRISE`), both languages side by side. Prices stay in the data but are
+  **not shown on the site** (owner's decision 2026-12-08): the packages section lists what differs per package, and
+  the price follows the free scan.
 - Language switcher: links to the same page in the other language and sets the `unfake_lang` cookie. Only `/` reads
   it (in `proxy.ts`): a visitor who chose English goes to `/en`. No IP or browser-language redirects.
 - SEO: unique title/description, canonical, hreflang (`nl-NL`, `en`, `x-default` = Dutch), Open Graph per page,
@@ -43,3 +45,8 @@ coverage percentages, customer numbers.
 - 196 million counterfeit items detained in the EU in 2025, +67%: European Commission, 22 Oct 2026.
 - +60% reports to Fraudehelpdesk in 2025 (101,734): Fraudehelpdesk *Terugblik 2025*.
 Removed: "tot 15% omzetverlies" (no citable source) and the 2024 figure of 112 million (superseded).
+
+## Design
+All visual rules for the public site live in [`DESIGN.md`](../DESIGN.md) (binding). Reference notes on Bustem,
+Red Points and the earlier Unfake site are in `design-references/`.
+- Product visuals are React components (`src/site/components/visuals/`), not screenshots; see DESIGN.md section 8.

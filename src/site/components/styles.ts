@@ -1,14 +1,25 @@
-/** Shared class names for the public site (buttons, section rhythm). */
+/** Public-site tokens as class strings. Rules and measurements: DESIGN.md. */
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const base = `inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[12px] font-[580] tracking-[-0.01em] transition-colors ${focus}`;
+
 export const btn = {
-  primary:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-mint px-6 py-3 font-semibold text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint",
-  secondary:
-    "inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 font-medium text-white transition hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint",
-  /** Dark button for use on light backgrounds outside .light-zone. */
-  dark: "inline-flex items-center justify-center gap-2 rounded-full bg-[#0c0d0c] px-6 py-3 font-semibold text-white transition hover:bg-[#0f7a4d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7a4d]",
+  /** Ink button: every primary action. */
+  primary: `${base} h-12 bg-ink px-6 text-[15px] text-white hover:bg-[#2a2c2b]`,
+  /** White button with a ring. */
+  secondary: `${base} h-12 bg-white px-6 text-[15px] text-ink ring-1 ring-line hover:ring-ink/40`,
+  /** Ink pill for the header. */
+  nav: `inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full bg-ink px-4 text-[14px] font-[580] text-white transition-colors hover:bg-[#2a2c2b] ${focus}`,
+  /** Plain text link with an underline. */
+  text: `inline-flex items-center gap-1.5 font-[540] text-ink underline decoration-ink/25 underline-offset-[5px] transition-colors hover:decoration-ink ${focus}`,
 };
 
-export const container = "mx-auto max-w-6xl px-5 sm:px-6";
-export const kicker = "text-sm font-semibold tracking-[0.14em] text-mint uppercase";
-export const h2 = "mt-3 max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-4xl";
-export const lead = "mt-4 max-w-2xl text-lg leading-relaxed text-white/65";
+export const container = "mx-auto w-full max-w-[1200px] px-5 sm:px-8 xl:px-0";
+export const grid12 = "grid grid-cols-1 gap-x-8 lg:grid-cols-12";
+/** Vertical rhythm between sections: 72 / 96 / 128 px. */
+export const section = "py-[72px] sm:py-24 lg:py-32";
+export const h2 = "t-h2";
+export const lead = "t-lead";
+/** Small grey text: captions, sources, step labels. */
+export const note = "text-[13.5px] leading-[1.45] text-muted";
+/** Grey panel holding imagery or grouped content. */
+export const panel = "rounded-[20px] bg-panel lg:rounded-[24px]";

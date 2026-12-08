@@ -7,15 +7,15 @@ export const contentType = "image/png";
 /** Social preview card: wordmark, slogan and one line on what Unfake does. No claims or numbers. */
 export default function OpengraphImage() {
   return new ImageResponse(
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 96, background: "#0c0d0c", color: "white" }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: 96, background: "#ffffff", color: "#0e0f0f" }}>
       <div style={{ display: "flex", fontSize: 64, fontWeight: 700, letterSpacing: -2 }}>
-        unfake<span style={{ color: "#7ee2aa" }}>.</span>
+        unfake<span style={{ color: "#0f7a4d" }}>.</span>
       </div>
       <div style={{ display: "flex", marginTop: 48, fontSize: 88, fontWeight: 700, letterSpacing: -3 }}>
-        Protect what&apos;s real<span style={{ color: "#7ee2aa" }}>.</span>
+        Protect what&apos;s real<span style={{ color: "#0f7a4d" }}>.</span>
       </div>
-      <div style={{ display: "flex", marginTop: 28, fontSize: 36, color: "rgba(255,255,255,0.65)" }}>
-        AI-gestuurde merkbescherming. Beheerd door experts.
+      <div style={{ display: "flex", marginTop: 28, fontSize: 36, color: "#5d605f" }}>
+        Jouw merk verdient bescherming.
       </div>
     </div>,
     size,

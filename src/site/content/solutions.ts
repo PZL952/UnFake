@@ -29,7 +29,7 @@ export const SOLUTION_HEADINGS: Record<Locale, { kicker: string; threat: string;
     handle: "Hoe we het onderzoeken en aanpakken",
     receive: "Wat je krijgt",
     faq: "Veelgestelde vragen",
-    related: "Gerelateerde oplossingen",
+    related: "Lees ook",
     cta: "Ontdek wat er rond jouw merk speelt",
     ctaLead: "Een gratis merkscan laat zien wat we nu al vinden. Persoonlijk beoordeeld, zonder verplichtingen.",
     breadcrumb: "Oplossingen",
@@ -56,7 +56,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Nep-webshops",
     metaTitle: "Nep-webshops met jouw merk opsporen en laten verwijderen",
     metaDescription: "Unfake spoort nep-webshops op die jouw merk, producten en foto's misbruiken, onderzoekt ze met bewijs en dient na jouw akkoord verwijderverzoeken in bij host, registrar en betaalpartij.",
-    title: "Nep-webshops die jouw merk verkopen, opgespoord en aangepakt",
+    title: "Nep-webshops die jouw merk misbruiken, opsporen en aanpakken",
     intro: "Nep-webshops gebruiken je naam, je productfoto's en je reputatie om klanten op te lichten. Wij vinden ze, leggen het bewijs vast en dienen het verwijderverzoek in.",
     threat: "Een nep-webshop biedt jouw producten aan met grote kortingen, maar levert niets of namaak. De domeinnaam bevat je merk vaak niet eens, en dezelfde shop duikt onder een nieuwe naam weer op. Klanten merken het verschil pas als het te laat is.",
     impact: [
@@ -65,10 +65,10 @@ const nl: Record<SolutionKey, Solution> = {
       ["Schade aan je naam", "Negatieve reviews en klachten komen bij jouw merk terecht."],
     ],
     discover: [
-      "Google-zoekopdrachten op je merk met woorden als sale, outlet en 'officiële webshop', in meerdere talen",
-      "Dagelijkse lijsten met nieuw geregistreerde domeinen en varianten van je merknaam",
-      "Openbare website-scans (urlscan.io) van sites met je merk in titel of domein",
-      "Shop-kenmerken: gedeelde shop-kits, ontbrekende bedrijfsgegevens en prijzen ver onder jouw prijslijst",
+      "Zoekmachines, nieuwe domeinen en duizenden webshops, elke scan opnieuw",
+      "Herkenning van bekende nep-shop-sjablonen en hun vaste kenmerken",
+      "Prijzen die te mooi zijn om waar te zijn, vergeleken met jouw prijslijst",
+      "Signalen dat een shop zich voordoet als jouw officiële webshop",
     ],
     handle: [
       "Een analist bekijkt de shop en onderscheidt echte resellers van nep",
@@ -76,7 +76,7 @@ const nl: Record<SolutionKey, Solution> = {
       "We zoeken de hostingpartij, registrar en betaalmogelijkheden van de shop op",
       "Na jouw akkoord dienen we het verwijderverzoek in en controleren we dagelijks of de shop nog online is",
     ],
-    receive: ["Een zaak per shop met bewijs en de klacht die we willen sturen", "Statusupdates van gemeld tot gecontroleerd verwijderd", "De shop in je maandrapport"],
+    receive: ["Een zaak per shop met bewijs en de klacht die we willen sturen", "Updates over de status, van melding tot gecontroleerde verwijdering", "De shop in je maandrapport"],
     faqs: [
       ["Hoe snel is een nep-webshop offline?", "Dat beslist de hostingpartij of registrar en verschilt per partij. Wij dienen het verzoek in zodra je akkoord geeft en controleren daarna dagelijks of de shop nog online staat."],
       ["Wat als de shop een nieuwe domeinnaam neemt?", "Shops uit dezelfde shop-kit herkennen we aan gedeelde kenmerken. Nieuwe domeinen met je merknaam komen via de dagelijkse registratielijsten in beeld."],
@@ -88,7 +88,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Namaakproducten",
     metaTitle: "Bescherming tegen namaak van je producten online",
     metaDescription: "Unfake zoekt online naar verdachte aanbiedingen van je producten op marketplaces en webshops, onderscheidt resellers van namaak en meldt verdachte listings na jouw akkoord.",
-    title: "Namaak van je producten opsporen voordat je klanten het kopen",
+    title: "Namaak opsporen voordat je klanten het kopen",
     intro: "Namaak ondermijnt je prijzen, je kwaliteit en het vertrouwen in je merk. Wij zoeken verdachte aanbiedingen en melden ze via de juiste kanalen.",
     threat: "Namaak wordt online verkocht via marketplaces, social media en losse webshops, vaak met jouw officiële productfoto's. Voor een klant is een nagemaakt product op het scherm niet te onderscheiden van het echte.",
     impact: [
@@ -97,10 +97,10 @@ const nl: Record<SolutionKey, Solution> = {
       ["Veiligheidsrisico's", "Namaak voldoet niet aan jouw normen, wat bij kinderproducten en cosmetica gevaarlijk kan zijn."],
     ],
     discover: [
-      "Zoekopdrachten per marketplace, zoals AliExpress, Alibaba, DHgate, Temu, eBay en bol",
-      "Google Shopping en Amazon-resultaten voor je merk",
-      "Prijsvergelijking met jouw prijslijst en met andere aanbiedingen",
-      "Zoeken op je officiële productfoto's om gekopieerde beelden te vinden",
+      "Marketplaces en shopping-platforms wereldwijd, van de grote spelers tot nichesites",
+      "Prijzen die ver onder jouw prijslijst liggen",
+      "Gekopieerde productfoto's, ook als de tekst anders is",
+      "Verkopers die opduiken onder steeds nieuwe namen",
     ],
     handle: [
       "Een analist beoordeelt prijs, verkoper, beschrijving en foto's van elke listing",
@@ -111,7 +111,7 @@ const nl: Record<SolutionKey, Solution> = {
     receive: ["Beoordeelde listings in plaats van ruwe zoekresultaten", "Een zaak per verkoper of listing met bewijs", "Overzicht van gemelde en verwijderde aanbiedingen"],
     faqs: [
       ["Kunnen jullie bewijzen dat een product nep is?", "We beoordelen wat openbaar zichtbaar is, zoals prijs, verkoper en gebruik van je foto's. We doen geen testaankopen. Of een product namaak is, beslist uiteindelijk het platform op basis van jouw rechten en ons bewijs."],
-      ["Welke marketplaces bekijken jullie?", "Onder meer Amazon, bol, AliExpress, Alibaba, DHgate, eBay, Temu, Etsy, Marktplaats, 2dehands, Vinted, Shein en Wish."],
+      ["Welke marketplaces bekijken jullie?", "Alle grote marketplaces in Europa en daarbuiten, van Amazon en bol tot AliExpress, Temu en Vinted. De lijst groeit mee met de plekken waar jouw merk verkocht wordt."],
       ["Heb ik een merkregistratie nodig?", "Voor meldingen op basis van merkenrecht wel. Marketplaces vragen daar bijna altijd om."],
     ],
     related: ["marketplaces", "fakeWebsites", "impersonation"],
@@ -121,7 +121,7 @@ const nl: Record<SolutionKey, Solution> = {
     metaTitle: "Merkimitatie en nepaccounts op social media aanpakken",
     metaDescription: "Unfake spoort accounts, pagina's en websites op die zich voordoen als jouw merk of je officiële content gebruiken, en meldt ze na jouw akkoord via de kanalen van het platform.",
     title: "Accounts en sites die zich voordoen als jouw merk",
-    intro: "Nepaccounts en gekopieerde content lijken op jou, maar verkopen voor iemand anders. Wij vinden ze en melden ze waar ze staan.",
+    intro: "Nepaccounts en gekopieerde content lijken van jou, maar verdienen geld voor een ander. Wij vinden ze en melden ze waar ze staan.",
     threat: "Merkimitatie is elke poging om je klanten te laten denken dat ze met jou te maken hebben: een Instagram-account met 'outlet' in de naam, een Facebook-pagina met je logo, of een site die je productfoto's en teksten overneemt.",
     impact: [
       ["Verlies van vertrouwen", "Klanten kunnen niet meer zien welk account echt van jou is."],
@@ -129,10 +129,10 @@ const nl: Record<SolutionKey, Solution> = {
       ["Werk voor je team", "Klanten vragen je klantenservice om uitleg over acties die niet van jou zijn."],
     ],
     discover: [
-      "Openbare resultaten van Instagram, Facebook en TikTok met je merk en woorden als sale en korting",
-      "Kenmerken van accounts, zoals een naam die op jouw merk lijkt en je eigen officiële accounts als vergelijking",
-      "Zoeken op je officiële productfoto's om gekopieerde beelden te vinden",
-      "Advertenties die je merknaam of beelden gebruiken",
+      "Social media en hun openbare profielen en posts",
+      "Accounts met een naam of uitstraling die op jouw merk lijkt",
+      "Je eigen foto's en content op plekken waar ze niet horen",
+      "Links van verdachte accounts naar shops buiten het platform",
     ],
     handle: [
       "Je eigen accounts en die van partners worden herkend en uitgesloten",
@@ -144,7 +144,7 @@ const nl: Record<SolutionKey, Solution> = {
     faqs: [
       ["Kijken jullie ook in besloten groepen of berichten?", "Nee. We bekijken alleen openbaar toegankelijke pagina's en loggen nooit in bij een platform."],
       ["Wat als een fan-account mijn merk gebruikt?", "Niet elk gebruik van je merk is misbruik. Een analist kijkt of er wordt verkocht of misleid, en we melden niets zonder jouw akkoord."],
-      ["Welke platforms bekijken jullie?", "Instagram, Facebook en TikTok, via openbare zoekresultaten. Advertenties op Facebook en Instagram via de Meta-advertentiebibliotheek."],
+      ["Welke platforms bekijken jullie?", "De grote platforms, zoals Instagram, Facebook en TikTok, en de advertenties die daar draaien."],
     ],
     related: ["advertising", "fakeWebsites", "counterfeits"],
   },
@@ -161,10 +161,10 @@ const nl: Record<SolutionKey, Solution> = {
       ["Verwarring over je acties", "Klanten weten niet meer welke aanbieding echt is."],
     ],
     discover: [
-      "De Meta-advertentiebibliotheek (Facebook en Instagram), via de officiële API",
-      "De openbare advertentiegegevens van Google (Google Ads Transparency Center)",
-      "Vergelijking van adverteerder en bestemming met je eigen bedrijf en domeinen",
-      "Signalen zoals kortingsteksten en adverteerders die op jouw merk lijken",
+      "De grote advertentienetwerken, dagelijks opnieuw doorzocht",
+      "Adverteerders die zich voordoen als jouw merk",
+      "Advertenties met jouw naam of beelden die naar een andere shop leiden",
+      "Kortingsteksten en patronen die typisch zijn voor oplichting",
     ],
     handle: [
       "Advertenties van jou, je bureau of je tools worden herkend en niet gemeld",
@@ -184,7 +184,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Domeinmonitoring",
     metaTitle: "Domeinmonitoring: lookalike- en tikfoutdomeinen bewaken",
     metaDescription: "Unfake bewaakt varianten van je merknaam en nieuw geregistreerde domeinen, beoordeelt wat er op staat en houdt lege of onbereikbare lookalikes op een volglijst.",
-    title: "Lookalike-domeinen in beeld voordat ze schade doen",
+    title: "Lookalike-domeinen in beeld voordat ze schade aanrichten",
     intro: "Een domein dat op het jouwe lijkt, is vaak de eerste stap naar een nep-webshop of phishing. Wij houden nieuwe registraties en varianten van je naam in de gaten.",
     threat: "Oplichters registreren domeinen met tikfouten, andere extensies of toevoegingen als -outlet en -sale. Soms staat er direct een shop op, soms ligt het domein eerst stil.",
     impact: [
@@ -193,10 +193,10 @@ const nl: Record<SolutionKey, Solution> = {
       ["Terugkerende shops", "Nieuwe domeinen maken het makkelijk om na een verwijdering opnieuw te beginnen."],
     ],
     discover: [
-      "Varianten van je merknaam: tikfouten, extensies en toevoegingen per land en product",
-      "Dagelijkse lijsten met nieuw geregistreerde domeinen",
-      "DNS- en registratiegegevens (RDAP) van elk domein",
-      "Openbare website-scans van sites met je merk in titel of domein",
+      "Duizenden nieuwe domeinregistraties, elke dag",
+      "Tikfouten, varianten en toevoegingen op je merknaam",
+      "Domeinen die nu nog leeg zijn, maar later een nep-webshop kunnen worden",
+      "Gelinkte domeinen van dezelfde partij, zodat je het hele netwerk ziet",
     ],
     handle: [
       "We bekijken wat er op het domein staat: shop, doorverwijzing, te koop of leeg",
@@ -216,7 +216,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Marketplace-bescherming",
     metaTitle: "Marketplace-bescherming tegen namaak en onbevoegde verkopers",
     metaDescription: "Unfake zoekt verdachte listings van je merk op Amazon, bol, AliExpress, Alibaba, DHgate, eBay, Temu en meer, onderscheidt resellers van namaak en meldt na jouw akkoord.",
-    title: "Je merk op marketplaces, zonder namaak ernaast",
+    title: "Jouw merk op marketplaces, zonder namaak ertussen",
     intro: "Marketplaces maken verkopen makkelijk, ook voor wie jouw producten namaakt. Wij zoeken verdachte listings en melden ze via de procedures van het platform.",
     threat: "Op grote marketplaces verschijnen dagelijks nieuwe verkopers. Tussen echte resellers staan aanbiedingen die verdacht goedkoop zijn, je foto's gebruiken of zonder toestemming je merknaam voeren.",
     impact: [
@@ -225,20 +225,20 @@ const nl: Record<SolutionKey, Solution> = {
       ["Lastig te overzien", "Zelf alle platforms afzoeken kost elke week uren."],
     ],
     discover: [
-      "Amazon-resultaten via onze dataleverancier",
-      "Openbare zoekresultaten per marketplace: bol, AliExpress, Alibaba, DHgate, eBay, Temu, Etsy, Marktplaats, 2dehands, Vinted, Shein en Wish",
-      "Google Shopping-aanbiedingen en prijsvergelijking",
-      "Zoeken op je productfoto's",
+      "Marketplaces wereldwijd, van Europa tot Azië",
+      "Aanbiedingen ver onder jouw prijslijst",
+      "Gekopieerde productfoto's en merkgebruik in titels",
+      "Onderscheid tussen je echte resellers en onbekende verkopers",
     ],
     handle: [
-      "Dezelfde listing in meerdere talen of landen telt één keer",
+      "Dezelfde aanbieding in meerdere landen of talen telt maar één keer",
       "Een analist beoordeelt prijs, verkoper en foto's en haalt geautoriseerde resellers eruit",
       "We leggen de listing vast als bewijs",
       "Na jouw akkoord melden we via de IE-meldprocedure van het platform",
     ],
     receive: ["Een overzicht van verdachte listings per platform", "Een zaak per verkoper of listing", "Opvolging tot het platform heeft beslist"],
     faqs: [
-      ["Hebben jullie een officiële koppeling met deze marketplaces?", "Nee. Behalve Amazon, waarvoor we productdata van een dataleverancier gebruiken, vinden we listings via openbare zoekresultaten. We hebben geen partnerschap met de platforms."],
+      ["Hebben jullie een officiële koppeling met deze marketplaces?", "Nee. We werken onafhankelijk van de platforms en melden via hun eigen meldprocedures."],
       ["Wat gebeurt er met mijn geautoriseerde resellers?", "Die geef je aan ons door, zodat ze buiten de zaken blijven."],
       ["Kunnen jullie verkopers ook in China aanpakken?", "We melden listings op platforms als AliExpress, Alibaba en DHgate via hun eigen meldprocedures. Juridische stappen in China vallen buiten onze dienst."],
     ],
@@ -260,10 +260,10 @@ const en: Record<SolutionKey, Solution> = {
       ["Damage to your name", "Negative reviews and complaints end up with your brand."],
     ],
     discover: [
-      "Google searches on your brand with words like sale, outlet and 'official store', in several languages",
-      "Daily lists of newly registered domains and variations of your brand name",
-      "Public website scans (urlscan.io) of sites with your brand in the title or domain",
-      "Shop signals: shared shop templates, missing company details and prices far below your price list",
+      "Search engines, new domains and thousands of webshops, every scan",
+      "Recognition of known fake-shop templates and their tell-tale signs",
+      "Prices too good to be true, compared with your price list",
+      "Signs that a shop poses as your official store",
     ],
     handle: [
       "An analyst reviews the shop and separates genuine resellers from fakes",
@@ -292,10 +292,10 @@ const en: Record<SolutionKey, Solution> = {
       ["Safety risks", "Counterfeits don't meet your standards, which can be dangerous for children's products and cosmetics."],
     ],
     discover: [
-      "Searches per marketplace, such as AliExpress, Alibaba, DHgate, Temu, eBay and bol",
-      "Google Shopping and Amazon results for your brand",
-      "Price comparison with your price list and with other offers",
-      "Searches on your official product photos to find copied images",
+      "Marketplaces and shopping platforms worldwide, from the big names to niche sites",
+      "Prices far below your price list",
+      "Copied product photos, even when the text is different",
+      "Sellers who keep coming back under new names",
     ],
     handle: [
       "An analyst assesses the price, seller, description and photos of every listing",
@@ -306,7 +306,7 @@ const en: Record<SolutionKey, Solution> = {
     receive: ["Reviewed listings instead of raw search results", "A case per seller or listing, with evidence", "An overview of reported and removed offers"],
     faqs: [
       ["Can you prove a product is fake?", "We assess what is publicly visible, such as price, seller and use of your photos. We don't make test purchases. Whether a product is counterfeit is ultimately decided by the platform, based on your rights and our evidence."],
-      ["Which marketplaces do you cover?", "Among others Amazon, bol, AliExpress, Alibaba, DHgate, eBay, Temu, Etsy, Marktplaats, 2dehands, Vinted, Shein and Wish."],
+      ["Which marketplaces do you cover?", "All the major marketplaces in Europe and beyond, from Amazon and bol to AliExpress, Temu and Vinted. The list grows with the places where your brand is sold."],
       ["Do I need a registered trademark?", "For trademark-based reports, yes. Marketplaces almost always ask for one."],
     ],
     related: ["marketplaces", "fakeWebsites", "impersonation"],
@@ -324,10 +324,10 @@ const en: Record<SolutionKey, Solution> = {
       ["Work for your team", "Customers ask your support team about promotions that aren't yours."],
     ],
     discover: [
-      "Public Instagram, Facebook and TikTok results with your brand and words like sale and discount",
-      "Account signals, such as a name resembling your brand, compared with your own official accounts",
-      "Searches on your official product photos to find copied images",
-      "Ads that use your brand name or images",
+      "Social media and their public profiles and posts",
+      "Accounts whose name or look resembles your brand",
+      "Your own photos and content where they don't belong",
+      "Links from suspicious accounts to shops outside the platform",
     ],
     handle: [
       "Your own accounts and your partners' accounts are recognised and excluded",
@@ -339,7 +339,7 @@ const en: Record<SolutionKey, Solution> = {
     faqs: [
       ["Do you look inside private groups or messages?", "No. We only look at publicly accessible pages and never log in to a platform."],
       ["What if a fan account uses my brand?", "Not every use of your brand is abuse. An analyst checks whether there is selling or deception, and we never report anything without your approval."],
-      ["Which platforms do you cover?", "Instagram, Facebook and TikTok, through public search results. Ads on Facebook and Instagram through the Meta Ad Library."],
+      ["Which platforms do you cover?", "The major platforms, such as Instagram, Facebook and TikTok, and the ads that run on them."],
     ],
     related: ["advertising", "fakeWebsites", "counterfeits"],
   },
@@ -356,10 +356,10 @@ const en: Record<SolutionKey, Solution> = {
       ["Confusion about your offers", "Customers no longer know which promotion is real."],
     ],
     discover: [
-      "The Meta Ad Library (Facebook and Instagram), through the official API",
-      "Google's public advertising data (Google Ads Transparency Center)",
-      "Comparison of advertiser and landing page with your own company and domains",
-      "Signals such as discount wording and advertisers resembling your brand",
+      "The major ad networks, searched again every day",
+      "Advertisers posing as your brand",
+      "Ads using your name or images that lead to another shop",
+      "Discount wording and patterns typical of scams",
     ],
     handle: [
       "Ads from you, your agency or your tools are recognised and not reported",
@@ -388,10 +388,10 @@ const en: Record<SolutionKey, Solution> = {
       ["Returning shops", "New domains make it easy to start again after a takedown."],
     ],
     discover: [
-      "Variations of your brand name: typos, extensions and additions per country and product",
-      "Daily lists of newly registered domains",
-      "DNS and registration data (RDAP) for every domain",
-      "Public website scans of sites with your brand in the title or domain",
+      "Thousands of new domain registrations, every day",
+      "Typos, variations and additions to your brand name",
+      "Domains that are empty today but could become a fake shop tomorrow",
+      "Linked domains from the same operator, so you see the whole network",
     ],
     handle: [
       "We check what's on the domain: a shop, a redirect, a for-sale page or nothing",
@@ -420,10 +420,10 @@ const en: Record<SolutionKey, Solution> = {
       ["Hard to keep track", "Searching every platform yourself takes hours every week."],
     ],
     discover: [
-      "Amazon results through our data provider",
-      "Public search results per marketplace: bol, AliExpress, Alibaba, DHgate, eBay, Temu, Etsy, Marktplaats, 2dehands, Vinted, Shein and Wish",
-      "Google Shopping offers and price comparison",
-      "Searches on your product photos",
+      "Marketplaces worldwide, from Europe to Asia",
+      "Offers far below your price list",
+      "Copied product photos and brand use in titles",
+      "A clear line between your genuine resellers and unknown sellers",
     ],
     handle: [
       "The same listing in several languages or countries counts once",
@@ -433,7 +433,7 @@ const en: Record<SolutionKey, Solution> = {
     ],
     receive: ["An overview of suspicious listings per platform", "A case per seller or listing", "Follow-up until the platform has decided"],
     faqs: [
-      ["Do you have an official integration with these marketplaces?", "No. Apart from Amazon, where we use product data from a data provider, we find listings through public search results. We have no partnership with the platforms."],
+      ["Do you have an official integration with these marketplaces?", "No. We work independently of the platforms and report through their own procedures."],
       ["What happens to my authorised resellers?", "You share them with us so they stay out of the cases."],
       ["Can you act against sellers in China?", "We report listings on platforms such as AliExpress, Alibaba and DHgate through their own procedures. Legal action in China is outside our service."],
     ],

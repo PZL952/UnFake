@@ -1,158 +1,144 @@
-import Image from "next/image";
 import Link from "next/link";
 import { COMMON } from "../content/common";
+import { HOME } from "../content/home";
 import { SOLUTION_HEADINGS, SOLUTIONS } from "../content/solutions";
 import { anchorHref, type Locale, pathFor, type SolutionKey } from "../i18n";
 import { Faqs } from "./Faqs";
 import { FinalCta } from "./HomePage";
-import { ArrowRight, Check, ICONS } from "./icons";
+import { ArrowRight } from "./icons";
 import { breadcrumbLd, faqLd, JsonLd } from "./JsonLd";
-import { btn, container, h2, kicker } from "./styles";
+import { Section } from "./Section";
+import { btn, container, grid12, lead, note, panel } from "./styles";
+import { Compare } from "./visuals/Compare";
+import { CounterfeitScan } from "./visuals/CounterfeitScan";
+import { DomainNetwork } from "./visuals/DomainNetwork";
+import { EvidenceFile } from "./visuals/EvidenceFile";
 
-/** Portal screenshot (fictitious demo data) that best fits each solution. */
-const SHOT: Record<SolutionKey, "approval" | "evidence" | "report" | "overview"> = {
-  fakeWebsites: "approval",
-  counterfeits: "evidence",
-  impersonation: "overview",
-  advertising: "evidence",
-  domains: "overview",
-  marketplaces: "report",
-};
+/** The illustrated visual that best explains each threat (DESIGN.md, Visual storytelling). */
+function Visual({ k, locale }: { k: SolutionKey; locale: Locale }) {
+  if (k === "fakeWebsites") return <Compare locale={locale} variant="shop" />;
+  if (k === "impersonation") return <Compare locale={locale} variant="social" />;
+  if (k === "advertising") return <Compare locale={locale} variant="ad" />;
+  if (k === "domains") return <DomainNetwork locale={locale} />;
+  return <CounterfeitScan locale={locale} />;
+}
 
 export function SolutionPage({ k, locale }: { k: SolutionKey; locale: Locale }) {
   const s = SOLUTIONS[locale][k];
   const h = SOLUTION_HEADINGS[locale];
   const c = COMMON[locale];
   const self = pathFor(`solution:${k}`, locale);
+  const e = HOME[locale].stories.evidence;
   return (
     <main>
       <JsonLd data={breadcrumbLd([["Unfake", pathFor("home", locale)], [h.breadcrumb, anchorHref("solutions", locale)], [s.label, self]])} />
       <JsonLd data={faqLd(s.faqs)} />
 
-      <section className="glow relative overflow-hidden border-b border-white/10">
-        <div aria-hidden className="grid-bg absolute inset-0" />
-        <div className={`${container} relative py-16 lg:py-24`}>
-          <nav aria-label="Breadcrumb" className="text-sm text-white/55">
+      {/* Intro: left-aligned title and actions, product panel below. */}
+      <section>
+        <div className={`${container} pt-10 lg:pt-14`}>
+          <nav aria-label="Breadcrumb" className={note}>
             <ol className="flex flex-wrap items-center gap-2">
               <li>
-                <Link href={pathFor("home", locale)} className="hover:text-white">
+                <Link href={pathFor("home", locale)} className="hover:text-ink">
                   Unfake
                 </Link>
               </li>
               <li aria-hidden>/</li>
               <li>
-                <Link href={anchorHref("solutions", locale)} className="hover:text-white">
+                <Link href={anchorHref("solutions", locale)} className="hover:text-ink">
                   {h.breadcrumb}
                 </Link>
               </li>
               <li aria-hidden>/</li>
-              <li aria-current="page" className="text-white/80">
+              <li aria-current="page" className="text-ink">
                 {s.label}
               </li>
             </ol>
           </nav>
-          <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
-            <div>
-              <p className="inline-flex items-center gap-2.5 text-sm font-semibold tracking-[0.12em] text-mint uppercase">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-mint/10">{ICONS[k]}</span>
-                {s.label}
-              </p>
-              <h1 className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">{s.title}</h1>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/65">{s.intro}</p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div className={`${grid12} mt-12 items-end gap-y-8 lg:mt-16`}>
+            <h1 className="t-h1 lg:col-span-7">{s.title}</h1>
+            <div className="lg:col-span-4 lg:col-start-9 lg:pb-2">
+              <p className={lead}>{s.intro}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
                 <Link href={pathFor("scan", locale)} className={btn.primary}>
-                  {c.cta.scanLong} <ArrowRight />
+                  {c.cta.scanLong}
                 </Link>
                 <Link href={anchorHref("how", locale)} className={btn.secondary}>
                   {c.cta.how}
                 </Link>
               </div>
             </div>
-            <figure className="hidden lg:block">
-              <Image
-                src={`/media/portal/${SHOT[k]}.webp`}
-                alt=""
-                width={1152}
-                height={720}
-                priority
-                sizes="(min-width: 1024px) 440px, 0px"
-                className="aspect-[16/10] w-full rounded-2xl border border-white/10 object-cover object-top shadow-2xl shadow-black/50"
-              />
-              <figcaption className="mt-3 text-center text-xs text-white/55">{h.shot}</figcaption>
-            </figure>
           </div>
+        </div>
+        <div className={`${container} mt-14 lg:mt-20`}>
+          <Visual k={k} locale={locale} />
         </div>
       </section>
 
-      <div className="light-zone">
-        <section className={`${container} grid gap-12 py-20 lg:grid-cols-2 lg:gap-16 lg:py-24`}>
-          <div>
-            <p className={kicker}>{h.kicker}</p>
-            <h2 className={h2}>{h.threat}</h2>
-            <p className="mt-5 text-lg leading-relaxed text-white/70">{s.threat}</p>
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold">{h.impact}</h2>
-            <ul className="mt-5 space-y-5">
-              {s.impact.map(([title, text]) => (
-                <li key={title} className="border-l-2 border-mint pl-4">
-                  <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1 leading-relaxed text-white/60">{text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+      {/* The problem and what it costs: head row with the impact list. */}
+      <Section title={h.threat} intro={s.threat}>
+        <dl className="grid gap-x-10 sm:grid-cols-3">
+          {s.impact.map(([title, text]) => (
+            <div key={title} className="border-t border-line py-6">
+              <dt className="text-[17px] font-[560] tracking-[-0.01em]">{title}</dt>
+              <dd className="mt-1.5 text-[15.5px] leading-relaxed text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
 
-        <section className="border-y border-white/10 bg-white/[0.03]">
-          <div className={`${container} grid gap-6 py-20 md:grid-cols-3 lg:py-24`}>
-            {(
-              [
-                [h.discover, s.discover, "1"],
-                [h.handle, s.handle, "2"],
-                [h.receive, s.receive, "3"],
-              ] as const
-            ).map(([title, items, n]) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-panel p-7">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-mint text-sm font-bold text-ink">{n}</span>
-                <h2 className="mt-5 text-xl font-semibold">{title}</h2>
-                <ul className="mt-5 space-y-3 text-white/75">
-                  {items.map((it) => (
-                    <li key={it} className="flex gap-3 text-sm leading-relaxed">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
-                      {it}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
+      {/* Evidence: the same case file as on the home page. */}
+      <Section layout="split" title={e.title} intro={e.lead} reverse>
+        <EvidenceFile locale={locale} />
+      </Section>
 
-        <section className={`${container} grid gap-10 py-20 lg:grid-cols-[0.7fr_1.3fr] lg:py-24`}>
-          <h2 className={h2}>{h.faq}</h2>
-          <Faqs items={s.faqs} />
-        </section>
+      {/* Detect, handle, receive: three columns in one panel. */}
+      <section className={container}>
+        <div className={`${panel} grid divide-y divide-[#e1e3e1] md:grid-cols-3 md:divide-x md:divide-y-0`}>
+          {(
+            [
+              [h.discover, s.discover],
+              [h.handle, s.handle],
+              [h.receive, s.receive],
+            ] as const
+          ).map(([title, items], i) => (
+            <div key={title} className="p-7 lg:p-10">
+              <p className="text-[13.5px] text-muted">{i + 1} / 3</p>
+              <h2 className="t-h3 mt-2">{title}</h2>
+              <ul className="mt-6 space-y-3 text-[15.5px] leading-relaxed">
+                {items.map((it) => (
+                  <li key={it} className="border-t border-[#e1e3e1] pt-3">
+                    {it}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        <section className="border-t border-white/10">
-          <div className={`${container} py-16`}>
-            <h2 className="text-xl font-semibold">{h.related}</h2>
-            <ul className="mt-6 grid gap-4 md:grid-cols-3">
-              {s.related.map((r) => (
-                <li key={r}>
-                  <Link href={pathFor(`solution:${r}`, locale)} className="group flex h-full items-start gap-4 rounded-2xl border border-white/10 bg-panel p-5 transition hover:border-mint">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-mint/10 text-mint">{ICONS[r]}</span>
-                    <span>
-                      <span className="font-semibold">{SOLUTIONS[locale][r].label}</span>
-                      <span className="mt-1 block text-sm leading-relaxed text-white/60">{SOLUTIONS[locale][r].intro.split(". ")[0]}.</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      </div>
+      <Section layout="split" title={h.faq}>
+        <Faqs items={s.faqs} />
+      </Section>
+
+      {/* Related solutions as an index. */}
+      <section className={`${container} pb-[72px] sm:pb-24 lg:pb-32`}>
+        <h2 className="text-[15px] font-[580]">{h.related}</h2>
+        <ul className="mt-4 border-t border-ink">
+          {s.related.map((r) => (
+            <li key={r} className="border-b border-line">
+              <Link href={pathFor(`solution:${r}`, locale)} className={`${grid12} group gap-y-2 py-6`}>
+                <span className="t-h3 lg:col-span-4">{SOLUTIONS[locale][r].label}</span>
+                <span className="text-[15.5px] leading-relaxed text-muted lg:col-span-7">{SOLUTIONS[locale][r].intro.split(". ")[0]}.</span>
+                <span className="hidden justify-end pt-1 text-ink/30 transition-colors group-hover:text-ink lg:col-span-1 lg:flex">
+                  <ArrowRight className="h-5 w-5" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <FinalCta locale={locale} title={h.cta} text={h.ctaLead} />
     </main>

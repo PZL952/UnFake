@@ -9,7 +9,7 @@ const nl = {
     solutions: "Oplossingen",
     coverage: "Dekking",
     how: "Werkwijze",
-    pricing: "Prijzen",
+    pricing: "Pakketten",
     about: "Over Unfake",
     login: "Inloggen",
     menuOpen: "Menu openen",
@@ -18,6 +18,7 @@ const nl = {
   },
   cta: {
     scan: "Gratis merkscan",
+    scanShort: "Gratis scan",
     scanLong: "Vraag je gratis merkscan aan",
     how: "Bekijk hoe het werkt",
     talk: "Praat met ons",
@@ -26,7 +27,7 @@ const nl = {
     learnMore: "Meer over",
   },
   footer: {
-    tagline: "AI-gestuurde merkbescherming, beheerd door experts. Begonnen in Nederland en België.",
+    tagline: "Online merkbescherming, beheerd door experts. Begonnen in Nederland en België.",
     solutions: "Oplossingen",
     company: "Unfake",
     legal: "Juridisch",
@@ -78,7 +79,7 @@ const en: CommonText = {
     solutions: "Solutions",
     coverage: "Coverage",
     how: "How it works",
-    pricing: "Pricing",
+    pricing: "Packages",
     about: "About Unfake",
     login: "Log in",
     menuOpen: "Open menu",
@@ -87,6 +88,7 @@ const en: CommonText = {
   },
   cta: {
     scan: "Free brand scan",
+    scanShort: "Free scan",
     scanLong: "Get your free brand scan",
     how: "See how it works",
     talk: "Talk to us",
@@ -95,7 +97,7 @@ const en: CommonText = {
     learnMore: "More on",
   },
   footer: {
-    tagline: "AI-powered brand protection, managed by experts. Started in the Netherlands and Belgium.",
+    tagline: "Online brand protection, managed by experts. Started in the Netherlands and Belgium.",
     solutions: "Solutions",
     company: "Unfake",
     legal: "Legal",

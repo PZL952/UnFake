@@ -7,7 +7,7 @@ const nl = {
     metaDescription: "Vraag een gratis, vrijblijvende merkscan aan: we zoeken naar nep-webshops, lookalike-domeinen, namaak en merkimitatie rond je merk en sturen je een persoonlijk beoordeeld overzicht.",
     kicker: "Gratis merkscan",
     title: "Wat staat er online over jouw merk?",
-    lead: "We kijken eenmalig naar lookalike-domeinen, nep-webshops en verdachte zoekresultaten rond je merk, en naar marketplaces en social media. Een analist bekijkt de resultaten en je krijgt een overzicht, ook als er niets verdachts tussen zit.",
+    lead: "We kijken eenmalig naar lookalike-domeinen, nep-webshops, verdachte zoekresultaten, marketplaces en social media rond je merk. Een analist bekijkt de resultaten en je krijgt een overzicht, ook als er niets verdachts tussen zit.",
     includes: [
       "Lookalike-domeinen en nieuwe registraties",
       "Nep-webshops met je merk of producten",
@@ -43,7 +43,7 @@ const nl = {
     storyTitle: "Waarom Unfake bestaat",
     story: [
       "Gevestigde merken en groeiende webshops krijgen te maken met nep-webshops, namaak en accounts die zich voordoen als hen. Zelf zoeken en melden kost uren per geval.",
-      "Unfake maakt merkbescherming toegankelijk voor merken die dat werk niet zelf willen doen: met vaste maandprijzen, een persoonlijke aanpak en volledige zeggenschap over wat er gemeld wordt.",
+      "Unfake maakt merkbescherming toegankelijk voor merken die dat werk niet zelf willen doen: met vaste pakketten, een persoonlijke aanpak en volledige zeggenschap over wat er gemeld wordt.",
     ],
     principlesTitle: "Hoe we werken",
     principles: [
@@ -121,7 +121,7 @@ const en: PagesText = {
     storyTitle: "Why Unfake exists",
     story: [
       "Established brands and growing online stores face fake web shops, counterfeits and accounts posing as them. Searching and reporting yourself takes hours per case.",
-      "Unfake makes brand protection accessible to brands that don't want to do that work themselves: with fixed monthly prices, a personal approach and full control over what gets reported.",
+      "Unfake makes brand protection accessible to brands that don't want to do that work themselves: with fixed packages, a personal approach and full control over what gets reported.",
     ],
     principlesTitle: "How we work",
     principles: [

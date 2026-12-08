@@ -5,8 +5,8 @@ import { submitLead } from "../actions";
 import { COMMON } from "../content/common";
 import { PAGES } from "../content/pages";
 import { type Locale, pathFor } from "../i18n";
-import { Check } from "./icons";
-import { btn, container, kicker } from "./styles";
+import { Section } from "./Section";
+import { btn, container, grid12, lead, note } from "./styles";
 
 export type FormParams = { ok?: string; error?: string; plan?: string; website?: string; kind?: string };
 
@@ -21,7 +21,7 @@ function LeadForm({ locale, kind, params }: { locale: Locale; kind: "scan" | "co
   const known: string[] = Object.values(COMMON[locale].errors);
   const error = params.error && known.includes(params.error) ? params.error : undefined;
   return (
-    <form action={submitLead} className="space-y-4 self-start rounded-3xl bg-white p-6 text-stone-900 shadow-2xl shadow-black/40 sm:p-8">
+    <form action={submitLead} className="space-y-5 self-start rounded-[20px] bg-white p-6 shadow-[0_0_0_1px_rgba(14,15,15,0.08),0_24px_48px_-32px_rgba(14,15,15,0.35)] sm:p-8 lg:rounded-[24px] [&_input:not([type=checkbox]):not([type=radio])]:rounded-[12px] [&_input:not([type=checkbox]):not([type=radio])]:px-3.5 [&_input:not([type=checkbox]):not([type=radio])]:py-2.5 [&_input:not([type=checkbox]):not([type=radio])]:text-base [&_input:not([type=checkbox]):not([type=radio])]:shadow-none [&_label]:text-ink [&_textarea]:rounded-[12px] [&_textarea]:text-base [&_textarea]:shadow-none">
       {error && (
         <div role="alert">
           <Notice tone="red">{error}</Notice>
@@ -40,8 +40,8 @@ function LeadForm({ locale, kind, params }: { locale: Locale; kind: "scan" | "co
                 ["contact", f.kindContact],
               ] as const
             ).map(([v, label]) => (
-              <label key={v} className="flex cursor-pointer items-start gap-2 rounded-xl border border-stone-200 p-3 font-normal has-checked:border-brand has-checked:bg-emerald-50">
-                <input type="radio" name="kind" value={v} defaultChecked={(params.kind ?? "demo") === v} className="mt-1" />
+              <label key={v} className="flex cursor-pointer items-start gap-2 rounded-[12px] border border-line p-3 font-normal has-checked:border-ink">
+                <input type="radio" name="kind" value={v} defaultChecked={(params.kind ?? "demo") === v} className="mt-1 h-4 w-4 shrink-0 accent-brand" />
                 <span>{label}</span>
               </label>
             ))}
@@ -87,7 +87,7 @@ function LeadForm({ locale, kind, params }: { locale: Locale; kind: "scan" | "co
         </label>
       </div>
       <label className="flex items-start gap-2 font-normal">
-        <input type="checkbox" name="consent" required className="mt-1" />
+        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 shrink-0 accent-brand" />
         <span>
           {f.consentBefore}{" "}
           <Link href={pathFor("privacy", locale)} className="text-brand underline underline-offset-2">
@@ -96,7 +96,7 @@ function LeadForm({ locale, kind, params }: { locale: Locale; kind: "scan" | "co
           .
         </span>
       </label>
-      <button type="submit" className={`w-full ${btn.dark}`}>
+      <button type="submit" className={`w-full ${btn.primary}`}>
         {kind === "scan" ? f.submitScan : f.submitContact}
       </button>
     </form>
@@ -105,16 +105,18 @@ function LeadForm({ locale, kind, params }: { locale: Locale; kind: "scan" | "co
 
 function Thanks({ locale, title, text }: { locale: Locale; title: string; text: string }) {
   return (
-    <main className="glow">
-      <div className="mx-auto max-w-xl px-5 py-24" role="status">
-        <p className="grid h-12 w-12 place-items-center rounded-full bg-mint/15 text-mint">
-          <Check className="h-6 w-6" />
-        </p>
-        <h1 className="mt-6 text-4xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-white/65">{text}</p>
-        <Link href={pathFor("home", locale)} className="link mt-8 inline-block">
-          {PAGES[locale].scan.back}
-        </Link>
+    <main>
+      <div className={`${container} py-24 lg:py-36`} role="status">
+        <div className="max-w-2xl">
+          <p className={note}>
+            <span className="text-brand">✓</span> {locale === "nl" ? "Ontvangen" : "Received"}
+          </p>
+          <h1 className="t-h1 mt-6">{title}</h1>
+          <p className={`${lead} mt-6`}>{text}</p>
+          <Link href={pathFor("home", locale)} className={`${btn.text} mt-10`}>
+            {PAGES[locale].scan.back}
+          </Link>
+        </div>
       </div>
     </main>
   );
@@ -124,31 +126,30 @@ export function ScanPage({ locale, params }: { locale: Locale; params: FormParam
   const t = PAGES[locale].scan;
   if (params.ok) return <Thanks locale={locale} title={t.okTitle} text={t.okText} />;
   return (
-    <main className="glow">
+    <main>
       {/* Phones: intro, form, details. Desktop: intro and details left, form right. */}
-      <div className={`${container} grid gap-x-12 gap-y-10 py-16 lg:grid-cols-[1fr_1.05fr] lg:py-24`}>
-        <div>
-          <p className={kicker}>{t.kicker}</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight text-balance sm:text-5xl">{t.title}</h1>
-          <p className="mt-5 text-lg leading-relaxed text-white/65">{t.lead}</p>
+      <div className={`${container} ${grid12} gap-y-12 py-16 lg:py-24`}>
+        <div className="lg:col-span-5">
+          <p className={note}>{t.kicker}</p>
+          <h1 className="t-h1 mt-5">{t.title}</h1>
+          <p className={`${lead} mt-6`}>{t.lead}</p>
         </div>
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1">
           <LeadForm locale={locale} kind="scan" params={params} />
         </div>
-        <div>
-          <ul className="space-y-3 text-white/80">
+        <div className="lg:col-span-5">
+          <ul className="border-t border-line">
             {t.includes.map((x) => (
-              <li key={x} className="flex gap-3">
-                <Check className="mt-1 h-4 w-4 shrink-0 text-mint" />
+              <li key={x} className="border-b border-line py-3">
                 {x}
               </li>
             ))}
           </ul>
-          <h2 className="mt-12 text-lg font-semibold">{t.after}</h2>
-          <ol className="mt-4 space-y-3">
+          <h2 className="mt-12 text-[15px] font-[580]">{t.after}</h2>
+          <ol className="mt-4 border-t border-line">
             {t.afterSteps.map((x, i) => (
-              <li key={x} className="flex gap-3 text-white/70">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-white/20 text-xs font-semibold text-white/80">{i + 1}</span>
+              <li key={x} className="flex gap-4 border-b border-line py-3 text-ink/80">
+                <span className="w-6 shrink-0 pt-0.5 text-[13.5px] text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                 {x}
               </li>
             ))}
@@ -163,22 +164,22 @@ export function ContactPage({ locale, params }: { locale: Locale; params: FormPa
   const t = PAGES[locale].contact;
   if (params.ok) return <Thanks locale={locale} title={t.okTitle} text={t.okText} />;
   return (
-    <main className="glow">
-      <div className={`${container} grid gap-12 py-16 lg:grid-cols-[1fr_1.05fr] lg:py-24`}>
-        <div>
-          <p className={kicker}>{t.kicker}</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">{t.title}</h1>
-          <p className="mt-5 text-lg leading-relaxed text-white/65">{t.lead}</p>
+    <main>
+      <div className={`${container} ${grid12} gap-y-12 py-16 lg:py-24`}>
+        <div className="lg:col-span-5">
+          <p className={note}>{t.kicker}</p>
+          <h1 className="t-h1 mt-5">{t.title}</h1>
+          <p className={`${lead} mt-6`}>{t.lead}</p>
           {COMPANY.bookingUrl && (
-            <div className="mt-10 rounded-2xl border border-white/10 bg-panel p-6">
-              <p className="font-semibold">{t.booking}</p>
+            <div className="mt-10 border-t border-line pt-6">
+              <p className="font-medium">{t.booking}</p>
               <a href={COMPANY.bookingUrl} target="_blank" rel="noopener noreferrer" className={`mt-4 ${btn.secondary}`}>
                 {t.bookingCta}
               </a>
             </div>
           )}
           {COMPANY.email && (
-            <p className="mt-8 text-white/65">
+            <p className="mt-8 border-t border-line pt-6 text-muted">
               {t.emailLabel}{" "}
               <a className="link" href={`mailto:${COMPANY.email}`}>
                 {COMPANY.email}
@@ -186,7 +187,9 @@ export function ContactPage({ locale, params }: { locale: Locale; params: FormPa
             </p>
           )}
         </div>
-        <LeadForm locale={locale} kind="contact" params={params} />
+        <div className="lg:col-span-6 lg:col-start-7">
+          <LeadForm locale={locale} kind="contact" params={params} />
+        </div>
       </div>
     </main>
   );
@@ -202,60 +205,50 @@ export function AboutPage({ locale }: { locale: Locale }) {
   ];
   return (
     <main>
-      <section className="glow border-b border-white/10">
-        <div className={`${container} py-16 lg:py-24`}>
-          <p className={kicker}>{t.kicker}</p>
-          <h1 className="mt-3 text-5xl font-bold tracking-tight sm:text-6xl">
-            {t.title.replace(/\.$/, "")}
-            <span className="text-mint">.</span>
-          </h1>
-          <p className="mt-6 max-w-2xl text-xl leading-relaxed text-white/70">{t.lead}</p>
+      <section>
+        <div className={`${container} pt-16 pb-8 text-center lg:pt-28 lg:pb-12`}>
+          <p className={note}>{t.kicker}</p>
+          <h1 className="t-h1 mx-auto mt-5 max-w-[16ch]">{t.title}</h1>
+          <p className="t-lead mx-auto mt-6 max-w-[40rem]">{t.lead}</p>
         </div>
       </section>
-      <div className="light-zone">
-        <section className={`${container} grid gap-10 py-20 lg:grid-cols-[0.7fr_1.3fr]`}>
-          <h2 className="text-3xl font-bold tracking-tight">{t.storyTitle}</h2>
-          <div className="space-y-5 text-lg leading-relaxed text-white/70">
-            {t.story.map((p) => (
-              <p key={p}>{p}</p>
+      <Section layout="split" title={t.storyTitle}>
+        <div className="space-y-5 text-[18px] leading-[1.6]">
+          {t.story.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </div>
+      </Section>
+      <Section layout="center" title={t.principlesTitle} tone="panel">
+        <dl className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {t.principles.map(([title, text]) => (
+            <div key={title} className="border-t border-[#e1e3e1] py-6">
+              <dt className="text-[17px] font-[560] tracking-[-0.01em]">{title}</dt>
+              <dd className="mt-1.5 text-[15.5px] leading-relaxed text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+      <Section layout="split" title={t.companyTitle}>
+        <dl className="border-t border-line">
+          {company
+            .filter((r): r is [string, string] => Boolean(r[1]))
+            .map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-6 border-b border-line py-3">
+                <dt className="text-muted">{k}</dt>
+                <dd className="text-right font-medium">{v}</dd>
+              </div>
             ))}
-          </div>
-        </section>
-        <section className="border-y border-white/10 bg-white/[0.03]">
-          <div className={`${container} py-20`}>
-            <h2 className="text-3xl font-bold tracking-tight">{t.principlesTitle}</h2>
-            <dl className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {t.principles.map(([title, text]) => (
-                <div key={title} className="border-t-2 border-mint/60 pt-4">
-                  <dt className="font-semibold">{title}</dt>
-                  <dd className="mt-2 leading-relaxed text-white/60">{text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-        <section className={`${container} py-20`}>
-          <h2 className="text-2xl font-bold tracking-tight">{t.companyTitle}</h2>
-          <dl className="mt-6 max-w-xl divide-y divide-white/10 border-y border-white/10">
-            {company
-              .filter((r): r is [string, string] => Boolean(r[1]))
-              .map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-6 py-3">
-                  <dt className="text-white/55">{k}</dt>
-                  <dd className="text-right font-medium">{v}</dd>
-                </div>
-              ))}
-          </dl>
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <Link href={pathFor("scan", locale)} className={btn.primary}>
-              {COMMON[locale].cta.scanLong}
-            </Link>
-            <Link href={pathFor("contact", locale)} className={btn.secondary}>
-              {COMMON[locale].cta.talk}
-            </Link>
-          </div>
-        </section>
-      </div>
+        </dl>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <Link href={pathFor("scan", locale)} className={btn.primary}>
+            {COMMON[locale].cta.scanLong}
+          </Link>
+          <Link href={pathFor("contact", locale)} className={btn.secondary}>
+            {COMMON[locale].cta.talk}
+          </Link>
+        </div>
+      </Section>
     </main>
   );
 }
@@ -264,8 +257,8 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
   const t = PAGES[locale].privacy;
   const who = [COMPANY.legalName ?? COMPANY.name, COMPANY.kvk && `KvK ${COMPANY.kvk}`].filter(Boolean).join(", ");
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-5 py-16 leading-relaxed text-white/70 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:text-white">
-      <h1 className="text-4xl font-bold tracking-tight text-white">{t.title}</h1>
+    <main className="mx-auto max-w-2xl space-y-6 px-5 py-16 leading-relaxed text-ink/80 lg:py-24 [&_h2]:mt-12 [&_h2]:font-medium [&_h2]:text-2xl [&_h2]:text-ink">
+      <h1 className="t-h1">{t.title}</h1>
       <p>
         {t.controller(who)}
         {COMPANY.email && (
