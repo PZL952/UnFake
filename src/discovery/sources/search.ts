@@ -141,15 +141,22 @@ interface DfsResponse {
   tasks?: { id: string; status_code: number; status_message: string; cost?: number; result?: { items?: Record<string, unknown>[] }[] }[];
 }
 
+/**
+ * DataForSEO answers 502 Bad Gateway (an HTML page) in bursts: on 2026-12-08 13 of 38 calls of one scan failed that
+ * way. Retry gateway errors twice. A repeated task_post can, at worst, create one extra task ($0.0006).
+ */
+async function dfsFetch(path: string, init: Parameters<typeof getJson>[1]): Promise<DfsResponse | null> {
+  for (let attempt = 0; ; attempt++) {
+    const { status, json } = await getJson<DfsResponse>(`https://api.dataforseo.com/v3/${path}`, init);
+    if (json || !(status >= 500) || attempt >= 2) return json;
+    await sleep(attempt === 0 ? 5000 : 15000);
+  }
+}
+
 async function dfsPost(path: string, payload: unknown[]): Promise<DfsResponse> {
   const auth = dfsAuth();
   if (!auth) throw new Error("DataForSEO credentials missing");
-  const { json } = await getJson<DfsResponse>(`https://api.dataforseo.com/v3/${path}`, {
-    method: "POST",
-    headers: { authorization: auth, "content-type": "application/json" },
-    body: JSON.stringify(payload),
-    timeoutMs: 60000,
-  });
+  const json = await dfsFetch(path, { method: "POST", headers: { authorization: auth, "content-type": "application/json" }, body: JSON.stringify(payload), timeoutMs: 60000 });
   if (!json) throw new Error(`DataForSEO ${path}: invalid response`);
   return json;
 }
@@ -157,7 +164,7 @@ async function dfsPost(path: string, payload: unknown[]): Promise<DfsResponse> {
 async function dfsGet(path: string): Promise<DfsResponse> {
   const auth = dfsAuth();
   if (!auth) throw new Error("DataForSEO credentials missing");
-  const { json } = await getJson<DfsResponse>(`https://api.dataforseo.com/v3/${path}`, { headers: { authorization: auth }, timeoutMs: 60000 });
+  const json = await dfsFetch(path, { headers: { authorization: auth }, timeoutMs: 60000 });
   if (!json) throw new Error(`DataForSEO ${path}: invalid response`);
   return json;
 }
