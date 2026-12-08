@@ -23,21 +23,23 @@ const refs = JSON.parse(await readFile(join(DIR, "refs.json"), "utf8")) as Ref[]
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const raw = (p: string) => join(DIR, "raw", p);
 
-async function dataforseo() {
+async function dataforseo(dir = "dataforseo", pages = 0) {
   const auth = `Basic ${Buffer.from(`${process.env.DATAFORSEO_LOGIN}:${process.env.DATAFORSEO_PASSWORD}`).toString("base64")}`;
   const base = "https://api.dataforseo.com/v3/serp/google/search_by_image";
-  await mkdir(raw("dataforseo"), { recursive: true });
+  await mkdir(raw(dir), { recursive: true });
   const t0 = Date.now();
   // Resume: tasks saved while still queued are polled again by their id (no new charge).
   const queued = new Map<string, number>();
-  for (const f of await readdir(raw("dataforseo"))) {
-    const t = JSON.parse(await readFile(join(raw("dataforseo"), f), "utf8")).response?.tasks?.[0];
+  for (const f of await readdir(raw(dir))) {
+    const t = JSON.parse(await readFile(join(raw(dir), f), "utf8")).response?.tasks?.[0];
     if (t && (t.status_code === 40601 || t.status_code === 40602)) queued.set(t.id, Number(f.replace(".json", "")));
   }
   const res = queued.size ? undefined : await fetch(`${base}/task_post`, {
     method: "POST",
     headers: { authorization: auth, "content-type": "application/json" },
-    body: JSON.stringify(refs.map((r, i) => ({ image_url: r.url, location_code: 2528, language_code: "nl", priority: 1, tag: String(i) }))),
+    body: JSON.stringify(refs
+      .map((r, i) => ({ image_url: r.url, location_code: 2528, language_code: "nl", priority: 1, tag: String(i), ...(pages ? { max_crawl_pages: pages } : {}) }))
+      .filter((t) => !values.only || values.only.split(",").includes(t.tag))),
   });
   const posted = res ? ((await res.json()) as { tasks: { id: string; status_code: number; data: { tag: string } }[] }) : { tasks: [] };
   const pending = new Map([...queued, ...posted.tasks.filter((t) => t.status_code === 20100).map((t) => [t.id, Number(t.data.tag)] as [string, number])]);
@@ -49,7 +51,7 @@ async function dataforseo() {
       const t = got.tasks?.[0];
       // 40601/40602: still queued or being processed.
       if (t && t.status_code !== 40601 && t.status_code !== 40602) {
-        await writeFile(join(raw("dataforseo"), `${i}.json`), JSON.stringify({ ms: Date.now() - t0, response: got }));
+        await writeFile(join(raw(dir), `${i}.json`), JSON.stringify({ ms: Date.now() - t0, response: got }));
         pending.delete(id);
       }
     }
@@ -129,6 +131,14 @@ async function normalize() {
       "dataforseo",
       items.filter((x) => x.type === "organic" && !/^https?:\/\/([a-z]+\.)?google\./i.test(String(x.url))).map((x) => ({ url: String(x.url ?? ""), title: x.title as string, kind: "organic" })),
     );
+    // The "images" block holds ~60 image matches per photo that the engine's parser ignored until 2026-12-08.
+    push(
+      "dataforseo_images",
+      items
+        .filter((x) => x.type === "images")
+        .flatMap((x) => (x.items ?? []) as Record<string, string>[])
+        .map((x) => ({ url: x.url ?? "", title: x.alt ?? undefined, kind: "image", image: x.image_url })),
+    );
     const se = await read("serpapi_exact", i);
     push("serpapi_exact", ((se?.response?.exact_matches ?? []) as Record<string, string>[]).map((x) => ({ url: x.link ?? "", title: x.title, kind: "exact", image: x.image ?? x.thumbnail })));
     const sp = await read("serpapi_products", i);
@@ -157,6 +167,7 @@ async function normalize() {
 
 const p = values.provider;
 if (positionals[0] === "fetch" && p === "dataforseo") await dataforseo();
+else if (positionals[0] === "fetch" && p === "dataforseo_deep") await dataforseo("dataforseo_deep", Number(process.env.DFS_PAGES ?? 10));
 else if (positionals[0] === "fetch" && p === "serpapi_exact") await serpapi("exact_matches");
 else if (positionals[0] === "fetch" && p === "serpapi_products") await serpapi("products");
 else if (positionals[0] === "fetch" && p === "gcv") await gcv();

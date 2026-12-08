@@ -5,7 +5,8 @@ import { compareImages, fingerprint } from "../../src/discovery/photoMatch";
 const refs = JSON.parse(await readFile(".cache/vb/refs.json", "utf8"));
 const rows = JSON.parse(await readFile(".cache/vb/results.json", "utf8"));
 const TOP = 10;
-const pick = rows.filter((r: any) => r.image && r.rank <= TOP && r.provider !== "dataforseo");
+const only = process.env.VB_PROVIDER;
+const pick = rows.filter((r: any) => r.image && r.rank <= TOP && r.provider !== "dataforseo" && (!only || r.provider === only));
 const refFp: any[] = [];
 for (const r of refs) refFp.push(await fingerprint(new Uint8Array(await readFile(r.file)), { windows: true }));
 const out: any[] = [];
@@ -25,7 +26,7 @@ async function work() {
   }
 }
 await Promise.all(Array.from({ length: 8 }, work));
-await writeFile(".cache/vb/verify.json", JSON.stringify(out));
+await writeFile(process.env.VB_OUT ?? ".cache/vb/verify.json", JSON.stringify(out));
 const t: Record<string, Record<string, number>> = {};
 for (const o of out) { const m = (t[o.provider] ??= {}); m[o.verdict] = (m[o.verdict] ?? 0) + 1; }
 console.log(pick.length, t);

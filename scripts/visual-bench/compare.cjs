@@ -10,7 +10,7 @@ for(const b of brands){eng[b]={all:new Set(),queue:new Set(),watch:new Set()};
  for(const d of ["baseline-reassessed-main","after-recheck"]){const f=`.cache/benchmark/${d}/${b}.json`;if(!fs.existsSync(f))continue;
   for(const c of require(`${process.cwd()}/${f}`).candidates){const k=reg(c.host);eng[b].all.add(k);const s=c.assessment?.score??0;if(s>=30)eng[b].queue.add(k);else if(s>=20)eng[b].watch.add(k);}}}
 const out={};
-for(const p of ["dataforseo","serpapi_exact","gcv"]){const s={};
+for(const p of ["dataforseo","dataforseo_images","serpapi_exact","gcv"]){const s={};
  for(const x of r.filter(a=>a.provider===p)){if(!tok[x.brand].test(x.host)||off[x.brand].test(x.host))continue;const k=reg(x.host);(s[x.brand]??={})[k]=1;}
  out[p]={};for(const b of brands){const ks=Object.keys(s[b]||{});out[p][b]={n:ks.length,inQueue:ks.filter(k=>eng[b].queue.has(k)).length,seenNotQueued:ks.filter(k=>eng[b].all.has(k)&&!eng[b].queue.has(k)).length,newToEngine:ks.filter(k=>!eng[b].all.has(k))};}}
 for(const p in out){console.log(p);for(const b in out[p]){const o=out[p][b];console.log(" ",b,"n",o.n,"queue",o.inQueue,"seen",o.seenNotQueued,"new",o.newToEngine.length)}}

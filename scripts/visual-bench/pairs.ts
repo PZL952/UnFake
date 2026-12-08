@@ -5,7 +5,7 @@ import sharp from "sharp";
 const [prov, verdict, n, out] = process.argv.slice(2);
 const refs = JSON.parse(await readFile(".cache/vb/refs.json", "utf8"));
 const rows = JSON.parse(await readFile(".cache/vb/results.json", "utf8"));
-const v = JSON.parse(await readFile(".cache/vb/verify.json", "utf8")).filter((o: any) => o.provider === prov && o.verdict === verdict);
+const v = JSON.parse(await readFile(process.env.VB_OUT ?? ".cache/vb/verify.json", "utf8")).filter((o: any) => o.provider === prov && o.verdict === verdict);
 const sel = v.filter((_: any, i: number) => i % Math.max(1, Math.floor(v.length / Number(n))) === 0).slice(0, Number(n));
 const S = 200, tiles: any[] = [];
 for (const [k, o] of sel.entries()) {

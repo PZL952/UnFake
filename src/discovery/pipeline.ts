@@ -603,7 +603,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   // First the provider's copy of the matching image (Lens thumbnail, Vision image): one small image, and it works for
   // pages that block us. A match says the provider saw the official photo on that page; the page itself is still
   // inspected where possible.
-  const withProviderImage = photoCands.filter((c) => c.imageUrl && c.provenance.some((p) => p.source === "serpapi_lens" || p.source === "gcv_web_detection")).slice(0, MAX_PROVIDER_IMAGE_CHECKS);
+  const withProviderImage = photoCands.filter((c) => c.imageUrl && c.provenance.some((p) => isPhotoSource(p.source))).slice(0, MAX_PROVIDER_IMAGE_CHECKS);
   await mapLimit(withProviderImage, 6, async (c) => {
     const photos = c.provenance.filter((p) => isPhotoSource(p.source)).map((p) => p.query);
     const best = await bestOf(photos, [c.imageUrl as string], 1);
