@@ -10,7 +10,9 @@ Rebuilt 2026-12-08. One codebase, two languages: Dutch at the existing URLs (def
 - Root layouts: `app/(site)/layout.tsx` (`<html lang="nl">`), `app/(en)/layout.tsx` (`lang="en"`),
   `app/(app)/layout.tsx` (ops, portal, login, account; unchanged pages, never indexed). `app/global-not-found.tsx`
   serves the 404 (experimental `globalNotFound` flag in `next.config.ts`).
-- Prices and plan texts: `src/lib/site.ts` (`PLANS`, `ENTERPRISE`), both languages side by side. Prices unchanged.
+- Plan texts: `src/lib/site.ts` (`PLANS`, `ENTERPRISE`), both languages side by side. Prices stay in the data but are
+  **not shown on the site** (owner's decision 2026-12-08): the packages section lists what differs per package, and
+  the price follows the free scan.
 - Language switcher: links to the same page in the other language and sets the `unfake_lang` cookie. Only `/` reads
   it (in `proxy.ts`): a visitor who chose English goes to `/en`. No IP or browser-language redirects.
 - SEO: unique title/description, canonical, hreflang (`nl-NL`, `en`, `x-default` = Dutch), Open Graph per page,
@@ -43,3 +45,15 @@ coverage percentages, customer numbers.
 - 196 million counterfeit items detained in the EU in 2025, +67%: European Commission, 22 Oct 2026.
 - +60% reports to Fraudehelpdesk in 2025 (101,734): Fraudehelpdesk *Terugblik 2025*.
 Removed: "tot 15% omzetverlies" (no citable source) and the 2024 figure of 112 million (superseded).
+
+## Art direction (2026-12-08)
+Editorial, typography-led, evidence-style. Do not reintroduce gradients, glow, pills, uppercase eyebrows, card grids,
+shadows, floating icons or mock dashboards.
+- Colours: paper `#f6f5f1`, charcoal `#131514`, hairlines `#dfddd5`, muted `#5f625c` (`app/globals.css`). Green
+  (`brand`) only for primary buttons, section indices and the wordmark dot. One dark section per page (process).
+- Type (`src/site/fonts.ts`, OFL, self-hosted by next/font): Inter Tight for display, Inter for text, IBM Plex Mono
+  (`.fmono`) for indices, sources, captions and technical labels.
+- Layout: 12-column grid (`styles.ts`), `Section.tsx` = mono index + heading left, content right; hairline rules
+  instead of cards; 5px button radius.
+- Product images: `public/media/product/*.webp`, real portal screenshots with fictitious data (Voorbeeldmerk BV,
+  `.example` domains), always captioned as such. Regenerate by seeding a local Supabase and capturing the portal.

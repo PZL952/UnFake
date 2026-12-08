@@ -27,61 +27,43 @@
 a.link { @apply text-brand underline-offset-2 hover:underline; }
 .mono { @apply font-mono text-xs break-all; }
 
-/* Public site: dark theme. */
-.site { @apply bg-ink text-white; overflow-wrap: break-word; }
+/*
+ * Public site. Editorial and restrained: off-white paper, charcoal type, hairline rules, green only for actions and
+ * the wordmark dot. Typefaces come from src/site/fonts.ts (CSS variables on <html>).
+ */
+@theme {
+  --color-paper: #f6f5f1;
+  --color-line: #dfddd5;
+  --color-muted: #5f625c;
+  --color-charcoal: #131514;
+  --font-display: var(--nf-display), "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-text: var(--nf-text), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono-site: var(--nf-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+.site {
+  @apply bg-paper text-charcoal;
+  font-family: var(--font-text);
+  overflow-wrap: break-word;
+  font-feature-settings: "cv11", "ss01";
+}
+.site ::selection { background: #0f7a4d; color: #fff; }
+.site a.link { @apply text-brand underline underline-offset-4; }
 /* Grid and flex children may shrink below their content width, so long words or wide widgets never push the page
    sideways on narrow phones or with enlarged system text. */
 .site :where(.grid, .flex) > * { min-width: 0; }
-.site :where(h1, h2, h3) { hyphens: auto; }
-.site a.link { @apply text-mint; }
-.site ::selection { background: #7ee2aa; color: #0c0d0c; }
-.glow {
-  background:
-    radial-gradient(60rem 30rem at 15% -10%, rgb(126 226 170 / 0.14), transparent 60%),
-    radial-gradient(40rem 25rem at 100% 10%, rgb(56 189 248 / 0.07), transparent 60%);
+.site :where(h1, h2, h3) { font-family: var(--font-display); hyphens: auto; }
+/* Mono annotations: indices, sources, technical labels. Unlayered so it also wins on headings. */
+.site .fmono { font-family: var(--font-mono-site); font-feature-settings: normal; letter-spacing: 0; font-weight: 400; }
+/* Large display type breaks only at spaces from tablet width up; phones keep hyphenation as an overflow guard. */
+@media (min-width: 640px) { .site .display { hyphens: manual; } }
+/* In the components layer so utility classes (size, leading, colour) can still override them. */
+@layer components {
+  /* Display headings: tight, medium weight, balanced lines. */
+  .site .display { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; text-wrap: balance; }
+  .site .heading { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.022em; line-height: 1.1; text-wrap: balance; }
+  /* Product screenshots: framed by a hairline, no shadow. */
+  .site .shot { display: block; width: 100%; border: 1px solid var(--color-line); background: #fff; }
 }
-.grid-bg {
-  background-image: linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
-}
-
-/* Hero illustration: each row cycles through the four stages. */
-@keyframes stage {
-  0% { opacity: 0; transform: translateY(4px); }
-  3%, 22% { opacity: 1; transform: none; }
-  25%, 100% { opacity: 0; transform: translateY(-4px); }
-}
-@keyframes sweep {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(420%); }
-}
-@keyframes blink { 50% { opacity: 0.25; } }
-@keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
-}
-.stage { opacity: 0; animation: stage 12s linear infinite; }
-.sweep { animation: sweep 4s ease-in-out infinite; }
-.blink { animation: blink 1.6s ease-in-out infinite; }
-.rise { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@supports (animation-timeline: view()) {
-  .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage, .sweep, .blink, .rise, .reveal { animation: none; }
-  .stage[data-stage="1"] { opacity: 1; }
-}
-
-/*
- * Light content band inside the dark marketing site. The site's classes are written for dark (text-white/60,
- * border-white/10, bg-panel, text-mint), so this zone remaps those colour tokens instead of duplicating markup.
- */
-.light-zone {
-  --color-white: #0c0d0c;
-  --color-ink: #ffffff;
-  --color-panel: #ffffff;
-  --color-mint: #0f7a4d;
-  background: #f5f6f3;
-  color: #0c0d0c;
+@media (prefers-reduced-motion: no-preference) {
+  .site { scroll-behavior: smooth; }
 }

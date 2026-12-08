@@ -1,30 +1,33 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import { siteFontVars } from "@/site/fonts";
 
 export const metadata: Metadata = { title: "404 · Unfake", robots: { index: false } };
 
 /** 404 for URLs that match no route. Bilingual, because it is shared by the Dutch and English site. */
 export default function GlobalNotFound() {
   return (
-    <html lang="nl">
-      <body className="site grid min-h-screen place-items-center bg-ink px-5 text-white">
-        <main className="max-w-lg text-center">
-          <p className="text-2xl font-bold tracking-tight">
-            unfake<span className="text-mint">.</span>
-          </p>
-          <h1 className="mt-10 text-5xl font-bold tracking-tight">404</h1>
-          <p className="mt-4 text-white/70">Deze pagina bestaat niet (meer).</p>
-          <p lang="en" className="mt-1 text-white/50">
-            This page doesn&apos;t exist (anymore).
-          </p>
-          <p className="mt-8 flex justify-center gap-3">
-            <a href="/" className="rounded-full bg-mint px-5 py-2.5 font-semibold text-ink hover:bg-white">
-              Naar de homepage
-            </a>
-            <a href="/en" lang="en" className="rounded-full border border-white/25 px-5 py-2.5 font-medium hover:border-white/60">
-              English site
-            </a>
-          </p>
+    <html lang="nl" className={siteFontVars}>
+      <body className="site min-h-screen px-5 py-10 sm:px-8">
+        <main className="mx-auto flex min-h-[80vh] max-w-[1200px] flex-col">
+          <a href="/" className="text-2xl font-bold tracking-[-0.03em] text-charcoal">
+            unfake<span className="text-brand">.</span>
+          </a>
+          <div className="my-auto py-20">
+            <p className="fmono text-[13px] text-muted">404</p>
+            <h1 className="display mt-5 text-[2.5rem] sm:text-[4rem]">Deze pagina bestaat niet (meer).</h1>
+            <p lang="en" className="mt-4 text-lg text-muted">
+              This page doesn&apos;t exist (anymore).
+            </p>
+            <p className="mt-10 flex flex-wrap gap-3">
+              <a href="/" className="rounded-[5px] bg-brand px-5 py-3 font-medium text-white hover:bg-brand-dark">
+                Naar de homepage
+              </a>
+              <a href="/en" lang="en" className="rounded-[5px] border border-charcoal/25 px-5 py-3 font-medium hover:border-charcoal">
+                English site
+              </a>
+            </p>
+          </div>
         </main>
       </body>
     </html>

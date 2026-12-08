@@ -5,385 +5,300 @@ import { COMMON } from "../content/common";
 import { FAQ } from "../content/faq";
 import { HOME, type Method } from "../content/home";
 import { SOLUTIONS } from "../content/solutions";
-import { ANCHORS, type Locale, pathFor, SOLUTION_KEYS, type SolutionKey } from "../i18n";
+import { ANCHORS, type Locale, pathFor, type SolutionKey } from "../i18n";
 import { Faqs } from "./Faqs";
-import { HeroMonitor } from "./HeroMonitor";
-import { ArrowRight, Check, ICONS } from "./icons";
+import { ArrowRight } from "./icons";
 import { faqLd, JsonLd, organizationLd } from "./JsonLd";
-import { btn, container, h2, kicker, lead } from "./styles";
+import { Section } from "./Section";
+import { btn, container, grid12, lead, note } from "./styles";
 
-const METHOD_STYLE: Record<Method, string> = {
-  api: "bg-mint",
-  data: "bg-sky-400",
-  search: "bg-amber-400",
-  public: "bg-white/50",
-};
+/** Order of the solutions index: the threats brands ask about most come first. */
+const ORDER: SolutionKey[] = ["fakeWebsites", "counterfeits", "marketplaces", "impersonation", "advertising", "domains"];
+export const pad = (i: number) => String(i + 1).padStart(2, "0");
 
 export function HomePage({ locale }: { locale: Locale }) {
   const t = HOME[locale];
   const c = COMMON[locale];
   const faqs = FAQ[locale];
-  const cards = [...SOLUTION_KEYS.filter((k) => k !== "marketplaces"), "unauthorized"] as const;
-  const cardTarget = (k: (typeof cards)[number]): SolutionKey => (k === "unauthorized" ? "impersonation" : k);
-  const cardLink = (k: (typeof cards)[number]) => pathFor(`solution:${cardTarget(k)}`, locale);
+  const packages = [
+    ...PLANS.map((p) => ({ id: p.id, name: p.name, x: p[locale], href: `${pathFor("scan", locale)}?plan=${p.id}`, cta: t.pricing.startScan })),
+    { id: ENTERPRISE.id, name: ENTERPRISE.name, x: ENTERPRISE[locale], href: `${pathFor("contact", locale)}?plan=${ENTERPRISE.id}`, cta: c.cta.contact },
+  ];
 
   return (
     <main>
       <JsonLd data={organizationLd()} />
       <JsonLd data={faqLd(faqs)} />
 
-      {/* A. Hero */}
-      <section className="glow relative overflow-hidden">
-        <div aria-hidden className="grid-bg absolute inset-0" />
-        <div className={`${container} relative grid items-center gap-14 pt-14 pb-20 lg:grid-cols-[1.1fr_1fr] lg:pt-24 lg:pb-28`}>
-          <div className="rise">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-[0.12em] text-white/70 uppercase">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" /> {t.hero.eyebrow}
-            </p>
-            <h1 className="mt-6 text-[2.75rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl lg:text-[4.25rem]">{t.hero.title}</h1>
-            <p className="mt-4 text-2xl font-semibold text-mint">Protect what&apos;s real.</p>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/65">{t.hero.lead}</p>
-            <form action={pathFor("scan", locale)} method="get" className="mt-9 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-2 sm:flex-row sm:rounded-full">
-              <label htmlFor="hero-website" className="sr-only">
-                {t.hero.inputLabel}
-              </label>
-              <input
-                id="hero-website"
-                name="website"
-                required
-                maxLength={300}
-                placeholder={c.form.websitePlaceholder}
-                autoComplete="url"
-                className="mt-0 min-w-0 flex-1 rounded-full border-0 bg-transparent px-4 py-3 text-base text-white shadow-none placeholder:text-white/55 focus:ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-mint/60"
-              />
-              <button type="submit" className={btn.primary}>
-                {c.cta.scanLong} <ArrowRight />
-              </button>
-            </form>
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/55">
-              {t.hero.points.map((p) => (
-                <span key={p} className="inline-flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-mint" /> {p}
-                </span>
-              ))}
-              <Link href={`#${ANCHORS.how[locale]}`} className="text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white">
-                {c.cta.how}
-              </Link>
+      {/* Hero: type first, then the real product. */}
+      <section>
+        <div className={`${container} pt-14 pb-14 sm:pt-20 lg:pt-28 lg:pb-20`}>
+          <div className={`${grid12} items-end gap-y-10`}>
+            <div className="lg:col-span-8">
+              <h1 className="display text-[2.75rem] sm:text-[4rem] lg:text-[4.5rem] xl:text-[5.25rem]">
+                {t.hero.title.split(/(?<=\.) /).map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </h1>
+            </div>
+            <div className="lg:col-span-4 lg:pb-2">
+              <p className="text-[17px] leading-[1.6] text-charcoal/80">{t.hero.lead}</p>
+              <form action={pathFor("scan", locale)} method="get" className="mt-7">
+                <label htmlFor="hero-website" className="fmono text-xs font-normal text-muted">
+                  {t.hero.inputLabel}
+                </label>
+                <div className="mt-2 flex flex-col gap-2 sm:flex-row lg:flex-col">
+                  <input
+                    id="hero-website"
+                    name="website"
+                    required
+                    maxLength={300}
+                    placeholder={c.form.websitePlaceholder}
+                    autoComplete="url"
+                    className="mt-0 min-w-0 flex-1 rounded-[5px] border border-charcoal/25 bg-white px-3.5 py-3 text-base text-charcoal shadow-none placeholder:text-charcoal/40 focus:border-charcoal focus:ring-0"
+                  />
+                  <button type="submit" className={btn.primary}>
+                    {t.hero.submit}
+                  </button>
+                </div>
+              </form>
+              <p className={`${note} mt-4`}>{t.hero.points.join(" · ")}</p>
             </div>
           </div>
-          <div className="rise [animation-delay:150ms]">
-            <HeroMonitor locale={locale} />
-          </div>
         </div>
-        <div className="relative border-t border-white/10">
-          <dl className={`${container} grid gap-6 py-8 sm:grid-cols-2 lg:grid-cols-4`}>
-            {t.pillars.map(([title, text], i) => (
-              <div key={title} className="flex gap-3">
-                <span className="text-sm font-semibold text-mint tabular-nums">0{i + 1}</span>
-                <div>
-                  <dt className="font-semibold">{title}</dt>
-                  <dd className="mt-1 text-sm leading-relaxed text-white/55">{text}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <figure className={`${container} pb-20 lg:pb-28`}>
+          <Image
+            src="/media/product/case-approval.webp"
+            alt={t.hero.shotCaption}
+            width={2400}
+            height={1300}
+            priority
+            sizes="(min-width: 1200px) 1136px, 100vw"
+            className="shot h-auto"
+          />
+          <figcaption className={`${note} mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1`}>
+            <span>{t.hero.shotCaption}</span>
+            <span className="text-charcoal">Protect what&apos;s real.</span>
+          </figcaption>
+        </figure>
       </section>
 
-      <div className="light-zone">
-        {/* C. Solutions */}
-        <section id={ANCHORS.solutions[locale]} className="scroll-mt-20">
-          <div className={`${container} py-20 lg:py-28`}>
-            <p className={kicker}>{t.solutions.kicker}</p>
-            <h2 className={h2}>{t.solutions.title}</h2>
-            <p className={lead}>{t.solutions.lead}</p>
-            <ul className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:grid-cols-2 lg:grid-cols-3">
-              {cards.map((k) => {
-                const s = t.solutions.items[k];
-                return (
-                  <li key={k} className="reveal flex flex-col bg-panel p-7">
-                    <span className="grid h-11 w-11 place-items-center rounded-xl bg-mint/10 text-mint">{ICONS[k]}</span>
-                    <h3 className="mt-5 text-xl font-semibold">{s.title}</h3>
-                    <p className="mt-2 leading-relaxed text-white/70">{s.threat}</p>
-                    <dl className="mt-5 flex-1 space-y-3 border-t border-white/10 pt-5 text-sm">
-                      <div>
-                        <dt className="font-semibold text-white/55">{t.solutions.find}</dt>
-                        <dd className="mt-0.5 leading-relaxed text-white/75">{s.find}</dd>
-                      </div>
-                      <div>
-                        <dt className="font-semibold text-white/55">{t.solutions.get}</dt>
-                        <dd className="mt-0.5 leading-relaxed text-white/75">{s.get}</dd>
-                      </div>
-                    </dl>
-                    <Link href={cardLink(k)} className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-mint hover:underline">
-                      {c.cta.learnMore} {SOLUTIONS[locale][cardTarget(k)].label.toLowerCase()} <ArrowRight />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
+      {/* Solutions: an index, not a card grid. */}
+      <Section id={ANCHORS.solutions[locale]} index="01" label={t.solutions.kicker} title={t.solutions.title} intro={t.solutions.lead} wide>
+        <ol className="border-b border-line">
+          {ORDER.map((k, i) => {
+            const s = t.solutions.items[k];
+            return (
+              <li key={k} className="border-t border-line">
+                <Link href={pathFor(`solution:${k}`, locale)} className={`${grid12} group gap-y-3 py-7 transition-colors hover:bg-white/70 lg:py-8`}>
+                  <span className="fmono pt-1.5 text-[13px] text-muted lg:col-span-1">{pad(i)}</span>
+                  <h3 className="heading text-2xl lg:col-span-3 lg:text-[1.75rem]">{s.title}</h3>
+                  <p className="leading-relaxed text-charcoal/80 lg:col-span-4 lg:pt-1">{s.threat}</p>
+                  <p className="text-[15px] leading-relaxed text-muted lg:col-span-3 lg:pt-1">
+                    <span className="fmono block text-xs text-charcoal/60">{t.solutions.find}</span>
+                    {s.find}
+                  </p>
+                  <span className="hidden justify-end pt-2 text-charcoal/30 transition-colors group-hover:text-brand lg:col-span-1 lg:flex">
+                    <ArrowRight className="h-5 w-5" />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </Section>
 
-        {/* E. Business impact */}
-        <section className="border-y border-white/10 bg-white/[0.03]">
-          <div className={`${container} py-20 lg:py-28`}>
-            <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-              <div>
-                <p className={kicker}>{t.impact.kicker}</p>
-                <h2 className={h2}>{t.impact.title}</h2>
-                <p className={lead}>{t.impact.lead}</p>
-              </div>
-              <ul className="grid gap-x-10 sm:grid-cols-2">
-                {t.impact.items.map(([title, text]) => (
-                  <li key={title} className="reveal border-t border-white/10 py-5">
-                    <h3 className="font-semibold">{title}</h3>
-                    <p className="mt-1.5 leading-relaxed text-white/60">{text}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <figure className="mt-16">
-              <figcaption className="text-sm font-semibold text-white/55">{t.impact.factsTitle}</figcaption>
-              <ul className="mt-4 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:grid-cols-3">
-                {t.impact.facts.map((f) => (
-                  <li key={f.value} className="flex flex-col bg-panel p-7">
-                    <p className="text-4xl font-bold tracking-tight whitespace-nowrap text-mint tabular-nums sm:text-5xl">{f.value}</p>
-                    <p className="mt-3 flex-1 leading-relaxed text-white/70">{f.label}</p>
-                    <p className="mt-5 text-xs font-medium tracking-wide text-white/55 uppercase">
-                      <a href={f.url} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-white">
-                        {f.source}
-                      </a>
-                    </p>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-xs text-white/55">{t.impact.factsNote}</p>
-            </figure>
-          </div>
-        </section>
-
-        {/* D. Coverage */}
-        <section id={ANCHORS.coverage[locale]} className="scroll-mt-20">
-          <div className={`${container} py-20 lg:py-28`}>
-            <p className={kicker}>{t.coverage.kicker}</p>
-            <h2 className={h2}>{t.coverage.title}</h2>
-            <p className={lead}>{t.coverage.lead}</p>
-            <ul aria-label={locale === "nl" ? "Legenda" : "Legend"} className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/65">
-              {(Object.keys(t.coverage.legend) as Method[]).map((m) => (
-                <li key={m} className="inline-flex items-center gap-2">
-                  <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${METHOD_STYLE[m]}`} /> {t.coverage.legend[m]}
+      {/* Impact: plain list plus three sourced figures. */}
+      <Section
+        index="02"
+        label={t.impact.kicker}
+        title={t.impact.title}
+        intro={t.impact.lead}
+        footer={
+          <figure className="mt-20 lg:mt-24">
+            <figcaption className={note}>{t.impact.factsTitle}</figcaption>
+            <ul className="mt-4 grid border-t border-charcoal md:grid-cols-3">
+              {t.impact.facts.map((f, i) => (
+                <li key={f.value} className={`flex flex-col border-b border-line py-8 md:border-b-0 md:pr-8 ${i > 0 ? "md:border-l md:pl-8" : ""}`}>
+                  <p className="display text-[3.5rem] whitespace-nowrap tabular-nums lg:text-[4.5rem]">{f.value}</p>
+                  <p className="mt-4 flex-1 leading-relaxed text-charcoal/80">{f.label}</p>
+                  <a href={f.url} target="_blank" rel="noopener noreferrer" className={`${note} mt-6 underline decoration-charcoal/20 underline-offset-4 hover:text-charcoal`}>
+                    {f.source}
+                  </a>
                 </li>
               ))}
             </ul>
-            <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {t.coverage.groups.map((g, i) => (
-                <div key={g.title} className={`reveal flex flex-col rounded-2xl border border-white/10 bg-panel p-6 ${i === 1 ? "lg:row-span-2" : ""}`}>
-                  <h3 className="font-semibold">{g.title}</h3>
-                  <ul className="mt-4 flex-1 space-y-2.5">
-                    {g.items.map(([name, m]) => (
-                      <li key={name} className="flex items-center gap-2.5 text-sm text-white/80">
-                        <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${METHOD_STYLE[m]}`} />
-                        {name}
-                        <span className="sr-only"> ({t.coverage.legend[m]})</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href={pathFor(g.link, locale)} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-mint hover:underline">
-                    {c.cta.learnMore} {SOLUTIONS[locale][g.link.slice(9) as SolutionKey].label.toLowerCase()} <ArrowRight />
+            <p className={`${note} mt-4 md:mt-6`}>{t.impact.factsNote}</p>
+          </figure>
+        }
+      >
+        <dl className="grid gap-x-10 sm:grid-cols-2">
+          {t.impact.items.map(([title, text]) => (
+            <div key={title} className="border-t border-line py-5">
+              <dt className="font-medium">{title}</dt>
+              <dd className="mt-1.5 leading-relaxed text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      {/* How it works: the one dark section, so the process reads as the spine of the service. */}
+      <Section id={ANCHORS.how[locale]} index="03" label={t.how.kicker} title={t.how.title} intro={t.how.lead} tone="dark" wide>
+        <ol className="grid gap-y-10 border-t border-white/15 pt-8 md:grid-cols-2 md:gap-x-8 lg:grid-cols-5 lg:gap-x-0 lg:gap-y-0">
+          {t.how.steps.map((s, i) => (
+            <li key={s.title} className={`flex flex-col lg:px-6 ${i === 0 ? "lg:pl-0" : "lg:border-l lg:border-white/15"} ${i === 4 ? "lg:pr-0" : ""}`}>
+              <p className="fmono flex justify-between gap-3 text-[13px]">
+                <span className="text-mint">{pad(i)}</span>
+                <span className="text-white/55">{s.who}</span>
+              </p>
+              <h3 className="heading mt-6 text-2xl">{s.title}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-white/65">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="fmono mt-14 max-w-3xl border-t border-white/15 pt-6 text-[13px] leading-relaxed text-white/60">{t.how.note}</p>
+      </Section>
+
+      {/* Portal: real screenshots with fictitious data. */}
+      <Section id={ANCHORS.portal[locale]} index="04" label={t.portal.kicker} title={t.portal.title} intro={t.portal.lead} tone="white" wide>
+        <div className={`${grid12} gap-y-12`}>
+          <figure className="lg:col-span-8">
+            <Image src="/media/product/findings.webp" alt={t.portal.shots.findings} width={2400} height={1350} sizes="(min-width: 1024px) 740px, 100vw" className="shot h-auto" />
+            <figcaption className={`${note} mt-3`}>
+              <span className="text-charcoal">A</span> {t.portal.shots.findings}
+            </figcaption>
+          </figure>
+          <dl className="lg:col-span-4">
+            {t.portal.features.map(([title, text]) => (
+              <div key={title} className="border-t border-line py-4 first:border-t-0 first:pt-0">
+                <dt className="font-medium">{title}</dt>
+                <dd className="mt-1 text-[15px] leading-relaxed text-muted">{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <figure className="lg:col-span-5">
+            <Image src="/media/product/case-evidence.webp" alt={t.portal.shots.evidence} width={1560} height={1534} sizes="(min-width: 1024px) 460px, 100vw" className="shot h-auto" />
+            <figcaption className={`${note} mt-3`}>
+              <span className="text-charcoal">B</span> {t.portal.shots.evidence}
+            </figcaption>
+          </figure>
+          <figure className="lg:col-span-7 lg:mt-24">
+            <Image src="/media/product/report.webp" alt={t.portal.shots.report} width={2400} height={1500} sizes="(min-width: 1024px) 650px, 100vw" className="shot h-auto" />
+            <figcaption className={`${note} mt-3`}>
+              <span className="text-charcoal">C</span> {t.portal.shots.report}
+            </figcaption>
+          </figure>
+        </div>
+        <p className={`${note} mt-10`}>{t.portal.caption}</p>
+      </Section>
+
+      {/* Coverage: a table of channels and how each is read. */}
+      <Section id={ANCHORS.coverage[locale]} index="05" label={t.coverage.kicker} title={t.coverage.title} intro={t.coverage.lead} wide>
+        <div className="border-b border-line">
+          {t.coverage.groups.map((g) => {
+            const methods = (Object.keys(t.coverage.legend) as Method[]).filter((m) => g.items.some(([, im]) => im === m));
+            const target = g.link.slice("solution:".length) as SolutionKey;
+            return (
+              <div key={g.title} className={`${grid12} gap-y-4 border-t border-line py-7`}>
+                <div className="lg:col-span-4">
+                  <h3 className="heading text-xl">{g.title}</h3>
+                  <Link href={pathFor(g.link, locale)} className={`${btn.text} mt-2 text-sm`}>
+                    {c.cta.learnMore} {SOLUTIONS[locale][target].label.toLowerCase()}
                   </Link>
                 </div>
-              ))}
-            </div>
-            <p className="mt-8 max-w-3xl text-sm leading-relaxed text-white/60">{t.coverage.note}</p>
-            <p className="mt-2 max-w-3xl text-xs leading-relaxed text-white/55">{t.coverage.disclaimer}</p>
-          </div>
-        </section>
-      </div>
-
-      {/* F. How it works */}
-      <section id={ANCHORS.how[locale]} className="scroll-mt-20 border-y border-white/10">
-        <div className={`${container} py-20 lg:py-28`}>
-          <p className={kicker}>{t.how.kicker}</p>
-          <h2 className={h2}>{t.how.title}</h2>
-          <p className={lead}>{t.how.lead}</p>
-          <ol className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-            {t.how.steps.map((s, i) => (
-              <li key={s.title} className="reveal relative flex flex-col rounded-2xl border border-white/10 bg-panel p-6">
-                <div className="flex items-center justify-between">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-mint text-sm font-bold text-ink tabular-nums">{i + 1}</span>
-                  <span className="rounded-full border border-white/15 px-2.5 py-0.5 text-xs text-white/60">{s.who}</span>
-                </div>
-                <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/65">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-8 max-w-3xl border-l-2 border-mint pl-4 text-sm leading-relaxed text-white/65">{t.how.note}</p>
-        </div>
-      </section>
-
-      <div className="light-zone">
-        {/* G. Portal */}
-        <section id={ANCHORS.portal[locale]} className="scroll-mt-20">
-          <div className={`${container} py-20 lg:py-28`}>
-            <div className="grid items-start gap-12 lg:grid-cols-[0.85fr_1.15fr]">
-              <div>
-                <p className={kicker}>{t.portal.kicker}</p>
-                <h2 className={h2}>{t.portal.title}</h2>
-                <p className={lead}>{t.portal.lead}</p>
-                <dl className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-                  {t.portal.features.map(([title, text]) => (
-                    <div key={title} className="flex gap-3">
-                      <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint/15 text-mint">
-                        <Check className="h-3.5 w-3.5" />
-                      </span>
-                      <div>
-                        <dt className="font-semibold">{title}</dt>
-                        <dd className="mt-0.5 text-sm leading-relaxed text-white/60">{text}</dd>
-                      </div>
+                <dl className="space-y-3 lg:col-span-8">
+                  {methods.map((m) => (
+                    <div key={m} className="grid gap-x-6 gap-y-1 sm:grid-cols-[13rem_1fr]">
+                      <dt className="fmono pt-0.5 text-[13px] text-muted">{t.coverage.legend[m]}</dt>
+                      <dd className="leading-relaxed">
+                        {g.items
+                          .filter(([, im]) => im === m)
+                          .map(([name]) => name)
+                          .join(", ")}
+                      </dd>
                     </div>
                   ))}
                 </dl>
               </div>
-              <figure className="reveal">
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-panel shadow-2xl shadow-black/20">
-                  <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                    <span className="ml-3 truncate rounded-md bg-white/5 px-3 py-0.5 text-xs text-white/55">unfake / portal</span>
-                  </div>
-                  <video className="block aspect-[16/10] w-full bg-white" autoPlay muted loop playsInline preload="metadata" poster="/media/portal-tour.jpg" aria-label={t.portal.videoCaption}>
-                    <source src="/media/portal-tour.mp4" type="video/mp4" />
-                    <source src="/media/portal-tour.webm" type="video/webm" />
-                  </video>
-                </div>
-                <figcaption className="mt-3 text-center text-xs text-white/55">{t.portal.videoCaption}</figcaption>
-                <ul className="mt-6 grid grid-cols-3 gap-3">
-                  {t.portal.shots.map(([file, label]) => (
-                    <li key={file}>
-                      <Image
-                        src={`/media/portal/${file}.webp`}
-                        alt={label}
-                        width={1152}
-                        height={720}
-                        sizes="(min-width: 1024px) 220px, 30vw"
-                        className="aspect-[16/10] w-full rounded-lg border border-white/10 object-cover object-top"
-                      />
-                      <p className="mt-1.5 text-xs text-white/55">{label}</p>
-                    </li>
-                  ))}
-                </ul>
-              </figure>
+            );
+          })}
+        </div>
+        <div className={`${grid12} mt-8 gap-y-3`}>
+          <p className="leading-relaxed text-charcoal/80 lg:col-span-8 lg:col-start-5">{t.coverage.note}</p>
+          <p className={`${note} lg:col-span-8 lg:col-start-5`}>{t.coverage.disclaimer}</p>
+        </div>
+      </Section>
+
+      {/* Principles. */}
+      <Section index="06" label={t.why.kicker} title={t.why.title}>
+        <dl className="grid gap-x-10 sm:grid-cols-2">
+          {t.why.items.map(([title, text]) => (
+            <div key={title} className="border-t border-line py-5">
+              <dt className="font-medium">{title}</dt>
+              <dd className="mt-1.5 leading-relaxed text-muted">{text}</dd>
             </div>
-          </div>
-        </section>
+          ))}
+        </dl>
+      </Section>
 
-        {/* H. Why Unfake */}
-        <section className="border-y border-white/10 bg-white/[0.03]">
-          <div className={`${container} py-20 lg:py-28`}>
-            <p className={kicker}>{t.why.kicker}</p>
-            <h2 className={h2}>{t.why.title}</h2>
-            <dl className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-              {t.why.items.map(([title, text]) => (
-                <div key={title} className="reveal border-t-2 border-mint/60 pt-4">
-                  <dt className="font-semibold">{title}</dt>
-                  <dd className="mt-2 text-sm leading-relaxed text-white/60">{text}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* I. Pricing */}
-        <section id={ANCHORS.pricing[locale]} className="scroll-mt-20">
-          <div className={`${container} py-20 lg:py-28`}>
-            <p className={kicker}>{t.pricing.kicker}</p>
-            <h2 className={h2}>{t.pricing.title}</h2>
-            <p className={lead}>{t.pricing.lead}</p>
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              {PLANS.map((p) => {
-                const x = p[locale];
-                const featured = p.id === "growth";
-                return (
-                  <div key={p.id} className={`reveal relative flex flex-col rounded-3xl border bg-panel p-8 ${featured ? "border-mint shadow-xl shadow-black/10" : "border-white/10"}`}>
-                    {featured && <p className="absolute -top-3 left-8 rounded-full bg-mint px-3 py-1 text-xs font-semibold text-ink">{t.pricing.popular}</p>}
-                    <h3 className="text-xl font-semibold">{p.name}</h3>
-                    <p className="mt-1 min-h-12 text-sm text-white/60">{x.summary}</p>
-                    <p className="mt-6 flex items-baseline gap-1.5">
-                      <span className="text-5xl font-bold tracking-tight tabular-nums">€{p.priceEur}</span>
-                      <span className="text-white/55">{t.pricing.perMonth}</span>
-                    </p>
-                    <p className="mt-1 text-xs text-white/55">{t.pricing.exVat}</p>
-                    <PlanFacts rows={[[t.pricing.brands, x.brands], [t.pricing.frequency, x.frequency]]} />
-                    <Features items={x.features} />
-                    <Link href={`${pathFor("scan", locale)}?plan=${p.id}`} className={`mt-8 ${featured ? btn.primary : btn.secondary}`}>
-                      {t.pricing.startScan}
-                    </Link>
+      {/* Packages: what differs per package. No prices on the site; those follow the free scan. */}
+      <Section id={ANCHORS.pricing[locale]} index="07" label={t.pricing.kicker} title={t.pricing.title} intro={t.pricing.lead} tone="white" wide>
+        <div className="grid border-t border-charcoal lg:grid-cols-3">
+          {packages.map((p, i) => (
+            <div key={p.id} className={`flex flex-col border-b border-line py-10 last:border-b-0 lg:border-b-0 lg:py-12 ${i > 0 ? "lg:border-l lg:pl-10" : ""} ${i < 2 ? "lg:pr-10" : ""}`}>
+              <p className="fmono text-[13px] text-muted">{pad(i)}</p>
+              <h3 className="heading mt-4 text-[2rem]">{p.name}</h3>
+              <p className="mt-3 leading-relaxed text-charcoal/80 lg:min-h-[3.25rem]">{p.x.summary}</p>
+              <dl className="mt-8 border-t border-line text-[15px]">
+                {[
+                  [t.pricing.brands, p.x.brands],
+                  [t.pricing.frequency, p.x.frequency],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 border-b border-line py-3">
+                    <dt className="text-muted">{k}</dt>
+                    <dd className="text-right font-medium">{v}</dd>
                   </div>
-                );
-              })}
-              <div className="reveal flex flex-col rounded-3xl border border-white/10 p-8">
-                <h3 className="text-xl font-semibold">{ENTERPRISE.name}</h3>
-                <p className="mt-1 min-h-12 text-sm text-white/60">{ENTERPRISE[locale].summary}</p>
-                <p className="mt-6 text-4xl leading-[3rem] font-bold tracking-tight">{t.pricing.onRequest}</p>
-                <p className="mt-1 text-xs text-white/55">{t.pricing.exVat}</p>
-                <PlanFacts rows={[[t.pricing.brands, ENTERPRISE[locale].brands], [t.pricing.frequency, ENTERPRISE[locale].frequency]]} />
-                <Features items={ENTERPRISE[locale].features} />
-                <Link href={`${pathFor("contact", locale)}?plan=${ENTERPRISE.id}`} className={`mt-8 ${btn.secondary}`}>
-                  {c.cta.contact}
-                </Link>
-              </div>
-            </div>
-            <p className="mt-6 max-w-3xl text-sm text-white/55">{t.pricing.note}</p>
-          </div>
-        </section>
-
-        {/* J. FAQ */}
-        <section id={ANCHORS.faq[locale]} className="scroll-mt-20 border-t border-white/10">
-          <div className={`${container} grid gap-10 py-20 lg:grid-cols-[0.7fr_1.3fr] lg:py-28`}>
-            <div>
-              <p className={kicker}>{t.faq.kicker}</p>
-              <h2 className={h2}>{t.faq.title}</h2>
-              <Link href={pathFor("contact", locale)} className="mt-6 inline-flex items-center gap-1.5 font-semibold text-mint hover:underline">
-                {c.cta.talk} <ArrowRight />
+                ))}
+              </dl>
+              <ul className="mt-6 flex-1 space-y-2.5 text-[15px] leading-relaxed">
+                {p.x.features.map((f) => (
+                  <li key={f} className="flex gap-3">
+                    <span aria-hidden className="mt-[0.75em] h-px w-3 shrink-0 bg-charcoal/50" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Link href={p.href} className={`${i === 1 ? btn.primary : btn.secondary} mt-10 self-start`}>
+                {p.cta}
               </Link>
             </div>
-            <Faqs items={faqs} />
-          </div>
-        </section>
-      </div>
+          ))}
+        </div>
+        <div className={`${grid12} mt-2 gap-y-3 border-t border-line pt-6 lg:mt-0`}>
+          <p className="font-medium lg:col-span-5">{t.pricing.afterScan}</p>
+          <p className={`${note} lg:col-span-6 lg:col-start-7`}>{t.pricing.note}</p>
+        </div>
+      </Section>
 
-      {/* K. Final CTA */}
+      {/* FAQ. */}
+      <Section
+        id={ANCHORS.faq[locale]}
+        index="08"
+        label={t.faq.kicker}
+        title={t.faq.title}
+        intro={
+          <Link href={pathFor("contact", locale)} className={btn.text}>
+            {c.cta.talk} <ArrowRight />
+          </Link>
+        }
+      >
+        <Faqs items={faqs} />
+      </Section>
+
       <FinalCta locale={locale} title={t.final.title} text={t.final.lead} />
     </main>
-  );
-}
-
-function PlanFacts({ rows }: { rows: [string, string][] }) {
-  return (
-    <dl className="mt-6 divide-y divide-white/10 border-y border-white/10 text-sm">
-      {rows.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-4 py-2.5">
-          <dt className="text-white/55">{k}</dt>
-          <dd className="text-right font-medium">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function Features({ items }: { items: readonly string[] }) {
-  return (
-    <ul className="mt-6 flex-1 space-y-3 text-sm text-white/75">
-      {items.map((f) => (
-        <li key={f} className="flex gap-3">
-          <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
-          {f}
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -391,20 +306,23 @@ function Features({ items }: { items: readonly string[] }) {
 export function FinalCta({ locale, title, text }: { locale: Locale; title: string; text: string }) {
   const c = COMMON[locale];
   return (
-    <section className="px-5 py-20 sm:px-6 lg:py-24">
-      <div className="glow mx-auto max-w-6xl rounded-3xl border border-white/10 bg-panel px-6 py-16 text-center sm:px-12">
-        <h2 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">{title}</h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-white/65">{text}</p>
-        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link href={pathFor("scan", locale)} className={btn.primary}>
-            {c.cta.scanLong} <ArrowRight />
-          </Link>
-          <Link href={pathFor("contact", locale)} className={btn.secondary}>
-            {c.cta.talk}
-          </Link>
+    <section className="border-t border-line">
+      <div className={`${container} py-24 lg:py-36`}>
+        <div className={`${grid12} items-end gap-y-10`}>
+          <h2 className="display text-[2.5rem] sm:text-[3.5rem] lg:col-span-8 lg:text-[4.25rem]">{title}</h2>
+          <div className="lg:col-span-4">
+            <p className={lead}>{text}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={pathFor("scan", locale)} className={btn.primary}>
+                {c.cta.scanLong}
+              </Link>
+              <Link href={pathFor("contact", locale)} className={btn.secondary}>
+                {c.cta.talk}
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
-

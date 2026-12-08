@@ -1,14 +1,24 @@
-/** Shared class names for the public site (buttons, section rhythm). */
+/**
+ * Public-site design system. Restrained on purpose: paper background, charcoal type, hairline rules (border-line),
+ * green only for primary actions. Small radius, no shadows, no gradients.
+ */
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
 export const btn = {
-  primary:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-mint px-6 py-3 font-semibold text-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint",
-  secondary:
-    "inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 font-medium text-white transition hover:border-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint",
-  /** Dark button for use on light backgrounds outside .light-zone. */
-  dark: "inline-flex items-center justify-center gap-2 rounded-full bg-[#0c0d0c] px-6 py-3 font-semibold text-white transition hover:bg-[#0f7a4d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7a4d]",
+  primary: `inline-flex items-center justify-center gap-2 rounded-[5px] bg-brand px-5 py-3 text-[15px] font-medium text-white transition-colors hover:bg-brand-dark ${focus}`,
+  secondary: `inline-flex items-center justify-center gap-2 rounded-[5px] border border-charcoal/25 px-5 py-3 text-[15px] font-medium text-charcoal transition-colors hover:border-charcoal ${focus}`,
+  /** On charcoal sections. */
+  light: `inline-flex items-center justify-center gap-2 rounded-[5px] border border-white/30 px-5 py-3 text-[15px] font-medium text-white transition-colors hover:border-white ${focus}`,
+  text: `inline-flex items-center gap-1.5 font-medium text-charcoal underline decoration-charcoal/25 underline-offset-[5px] transition-colors hover:decoration-charcoal ${focus}`,
 };
 
-export const container = "mx-auto max-w-6xl px-5 sm:px-6";
-export const kicker = "text-sm font-semibold tracking-[0.14em] text-mint uppercase";
-export const h2 = "mt-3 max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-4xl";
-export const lead = "mt-4 max-w-2xl text-lg leading-relaxed text-white/65";
+/** 12-column layout container. */
+export const container = "mx-auto w-full max-w-[1200px] px-5 sm:px-8";
+export const grid12 = "grid grid-cols-1 gap-x-8 lg:grid-cols-12";
+
+/** Section rhythm. */
+export const section = "py-20 sm:py-24 lg:py-28";
+export const h2 = "heading text-[2rem] sm:text-[2.5rem] lg:text-[2.75rem]";
+export const lead = "text-lg leading-[1.6] text-muted";
+/** Mono annotation: section index, sources, technical facts. */
+export const note = "fmono text-[13px] leading-relaxed text-muted";
