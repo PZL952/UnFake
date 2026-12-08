@@ -3,7 +3,7 @@ import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
 import { foldText, isAmbiguousName, namesBrand, productTerms } from "./relevance";
 import { KNOWN_RETAILERS } from "./retailers";
-import type { Assessment, Availability, BrandProfile, Candidate, Lane, ListingFacts, ThreatCategory } from "./types";
+import { type Assessment, type Availability, type BrandProfile, type Candidate, isPhotoSource, type Lane, type ListingFacts, type ThreatCategory } from "./types";
 
 const DAY = 86_400_000;
 
@@ -194,7 +194,13 @@ export { foldText };
 export const SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "tiktok.com"];
 
 /** Whether a candidate was found by searching one of the brand's official product photos (discovery only, not evidence). */
-export const foundByPhoto = (c: Candidate) => c.provenance.some((p) => p.source === "dataforseo_search_by_image");
+const PHOTO_SOURCE_LABEL: Record<string, string> = {
+  dataforseo_search_by_image: "Google image search",
+  gcv_web_detection: "Google Cloud Vision web detection",
+  serpapi_lens: "Google Lens exact matches",
+};
+
+export const foundByPhoto = (c: Candidate) => c.provenance.some((p) => isPhotoSource(p.source));
 /**
  * Whether the candidate's page was verified to show one of the brand's official photos (identical file, resized or
  * recompressed, mirrored or cropped; see photoMatch.ts). Google's visual similarity alone never counts.
@@ -659,8 +665,16 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     score += 10;
     signals.push("domain contains brand name");
   } else {
-    const q = c.provenance.find((p) => p.source.startsWith("dataforseo") || p.source.startsWith("serpapi"));
-    signals.push(q?.source === "dataforseo_search_by_image" ? "found via Google image search for an official product photo" : q ? `found via search: ${q.query}` : "found via feed/manual input");
+    const q = c.provenance.find((p) => p.source.startsWith("dataforseo") || p.source.startsWith("serpapi") || p.source === "gcv_web_detection" || p.source === "reverse_ip");
+    signals.push(
+      q && isPhotoSource(q.source)
+        ? `found via ${PHOTO_SOURCE_LABEL[q.source] ?? "image search"} for an official product photo`
+        : q?.source === "reverse_ip"
+          ? `found on the same server as a suspicious site (${q.detail ?? q.query}); a shared server alone proves nothing`
+          : q
+            ? `found via search: ${q.query}`
+            : "found via feed/manual input",
+    );
   }
   if (/outlet|sale|korting|uitverkoop|discount|clearance|deals|factory|official|shop|store|kopen|kaufen/.test(label)) {
     score += 10;

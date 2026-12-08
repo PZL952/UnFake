@@ -10,10 +10,11 @@ import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
 import { collectOfficialPhotos, officialProperties } from "./officialPhotos";
 import { domainProductWords, generatePermutations, matchesBrandToken } from "./permutations";
-import { checkPagePhoto, fetchPageImages, fingerprintUrl, type ImageFingerprint, type PhotoCheck } from "./photoMatch";
+import { checkPagePhoto, fetchPageImages, fingerprintUrl, type ImageFingerprint, type PhotoCheck, sscdUrl } from "./photoMatch";
 import { comparePrices, type MarketOffer } from "./priceCheck";
 import { brandNameTypo } from "./relevance";
 import { KNOWN_RETAILERS } from "./retailers";
+import { reverseIpStep } from "./reverseIp";
 import { fetchErrorReason, safeFetch, UnsafeUrlError } from "./safeFetch";
 import {
   advertiserNamesBrand,
@@ -49,7 +50,9 @@ import {
   type SearchQuery,
 } from "./sources/search";
 import { urlscanDiscover } from "./sources/urlscanSearch";
-import type { BrandProfile, Candidate, GoogleAdsFacts, PageFacts, Provenance, UrlscanSighting } from "./types";
+import { lensConfigured, lensExactMatches, visionConfigured, visionWebDetection } from "./sources/visualSearch";
+import { type BrandProfile, type Candidate, type GoogleAdsFacts, isPhotoSource, type PageFacts, type Provenance, type UrlscanSighting } from "./types";
+import { engineVersion } from "./version";
 
 export interface DiscoveryOptions {
   typos: boolean;
@@ -66,6 +69,14 @@ export interface DiscoveryOptions {
   pendingSearch?: PendingSearch[];
   /** How long one search task may be polled before it is deferred to the next scan. Default 10 min. */
   searchWaitMs?: number;
+  /** Cloud Vision / Google Lens photo search (on when their keys are set and search is on, unless false). */
+  visualSearch?: boolean;
+  /** Requests each visual provider already made this calendar month (all scans), for the monthly hard limit. */
+  visualMonthUsed?: Record<string, number>;
+  /** `${provider}|${image}` searched by a recent scan of this brand: not searched again (incremental scanning). */
+  visualSearchedRecently?: string[];
+  /** Reverse IP lookups from suspicious sites (on unless false; free provider, small daily quota). */
+  reverseIp?: boolean;
   cacheDir: string;
   log?: (msg: string) => void;
 }
@@ -80,11 +91,17 @@ export interface DiscoveryResult {
 
 /** Search-found web pages fetched per scan (bounded run time; free requests). */
 const MAX_WEB_FETCHES = 60;
-/** Candidates found by image search whose images are compared with the official photo per scan (free requests). */
+/** Candidates found by image search whose page images are fetched and compared with the official photo per scan. */
 const MAX_PHOTO_CHECKS = 60;
+/** Candidates whose provider image (Lens thumbnail, Vision match) is compared per scan: one small image each. */
+const MAX_PROVIDER_IMAGE_CHECKS = Number(process.env.PROVIDER_IMAGE_CHECKS_PER_SCAN ?? 250);
+/** SSCD second-stage checks per scan (~0.6 s CPU each): bounded so a scan stays within the cron run time. */
+const MAX_SSCD_CHECKS = Number(process.env.SSCD_CHECKS_PER_SCAN ?? 60);
+/** Distinctive official reference photos collected per brand for photo search (configurable). */
+export const VISUAL_REFERENCE_MAX = Number(process.env.VISUAL_REFERENCE_MAX ?? 30);
 
 /** Sources whose candidates are whole domains, inspected at their home page. */
-const DOMAIN_SOURCES = new Set(["permutation_dns", "nrd_feed", "urlscan_search"]);
+const DOMAIN_SOURCES = new Set(["permutation_dns", "nrd_feed", "urlscan_search", "reverse_ip"]);
 
 /** A page we actually read that shows the brand (worth keeping as evidence when a later fetch fails). */
 export const isGoodPage = (p: PageFacts | undefined): p is PageFacts =>
@@ -136,7 +153,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const t0 = Date.now();
   const nrd = opts.nrd ?? [];
   const limits = { maxPaidRequests: opts.maxPaidRequests ?? PILOT_DEFAULTS.maxPaidRequests, maxAiCalls: opts.maxAiCalls ?? PILOT_DEFAULTS.maxAiCalls };
-  const metrics: Record<string, number | string> = { brand: brand.name, startedAt: now() };
+  const metrics: Record<string, number | string> = { brand: brand.name, startedAt: now(), engineVersion: engineVersion() };
 
   // 0. The brand's own properties linked from its official site (or the site's latest archive capture when the live
   // site blocks us): its social accounts and brand-named domains it links to are not look-alikes. Free, <= 4 fetches.
@@ -225,21 +242,34 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   };
   let photoPlan = { entered: 0, site: 0 };
 
+  // Reference photos for photo search, collected once per scan. Photos the operator entered on the brand page come
+  // first (manual selection and approval); the rest are read from the official site only (never from other shops):
+  // distinctive product photos, one per product first, then other angles; repeats and banners left out.
+  const visualOn = opts.search !== false && opts.visualSearch !== false && (visionConfigured() || lensConfigured());
+  const wantRefs = Math.max(dataForSeoConfigured() && opts.search !== false ? MAX_IMAGE_QUERIES : 0, visualOn ? VISUAL_REFERENCE_MAX : 0);
+  const enteredPhotos = [...new Set(brand.products.map((p) => p.image).filter((u): u is string => Boolean(u)))];
+  const site = wantRefs > enteredPhotos.length ? await collectOfficialPhotos(brand, budget, { max: wantRefs - enteredPhotos.length, fingerprint: officialPrint }).catch(() => undefined) : undefined;
+  const sitePhotos = site?.photos ?? [];
+  const references = [
+    ...enteredPhotos.map((image) => ({ image, page: "", reason: "entered by an operator on the brand page" })),
+    ...(site?.references ?? []),
+  ].slice(0, Math.max(wantRefs, enteredPhotos.length));
+  if (wantRefs) {
+    metrics.officialPhotosRead = site
+      ? `${sitePhotos.length} distinctive photos from ${site.productPages} product pages (${site.pagesFetched} pages fetched, ${site.dropped} repeats/banners left out)${site.reason ? `; ${site.reason}` : ""}`
+      : enteredPhotos.length >= wantRefs
+        ? "not needed (enough photos entered)"
+        : "failed";
+    // Every reference photo with its source and selection reason (shown with the scan).
+    metrics.referencePhotos = JSON.stringify(references.map((r) => ({ image: r.image, page: r.page, reason: r.reason }))).slice(0, 20000);
+  }
+
   // 3. Search APIs (only when credentials exist)
   let searchHits = 0;
   const pendingSearch: PendingSearch[] = [];
   if (opts.search !== false && dataForSeoConfigured()) {
-    // Official product photos for the stolen-photo search: read from the brand's own site unless the operator entered enough.
-    // Distinctive photos only: repeats of one photo and pictures used on several products (banners) are left out.
-    const entered = brand.products.filter((p) => p.image).length;
-    const site = entered >= MAX_IMAGE_QUERIES ? undefined : await collectOfficialPhotos(brand, budget, { max: MAX_IMAGE_QUERIES - entered, fingerprint: officialPrint }).catch(() => undefined);
-    const sitePhotos = site?.photos ?? [];
+    const entered = enteredPhotos.length;
     photoPlan = { entered, site: sitePhotos.length };
-    metrics.officialPhotosRead = site
-      ? `${sitePhotos.length} distinctive photos from ${site.productPages} product pages (${site.pagesFetched} pages fetched, ${site.dropped} repeats/banners left out)${site.reason ? `; ${site.reason}` : ""}`
-      : entered >= MAX_IMAGE_QUERIES
-        ? "not needed (enough photos entered)"
-        : "failed";
     const qkey = (q: SearchQuery) => `${q.source}|${q.country}|${q.language}|${q.q}`;
     const carried = (opts.pendingSearch ?? []).filter((p) => Date.now() - Date.parse(p.postedAt) < PENDING_SEARCH_MAX_AGE_MS);
     const carriedKeys = new Set(carried.map((p) => qkey(p.query)));
@@ -298,6 +328,80 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     pendingSearch.push(...(opts.pendingSearch ?? [])); // keep paid tasks for a later scan that does search
   }
   metrics.searchHits = searchHits;
+
+  // 3a. Photo search with Cloud Vision web detection and Google Lens exact matches (own per-scan and monthly caps,
+  // outside the shared paid-request limit). Discovery only: every hit is verified by our own photo check in step 4b.
+  // A photo this provider searched for this brand recently is skipped (incremental scanning).
+  const visualSearched: string[] = [];
+  if (visualOn && references.length) {
+    const recent = new Set(opts.visualSearchedRecently ?? []);
+    const used = opts.visualMonthUsed ?? {};
+    const providers = [
+      { id: "google_vision", on: visionConfigured(), perScan: Number(process.env.VISION_IMAGES_PER_SCAN ?? 12), monthly: Number(process.env.VISION_MONTHLY_MAX ?? 1000) },
+      { id: "serpapi_lens", on: lensConfigured(), perScan: Number(process.env.LENS_IMAGES_PER_SCAN ?? 12), monthly: Number(process.env.LENS_MONTHLY_MAX ?? 250) },
+    ];
+    for (const pr of providers.filter((x) => x.on)) {
+      const allowed = Math.max(0, Math.min(pr.perScan, pr.monthly - (used[pr.id] ?? 0)));
+      budget.setProviderCap(pr.id, allowed);
+      const images = references.map((r) => r.image).filter((u) => !recent.has(`${pr.id}|${u}`)).slice(0, allowed);
+      const counts: Record<string, number> = {};
+      let errors = 0;
+      let firstError = "";
+      let stopped = "";
+      await mapLimit(images, 4, async (image) => {
+        if (stopped) return;
+        try {
+          const hits =
+            pr.id === "google_vision"
+              ? await visionWebDetection(image, budget).then((v) => {
+                  for (const [k, n] of Object.entries(v.counts)) counts[k] = (counts[k] ?? 0) + n;
+                  return v.hits;
+                })
+              : await lensExactMatches(image, budget, { maxHits: Number(process.env.LENS_HITS_PER_IMAGE ?? 60) });
+          visualSearched.push(`${pr.id}|${image}`);
+          for (const h of hits) {
+            counts[h.match] = (counts[h.match] ?? 0) + 1;
+            const c = upsert(store, brand.id, h.url, { source: h.source, query: image, at: now(), detail: `${h.match}${h.imageUrl ? ` ${h.imageUrl}` : ""}`.slice(0, 300) }, {
+              title: h.title, imageUrl: h.imageUrl, seller: h.seller, price: h.price, currency: h.currency,
+            });
+            // Keep the provider's copy of the image for verification when the page itself cannot be read.
+            if (c && h.imageUrl && !c.imageUrl) c.imageUrl = h.imageUrl;
+          }
+          searchHits += hits.length;
+        } catch (e) {
+          if (e instanceof BudgetExceeded) stopped = e.message;
+          else {
+            errors++;
+            firstError ||= (e as Error).message.slice(0, 200);
+            budget.error(pr.id);
+          }
+        }
+      });
+      const skippedRecent = references.length - references.filter((r) => !recent.has(`${pr.id}|${r.image}`)).length;
+      metrics[`visual_${pr.id}`] =
+        `${images.length} photos searched (cap ${allowed}: ${pr.perScan}/scan, ${pr.monthly}/month, ${used[pr.id] ?? 0} used this month; ${skippedRecent} searched recently)` +
+        `; results ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", ") || "none"}` +
+        (errors ? `; ${errors} failed, first: ${firstError}` : "") +
+        (stopped ? `; stopped: ${stopped}` : "");
+    }
+  } else if (opts.search !== false && opts.visualSearch !== false) {
+    metrics.visualSearchSkipped = !(visionConfigured() || lensConfigured()) ? "no GOOGLE_VISION_API_KEY / SERPAPI_KEY configured (or switched off)" : "no reference photos";
+  }
+  if (visualSearched.length) metrics.visualSearched = JSON.stringify(visualSearched).slice(0, 20000);
+
+  // 3a'. Reverse IP from sites an earlier scan judged strongly suspicious: other domains on the same (non-shared)
+  // server enter as ordinary domain candidates and are inspected and scored on their own. Bounded: depth 1, a few IPs.
+  if (opts.reverseIp !== false && opts.search !== false) {
+    budget.setProviderCap("hackertarget_reverse_ip", Number(process.env.REVERSE_IP_PER_SCAN ?? 3));
+    const rip = await reverseIpStep(brand, store, budget, (domain, ip, seed) => {
+      if (isWithinDomains(domain, [...brand.officialDomains, ...brand.authorizedDomains, ...PLATFORM_DOMAINS])) return false;
+      const before = store.size;
+      upsert(store, brand.id, `https://${domain}/`, { source: "reverse_ip", query: ip, at: now(), detail: `same server as ${seed}` });
+      return store.size > before;
+    }).catch((e) => ({ seeds: 0, lookedUp: [], skipped: [], added: 0, errors: [(e as Error).message.slice(0, 160)] }));
+    if (rip.seeds)
+      metrics.reverseIp = `${rip.lookedUp.length} IPs looked up from ${rip.seeds} suspicious sites, ${rip.added} new domains${rip.skipped.length ? `; skipped ${rip.skipped.join(", ")}` : ""}${rip.errors.length ? `; ${rip.errors.join("; ")}` : ""}`;
+  }
 
   // 3b. Meta Ad Library: active ads reaching the brand's countries that name the brand (free, token needed).
   if (opts.search !== false && metaAdsConfigured()) {
@@ -469,28 +573,58 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   // is compared with the official photo (free; image fetches via safeFetch, deterministic hashes). Inspected pages use
   // their images; marketplace listings, social posts and pages not inspected in this scan get one light fetch. A page
   // that cannot be read stays "unverifiable" and earns no photo points. Once per candidate, at most MAX_PHOTO_CHECKS.
-  const toCheck = [...domainCands, ...listings, ...deferredWeb].filter((c) => foundByPhoto(c) && !c.photoCheck).slice(0, MAX_PHOTO_CHECKS);
+  const photoCands = [...domainCands, ...listings, ...deferredWeb].filter((c) => foundByPhoto(c) && !c.photoCheck);
   const verdicts: Record<string, number> = {};
+  // SSCD second stage (images the hashes rejected), bounded per scan; official descriptors computed once.
+  let sscdLeft = MAX_SSCD_CHECKS;
+  const officialSscd = new Map<string, Promise<Float32Array | undefined>>();
+  const sscdFor = (photo: string) => () => {
+    if (sscdLeft <= 0) return Promise.resolve(undefined);
+    sscdLeft--;
+    let e = officialSscd.get(photo);
+    if (!e) {
+      e = sscdUrl(photo, budget);
+      officialSscd.set(photo, e);
+    }
+    return e;
+  };
+  const bestOf = async (photos: string[], images: string[], max?: number) => {
+    let best: PhotoCheck | undefined;
+    for (const photo of [...new Set(photos)].slice(0, 3)) {
+      const official = await officialPrint(photo);
+      if (!official) continue;
+      const check = await checkPagePhoto(official, images, budget, { officialImage: photo, maxImages: max, officialSscd: sscdFor(photo) }).catch(() => undefined);
+      if (!check) continue;
+      if (!best || check.matched || (!best.matched && (check.bestDistance ?? 64) + (check.bestPDistance ?? 64) < (best.bestDistance ?? 64) + (best.bestPDistance ?? 64))) best = check;
+      if (check.matched) break;
+    }
+    return best;
+  };
+  // First the provider's copy of the matching image (Lens thumbnail, Vision image): one small image, and it works for
+  // pages that block us. A match says the provider saw the official photo on that page; the page itself is still
+  // inspected where possible.
+  const withProviderImage = photoCands.filter((c) => c.imageUrl && c.provenance.some((p) => p.source === "serpapi_lens" || p.source === "gcv_web_detection")).slice(0, MAX_PROVIDER_IMAGE_CHECKS);
+  await mapLimit(withProviderImage, 6, async (c) => {
+    const photos = c.provenance.filter((p) => isPhotoSource(p.source)).map((p) => p.query);
+    const best = await bestOf(photos, [c.imageUrl as string], 1);
+    if (best?.matched) {
+      c.photoCheck = { ...best, source: "provider_image" };
+      verdicts[`${best.verdict} (provider image)`] = (verdicts[`${best.verdict} (provider image)`] ?? 0) + 1;
+    }
+  });
+  const toCheck = photoCands.filter((c) => !c.photoCheck).slice(0, MAX_PHOTO_CHECKS);
   await mapLimit(toCheck, 6, async (c) => {
-    const photos = c.provenance.filter((p) => p.source === "dataforseo_search_by_image").map((p) => p.query);
+    const photos = c.provenance.filter((p) => isPhotoSource(p.source)).map((p) => p.query);
     const inspectedImages = c.retrieval === "retrieved" && !isListing(c) ? (c.page?.imageUrls ?? []) : [];
     const images = inspectedImages.length ? inspectedImages : await fetchPageImages(c.url, budget);
     const source = inspectedImages.length ? "inspection" : "photo_check";
-    let best: PhotoCheck | undefined;
-    if (images?.length)
-      for (const photo of [...new Set(photos)].slice(0, 3)) {
-        const official = await officialPrint(photo);
-        if (!official) continue;
-        const check = await checkPagePhoto(official, images, budget, { officialImage: photo }).catch(() => undefined);
-        if (!check) continue;
-        if (!best || check.matched || (!best.matched && (check.bestDistance ?? 64) + (check.bestPDistance ?? 64) < (best.bestDistance ?? 64) + (best.bestPDistance ?? 64))) best = check;
-        if (check.matched) break;
-      }
+    const best = images?.length ? await bestOf(photos, images) : undefined;
     c.photoCheck = { ...(best ?? { matched: false, verdict: "unverifiable", compared: 0, checkedAt: new Date().toISOString(), officialImage: photos[0] }), source };
     const v = c.photoCheck.verdict ?? "unverifiable";
     verdicts[v] = (verdicts[v] ?? 0) + 1;
   });
-  if (toCheck.length) metrics.photoChecks = `${toCheck.length} checked: ${Object.entries(verdicts).map(([v, n]) => `${n} ${v}`).join(", ")}`;
+  if (MAX_SSCD_CHECKS - sscdLeft) metrics.sscdChecks = `${MAX_SSCD_CHECKS - sscdLeft} of max ${MAX_SSCD_CHECKS}`;
+  if (toCheck.length || withProviderImage.length) metrics.photoChecks = `${withProviderImage.length + toCheck.length} checked (${withProviderImage.length} provider images first): ${Object.entries(verdicts).map(([v, n]) => `${n} ${v}`).join(", ")}`;
   // Per site: how many different official photos it was verified to show (copies of one photo count once).
   const photosPerSite = new Map<string, Set<string>>();
   for (const c of [...domainCands, ...listings, ...deferredWeb])
@@ -707,6 +841,6 @@ export function inspectionRank(c: Candidate, brand: BrandProfile, ownSites: Set<
   if (ownSites.has(c.registrableDomain)) return 4;
   const names = [brand.name, ...brand.aliases].map((n) => n.toLowerCase());
   if (matchesBrandToken(c.host, brand.domainTokens) !== null || names.some((n) => (c.title ?? "").toLowerCase().includes(n))) return 0;
-  if (c.provenance.some((p) => p.source === "dataforseo_search_by_image")) return 1;
+  if (c.provenance.some((p) => isPhotoSource(p.source))) return 1;
   return c.inspectedAt === undefined ? 2 : 3;
 }

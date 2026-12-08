@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { Budget } from "../src/discovery/budget";
-import { checkPagePhoto, compareImages, dHash, fingerprint, hamming, type ImageFingerprint, pageImageUrls, SAME_PHOTO_MAX_DISTANCE } from "../src/discovery/photoMatch";
+import { COLOUR_MAX, checkPagePhoto, compareImages, dHash, fingerprint, hamming, type ImageFingerprint, pageImageUrls, SAME_PHOTO_MAX_DISTANCE } from "../src/discovery/photoMatch";
 import { assessDomainCandidate } from "../src/discovery/score";
 import { BrandProfileSchema, type Candidate } from "../src/discovery/types";
 import { brandProfile, nameFromWebAddress } from "../src/ops/mapping";
@@ -43,9 +43,21 @@ describe("photo match", () => {
     const fp = async (b: Buffer) => (await fingerprint(b)) as ImageFingerprint;
     expect(compareImages(official, await fp(orig)).verdict).toBe("exact_file");
     expect(compareImages(official, await fp(await sharp(orig).flop().png().toBuffer()))).toMatchObject({ verdict: "modified_copy", via: "mirrored" });
-    expect(compareImages(official, await fp(await sharp(orig).extract({ left: 80, top: 60, width: 640, height: 480 }).png().toBuffer()))).toMatchObject({ verdict: "modified_copy", via: "crop" });
+    // A crop of this two-tone graphic changes its black/white share, so the hash route is checked without colours here.
+    const crop = await fp(await sharp(orig).extract({ left: 80, top: 60, width: 640, height: 480 }).png().toBuffer());
+    expect(compareImages({ ...official, colour: undefined }, crop)).toMatchObject({ verdict: "modified_copy", via: "crop" });
     expect(compareImages(official, await fp(await stripes())).verdict).toBe("no_copy");
     expect(await fingerprint(Buffer.from("<svg onload=alert(1)>"))).toBeUndefined();
+  });
+
+  it("does not take the same render in another colour for the same photo", async () => {
+    const svg = (fill: string) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="100%" height="100%" fill="#fff"/><polygon points="0,0 480,0 800,600 320,600" fill="${fill}"/></svg>`)).png().toBuffer();
+    const official = (await fingerprint(await svg("#c8b28a"), { windows: true })) as ImageFingerprint;
+    const same = (await fingerprint(await sharp(await svg("#c8b28a")).resize(400, 300).jpeg({ quality: 70 }).toBuffer())) as ImageFingerprint;
+    const green = (await fingerprint(await svg("#1f5c3a"))) as ImageFingerprint;
+    expect(compareImages(official, same).verdict).toBe("near_duplicate");
+    expect(compareImages(official, green)).toMatchObject({ verdict: "no_copy" });
+    expect(compareImages(official, green).colourDistance).toBeGreaterThan(COLOUR_MAX);
   });
 
   it("reads a page's main and gallery images", () => {

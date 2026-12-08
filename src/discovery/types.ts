@@ -44,11 +44,18 @@ export type SourceId =
   | "dataforseo_google_shopping"
   | "dataforseo_amazon"
   | "dataforseo_search_by_image"
+  | "gcv_web_detection"
+  | "serpapi_lens"
+  | "reverse_ip"
   | "serpapi_google"
   | "meta_ad_library"
   | "dataforseo_google_ads"
   | "urlscan_search"
   | "manual";
+
+/** Sources that search with an official product photo (reverse image search): their hits are discovery, verified later. */
+export const PHOTO_SOURCES: SourceId[] = ["dataforseo_search_by_image", "gcv_web_detection", "serpapi_lens"];
+export const isPhotoSource = (s: SourceId) => PHOTO_SOURCES.includes(s);
 
 /** Retrieval state of a candidate: never conflate "not inspected" with "clean". */
 export type RetrievalState = "discovered" | "retrieved" | "unavailable" | "not_inspected";

@@ -135,6 +135,8 @@ export interface OfficialPhotoResult {
   dropped: number;
   /** Why no photos were found, when none were. */
   reason?: string;
+  /** Source and selection reason of every photo in `photos` (same order): where it came from and why it was picked. */
+  references: { image: string; page: string; reason: string }[];
 }
 
 /** Reference photos this close (dHash and pHash, of 64 bits) are one photo twice (resized or recompressed): search only one. */
@@ -153,7 +155,7 @@ export async function collectOfficialPhotos(
   opts: { max?: number; maxPages?: number; fetch?: Fetch; fingerprint?: (url: string) => Promise<ImageFingerprint | undefined> } = {},
 ): Promise<OfficialPhotoResult> {
   const max = opts.max ?? 12;
-  const maxPages = opts.maxPages ?? 36;
+  const maxPages = opts.maxPages ?? Math.max(36, max * 2);
   const get = opts.fetch ?? ((url: string, b: Budget) => safeFetch(url, b));
   let pagesFetched = 0;
   const page = async (url: string) => {
@@ -168,6 +170,7 @@ export async function collectOfficialPhotos(
     for (const l of links) if (!seen.has(l.url) && (queue.get(l.url) ?? -1) < l.rank) queue.set(l.url, l.rank);
   };
   const perProduct: string[][] = [];
+  const pageOf = new Map<string, string>();
   const usedOn = new Map<string, number>();
   // Links on the home page are mostly navigation; links that only appear on a category page are mostly product tiles.
   const navLinks = new Set<string>();
@@ -234,11 +237,20 @@ export async function collectOfficialPhotos(
     const photos = productPagePhotos(p.body, p.finalUrl, brand.name);
     if (!photos.length) continue;
     perProduct.push(photos);
-    for (const ph of photos) usedOn.set(ph, (usedOn.get(ph) ?? 0) + 1);
+    for (const ph of photos) {
+      usedOn.set(ph, (usedOn.get(ph) ?? 0) + 1);
+      if (!pageOf.has(ph)) pageOf.set(ph, p.finalUrl);
+    }
   }
   // One photo per product first (variety), then other angles.
   const ordered: string[] = [];
-  for (let i = 0; i < 4; i++) for (const ps of perProduct) if (ps[i] && !ordered.includes(ps[i] as string)) ordered.push(ps[i] as string);
+  const angle = new Map<string, number>();
+  for (let i = 0; i < 4; i++)
+    for (const ps of perProduct)
+      if (ps[i] && !ordered.includes(ps[i] as string)) {
+        ordered.push(ps[i] as string);
+        angle.set(ps[i] as string, i);
+      }
   let dropped = 0;
   const kept: string[] = [];
   const keptPrints: ImageFingerprint[] = [];
@@ -259,7 +271,12 @@ export async function collectOfficialPhotos(
     kept.push(u);
   }
   const reason = kept.length ? undefined : !homes ? "official site unreadable (blocked, bot check or error)" : !perProduct.length ? "no product pages found on the official site" : "no usable product photos";
-  return { photos: kept, productPages: perProduct.length, pagesFetched, dropped, reason };
+  const references = kept.map((image) => ({
+    image,
+    page: pageOf.get(image) ?? "",
+    reason: `${(angle.get(image) ?? 0) === 0 ? "main photo" : `extra angle ${(angle.get(image) ?? 0) + 1}`} of an official product page; not a repeat of another kept photo, not used on 3+ products`,
+  }));
+  return { photos: kept, productPages: perProduct.length, pagesFetched, dropped, reason, references };
 }
 
 /** Up to `max` product photos from the official site (see collectOfficialPhotos). */

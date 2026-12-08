@@ -133,6 +133,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     .order("finished_at", { ascending: false })
     .limit(1)
     .maybeSingle();
+  const visual = await visualHistory(db, b.id);
   const result = await runDiscoveryKeepingUsage(db, scanId, budget, () => runDiscovery(profile, store, budget, {
     typos: opts.typos ?? true,
     search: opts.search ?? false,
@@ -140,6 +141,8 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     maxPaidRequests: b.max_paid_requests_per_run ?? PILOT_DEFAULTS.maxPaidRequests,
     maxAiCalls: b.max_ai_calls_per_run,
     pendingSearch: (prev?.pending_search ?? []) as unknown as PendingSearch[],
+    visualMonthUsed: visual.monthUsed,
+    visualSearchedRecently: visual.recent,
     // A cron tick may run 800 s; leave room for inspection and saving after search.
     searchWaitMs: SEARCH_WAIT_MS,
     cacheDir,
@@ -236,4 +239,39 @@ async function failScansOfDeadJobs(db: Db) {
   const { data } = await db.from("jobs").select("payload").eq("kind", "scan").eq("status", "failed").gte("finished_at", new Date(Date.now() - 86_400_000).toISOString());
   const ids = (data ?? []).map((j) => String((j.payload as { scanId?: string }).scanId)).filter(Boolean);
   if (ids.length) await db.from("scans").update({ status: "failed", error: "job failed (lease expired)", finished_at: new Date().toISOString() }).in("id", ids).eq("status", "running");
+}
+
+/** Photos searched again by a visual provider for the same brand only after this many days (incremental scanning). */
+const VISUAL_RESEARCH_DAYS = Number(process.env.VISUAL_RESEARCH_DAYS ?? 14);
+
+/**
+ * Visual search history: requests per visual provider this calendar month over all scans (for the monthly hard
+ * limit), and the photos this brand's scans searched in the last VISUAL_RESEARCH_DAYS days.
+ */
+export async function visualHistory(db: Db, brandId: string): Promise<{ monthUsed: Record<string, number>; recent: string[] }> {
+  const monthStart = new Date();
+  monthStart.setUTCDate(1);
+  monthStart.setUTCHours(0, 0, 0, 0);
+  const monthUsed: Record<string, number> = {};
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from("scans").select("usage").gte("started_at", monthStart.toISOString()).range(from, from + 999);
+    if (error) break;
+    for (const s of data ?? [])
+      for (const u of (Array.isArray(s.usage) ? s.usage : []) as { provider?: string; requests?: number }[])
+        if (u.provider === "google_vision" || u.provider === "serpapi_lens") monthUsed[u.provider] = (monthUsed[u.provider] ?? 0) + (u.requests ?? 0);
+    if (!data || data.length < 1000) break;
+  }
+  const since = new Date(Date.now() - VISUAL_RESEARCH_DAYS * 86_400_000).toISOString();
+  const { data: recentScans } = await db.from("scans").select("metrics").eq("brand_id", brandId).gte("started_at", since).limit(50);
+  const recent = new Set<string>();
+  for (const s of recentScans ?? []) {
+    const v = (s.metrics as Record<string, unknown> | null)?.visualSearched;
+    if (typeof v === "string")
+      try {
+        for (const k of JSON.parse(v) as string[]) recent.add(k);
+      } catch {
+        /* cut off */
+      }
+  }
+  return { monthUsed, recent: [...recent] };
 }

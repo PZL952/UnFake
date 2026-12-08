@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import sharp from "sharp";
 import type { Budget } from "./budget";
 import { safeFetch } from "./safeFetch";
+import { SSCD_MIN, sscdEmbedding, sscdEnabled, sscdSimilarity } from "./sscd";
 
 /** Legacy single-hash rule (dHash only, PR #51); kept for the evaluation's "before" column. */
 export const SAME_PHOTO_MAX_DISTANCE = 10;
@@ -32,6 +33,12 @@ export const MATCH_CROP_MAX = { d: 8, p: 10 };
 /** Pictures whose uniform border is at least this share of the area are "plain"; they get the stricter limits. */
 export const PLAIN_BORDER = 0.5;
 export const PLAIN_MAX = { d: 6, p: 8 };
+/**
+ * Hashes are grey: the same render in another colour (a brand's colour variants) hashes alike. A hash match whose
+ * object colours differ by more than this (see colourDistance) is not the same photo. Calibrated on 1,572 labelled
+ * real Lens/Vision pairs (docs/benchmark/VISUAL_BENCH.md): calibration false matches 14 -> 4, true matches -1.5%.
+ */
+export const COLOUR_MAX = 25;
 
 export type PhotoVerdict = "exact_file" | "near_duplicate" | "modified_copy" | "no_copy" | "unverifiable";
 /** Verdicts that are evidence of the photo being used. */
@@ -57,6 +64,8 @@ export interface ImageFingerprint {
   crops: HashPair[];
   /** Official photos only: crops at several scales and positions, plain and mirrored (a copier's crop). */
   windows: HashPair[];
+  /** 4x4 RGB means (48 values) of the object without its plain border; absent when the colours could not be read. */
+  colour?: number[];
 }
 
 const MAX_PIXELS = 40_000_000;
@@ -197,6 +206,7 @@ export async function fingerprint(bytes: Uint8Array, opts: { windows?: boolean }
             windows.push(regionPair(sum, g, x, y, w, h), regionPair(sum, g, x, y, w, h, true));
           }
     return {
+      colour: await colourGrid(bytes),
       sha256: createHash("sha256").update(bytes).digest("hex"),
       width: W,
       height: H,
@@ -210,6 +220,38 @@ export async function fingerprint(bytes: Uint8Array, opts: { windows?: boolean }
   } catch {
     return undefined;
   }
+}
+
+/** 4x4 RGB grid of the picture's object (plain border trimmed), for telling colour variants of one render apart. */
+async function colourGrid(bytes: Uint8Array): Promise<number[] | undefined> {
+  try {
+    const flat = await sharp(bytes, { limitInputPixels: MAX_PIXELS }).rotate().flatten({ background: "#ffffff" }).resize(256, 256, { fit: "inside" }).png().toBuffer();
+    let obj = flat;
+    try {
+      obj = await sharp(flat).trim({ threshold: 12 }).png().toBuffer();
+    } catch {
+      /* nothing to trim */
+    }
+    const { data } = await sharp(obj).resize(4, 4, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    return Array.from(data);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * RMS difference (0-255) of two colour grids after sorting each grid's 16 cells by brightness, so a crop or shifted
+ * copy (cells in other places) still compares alike while another colour does not. Undefined when either is missing.
+ */
+export function colourDistance(a?: number[], b?: number[]): number | undefined {
+  if (!a || !b || a.length !== 48 || b.length !== 48) return undefined;
+  const sorted = (c: number[]) =>
+    Array.from({ length: 16 }, (_, i) => c.slice(i * 3, i * 3 + 3))
+      .sort((x, y) => (x[0] as number) + (x[1] as number) + (x[2] as number) - (y[0] as number) - (y[1] as number) - (y[2] as number))
+      .flat();
+  const sa = sorted(a);
+  const sb = sorted(b);
+  return Math.sqrt(sa.reduce((s, x, i) => s + (x - (sb[i] as number)) ** 2, 0) / sa.length);
 }
 
 /** 64-bit difference hash of image bytes (legacy single hash), or undefined if not a decodable image. */
@@ -235,16 +277,28 @@ export function hamming(a: bigint, b: bigint): number {
 export interface ImageComparison {
   verdict: Exclude<PhotoVerdict, "unverifiable">;
   /** Which variant matched: full picture, mirrored, or a crop on either side. */
-  via?: "file" | "full" | "mirrored" | "crop";
+  via?: "file" | "full" | "mirrored" | "crop" | "sscd";
   /** dHash and pHash distances (bits of 64) of the closest variant. */
   dDistance: number;
   pDistance: number;
+  /** Colour difference of the two objects (see COLOUR_MAX), when both could be read. */
+  colourDistance?: number;
+  /** SSCD copy-detection similarity (0-1), when the second stage ran. */
+  sscd?: number;
 }
 
 const close = (a: HashPair, b: HashPair, t: { d: number; p: number }) => hamming(a.d, b.d) <= t.d && hamming(a.p, b.p) <= t.p;
 
 /** Compare a candidate image with the official one. Thresholds can be overridden for the evaluation. */
 export function compareImages(official: ImageFingerprint, candidate: ImageFingerprint, limits = { d: MATCH_MAX_DHASH, p: MATCH_MAX_PHASH }): ImageComparison {
+  const c = compareHashes(official, candidate, limits);
+  if (c.verdict === "no_copy" || c.verdict === "exact_file") return c;
+  const colour = colourDistance(official.colour, candidate.colour);
+  if (colour !== undefined && colour > COLOUR_MAX) return { verdict: "no_copy", dDistance: c.dDistance, pDistance: c.pDistance, colourDistance: Math.round(colour) };
+  return colour === undefined ? c : { ...c, colourDistance: Math.round(colour) };
+}
+
+function compareHashes(official: ImageFingerprint, candidate: ImageFingerprint, limits: { d: number; p: number }): ImageComparison {
   // A small object on a large plain background (most of the picture is border) carries little detail: two different
   // products photographed the same way hash alike, so such pictures must match more closely.
   const plain = Math.max(official.border, candidate.border) >= PLAIN_BORDER;
@@ -267,15 +321,28 @@ export function compareImages(official: ImageFingerprint, candidate: ImageFinger
 /** Closest-variant score (sum of both distances) of a comparison, for picking the best image on a page. */
 export const comparisonScore = (c: ImageComparison) => c.dDistance + c.pDistance;
 
-/** Fingerprint of the image at a URL (free request; undefined when unreachable, blocked or not an image). */
-export async function fingerprintUrl(url: string, budget: Budget, opts: { windows?: boolean } = {}): Promise<ImageFingerprint | undefined> {
+/** Bytes of the image at a URL (free request via safeFetch; undefined when unreachable, blocked or not an image). */
+export async function imageBytes(url: string, budget: Budget): Promise<Uint8Array | undefined> {
   try {
     const res = await safeFetch(url, budget, { binary: true, maxBytes: 6_000_000, timeoutMs: 8000, maxRedirects: 3 });
     if (!res.ok || res.truncated || !res.data?.length || !/^image\//i.test(res.contentType)) return undefined;
-    return await fingerprint(res.data, opts);
+    return res.data;
   } catch {
     return undefined;
   }
+}
+
+/** Fingerprint of the image at a URL (free request; undefined when unreachable, blocked or not an image). */
+export async function fingerprintUrl(url: string, budget: Budget, opts: { windows?: boolean } = {}): Promise<ImageFingerprint | undefined> {
+  const bytes = await imageBytes(url, budget);
+  return bytes ? fingerprint(bytes, opts) : undefined;
+}
+
+/** SSCD descriptor of the image at a URL (second-stage check), or undefined. */
+export async function sscdUrl(url: string, budget: Budget): Promise<Float32Array | undefined> {
+  if (!sscdEnabled()) return undefined;
+  const bytes = await imageBytes(url, budget);
+  return bytes ? sscdEmbedding(bytes) : undefined;
 }
 
 /** dHash of the image at a URL (free request; undefined when unreachable, blocked or not an image). */
@@ -292,6 +359,8 @@ export interface PhotoCheck {
   via?: ImageComparison["via"];
   /** The official photo compared. */
   officialImage?: string;
+  /** SSCD similarity of the best second-stage image (0-1), when that stage ran. */
+  sscd?: number;
   /** dHash distance of the closest image (0 = identical, 64 = opposite); absent if no page image could be read. */
   bestDistance?: number;
   /** pHash distance of the closest image. */
@@ -300,31 +369,68 @@ export interface PhotoCheck {
   bestImage?: string;
   /** Page images that could be read and compared. */
   compared: number;
-  /** Where the page images came from: the inspected page, or a light fetch for this check. */
-  source?: "inspection" | "photo_check";
+  /** Where the images came from: the inspected page, a light fetch for this check, or the copy of the page's image that
+   * the image search provider returned (Lens thumbnail, Vision matching image): used when the page itself blocks us. */
+  source?: "inspection" | "photo_check" | "provider_image";
   checkedAt: string;
 }
 
 const SKIP_IMAGE = /\.svg(\?|$)|logo|icon|sprite|favicon|placeholder|pixel|spacer|badge|payment|flag/i;
 
-/** Compare up to `maxImages` images of a page with the official photo's fingerprint. */
+/** Images per page that get the SSCD second stage (the closest by hash), when the hashes found no copy. */
+export const SSCD_IMAGES_PER_PAGE = 3;
+
+/**
+ * Compare up to `maxImages` images of a page with the official photo's fingerprint. When no image matches by hash
+ * and SSCD is available (`officialSscd`), the closest few images get the second-stage copy check; a colour mismatch
+ * still rules a match out.
+ */
 export async function checkPagePhoto(
   official: ImageFingerprint,
   pageImages: string[],
   budget: Budget,
-  opts: { maxImages?: number; fingerprint?: (url: string) => Promise<ImageFingerprint | undefined>; officialImage?: string } = {},
+  opts: {
+    maxImages?: number;
+    fingerprint?: (url: string) => Promise<ImageFingerprint | undefined>;
+    officialImage?: string;
+    officialSscd?: () => Promise<Float32Array | undefined>;
+    sscd?: (url: string) => Promise<Float32Array | undefined>;
+  } = {},
 ): Promise<PhotoCheck> {
   const fp = opts.fingerprint ?? ((u: string) => fingerprintUrl(u, budget));
   let best: { c: ImageComparison; url: string } | undefined;
+  const seen: { c: ImageComparison; url: string; f: ImageFingerprint }[] = [];
   let compared = 0;
   for (const url of [...new Set(pageImages)].filter((u) => /^https?:\/\//i.test(u) && !SKIP_IMAGE.test(u)).slice(0, opts.maxImages ?? 16)) {
     const f = await fp(url);
     if (!f) continue;
     compared++;
     const c = compareImages(official, f);
+    seen.push({ c, url, f });
     const better = !best || (COPY_VERDICTS.includes(c.verdict) && !COPY_VERDICTS.includes(best.c.verdict)) || (COPY_VERDICTS.includes(c.verdict) === COPY_VERDICTS.includes(best.c.verdict) && comparisonScore(c) < comparisonScore(best.c));
     if (better) best = { c, url };
     if (c.verdict === "exact_file") break;
+  }
+  let sscdBest: number | undefined;
+  if (best && !COPY_VERDICTS.includes(best.c.verdict) && opts.officialSscd) {
+    const o = await opts.officialSscd();
+    if (o) {
+      const embed = opts.sscd ?? ((u: string) => sscdUrl(u, budget));
+      const tries = seen
+        .filter((x) => (colourDistance(official.colour, x.f.colour) ?? 0) <= COLOUR_MAX)
+        .sort((a, b) => comparisonScore(a.c) - comparisonScore(b.c))
+        .slice(0, SSCD_IMAGES_PER_PAGE);
+      for (const x of tries) {
+        const e = await embed(x.url);
+        if (!e) continue;
+        const sim = sscdSimilarity(o, e);
+        if (sscdBest === undefined || sim > sscdBest) sscdBest = sim;
+        if (sim >= SSCD_MIN) {
+          best = { c: { ...x.c, verdict: "modified_copy", via: "sscd", sscd: Math.round(sim * 1000) / 1000 }, url: x.url };
+          break;
+        }
+      }
+    }
   }
   const verdict: PhotoVerdict = best ? best.c.verdict : "unverifiable";
   return {
@@ -335,6 +441,7 @@ export async function checkPagePhoto(
     bestDistance: best?.c.dDistance,
     bestPDistance: best?.c.pDistance,
     bestImage: best?.url,
+    ...(sscdBest !== undefined ? { sscd: Math.round(sscdBest * 1000) / 1000 } : {}),
     compared,
     checkedAt: new Date().toISOString(),
   };
