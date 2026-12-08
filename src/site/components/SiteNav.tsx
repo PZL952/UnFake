@@ -113,15 +113,16 @@ export function SiteNav({ locale, solutionLabels }: { locale: Locale; solutionLa
           </Link>
         ))}
       </nav>
-      <div className="ml-auto flex items-center gap-2 sm:gap-3">
+      <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
         <Link href="/login" className="hidden text-sm text-white/70 hover:text-white lg:inline">
           {t.nav.login}
         </Link>
         <div className="hidden sm:block">
           <LangSwitch locale={locale} />
         </div>
-        <Link href={pathFor("scan", locale)} className="rounded-full bg-mint px-4 py-2 text-sm font-semibold whitespace-nowrap text-ink transition hover:bg-white">
-          {t.cta.scan}
+        <Link href={pathFor("scan", locale)} className="shrink-0 rounded-full bg-mint px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-ink transition hover:bg-white sm:px-4">
+          <span className="sm:hidden">{t.cta.scanShort}</span>
+          <span className="hidden sm:inline">{t.cta.scan}</span>
         </Link>
         <div ref={mobileRef} className="lg:hidden">
           <button
@@ -130,7 +131,7 @@ export function SiteNav({ locale, solutionLabels }: { locale: Locale; solutionLa
             aria-controls="mobile-menu"
             aria-label={mobile ? t.nav.menuClose : t.nav.menuOpen}
             onClick={() => setMobile((o) => !o)}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 text-white"
           >
             <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               {mobile ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}

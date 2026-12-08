@@ -38,9 +38,9 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className={`${container} relative grid items-center gap-14 pt-14 pb-20 lg:grid-cols-[1.1fr_1fr] lg:pt-24 lg:pb-28`}>
           <div className="rise">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-[0.12em] text-white/70 uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-mint" /> {t.hero.eyebrow}
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-mint" /> {t.hero.eyebrow}
             </p>
-            <h1 className="mt-6 text-5xl leading-[1.03] font-bold tracking-tight text-balance sm:text-6xl lg:text-[4.25rem]">{t.hero.title}</h1>
+            <h1 className="mt-6 text-[2.75rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl lg:text-[4.25rem]">{t.hero.title}</h1>
             <p className="mt-4 text-2xl font-semibold text-mint">Protect what&apos;s real.</p>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/65">{t.hero.lead}</p>
             <form action={pathFor("scan", locale)} method="get" className="mt-9 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/15 bg-white/5 p-2 sm:flex-row sm:rounded-full">

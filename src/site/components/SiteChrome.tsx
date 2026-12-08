@@ -19,7 +19,7 @@ export function SiteChrome({ locale, children }: { locale: Locale; children: Rea
       <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/85 backdrop-blur">
         <div className={`${container} relative flex h-16 items-center`}>
           <Link href={pathFor("home", locale)} aria-label={t.homeLabel} className="shrink-0">
-            <Logo className="text-2xl" />
+            <Logo className="text-xl sm:text-2xl" />
           </Link>
           <SiteNav locale={locale} solutionLabels={labels} />
         </div>

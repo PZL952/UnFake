@@ -18,6 +18,7 @@ const nl = {
   },
   cta: {
     scan: "Gratis merkscan",
+    scanShort: "Gratis scan",
     scanLong: "Vraag je gratis merkscan aan",
     how: "Bekijk hoe het werkt",
     talk: "Praat met ons",
@@ -87,6 +88,7 @@ const en: CommonText = {
   },
   cta: {
     scan: "Free brand scan",
+    scanShort: "Free scan",
     scanLong: "Get your free brand scan",
     how: "See how it works",
     talk: "Talk to us",

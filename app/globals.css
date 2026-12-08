@@ -28,7 +28,11 @@ a.link { @apply text-brand underline-offset-2 hover:underline; }
 .mono { @apply font-mono text-xs break-all; }
 
 /* Public site: dark theme. */
-.site { @apply bg-ink text-white; }
+.site { @apply bg-ink text-white; overflow-wrap: break-word; }
+/* Grid and flex children may shrink below their content width, so long words or wide widgets never push the page
+   sideways on narrow phones or with enlarged system text. */
+.site :where(.grid, .flex) > * { min-width: 0; }
+.site :where(h1, h2, h3) { hyphens: auto; }
 .site a.link { @apply text-mint; }
 .site ::selection { background: #7ee2aa; color: #0c0d0c; }
 .glow {
