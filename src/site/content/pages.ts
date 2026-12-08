@@ -7,7 +7,7 @@ const nl = {
     metaDescription: "Vraag een gratis, vrijblijvende merkscan aan: we zoeken naar nep-webshops, lookalike-domeinen, namaak en merkimitatie rond je merk en sturen je een persoonlijk beoordeeld overzicht.",
     kicker: "Gratis merkscan",
     title: "Wat staat er online over jouw merk?",
-    lead: "We kijken eenmalig naar lookalike-domeinen, nep-webshops en verdachte zoekresultaten rond je merk, en naar marketplaces en social media. Een analist bekijkt de resultaten en je krijgt een overzicht, ook als er niets verdachts tussen zit.",
+    lead: "We kijken eenmalig naar lookalike-domeinen, nep-webshops, verdachte zoekresultaten, marketplaces en social media rond je merk. Een analist bekijkt de resultaten en je krijgt een overzicht, ook als er niets verdachts tussen zit.",
     includes: [
       "Lookalike-domeinen en nieuwe registraties",
       "Nep-webshops met je merk of producten",

@@ -34,7 +34,7 @@ const nl: Faq[] = [
   ],
   [
     "Wat gebeurt er als een verkoper legitiem is?",
-    "Dan blijft hij buiten de zaken. Je kunt je geautoriseerde verkopers en eigen kanalen aan ons doorgeven, zodat ze niet opnieuw als verdacht opduiken.",
+    "Dan nemen we die verkoper niet mee in de zaken. Je kunt je geautoriseerde verkopers en eigen kanalen aan ons doorgeven, zodat ze niet opnieuw als verdacht opduiken.",
   ],
   [
     "Heb ik een geregistreerd merk nodig?",

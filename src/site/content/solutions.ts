@@ -29,7 +29,7 @@ export const SOLUTION_HEADINGS: Record<Locale, { kicker: string; threat: string;
     handle: "Hoe we het onderzoeken en aanpakken",
     receive: "Wat je krijgt",
     faq: "Veelgestelde vragen",
-    related: "Gerelateerde oplossingen",
+    related: "Lees ook",
     cta: "Ontdek wat er rond jouw merk speelt",
     ctaLead: "Een gratis merkscan laat zien wat we nu al vinden. Persoonlijk beoordeeld, zonder verplichtingen.",
     breadcrumb: "Oplossingen",
@@ -56,7 +56,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Nep-webshops",
     metaTitle: "Nep-webshops met jouw merk opsporen en laten verwijderen",
     metaDescription: "Unfake spoort nep-webshops op die jouw merk, producten en foto's misbruiken, onderzoekt ze met bewijs en dient na jouw akkoord verwijderverzoeken in bij host, registrar en betaalpartij.",
-    title: "Nep-webshops die jouw merk verkopen, opgespoord en aangepakt",
+    title: "Nep-webshops die jouw merk misbruiken, opsporen en aanpakken",
     intro: "Nep-webshops gebruiken je naam, je productfoto's en je reputatie om klanten op te lichten. Wij vinden ze, leggen het bewijs vast en dienen het verwijderverzoek in.",
     threat: "Een nep-webshop biedt jouw producten aan met grote kortingen, maar levert niets of namaak. De domeinnaam bevat je merk vaak niet eens, en dezelfde shop duikt onder een nieuwe naam weer op. Klanten merken het verschil pas als het te laat is.",
     impact: [
@@ -76,7 +76,7 @@ const nl: Record<SolutionKey, Solution> = {
       "We zoeken de hostingpartij, registrar en betaalmogelijkheden van de shop op",
       "Na jouw akkoord dienen we het verwijderverzoek in en controleren we dagelijks of de shop nog online is",
     ],
-    receive: ["Een zaak per shop met bewijs en de klacht die we willen sturen", "Statusupdates van gemeld tot gecontroleerd verwijderd", "De shop in je maandrapport"],
+    receive: ["Een zaak per shop met bewijs en de klacht die we willen sturen", "Updates over de status, van melding tot gecontroleerde verwijdering", "De shop in je maandrapport"],
     faqs: [
       ["Hoe snel is een nep-webshop offline?", "Dat beslist de hostingpartij of registrar en verschilt per partij. Wij dienen het verzoek in zodra je akkoord geeft en controleren daarna dagelijks of de shop nog online staat."],
       ["Wat als de shop een nieuwe domeinnaam neemt?", "Shops uit dezelfde shop-kit herkennen we aan gedeelde kenmerken. Nieuwe domeinen met je merknaam komen via de dagelijkse registratielijsten in beeld."],
@@ -88,7 +88,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Namaakproducten",
     metaTitle: "Bescherming tegen namaak van je producten online",
     metaDescription: "Unfake zoekt online naar verdachte aanbiedingen van je producten op marketplaces en webshops, onderscheidt resellers van namaak en meldt verdachte listings na jouw akkoord.",
-    title: "Namaak van je producten opsporen voordat je klanten het kopen",
+    title: "Namaak opsporen voordat je klanten het kopen",
     intro: "Namaak ondermijnt je prijzen, je kwaliteit en het vertrouwen in je merk. Wij zoeken verdachte aanbiedingen en melden ze via de juiste kanalen.",
     threat: "Namaak wordt online verkocht via marketplaces, social media en losse webshops, vaak met jouw officiële productfoto's. Voor een klant is een nagemaakt product op het scherm niet te onderscheiden van het echte.",
     impact: [
@@ -121,7 +121,7 @@ const nl: Record<SolutionKey, Solution> = {
     metaTitle: "Merkimitatie en nepaccounts op social media aanpakken",
     metaDescription: "Unfake spoort accounts, pagina's en websites op die zich voordoen als jouw merk of je officiële content gebruiken, en meldt ze na jouw akkoord via de kanalen van het platform.",
     title: "Accounts en sites die zich voordoen als jouw merk",
-    intro: "Nepaccounts en gekopieerde content lijken op jou, maar verkopen voor iemand anders. Wij vinden ze en melden ze waar ze staan.",
+    intro: "Nepaccounts en gekopieerde content lijken van jou, maar verdienen geld voor een ander. Wij vinden ze en melden ze waar ze staan.",
     threat: "Merkimitatie is elke poging om je klanten te laten denken dat ze met jou te maken hebben: een Instagram-account met 'outlet' in de naam, een Facebook-pagina met je logo, of een site die je productfoto's en teksten overneemt.",
     impact: [
       ["Verlies van vertrouwen", "Klanten kunnen niet meer zien welk account echt van jou is."],
@@ -184,7 +184,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Domeinmonitoring",
     metaTitle: "Domeinmonitoring: lookalike- en tikfoutdomeinen bewaken",
     metaDescription: "Unfake bewaakt varianten van je merknaam en nieuw geregistreerde domeinen, beoordeelt wat er op staat en houdt lege of onbereikbare lookalikes op een volglijst.",
-    title: "Lookalike-domeinen in beeld voordat ze schade doen",
+    title: "Lookalike-domeinen in beeld voordat ze schade aanrichten",
     intro: "Een domein dat op het jouwe lijkt, is vaak de eerste stap naar een nep-webshop of phishing. Wij houden nieuwe registraties en varianten van je naam in de gaten.",
     threat: "Oplichters registreren domeinen met tikfouten, andere extensies of toevoegingen als -outlet en -sale. Soms staat er direct een shop op, soms ligt het domein eerst stil.",
     impact: [
@@ -216,7 +216,7 @@ const nl: Record<SolutionKey, Solution> = {
     label: "Marketplace-bescherming",
     metaTitle: "Marketplace-bescherming tegen namaak en onbevoegde verkopers",
     metaDescription: "Unfake zoekt verdachte listings van je merk op Amazon, bol, AliExpress, Alibaba, DHgate, eBay, Temu en meer, onderscheidt resellers van namaak en meldt na jouw akkoord.",
-    title: "Je merk op marketplaces, zonder namaak ernaast",
+    title: "Jouw merk op marketplaces, zonder namaak ertussen",
     intro: "Marketplaces maken verkopen makkelijk, ook voor wie jouw producten namaakt. Wij zoeken verdachte listings en melden ze via de procedures van het platform.",
     threat: "Op grote marketplaces verschijnen dagelijks nieuwe verkopers. Tussen echte resellers staan aanbiedingen die verdacht goedkoop zijn, je foto's gebruiken of zonder toestemming je merknaam voeren.",
     impact: [
@@ -231,7 +231,7 @@ const nl: Record<SolutionKey, Solution> = {
       "Zoeken op je productfoto's",
     ],
     handle: [
-      "Dezelfde listing in meerdere talen of landen telt één keer",
+      "Dezelfde aanbieding in meerdere landen of talen telt maar één keer",
       "Een analist beoordeelt prijs, verkoper en foto's en haalt geautoriseerde resellers eruit",
       "We leggen de listing vast als bewijs",
       "Na jouw akkoord melden we via de IE-meldprocedure van het platform",

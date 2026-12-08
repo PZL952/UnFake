@@ -14,7 +14,7 @@ export default function OpengraphImage() {
       <div style={{ display: "flex", marginTop: 48, fontSize: 88, fontWeight: 700, letterSpacing: -3 }}>
         Protect what&apos;s real<span style={{ color: "#0f7a4d" }}>.</span>
       </div>
-      <div style={{ display: "flex", marginTop: 28, fontSize: 36, color: "#5f625c" }}>Find the fakes. Protect your brand.</div>
+      <div style={{ display: "flex", marginTop: 28, fontSize: 36, color: "#5f625c" }}>Your brand is worth protecting.</div>
     </div>,
     size,
   );

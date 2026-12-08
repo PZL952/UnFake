@@ -36,12 +36,9 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className={`${grid12} items-end gap-y-10`}>
             <div className="lg:col-span-8">
               <h1 className="display text-[2.75rem] sm:text-[4rem] lg:text-[4.5rem] xl:text-[5.25rem]">
-                {t.hero.title.split(/(?<=\.) /).map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
+                {t.hero.title}
               </h1>
+              <p className="display mt-5 text-2xl text-brand sm:text-[2rem]">Protect what&apos;s real.</p>
             </div>
             <div className="lg:col-span-4 lg:pb-2">
               <p className="text-[17px] leading-[1.6] text-charcoal/80">{t.hero.lead}</p>
@@ -78,10 +75,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             sizes="(min-width: 1200px) 1136px, 100vw"
             className="shot h-auto"
           />
-          <figcaption className={`${note} mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1`}>
-            <span>{t.hero.shotCaption}</span>
-            <span className="text-charcoal">Protect what&apos;s real.</span>
-          </figcaption>
+          <figcaption className={`${note} mt-3`}>{t.hero.shotCaption}</figcaption>
         </figure>
       </section>
 

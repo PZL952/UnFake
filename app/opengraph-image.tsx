@@ -15,7 +15,7 @@ export default function OpengraphImage() {
         Protect what&apos;s real<span style={{ color: "#0f7a4d" }}>.</span>
       </div>
       <div style={{ display: "flex", marginTop: 28, fontSize: 36, color: "#5f625c" }}>
-        Vind de nep. Bescherm je merk.
+        Jouw merk verdient bescherming.
       </div>
     </div>,
     size,
