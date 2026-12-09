@@ -29,10 +29,18 @@ export function normalizeUrl(input: string): string | null {
   return u.toString();
 }
 
+/**
+ * Second-level names that big marketplaces use like a public suffix but that the Public Suffix List does not list, so a
+ * PSL lookup returns the shared name ("com.be") for every shop under it. Measured: amazon.com.be became "com.be".
+ */
+const EXTRA_SUFFIXES = new Set(["com.be"]);
+
 export function registrableDomain(hostOrUrl: string): string | null {
   const p = parse(hostOrUrl);
   if (!p.domain || p.isIp) return null;
-  return p.domain.toLowerCase();
+  const domain = p.domain.toLowerCase();
+  if (EXTRA_SUFFIXES.has(domain) && p.subdomain) return `${p.subdomain.toLowerCase().split(".").pop()}.${domain}`;
+  return domain;
 }
 
 export function hostOf(url: string): string {

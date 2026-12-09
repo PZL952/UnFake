@@ -282,6 +282,76 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   // 3. Search APIs (only when credentials exist)
   let searchHits = 0;
   const pendingSearch: PendingSearch[] = [];
+  // 3a. Photo search with Cloud Vision web detection and Google Lens exact matches (own per-scan and monthly caps,
+  // outside the shared paid-request limit). Discovery only: every hit is verified by our own photo check in step 4b.
+  // A photo this provider searched for this brand recently is skipped (incremental scanning).
+  // Runs while the DataForSEO search tasks wait (step 3): started after the search, it was starved by that wait and
+  // skipped for lack of time in production scans. Both only add to the store; every hit is verified in step 4b.
+  const photoSearch = async () => {
+    const startedAt = Date.now();
+    const visualSearched: string[] = [];
+    const visualTimeShort = visualOn && references.length > 0 && timeLeft() < 240_000;
+    if (visualTimeShort) metrics.visualSearchSkipped = `less than 4 minutes left in this scan (${Math.round(timeLeft() / 1000)} s): photo search waits for the next scan`;
+    if (visualOn && references.length && !visualTimeShort) {
+      const recent = new Set(opts.visualSearchedRecently ?? []);
+      const used = opts.visualMonthUsed ?? {};
+      const providers = [
+        { id: "google_vision", on: visionConfigured(), perScan: Number(process.env.VISION_IMAGES_PER_SCAN ?? 12), monthly: Number(process.env.VISION_MONTHLY_MAX ?? 1000) },
+        { id: "serpapi_lens", on: lensConfigured(), perScan: Number(process.env.LENS_IMAGES_PER_SCAN ?? 12), monthly: Number(process.env.LENS_MONTHLY_MAX ?? 250) },
+      ];
+      for (const pr of providers.filter((x) => x.on)) {
+        const allowed = Math.max(0, Math.min(pr.perScan, pr.monthly - (used[pr.id] ?? 0)));
+        budget.setProviderCap(pr.id, allowed);
+        const images = references.map((r) => r.image).filter((u) => !recent.has(`${pr.id}|${u}`)).slice(0, allowed);
+        const counts: Record<string, number> = {};
+        let errors = 0;
+        let firstError = "";
+        let stopped = "";
+        await mapLimit(images, 4, async (image) => {
+          if (stopped) return;
+          try {
+            const hits =
+              pr.id === "google_vision"
+                ? await visionWebDetection(image, budget).then((v) => {
+                    for (const [k, n] of Object.entries(v.counts)) counts[k] = (counts[k] ?? 0) + n;
+                    return v.hits;
+                  })
+                : await lensExactMatches(image, budget, { maxHits: Number(process.env.LENS_HITS_PER_IMAGE ?? 60) });
+            visualSearched.push(`${pr.id}|${image}`);
+            for (const h of hits) {
+              counts[h.match] = (counts[h.match] ?? 0) + 1;
+              const c = upsert(store, brand.id, h.url, { source: h.source, query: image, at: now(), detail: `${h.match}${h.imageUrl ? ` ${h.imageUrl}` : ""}`.slice(0, 300) }, {
+                title: h.title, imageUrl: h.imageUrl, seller: h.seller, price: h.price, currency: h.currency,
+              });
+              // Keep the provider's copy of the image for verification when the page itself cannot be read.
+              if (c && h.imageUrl && !c.imageUrl) c.imageUrl = h.imageUrl;
+            }
+            searchHits += hits.length;
+          } catch (e) {
+            if (e instanceof BudgetExceeded) stopped = e.message;
+            else {
+              errors++;
+              firstError ||= (e as Error).message.slice(0, 200);
+              budget.error(pr.id);
+            }
+          }
+        });
+        const skippedRecent = references.length - references.filter((r) => !recent.has(`${pr.id}|${r.image}`)).length;
+        metrics[`visual_${pr.id}`] =
+          `${images.length} photos searched (cap ${allowed}: ${pr.perScan}/scan, ${pr.monthly}/month, ${used[pr.id] ?? 0} used this month; ${skippedRecent} searched recently)` +
+          `; results ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", ") || "none"}` +
+          (errors ? `; ${errors} failed, first: ${firstError}` : "") +
+          (stopped ? `; stopped: ${stopped}` : "");
+      }
+    } else if (!visualTimeShort && opts.search !== false && opts.visualSearch !== false) {
+      metrics.visualSearchSkipped = !(visionConfigured() || lensConfigured()) ? "no GOOGLE_VISION_API_KEY / SERPAPI_KEY configured (or switched off)" : "no reference photos";
+    }
+    if (visualSearched.length) metrics.visualSearched = JSON.stringify(visualSearched).slice(0, 20000);
+    metrics.photoSearchSec = Math.round((Date.now() - startedAt) / 1000);
+  };
+  const photoSearchRun = photoSearch().catch((e) => {
+    metrics.visualSearchError = (e as Error).message.slice(0, 300);
+  });
   if (opts.search !== false && dataForSeoConfigured()) {
     const entered = enteredPhotos.length;
     photoPlan = { entered, site: sitePhotos.length };
@@ -342,70 +412,9 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     metrics.searchSkipped = opts.search === false ? "disabled for this scan" : "no DATAFORSEO_LOGIN/PASSWORD configured";
     pendingSearch.push(...(opts.pendingSearch ?? [])); // keep paid tasks for a later scan that does search
   }
-  metrics.searchHits = searchHits;
-
   lap("search");
-  // 3a. Photo search with Cloud Vision web detection and Google Lens exact matches (own per-scan and monthly caps,
-  // outside the shared paid-request limit). Discovery only: every hit is verified by our own photo check in step 4b.
-  // A photo this provider searched for this brand recently is skipped (incremental scanning).
-  const visualSearched: string[] = [];
-  const visualTimeShort = visualOn && references.length > 0 && timeLeft() < 240_000;
-  if (visualTimeShort) metrics.visualSearchSkipped = `less than 4 minutes left in this scan (${Math.round(timeLeft() / 1000)} s): photo search waits for the next scan`;
-  if (visualOn && references.length && !visualTimeShort) {
-    const recent = new Set(opts.visualSearchedRecently ?? []);
-    const used = opts.visualMonthUsed ?? {};
-    const providers = [
-      { id: "google_vision", on: visionConfigured(), perScan: Number(process.env.VISION_IMAGES_PER_SCAN ?? 12), monthly: Number(process.env.VISION_MONTHLY_MAX ?? 1000) },
-      { id: "serpapi_lens", on: lensConfigured(), perScan: Number(process.env.LENS_IMAGES_PER_SCAN ?? 12), monthly: Number(process.env.LENS_MONTHLY_MAX ?? 250) },
-    ];
-    for (const pr of providers.filter((x) => x.on)) {
-      const allowed = Math.max(0, Math.min(pr.perScan, pr.monthly - (used[pr.id] ?? 0)));
-      budget.setProviderCap(pr.id, allowed);
-      const images = references.map((r) => r.image).filter((u) => !recent.has(`${pr.id}|${u}`)).slice(0, allowed);
-      const counts: Record<string, number> = {};
-      let errors = 0;
-      let firstError = "";
-      let stopped = "";
-      await mapLimit(images, 4, async (image) => {
-        if (stopped) return;
-        try {
-          const hits =
-            pr.id === "google_vision"
-              ? await visionWebDetection(image, budget).then((v) => {
-                  for (const [k, n] of Object.entries(v.counts)) counts[k] = (counts[k] ?? 0) + n;
-                  return v.hits;
-                })
-              : await lensExactMatches(image, budget, { maxHits: Number(process.env.LENS_HITS_PER_IMAGE ?? 60) });
-          visualSearched.push(`${pr.id}|${image}`);
-          for (const h of hits) {
-            counts[h.match] = (counts[h.match] ?? 0) + 1;
-            const c = upsert(store, brand.id, h.url, { source: h.source, query: image, at: now(), detail: `${h.match}${h.imageUrl ? ` ${h.imageUrl}` : ""}`.slice(0, 300) }, {
-              title: h.title, imageUrl: h.imageUrl, seller: h.seller, price: h.price, currency: h.currency,
-            });
-            // Keep the provider's copy of the image for verification when the page itself cannot be read.
-            if (c && h.imageUrl && !c.imageUrl) c.imageUrl = h.imageUrl;
-          }
-          searchHits += hits.length;
-        } catch (e) {
-          if (e instanceof BudgetExceeded) stopped = e.message;
-          else {
-            errors++;
-            firstError ||= (e as Error).message.slice(0, 200);
-            budget.error(pr.id);
-          }
-        }
-      });
-      const skippedRecent = references.length - references.filter((r) => !recent.has(`${pr.id}|${r.image}`)).length;
-      metrics[`visual_${pr.id}`] =
-        `${images.length} photos searched (cap ${allowed}: ${pr.perScan}/scan, ${pr.monthly}/month, ${used[pr.id] ?? 0} used this month; ${skippedRecent} searched recently)` +
-        `; results ${Object.entries(counts).map(([k, n]) => `${n} ${k}`).join(", ") || "none"}` +
-        (errors ? `; ${errors} failed, first: ${firstError}` : "") +
-        (stopped ? `; stopped: ${stopped}` : "");
-    }
-  } else if (opts.search !== false && opts.visualSearch !== false) {
-    metrics.visualSearchSkipped = !(visionConfigured() || lensConfigured()) ? "no GOOGLE_VISION_API_KEY / SERPAPI_KEY configured (or switched off)" : "no reference photos";
-  }
-  if (visualSearched.length) metrics.visualSearched = JSON.stringify(visualSearched).slice(0, 20000);
+  await photoSearchRun;
+  metrics.searchHits = searchHits;
 
   lap("photoSearch");
   // 3a'. Reverse IP from sites an earlier scan judged strongly suspicious: other domains on the same (non-shared)
@@ -637,6 +646,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     if (best?.matched) {
       c.photoCheck = { ...best, source: "provider_image" };
       verdicts[`${best.verdict} (provider image)`] = (verdicts[`${best.verdict} (provider image)`] ?? 0) + 1;
+    } else {
+      // Counted too, so the outcomes add up to the checks: the page itself is checked next where the cap allows.
+      const k = best ? "no match (provider image)" : "unreadable (provider image)";
+      verdicts[k] = (verdicts[k] ?? 0) + 1;
     }
   });
   const toCheck = photoCands.filter((c) => !c.photoCheck).slice(0, MAX_PHOTO_CHECKS);
@@ -656,7 +669,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   });
   if (skippedForTime) metrics.photoChecksSkipped = `${skippedForTime} photo checks skipped: under 90 s left in this scan (stay unverified; next scan checks them)`;
   if (MAX_SSCD_CHECKS - sscdLeft) metrics.sscdChecks = `${MAX_SSCD_CHECKS - sscdLeft} of max ${MAX_SSCD_CHECKS}`;
-  if (toCheck.length || withProviderImage.length) metrics.photoChecks = `${withProviderImage.length + toCheck.length} checked (${withProviderImage.length} provider images first): ${Object.entries(verdicts).map(([v, n]) => `${n} ${v}`).join(", ")}`;
+  if (toCheck.length || withProviderImage.length) metrics.photoChecks = photoCheckSummary(withProviderImage.length, toCheck.length, skippedForTime, verdicts);
   // Per site: how many different official photos it was verified to show (copies of one photo count once).
   const photosPerSite = new Map<string, Set<string>>();
   for (const c of [...domainCands, ...listings, ...deferredWeb])
@@ -673,6 +686,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);
   const needHistory = domainCands.filter((c) => (c.assessment?.score ?? 0) >= 10 && c.domain && !c.domain.archivedSnapshot);
   await mapLimit(needHistory.slice(0, 40), 3, async (c) => {
+    if (timeLeft() < 90_000) return; // archive history is context; the next scan fills it in
     const snap = await waybackSnapshot(c.registrableDomain, budget).catch(() => undefined);
     if (snap && c.domain) c.domain.archivedSnapshot = snap;
   });
@@ -767,17 +781,30 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   let aiCalls = 0;
   const aiErrors: string[] = [];
   if (aiConfigured()) {
-    for (const c of queue.slice(0, limits.maxAiCalls)) {
+    // Four at a time (one by one took 2-3 minutes of the scan for 20 calls); none started in the last 45 s of the scan,
+    // so the results are still saved before the function's hard limit.
+    let stop = false;
+    let skippedForTime = 0;
+    await mapLimit(queue.slice(0, limits.maxAiCalls), 4, async (c) => {
+      if (stop) return;
+      if (timeLeft() < 45_000) {
+        skippedForTime++;
+        return;
+      }
       try {
         c.ai = await classifyCandidate(c, brand, (c as Candidate & { _text?: string })._text ?? "", budget, opts.cacheDir);
         if (c.ai) aiCalls++;
       } catch (e) {
-        if (e instanceof BudgetExceeded) break;
+        if (e instanceof BudgetExceeded) {
+          stop = true;
+          return;
+        }
         aiErrors.push(e instanceof AiCallFailed ? e.message : `unexpected: ${(e as Error).message.slice(0, 200)}`);
         // The same error on the first 3 calls (bad key, unknown model, no credit) will not fix itself: stop paying for it.
-        if (aiErrors.length >= 3 && aiCalls === 0 && new Set(aiErrors).size === 1) break;
+        if (aiErrors.length >= 3 && aiCalls === 0 && new Set(aiErrors).size === 1) stop = true;
       }
-    }
+    });
+    if (skippedForTime) metrics.aiSkippedForTime = `${skippedForTime} AI assessments skipped: under 45 s left in this scan (next scan assesses them)`;
     if (aiErrors.length) metrics.aiErrors = `${aiErrors.length} failed; first: ${aiErrors[0]}`;
   } else metrics.aiSkipped = "no AI_API_KEY/AI_MODEL configured";
   metrics.aiCalls = aiCalls;
@@ -881,4 +908,17 @@ export function inspectionRank(c: Candidate, brand: BrandProfile, ownSites: Set<
   if (names.some((n) => (c.title ?? "").toLowerCase().includes(n))) return 1;
   if (c.provenance.some((p) => isPhotoSource(p.source))) return 2;
   return c.inspectedAt === undefined ? 3 : 4;
+}
+
+/**
+ * How long a production scan waits for queued DataForSEO tasks. 4 minutes, not 7: with 7, inspection, photo checks and
+ * assessment did not fit in the 720 s scan deadline (206 photo checks skipped in a Loop scan). Tasks not ready by then
+ * are collected free of charge by the next scan.
+ */
+export const PROD_SEARCH_WAIT_MS = 4 * 60_000;
+
+/** Scan metric for step 4b. Every check counts once in the outcomes (provider-image non-matches too), so they add up. */
+export function photoCheckSummary(providerImages: number, pages: number, skipped: number, verdicts: Record<string, number>): string {
+  const outcomes = Object.entries(verdicts).map(([v, n]) => `${n} ${v}`).join(", ");
+  return `${providerImages + pages - skipped} checked (${providerImages} provider images first, then ${pages} pages): ${outcomes}`;
 }

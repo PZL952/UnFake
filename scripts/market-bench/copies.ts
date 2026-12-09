@@ -2,7 +2,7 @@
 // Capability A: is the listing thumbnail one of the brand's official photos? Production hasher + colour check, then SSCD.
 import { readFile, writeFile } from "node:fs/promises";
 import { compareImages, fingerprint } from "../../src/discovery/photoMatch";
-import { sscdEmbedding, sscdSimilarity, SSCD_MIN } from "../../src/discovery/sscd";
+import { SSCD_MIN, sscdEmbedding, sscdSimilarity } from "../../src/discovery/sscd";
 
 const refs = (JSON.parse(await readFile(".cache/vb/refs.json", "utf8")) as any[]).map((r, i) => ({ ...r, i })).filter((r) => r.i !== 30 && r.i !== 31);
 const rows = JSON.parse(await readFile(".cache/mb/listings.json", "utf8")) as any[];

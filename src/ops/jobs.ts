@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Budget, BudgetExceeded, PILOT_DEFAULTS } from "../discovery/budget";
-import { nrdDays, runDiscovery } from "../discovery/pipeline";
+import { nrdDays, PROD_SEARCH_WAIT_MS, runDiscovery } from "../discovery/pipeline";
 import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
 import type { Database } from "../lib/database.types";
@@ -17,7 +17,6 @@ import { highScoreFindingsMail, type Mail } from "./notifications";
 type Db = SupabaseClient<Database>;
 
 /** Max polling per search task in a cron run (maxDuration 800 s); slower tasks are collected by the next scan. */
-const SEARCH_WAIT_MS = 7 * 60_000;
 
 export interface ScanOptions {
   search: boolean;
@@ -144,7 +143,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     visualMonthUsed: visual.monthUsed,
     visualSearchedRecently: visual.recent,
     // A cron tick may run 800 s; leave room for inspection and saving after search.
-    searchWaitMs: SEARCH_WAIT_MS,
+    searchWaitMs: PROD_SEARCH_WAIT_MS,
     // Leave ~80 s of the 800 s function for saving results.
     deadlineAt: Date.now() + 720_000,
     cacheDir,

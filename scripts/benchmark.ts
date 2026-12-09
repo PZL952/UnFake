@@ -10,14 +10,14 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { Budget } from "../src/discovery/budget";
 import { isWithinDomains } from "../src/discovery/normalize";
-import { nrdDays, reassessCandidates, runDiscovery } from "../src/discovery/pipeline";
+import { nrdDays, PROD_SEARCH_WAIT_MS, reassessCandidates, runDiscovery } from "../src/discovery/pipeline";
 import { listingKey, MARKETPLACE_DOMAINS, PLATFORM_DOMAINS, SOCIAL_DOMAINS, socialHandle } from "../src/discovery/score";
 import { dataForSeoBalance } from "../src/discovery/sources/search";
 import { type BrandProfile, BrandProfileSchema, type Candidate } from "../src/discovery/types";
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
-  options: { brands: { type: "string" }, out: { type: "string" }, in: { type: "string" }, ai: { type: "boolean", default: false }, paid: { type: "string" } },
+  options: { brands: { type: "string" }, out: { type: "string" }, in: { type: "string" }, ai: { type: "boolean", default: false }, paid: { type: "string" }, "prod-timing": { type: "boolean", default: false } },
 });
 const REVIEW = 30;
 
@@ -44,7 +44,11 @@ async function run() {
     const before = await dataForSeoBalance();
     const t0 = Date.now();
     const nrd = await nrdDays(2, budget, ".cache");
-    const r = await runDiscovery(brand, new Map(), budget, { typos: true, search: true, nrd, cacheDir: ".cache", maxPaidRequests: Number(values.paid ?? 40), maxAiCalls: values.ai ? 20 : 0, log: (m) => console.error(m) });
+    const r = await runDiscovery(brand, new Map(), budget, { typos: true, search: true, nrd, cacheDir: ".cache", maxPaidRequests: Number(values.paid ?? 40), maxAiCalls: values.ai ? 20 : 0, log: (m) => console.error(m),
+      // --prod-timing: the cron job's limits (src/ops/jobs.ts: PROD_SEARCH_WAIT_MS, 720 s deadline), so step order and
+      // time-based skips behave as in production.
+      ...(values["prod-timing"] ? { searchWaitMs: PROD_SEARCH_WAIT_MS, deadlineAt: t0 + 720_000 } : {}),
+    });
     const file: RunFile = { brand, metrics: r.metrics, usage: budget.report(), balanceBefore: before, balanceAfter: await dataForSeoBalance(), seconds: Math.round((Date.now() - t0) / 1000), ai: Boolean(values.ai), candidates: r.candidates };
     await writeFile(join(values.out, `${id}.json`), JSON.stringify(file));
     console.error(`${id}: ${r.candidates.length} candidates, ${file.seconds}s`);

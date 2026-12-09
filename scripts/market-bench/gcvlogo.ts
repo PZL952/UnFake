@@ -1,8 +1,11 @@
 // biome-ignore-all lint: one-off benchmark helper (docs/benchmark/MARKET_BENCH.md), not app code
 // Cloud Vision LOGO_DETECTION + TEXT_DETECTION on the labelled sample: does the brand's logo or name show?
 import { readFile, writeFile } from "node:fs/promises";
+
 const sample = JSON.parse(await readFile(".cache/mb/sample.json", "utf8")) as any[];
+
 import { existsSync } from "node:fs";
+
 const out: Record<string, any> = existsSync(".cache/mb/gcvlogo.json") ? JSON.parse(await readFile(".cache/mb/gcvlogo.json", "utf8")) : {};
 const todo = sample.filter((s) => !out[s.id]);
 for (let i = 0; i < todo.length; i += 16) {

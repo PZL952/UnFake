@@ -11,6 +11,10 @@ vi.mock("../src/discovery/net", () => ({
     }
     if (url.includes("fixture-throw-token")) throw new TypeError(`fetch failed for ${url}`);
     if (url.includes("fixture-bad-token")) return { status: 400, json: { error: { code: 190, message: "Invalid OAuth access token." } } };
+    // A brand with many long ads: Graph refuses a page of 100 ("reduce the amount of data") but serves 50.
+    if (url.includes("fixture-big-token") && url.includes("limit=100"))
+      return { status: 500, json: { error: { code: 1, message: "Please reduce the amount of data you're asking for, then retry your request" } } };
+    if (url.includes("fixture-big-token")) return { status: 200, json: { data: [{ id: "9", page_name: "Fixture Brand", ad_creative_link_captions: ["fixturebrand.example"] }] } };
     if (url.includes("after=p2"))
       return { status: 200, json: { data: [{ id: "3", page_name: "Fixture Brand", ad_creative_bodies: ["Onze nieuwe collectie"], ad_creative_link_captions: ["fixturebrand.example"] }] } };
     return {
@@ -49,6 +53,14 @@ describe("Meta Ad Library source", () => {
     const h = adToHit({ id: "123", page_name: "Fixture Page", ad_creative_link_captions: ["fixture-shop.example"] }, "Fixture Brand");
     expect(h.url).toBe("https://www.facebook.com/ads/library/?id=123");
     expect(h.linkDomains).toEqual(["fixture-shop.example"]);
+  });
+
+  it("asks again with a smaller page when Graph says to reduce the amount of data (HTTP 500, code 1)", async () => {
+    vi.stubEnv("META_AD_LIBRARY_TOKEN", "fixture-big-token");
+    const budget = new Budget();
+    const hits = await searchMetaAds(brand, budget, { maxPages: 1 });
+    expect(hits.map((h) => h.adId)).toEqual(["9"]);
+    expect(calls.map((u) => new URL(u).searchParams.get("limit"))).toEqual(["100", "50"]);
   });
 
   it("does nothing without a token", async () => {
