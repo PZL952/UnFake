@@ -686,6 +686,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);
   const needHistory = domainCands.filter((c) => (c.assessment?.score ?? 0) >= 10 && c.domain && !c.domain.archivedSnapshot);
   await mapLimit(needHistory.slice(0, 40), 3, async (c) => {
+    if (timeLeft() < 90_000) return; // archive history is context; the next scan fills it in
     const snap = await waybackSnapshot(c.registrableDomain, budget).catch(() => undefined);
     if (snap && c.domain) c.domain.archivedSnapshot = snap;
   });
@@ -780,17 +781,30 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   let aiCalls = 0;
   const aiErrors: string[] = [];
   if (aiConfigured()) {
-    for (const c of queue.slice(0, limits.maxAiCalls)) {
+    // Four at a time (one by one took 2-3 minutes of the scan for 20 calls); none started in the last 45 s of the scan,
+    // so the results are still saved before the function's hard limit.
+    let stop = false;
+    let skippedForTime = 0;
+    await mapLimit(queue.slice(0, limits.maxAiCalls), 4, async (c) => {
+      if (stop) return;
+      if (timeLeft() < 45_000) {
+        skippedForTime++;
+        return;
+      }
       try {
         c.ai = await classifyCandidate(c, brand, (c as Candidate & { _text?: string })._text ?? "", budget, opts.cacheDir);
         if (c.ai) aiCalls++;
       } catch (e) {
-        if (e instanceof BudgetExceeded) break;
+        if (e instanceof BudgetExceeded) {
+          stop = true;
+          return;
+        }
         aiErrors.push(e instanceof AiCallFailed ? e.message : `unexpected: ${(e as Error).message.slice(0, 200)}`);
         // The same error on the first 3 calls (bad key, unknown model, no credit) will not fix itself: stop paying for it.
-        if (aiErrors.length >= 3 && aiCalls === 0 && new Set(aiErrors).size === 1) break;
+        if (aiErrors.length >= 3 && aiCalls === 0 && new Set(aiErrors).size === 1) stop = true;
       }
-    }
+    });
+    if (skippedForTime) metrics.aiSkippedForTime = `${skippedForTime} AI assessments skipped: under 45 s left in this scan (next scan assesses them)`;
     if (aiErrors.length) metrics.aiErrors = `${aiErrors.length} failed; first: ${aiErrors[0]}`;
   } else metrics.aiSkipped = "no AI_API_KEY/AI_MODEL configured";
   metrics.aiCalls = aiCalls;
@@ -895,6 +909,13 @@ export function inspectionRank(c: Candidate, brand: BrandProfile, ownSites: Set<
   if (c.provenance.some((p) => isPhotoSource(p.source))) return 2;
   return c.inspectedAt === undefined ? 3 : 4;
 }
+
+/**
+ * How long a production scan waits for queued DataForSEO tasks. 4 minutes, not 7: with 7, inspection, photo checks and
+ * assessment did not fit in the 720 s scan deadline (206 photo checks skipped in a Loop scan). Tasks not ready by then
+ * are collected free of charge by the next scan.
+ */
+export const PROD_SEARCH_WAIT_MS = 4 * 60_000;
 
 /** Scan metric for step 4b. Every check counts once in the outcomes (provider-image non-matches too), so they add up. */
 export function photoCheckSummary(providerImages: number, pages: number, skipped: number, verdicts: Record<string, number>): string {
