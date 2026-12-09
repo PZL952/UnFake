@@ -11,7 +11,7 @@ import { mapLimit } from "../src/discovery/net";
 import { isWithinDomains } from "../src/discovery/normalize";
 import { checkPagePhoto, fetchPageImages, fingerprintUrl, type ImageFingerprint, type PhotoCheck } from "../src/discovery/photoMatch";
 import { foundByPhoto, PLATFORM_DOMAINS } from "../src/discovery/score";
-import type { Candidate } from "../src/discovery/types";
+import { type Candidate, isPhotoSource } from "../src/discovery/types";
 
 const { values } = parseArgs({ options: { in: { type: "string" }, out: { type: "string" } } });
 if (!values.in || !values.out) throw new Error("--in and --out required");
@@ -30,7 +30,7 @@ for (const f of (await readdir(values.in)).filter((x) => x.endsWith(".json") && 
     const inspected = c.retrieval === "retrieved" && !listing ? (c.page?.imageUrls ?? []) : [];
     const images = inspected.length ? inspected : await fetchPageImages(c.url, budget);
     let best: PhotoCheck | undefined;
-    for (const photo of [...new Set(c.provenance.filter((p) => p.source === "dataforseo_search_by_image").map((p) => p.query))].slice(0, 3)) {
+    for (const photo of [...new Set(c.provenance.filter((p) => isPhotoSource(p.source)).map((p) => p.query))].slice(0, 3)) {
       const o = await official(photo);
       if (!o || !images?.length) continue;
       const check = await checkPagePhoto(o, images, budget, { officialImage: photo });

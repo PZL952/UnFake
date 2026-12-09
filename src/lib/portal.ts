@@ -1,5 +1,5 @@
 import { socialHandle } from "../discovery/score";
-import type { Candidate } from "../discovery/types";
+import { type Candidate, isPhotoSource } from "../discovery/types";
 
 /** Customer-facing (Dutch) labels. Internal names stay English in the database and ops app. */
 export const CASE_STATUS_NL: Record<string, string> = {
@@ -74,6 +74,6 @@ export function findingSummaryNl(f: { url: string; registrable_domain: string; f
     const handle = socialHandle(f.url, facts.title);
     return { kind: `${social}${handle ? `-account @${handle}` : "-bericht"}`, detail: facts.title?.slice(0, 160), link: { href: f.url, label: `Bekijk op ${social}` } };
   }
-  if ((facts.provenance ?? []).some((p) => p.source === "dataforseo_search_by_image")) return { kind: "Gebruikt een van jullie officiële productfoto's" };
+  if ((facts.provenance ?? []).some((p) => isPhotoSource(p.source))) return { kind: "Gebruikt een van jullie officiële productfoto's" };
   return undefined;
 }

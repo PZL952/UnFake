@@ -6,7 +6,7 @@
  *
  * Pure: no I/O. Images (screenshots, photos) are loaded and re-encoded by the caller and passed in as data URIs.
  */
-import type { Candidate } from "../discovery/types";
+import { type Candidate, isPhotoSource } from "../discovery/types";
 import type { Json } from "../lib/database.types";
 import { isPlatformUrl } from "../lib/platformLink";
 import { defaultTemplate } from "./complaint";
@@ -461,7 +461,7 @@ export function salesItem(row: SalesFindingRow): SalesItem {
   const isAd = !!facts.ad;
   const platform = isAd ? "Facebook / Instagram" : p.name;
   const platformKind: PlatformKind = isAd ? "social" : p.kind;
-  const photoProv = (facts.provenance ?? []).find((x) => x.source === "dataforseo_search_by_image");
+  const photoProv = (facts.provenance ?? []).find((x) => isPhotoSource(x.source));
   const kind: KindKey = isAd
     ? "ad"
     : row.category === "suspected_fake_webshop"

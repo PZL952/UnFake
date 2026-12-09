@@ -1,0 +1,263 @@
+{
+ "n": 470,
+ "labels": {
+  "A": 19,
+  "P": 349,
+  "O": 100,
+  "S": 2
+ },
+ "branded": {
+  "n": 322,
+  "designShare": 68.9,
+  "dinov2_auc": 0.677,
+  "dinov3_auc": 0.679,
+  "sscd_auc": 0.619,
+  "ai_same_design": {
+   "precision": 94.3,
+   "recall": 74.8,
+   "tp": 166,
+   "fp": 10,
+   "fn": 56,
+   "recallCI": [
+    69,
+    80
+   ]
+  },
+  "copy_detected": 5,
+  "ai_same_photo": 4,
+  "name_or_logo_visible_gcv": {
+   "P": 56,
+   "of_P": 222
+  },
+  "name_or_logo_visible_ai": {
+   "P": 94,
+   "of_P": 222
+  },
+  "gcv_logo_hits": [
+   [
+    "Bugaboo International",
+    5
+   ],
+   [
+    "Ubuntu",
+    2
+   ],
+   [
+    "Non Stop People",
+    1
+   ],
+   [
+    "Gr\u00e4nsfors bruk",
+    1
+   ],
+   [
+    "TikTok",
+    1
+   ],
+   [
+    "Adidas",
+    1
+   ],
+   [
+    "News program",
+    1
+   ],
+   [
+    "Amazon.com",
+    1
+   ]
+  ]
+ },
+ "generic": {
+  "n": 148,
+  "designShare": 87.2,
+  "dinov2_auc": 0.589,
+  "dinov3_auc": 0.597,
+  "sscd_auc": 0.533,
+  "ai_same_design": {
+   "precision": 92.0,
+   "recall": 71.3,
+   "tp": 92,
+   "fp": 8,
+   "fn": 37,
+   "recallCI": [
+    63,
+    78
+   ]
+  },
+  "copy_detected": 0,
+  "ai_same_photo": 1,
+  "name_or_logo_visible_gcv": {
+   "P": 5,
+   "of_P": 129
+  },
+  "name_or_logo_visible_ai": {
+   "P": 22,
+   "of_P": 129
+  },
+  "gcv_logo_hits": [
+   [
+    "Visa",
+    4
+   ],
+   [
+    "Paris M\u00e9tro",
+    1
+   ],
+   [
+    "Havoline",
+    1
+   ],
+   [
+    "Engen Petroleum",
+    1
+   ],
+   [
+    "G-Technology",
+    1
+   ]
+  ]
+ },
+ "all": {
+  "n": 470,
+  "designShare": 74.7,
+  "dinov2_auc": 0.642,
+  "dinov3_auc": 0.645,
+  "sscd_auc": 0.595,
+  "ai_same_design": {
+   "precision": 93.5,
+   "recall": 73.5,
+   "tp": 258,
+   "fp": 18,
+   "fn": 93,
+   "recallCI": [
+    69,
+    78
+   ]
+  },
+  "copy_detected": 5,
+  "ai_same_photo": 5,
+  "name_or_logo_visible_gcv": {
+   "P": 61,
+   "of_P": 351
+  },
+  "name_or_logo_visible_ai": {
+   "P": 116,
+   "of_P": 351
+  },
+  "gcv_logo_hits": [
+   [
+    "Bugaboo International",
+    5
+   ],
+   [
+    "Visa",
+    5
+   ],
+   [
+    "Ubuntu",
+    2
+   ],
+   [
+    "Non Stop People",
+    1
+   ],
+   [
+    "Paris M\u00e9tro",
+    1
+   ],
+   [
+    "Havoline",
+    1
+   ],
+   [
+    "Engen Petroleum",
+    1
+   ],
+   [
+    "Gr\u00e4nsfors bruk",
+    1
+   ]
+  ]
+ },
+ "dinov2_at95precision": {
+  "threshold": 0.837,
+  "precision": 95.5,
+  "recall": 6.0
+ },
+ "dinov3_at95precision": {
+  "threshold": 0.793,
+  "precision": 96.3,
+  "recall": 7.4
+ },
+ "perMarket": {
+  "1688": {
+   "branded:O": 22,
+   "branded:P": 2,
+   "generic:P": 12
+  },
+  "alibaba": {
+   "branded:P": 14,
+   "generic:P": 14,
+   "branded:O": 16,
+   "generic:O": 4
+  },
+  "aliexpress": {
+   "branded:P": 16,
+   "branded:O": 14,
+   "generic:P": 11,
+   "generic:O": 1
+  },
+  "amazon": {
+   "branded:P": 22,
+   "generic:P": 13,
+   "branded:O": 2,
+   "generic:O": 5
+  },
+  "bol": {
+   "branded:P": 29,
+   "generic:P": 11,
+   "branded:O": 1,
+   "generic:O": 1
+  },
+  "dhgate": {
+   "branded:P": 17,
+   "branded:O": 13,
+   "generic:P": 11,
+   "generic:O": 1
+  },
+  "ebay": {
+   "branded:P": 24,
+   "generic:P": 12
+  },
+  "etsy": {
+   "branded:P": 17,
+   "branded:O": 7,
+   "generic:P": 10,
+   "generic:O": 2
+  },
+  "shein": {
+   "branded:P": 13,
+   "generic:P": 11,
+   "branded:O": 17,
+   "generic:O": 1
+  },
+  "taobao": {
+   "branded:P": 16,
+   "generic:P": 6,
+   "branded:O": 2
+  },
+  "temu": {
+   "branded:P": 27,
+   "generic:P": 10,
+   "branded:O": 3,
+   "generic:O": 2
+  },
+  "tiktok": {
+   "branded:O": 3,
+   "branded:P": 25,
+   "generic:P": 8,
+   "generic:O": 2
+  }
+ }
+}

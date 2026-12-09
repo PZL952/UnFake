@@ -1,9 +1,9 @@
 import { hostOf, isWithinDomains, registrableDomain } from "./normalize";
 import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
-import { foldText, isAmbiguousName, namesBrand, productTerms } from "./relevance";
+import { foldText, isAmbiguousName, namesBrand, namesBrandOrCore, productTerms } from "./relevance";
 import { KNOWN_RETAILERS } from "./retailers";
-import type { Assessment, Availability, BrandProfile, Candidate, Lane, ListingFacts, ThreatCategory } from "./types";
+import { type Assessment, type Availability, type BrandProfile, type Candidate, isPhotoSource, type Lane, type ListingFacts, type ThreatCategory } from "./types";
 
 const DAY = 86_400_000;
 
@@ -40,6 +40,11 @@ export function isPlatformSearchPage(url: string): boolean {
     const u = new URL(url);
     const p = u.pathname.toLowerCase();
     if (/\/w\/wholesale-|\/wholesale\/|\/popular\/|\/showroom\/|\/countrysearch\/|\/sch\/|\/search|\/zoeken|\/catalog|\/market\/|\/q\/|\/b\/|\/hot-products?\/|^\/discover\/|^\/clp\/|^\/live\//.test(p)) return true;
+    // Amazon best-seller lists and brand stores; TikTok Shop keyword pages.
+    if (/(^|\.)amazon\.[a-z.]+$/.test(u.hostname) && /\/(gp\/bestsellers|zgbs|best-sellers-|stores)\//.test(p)) return true;
+    if (u.hostname === "shop.tiktok.com" && /^\/[a-z]{2}\/k\//.test(p)) return true;
+    // bol.com category lists ("/nl/nl/l/speelgoedauto-s-voor-4-jaar/10627/…").
+    if (/(^|\.)bol\.com$/.test(u.hostname) && /^\/(nl|be)\/(nl|fr)\/l\//.test(p)) return true;
     if (/(^|\/)s\/?$/.test(p) && (u.searchParams.has("k") || u.searchParams.has("searchtext") || u.searchParams.has("q"))) return true;
     return u.searchParams.has("search_text") || u.searchParams.has("searchtext");
   } catch {
@@ -178,6 +183,15 @@ export function isMarketplaceNonListing(url: string, registrableDomain: string):
   }
 }
 
+/** The words of a URL's path, for a page whose title is unknown ("/Little-Dutch-2498-Kitchen/dp/B0…" → "little dutch 2498 kitchen dp b0…"). */
+export function urlWords(url: string): string {
+  try {
+    return decodeURIComponent(new URL(url).pathname).replace(/[-_/+.]+/g, " ").trim();
+  } catch {
+    return "";
+  }
+}
+
 /** The brand has product-category words and none of them occurs in the text (the brand name itself does not count). */
 export function offTopic(text: string, brand: BrandProfile): boolean {
   if (!brand.categoryTerms.length) return false;
@@ -194,7 +208,13 @@ export { foldText };
 export const SOCIAL_DOMAINS = ["instagram.com", "facebook.com", "tiktok.com"];
 
 /** Whether a candidate was found by searching one of the brand's official product photos (discovery only, not evidence). */
-export const foundByPhoto = (c: Candidate) => c.provenance.some((p) => p.source === "dataforseo_search_by_image");
+const PHOTO_SOURCE_LABEL: Record<string, string> = {
+  dataforseo_search_by_image: "Google image search",
+  gcv_web_detection: "Google Cloud Vision web detection",
+  serpapi_lens: "Google Lens exact matches",
+};
+
+export const foundByPhoto = (c: Candidate) => c.provenance.some((p) => isPhotoSource(p.source));
 /**
  * Whether the candidate's page was verified to show one of the brand's official photos (identical file, resized or
  * recompressed, mirrored or cropped; see photoMatch.ts). Google's visual similarity alone never counts.
@@ -504,7 +524,10 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     return mk("official", 0, [...signals, `seller is the brand itself (${c.seller})`], [], "none");
   const text = `${c.title ?? ""} ${c.description ?? ""}`.toLowerCase();
   // Google's snippet can name the brand for a page whose listing is something else (hidden text, "related" blocks).
-  const brandInTitle = namesBrand(c.title, brand);
+  // Image search providers often give a page without its title: then the URL's words ("/Little-Dutch-2498-…/dp/…")
+  // stand in for it, and a listing whose title is unknown is never called "does not name the brand".
+  const titleUnknown = !c.title?.trim();
+  const brandInTitle = namesBrandOrCore(titleUnknown ? urlWords(c.url) : c.title, brand);
   const brandInSnippet = !brandInTitle && namesBrand(c.description, brand);
   const photo = photoVerified(c);
   const unrelatedWords = !photo && offTopic(text, brand);
@@ -542,6 +565,14 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
   // photo says most when the listing does not name the brand: a possible design or photo copy, or a counterfeit sold
   // under another name. A merely similar picture adds nothing (similar-looking products are not infringements).
   const crossBorder = isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES);
+  if (photo && !brandInTitle && titleUnknown)
+    return mk(
+      "insufficient_evidence",
+      20,
+      [...signals, photoSignal(c), "listing title unknown (not read yet): whether it names the brand is unknown"],
+      ["the listing title and seller"],
+      "Optional: open the listing; a later scan reads it.",
+    );
   if (photo && !brandInTitle && !REPLICA_WORDS.test(text))
     return mk(
       "suspected_copied_content",
@@ -659,8 +690,16 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     score += 10;
     signals.push("domain contains brand name");
   } else {
-    const q = c.provenance.find((p) => p.source.startsWith("dataforseo") || p.source.startsWith("serpapi"));
-    signals.push(q?.source === "dataforseo_search_by_image" ? "found via Google image search for an official product photo" : q ? `found via search: ${q.query}` : "found via feed/manual input");
+    const q = c.provenance.find((p) => p.source.startsWith("dataforseo") || p.source.startsWith("serpapi") || p.source === "gcv_web_detection" || p.source === "reverse_ip");
+    signals.push(
+      q && isPhotoSource(q.source)
+        ? `found via ${PHOTO_SOURCE_LABEL[q.source] ?? "image search"} for an official product photo`
+        : q?.source === "reverse_ip"
+          ? `found on the same server as a suspicious site (${q.detail ?? q.query}); a shared server alone proves nothing`
+          : q
+            ? `found via search: ${q.query}`
+            : "found via feed/manual input",
+    );
   }
   if (/outlet|sale|korting|uitverkoop|discount|clearance|deals|factory|official|shop|store|kopen|kaufen/.test(label)) {
     score += 10;

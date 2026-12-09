@@ -175,10 +175,11 @@ describe("fix 5: inspection budget goes to relevant pages first", () => {
       web("new.example"),
       web("photo.example", { provenance: [{ source: "dataforseo_search_by_image", query: "q", at: "" }] }),
       web("blog.example", { title: "Fixture Toys review" }),
+      web("fixturetoys-sale.example"),
     ]
       .sort((a, b) => inspectionRank(a, brand, own) - inspectionRank(b, brand, own))
       .map((c) => c.host);
-    expect(order).toEqual(["blog.example", "photo.example", "new.example", "old.example", "fixture-own.example"]);
+    expect(order).toEqual(["fixturetoys-sale.example", "blog.example", "photo.example", "new.example", "old.example", "fixture-own.example"]);
   });
 });
 

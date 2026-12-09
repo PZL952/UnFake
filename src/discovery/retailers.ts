@@ -12,6 +12,9 @@ export const KNOWN_RETAILERS = [
   // Fashion
   "zalando.nl", "zalando.be", "zalando.de", "zalando.fr", "zalando.at", "zalando.ch", "zalando.it", "zalando.es", "zalando.pl", "zalando.se",
   "zalando.dk", "zalando.fi", "zalando.co.uk", "zalando.ie", "aboutyou.nl", "aboutyou.de", "boozt.com", "otrium.nl", "otrium.be", "otrium.com",
+  // Price comparison sites: they show every shop's product photos, sell nothing themselves
+  "idealo.de", "idealo.at", "idealo.fr", "idealo.it", "idealo.es", "idealo.co.uk", "pricespy.co.uk", "prisjakt.nu", "kieskeurig.nl", "kieskeurig.be",
+  "beslist.nl", "beslist.be", "tweakers.net", "geizhals.de", "geizhals.at", "billiger.de", "guenstiger.de",
   // Toys, baby, kids
   "intertoys.nl", "prenatal.nl", "babypark.nl", "baby-dump.nl", "babydeals.be", "babyplanet.nl", "dreambaby.be", "dreamland.be", "heutink.nl",
 ];

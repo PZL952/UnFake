@@ -119,6 +119,8 @@ const AMAZON_DOMAIN: Record<string, string> = { NL: "amazon.nl", BE: "amazon.com
 
 /** USD per billing unit (Standard queue / Live), from dataforseo.com/pricing, checked 2026-11-30. */
 export const DFS_PRICE = { organicStd: 0.0006, shoppingPrio: 0.002, amazonPrio: 0.003, byImageStd: 0.0006, adsStd: 0.0006 };
+/** Image matches kept per photo from DataForSEO search_by_image (env DFS_IMAGE_HITS_PER_PHOTO). */
+const DFS_IMAGE_HITS_PER_PHOTO = Math.max(0, Number(process.env.DFS_IMAGE_HITS_PER_PHOTO ?? 40) || 0);
 /**
  * DataForSEO bills a Google query with a site: operator at 5x the normal price (observed 2026-12-02: $0.003 for
  * `site:aliexpress.com "Dopper"`, $0.0006 for `"Pink Gellac" sale korting -site:pinkgellac.com`).
@@ -139,15 +141,22 @@ interface DfsResponse {
   tasks?: { id: string; status_code: number; status_message: string; cost?: number; result?: { items?: Record<string, unknown>[] }[] }[];
 }
 
+/**
+ * DataForSEO answers 502 Bad Gateway (an HTML page) in bursts: on 2026-12-08 13 of 38 calls of one scan failed that
+ * way. Retry gateway errors twice. A repeated task_post can, at worst, create one extra task ($0.0006).
+ */
+async function dfsFetch(path: string, init: Parameters<typeof getJson>[1]): Promise<DfsResponse | null> {
+  for (let attempt = 0; ; attempt++) {
+    const { status, json } = await getJson<DfsResponse>(`https://api.dataforseo.com/v3/${path}`, init);
+    if (json || !(status >= 500) || attempt >= 2) return json;
+    await sleep(attempt === 0 ? 5000 : 15000);
+  }
+}
+
 async function dfsPost(path: string, payload: unknown[]): Promise<DfsResponse> {
   const auth = dfsAuth();
   if (!auth) throw new Error("DataForSEO credentials missing");
-  const { json } = await getJson<DfsResponse>(`https://api.dataforseo.com/v3/${path}`, {
-    method: "POST",
-    headers: { authorization: auth, "content-type": "application/json" },
-    body: JSON.stringify(payload),
-    timeoutMs: 60000,
-  });
+  const json = await dfsFetch(path, { method: "POST", headers: { authorization: auth, "content-type": "application/json" }, body: JSON.stringify(payload), timeoutMs: 60000 });
   if (!json) throw new Error(`DataForSEO ${path}: invalid response`);
   return json;
 }
@@ -155,7 +164,7 @@ async function dfsPost(path: string, payload: unknown[]): Promise<DfsResponse> {
 async function dfsGet(path: string): Promise<DfsResponse> {
   const auth = dfsAuth();
   if (!auth) throw new Error("DataForSEO credentials missing");
-  const { json } = await getJson<DfsResponse>(`https://api.dataforseo.com/v3/${path}`, { headers: { authorization: auth }, timeoutMs: 60000 });
+  const json = await dfsFetch(path, { headers: { authorization: auth }, timeoutMs: 60000 });
   if (!json) throw new Error(`DataForSEO ${path}: invalid response`);
   return json;
 }
@@ -291,11 +300,21 @@ export async function runSearch(q: SearchQuery, budget: Budget, opts: SearchRunO
   if (q.source === "dataforseo_search_by_image") {
     spend(DFS_PRICE.byImageStd);
     const items = await dfsTask("serp/google/search_by_image", { image_url: q.q, location_code: loc, language_code: q.language }, 1, opts, repost(DFS_PRICE.byImageStd));
-    // Pages that show the image (organic results); Google's own links (related searches, lens) are not hits.
-    return items
-      .filter((i) => i.type !== "related_searches" && !/^https?:\/\/([a-z]+\.)?google\./i.test(String(i.url ?? "")))
-      .map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) }))
-      .filter((h) => h.url);
+    // Pages that show the image (organic results) and the "images" block (~60 image matches per photo, each with a
+    // thumbnail that photo verification can compare). Google's own links (related searches, lens) are not hits.
+    // Until 2026-12-08 the images block was dropped: in the visual benchmark it held 55 of the 61 new lookalike sites.
+    const google = (u: unknown) => /^https?:\/\/([a-z]+\.)?google\./i.test(String(u ?? ""));
+    const organic = items
+      .filter((i) => i.type !== "related_searches" && i.type !== "images" && !google(i.url))
+      .map((i) => ({ source: q.source, query: q.q, url: str(i.url) ?? "", title: str(i.title), description: str(i.description) }));
+    const images = items
+      .filter((i) => i.type === "images")
+      .flatMap((i) => (Array.isArray(i.items) ? (i.items as Record<string, unknown>[]) : []))
+      .filter((e) => !google(e.url))
+      .slice(0, DFS_IMAGE_HITS_PER_PHOTO)
+      .map((e) => ({ source: q.source, query: q.q, url: str(e.url) ?? "", title: str(e.alt), imageUrl: str(e.image_url) }));
+    const seen = new Set<string>();
+    return [...organic, ...images].filter((h) => h.url && !seen.has(h.url) && seen.add(h.url));
   }
   if (q.source === "serpapi_google") {
     const key = process.env.SERPAPI_KEY;

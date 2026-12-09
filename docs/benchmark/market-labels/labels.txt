@@ -1,0 +1,12 @@
+# Hand labels (Claude, from thumbnails vs the brand's official photos). Index = position within brand in .cache/mb/sample.json.
+# S = same photo as an official photo, P = the brand's product (same design; genuine or copy cannot be told from a thumbnail),
+# A = accessory/part made for the brand's product, O = other product, X = unusable.
+bugaboo 0-11:O 12-16:P 17:A 18-23:P 24-29:O 30-41:P 42:O 43-45:A 46:P 47:A 48-50:P 51:O 52:P 53:O 54-59:P
+# little-dutch: low confidence (many pastel wooden toys look alike; LD has a very wide range). 4 = clone of the LD coffee machine.
+little-dutch 0:P 1-3:O 4:P 5-17:O 18-20:P 21:O 22-24:P 25:S 26-27:P 28:O 29:P 30-34:O 35:P 36:O 37:P 38-41:O 42-46:P 47:O 48-53:P
+# loop-earplugs: P = ring-shaped earplug design (Loop or a clone). 0-71 branded query, 72-107 unbranded query ("ring earplugs ...").
+loop-earplugs 0-6:O 7-8:P 9:O 10:P 11:O 12-16:P 17:O 18:P 19:S 20-29:P 30:O 31-32:P 33:O 34-42:P 43-45:A 46:P 47:A 48:P 49-50:O 51:P 52-53:O 54-55:P 56:A 57-58:P 59:A 60-67:P 68:X 69:A 70:P 71:X 72-81:P 82-83:O 84-87:P 88-89:O 90-92:P 93:O 94-101:P 102-103:O 104-107:P
+# air-up: P = scent-pod bottle design (air up or a clone). 0-71 branded, 72-131 unbranded ("scent pod flavour water bottle").
+air-up 0-5:A 6-16:P 17:O 18-45:P 46:A 47-65:P 66:O 67-103:P 104:O 105-106:P 107:O 108-129:P 130:O 131:P
+# secrid: P = pop-up card protector / mini-wallet design (Secrid or a clone). 0-65 branded, 66-119 unbranded ("aluminium pop up card holder wallet").
+secrid 0:P 1:O 2-6:P 7-11:O 12-14:P 15:O 16-35:P 36:O 37-38:P 39:O 40-41:P 42:O 43:P 44:O 45:P 46:O 47-64:P 65:O 66-71:P 72:O 73-75:P 76:O 77-82:P 83:O 84:P 85-87:O 88-91:P 92:O 93-109:P 110:O 111-113:P 114:X 115-116:P 117:O 118:P 119:X

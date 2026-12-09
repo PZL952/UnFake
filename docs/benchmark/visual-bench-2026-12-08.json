@@ -1,0 +1,411 @@
+{
+ "date": "2026-12-08",
+ "refs": 50,
+ "providers": {
+  "dataforseo": {
+   "rows": 395,
+   "hosts": 182,
+   "ok": "49/50",
+   "costUsd": 0.029,
+   "medianSec": 127.6
+  },
+  "serpapi_exact": {
+   "rows": 16001,
+   "hosts": 3502,
+   "ok": "50/50",
+   "costUsd": 0,
+   "medianSec": 5.6,
+   "top10SamePhotoByHasher": "313/482",
+   "handCheckOfRejected": "10/16 same photo, 6/16 same product other photo, 0 unrelated"
+  },
+  "gcv": {
+   "rows": 2071,
+   "hosts": 609,
+   "ok": "50/50",
+   "costUsd": 0,
+   "medianSec": 1.2,
+   "fullSamePhotoByHasher": "131/135",
+   "partialSamePhotoByHasher": "98/169"
+  },
+  "serpapi_products": "discontinued by SerpApi"
+ },
+ "brandDomains": {
+  "dataforseo": {
+   "bugaboo": {
+    "n": 1,
+    "inEngineQueue": 0,
+    "seenNotQueued": 1,
+    "newToEngine": 0
+   },
+   "little-dutch": {
+    "n": 0,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 0
+   },
+   "loop-earplugs": {
+    "n": 4,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 3
+   },
+   "air-up": {
+    "n": 11,
+    "inEngineQueue": 0,
+    "seenNotQueued": 2,
+    "newToEngine": 9
+   },
+   "secrid": {
+    "n": 0,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 0
+   }
+  },
+  "serpapi_exact": {
+   "bugaboo": {
+    "n": 4,
+    "inEngineQueue": 0,
+    "seenNotQueued": 1,
+    "newToEngine": 3
+   },
+   "little-dutch": {
+    "n": 2,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 1
+   },
+   "loop-earplugs": {
+    "n": 103,
+    "inEngineQueue": 5,
+    "seenNotQueued": 20,
+    "newToEngine": 78
+   },
+   "air-up": {
+    "n": 67,
+    "inEngineQueue": 2,
+    "seenNotQueued": 12,
+    "newToEngine": 53
+   },
+   "secrid": {
+    "n": 4,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 3
+   }
+  },
+  "gcv": {
+   "bugaboo": {
+    "n": 1,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 1
+   },
+   "little-dutch": {
+    "n": 1,
+    "inEngineQueue": 1,
+    "seenNotQueued": 0,
+    "newToEngine": 0
+   },
+   "loop-earplugs": {
+    "n": 36,
+    "inEngineQueue": 2,
+    "seenNotQueued": 2,
+    "newToEngine": 32
+   },
+   "air-up": {
+    "n": 29,
+    "inEngineQueue": 1,
+    "seenNotQueued": 3,
+    "newToEngine": 25
+   },
+   "secrid": {
+    "n": 1,
+    "inEngineQueue": 0,
+    "seenNotQueued": 0,
+    "newToEngine": 1
+   }
+  }
+ },
+ "newUnion": {
+  "total": 172,
+  "live": 158,
+  "nxdomain": 14,
+  "lensOnly": 111,
+  "gcvOnly": 32,
+  "both": 27
+ },
+ "sample32": {
+  "fakeShopTitle": 25,
+  "possiblyLegit": 4,
+  "marketplace": 1,
+  "unclear": 2
+ },
+ "dinov3Cosine": {
+  "samePhotoHash": {
+   "n": 60,
+   "min": 0.872,
+   "median": 0.945
+  },
+  "samePhotoHand": {
+   "n": 10,
+   "min": 0.614,
+   "median": 0.879
+  },
+  "otherPhotoSameProduct": {
+   "n": 15,
+   "min": 0.571,
+   "median": 0.847,
+   "max": 0.945
+  },
+  "otherProductSameBrand": {
+   "n": 225,
+   "median": 0.44,
+   "max": 0.93
+  },
+  "otherBrand": {
+   "n": 1000,
+   "median": 0.126,
+   "max": 0.549
+  }
+ },
+ "reverseIp": {
+  "seedIp": "196.196.13.226",
+  "domains": 8,
+  "foundByAnyImageProvider": 2
+ },
+ "beforeAfter": {
+  "bugaboo": {
+   "candidates": [
+    342,
+    1980
+   ],
+   "queue": [
+    15,
+    24
+   ],
+   "queueDomains": [
+    4,
+    11
+   ],
+   "newQueueEntries": 9,
+   "newQueueBySource": {
+    "both": 1,
+    "engine": 3,
+    "only:gcv_web_detection+serpapi_lens": 2,
+    "only:serpapi_lens": 3
+   },
+   "lostQueueDomains": [],
+   "verifiedCopies": [
+    0,
+    92
+   ],
+   "sscdCopies": 0,
+   "providerImageCopies": 91,
+   "cost": [
+    {
+     "dataforseo": 0.066
+    },
+    {
+     "dataforseo": 0.071,
+     "google_vision": 0.042,
+     "serpapi_lens": 0.3
+    }
+   ],
+   "seconds": [
+    699,
+    995
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "little-dutch": {
+   "candidates": [
+    395,
+    2099
+   ],
+   "queue": [
+    5,
+    6
+   ],
+   "queueDomains": [
+    3,
+    5
+   ],
+   "newQueueEntries": 5,
+   "newQueueBySource": {
+    "engine": 1,
+    "only:serpapi_lens": 4
+   },
+   "lostQueueDomains": [
+    "facebook.com",
+    "dhgate.com"
+   ],
+   "verifiedCopies": [
+    23,
+    125
+   ],
+   "sscdCopies": 1,
+   "providerImageCopies": 121,
+   "cost": [
+    {
+     "dataforseo": 0.04
+    },
+    {
+     "dataforseo": 0.069,
+     "google_vision": 0.042,
+     "serpapi_lens": 0.3
+    }
+   ],
+   "seconds": [
+    360,
+    929
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "loop-earplugs": {
+   "candidates": [
+    402,
+    1920
+   ],
+   "queue": [
+    23,
+    27
+   ],
+   "queueDomains": [
+    20,
+    20
+   ],
+   "newQueueEntries": 4,
+   "newQueueBySource": {
+    "both": 1,
+    "only:gcv_web_detection+serpapi_lens": 1,
+    "only:serpapi_lens": 2
+   },
+   "lostQueueDomains": [
+    "loopearplugsverkooppunten.com",
+    "amazon.it",
+    "aliexpress.com"
+   ],
+   "verifiedCopies": [
+    13,
+    75
+   ],
+   "sscdCopies": 0,
+   "providerImageCopies": 74,
+   "cost": [
+    {
+     "dataforseo": 0.041
+    },
+    {
+     "dataforseo": 0.064,
+     "google_vision": 0.042,
+     "serpapi_lens": 0.3
+    }
+   ],
+   "seconds": [
+    440,
+    994
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "air-up": {
+   "candidates": [
+    549,
+    1340
+   ],
+   "queue": [
+    22,
+    20
+   ],
+   "queueDomains": [
+    17,
+    15
+   ],
+   "newQueueEntries": 0,
+   "newQueueBySource": {},
+   "lostQueueDomains": [
+    "trinkflaschen.net",
+    "facebook.com"
+   ],
+   "verifiedCopies": [
+    0,
+    50
+   ],
+   "sscdCopies": 7,
+   "providerImageCopies": 50,
+   "cost": [
+    {
+     "dataforseo": 0.047
+    },
+    {
+     "dataforseo": 0.056,
+     "google_vision": 0.028,
+     "serpapi_lens": 0.2
+    }
+   ],
+   "seconds": [
+    445,
+    796
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  },
+  "secrid": {
+   "candidates": [
+    393,
+    657
+   ],
+   "queue": [
+    7,
+    6
+   ],
+   "queueDomains": [
+    6,
+    6
+   ],
+   "newQueueEntries": 0,
+   "newQueueBySource": {},
+   "lostQueueDomains": [],
+   "verifiedCopies": [
+    3,
+    70
+   ],
+   "sscdCopies": 0,
+   "providerImageCopies": 60,
+   "cost": [
+    {
+     "dataforseo": 0.047
+    },
+    {
+     "dataforseo": 0.064,
+     "google_vision": 0.014,
+     "serpapi_lens": 0.1
+    }
+   ],
+   "seconds": [
+    360,
+    877
+   ],
+   "engine": "2026.12.08-visual (commit unknown)"
+  }
+ },
+ "dataforseoImageBlock": {
+  "newBrandDomains": 55,
+  "dfsAllNewBrandDomains": 61,
+  "top10HasherMatch": "162/490",
+  "handCheckedRejected": {
+   "samePhoto": 7,
+   "sameProductOtherPhoto": 10,
+   "related": 3
+  }
+ },
+ "overlapNewBrandDomains": {
+  "union": 190,
+  "lensOnly": 86,
+  "visionOnly": 26,
+  "dfsOnly": 20,
+  "withoutRefs30_31": {
+   "union": 150,
+   "lensOnly": 72
+  }
+ }
+}

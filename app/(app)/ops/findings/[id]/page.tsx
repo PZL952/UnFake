@@ -5,7 +5,7 @@ import { Button, Card, CategoryBadge, Defanged, fmtDate, Notice, StatusBadge } f
 import { isWithinDomains } from "@/discovery/normalize";
 import { FAR_BELOW_PCT } from "@/discovery/priceCheck";
 import { PLATFORM_DOMAINS, SOCIAL_DOMAINS, socialHandle } from "@/discovery/score";
-import type { Candidate } from "@/discovery/types";
+import { type Candidate, isPhotoSource } from "@/discovery/types";
 import { requireStaff } from "@/lib/auth";
 import { adLibraryPageUrl } from "@/lib/portal";
 import { fetchReportImage } from "@/ops/reportImage";
@@ -14,7 +14,7 @@ import { checkFindingViaUrlscan, createCase, evidenceLink, reviewFinding } from 
 const PHOTO_VERDICT: Record<string, string> = {
   exact_file: "identical file (copy of the official photo)",
   near_duplicate: "same photo, resized or recompressed",
-  modified_copy: "same photo, edited (mirrored, cropped or borders added)",
+  modified_copy: "same photo, edited (mirrored, cropped, zoomed, new background or borders added)",
   no_copy: "not the official photo (similar picture only)",
   unverifiable: "could not be checked (page or images unreadable)",
 };
@@ -43,7 +43,9 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
   const a = f.assessment as Candidate["assessment"] | null;
   const d = c.domain;
   const p = c.page;
-  const photoQueries = [...new Set((c.provenance ?? []).filter((pr) => pr.source === "dataforseo_search_by_image").map((pr) => pr.query))].filter((u) => u.startsWith("https://"));
+  const photoQueries = [...new Set((c.provenance ?? []).filter((pr) => isPhotoSource(pr.source)).map((pr) => pr.query))].filter((u) => u.startsWith("https://"));
+  const PROVIDER_NAME: Record<string, string> = { dataforseo_search_by_image: "Google image search", gcv_web_detection: "Cloud Vision web detection", serpapi_lens: "Google Lens (exact matches)" };
+  const photoProviders = [...new Set((c.provenance ?? []).filter((pr) => isPhotoSource(pr.source)).map((pr) => PROVIDER_NAME[pr.source] ?? pr.source))].join(" and ");
   const handle = isWithinDomains(f.registrable_domain, SOCIAL_DOMAINS) ? socialHandle(f.url, c.title) : undefined;
   const check = c.photoCheck;
   const officialSrc = check?.officialImage ?? photoQueries[0];
@@ -136,9 +138,10 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
           </Card>
         )}
         {photoQueries.length > 0 && (
-          <Card title="Photo comparison (Google image search)">
+          <Card title="Photo comparison (image search)">
             <p className="text-sm">
-              Google image search for an official photo returned this page. Google also returns merely similar pictures, so the page&apos;s own images were compared with the official photo:{" "}
+              {photoProviders} returned this page for an official photo. Image search also returns merely similar pictures, so{" "}
+              {check?.source === "provider_image" ? "the copy of the page's image that the search provider returned" : "the page's own images"} were compared with the official photo:{" "}
               <span className={check?.matched ? "font-semibold text-red-700" : "font-semibold"}>{PHOTO_VERDICT[check?.verdict ?? "unverifiable"]}</span>
               {check?.compared ? ` (${check.compared} images compared)` : ""}.
             </p>
@@ -166,6 +169,8 @@ export default async function FindingPage({ params, searchParams }: { params: Pr
             </div>
             <p className="mt-2 text-xs text-stone-500">
               {check?.bestDistance !== undefined ? `Hash differences ${check.bestDistance} (dHash) and ${check.bestPDistance ?? "?"} (pHash) of 64 bits; 0 is identical. Not a probability. ` : ""}
+              {check?.via === "sscd" ? `Matched by the second-stage copy detector (SSCD similarity ${check.sscd}; same photo from 0.80). ` : check?.sscd !== undefined ? `Second-stage copy detector: best similarity ${check.sscd} (below 0.80). ` : ""}
+              {check?.source === "provider_image" ? "The page itself was not read for this check (it may block us); the image is the search provider's copy of the page's picture. " : ""}
               Images are fetched by the server and re-encoded; the suspect site never sees your browser. Authorized resellers and shops with the same supplier use the same photos: check before acting.
             </p>
           </Card>
