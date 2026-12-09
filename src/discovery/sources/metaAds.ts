@@ -97,6 +97,16 @@ const graphError = (status: number, e?: GraphError) =>
   redactToken(`HTTP ${status}${e ? `: ${e.code ?? ""}${e.error_subcode ? `/${e.error_subcode}` : ""} ${(e.message ?? "").slice(0, 200)}` : ""}`.trim());
 
 /** GET a Graph URL; network errors and API errors come back as MetaAdsError without the token. */
+/** Graph API's "Please reduce the amount of data you're asking for" error (HTTP 500, code 1). */
+export const tooMuchData = (status: number, e?: GraphError) => status === 500 && (e?.code === 1 || /reduce the amount of data/i.test(e?.message ?? ""));
+
+/** The same Graph URL with another page size (paging.next carries limit and cursor). */
+export function withLimit(url: string, limit: number): string {
+  const u = new URL(url);
+  u.searchParams.set("limit", String(limit));
+  return u.toString();
+}
+
 async function graphGet<T>(url: string, timeoutMs: number): Promise<{ status: number; json: (T & { error?: GraphError }) | null }> {
   try {
     return await getJson<T & { error?: GraphError }>(url, { timeoutMs });
@@ -188,10 +198,21 @@ export async function searchMetaAds(
       budget.spend("meta-ad-library", "free");
       // paging.next embeds the token: it is only requested, never stored, logged or returned.
       type Page = { data?: MetaAd[]; paging?: { next?: string } };
-      const res: Awaited<ReturnType<typeof graphGet<Page>>> = await graphGet<Page>(next, 30000).catch((e) => {
+      let res: Awaited<ReturnType<typeof graphGet<Page>>> = await graphGet<Page>(next, 30000).catch((e) => {
         budget.error("meta-ad-library");
         throw e;
       });
+      // Graph answers 500 "Please reduce the amount of data you're asking for" (code 1) when a page of 100 ads with
+      // their texts is too large; the same page with a smaller limit works. Halve the limit, at most twice.
+      for (let size = 50; tooMuchData(res.status, res.json?.error) && size >= 25; size /= 2) {
+        budget.error("meta-ad-library");
+        budget.spend("meta-ad-library", "free");
+        const smaller = withLimit(next, size);
+        res = await graphGet<Page>(smaller, 30000).catch((e) => {
+          budget.error("meta-ad-library");
+          throw e;
+        });
+      }
       const { status, json } = res;
       if (status !== 200 || !json?.data) {
         budget.error("meta-ad-library");

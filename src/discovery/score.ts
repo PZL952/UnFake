@@ -8,7 +8,7 @@ import { type Assessment, type Availability, type BrandProfile, type Candidate, 
 const DAY = 86_400_000;
 
 /** Words in a page title that mark a discount-code / voucher site (they list codes, they don't sell the product). */
-export const COUPON_TITLE = /kortingscode|actiecode|promocode|promotiecode|couponcode|coupon|voucher|cashback|waardebon|gutschein|code promo/i;
+export const COUPON_TITLE = /kortingscode|actiecode|promo ?codes?|promotiecode|couponcode|coupon|voucher|cashback|waardebon|gutschein|rabattcode|code promo|codes? de réduction|discount codes?/i;
 
 /**
  * Deterministic assessment from observed facts only. The score is an investigation priority,
@@ -850,7 +850,10 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("shop_kit:"));
   // Coupon/deal sites mention the brand a lot but sell nothing themselves. Kept (low score, own label), never dropped;
   // a young domain or a shared shop kit overrides this, so a fake shop with "kortingscode" in its title still surfaces.
-  if (COUPON_TITLE.test(page.title ?? "") && !young && !shopKit) {
+  // A shop kit shared by sites registered 15+ years ago is a publisher's own platform (two magazines of one
+  // publisher share one coupon section), not a fake-shop kit.
+  const longEstablished = !Number.isNaN(regAt) && now - regAt >= 15 * 365 * DAY;
+  if (COUPON_TITLE.test(page.title ?? "") && !young && (!shopKit || longEstablished)) {
     return mk(
       "coupon_or_deal_site",
       Math.min(score, 15),

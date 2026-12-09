@@ -1,8 +1,9 @@
 // biome-ignore-all lint: one-off benchmark helper (docs/benchmark/MARKET_BENCH.md), not app code
 // OpenAI vision (AI_MODEL) as a product-recognition judge: two official reference photos + one listing thumbnail.
 // Advisory only. Output per sample id: same_photo, same_design, logo_or_name_visible, confidence; plus token usage.
-import { readFile, writeFile } from "node:fs/promises";
+
 import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 
 const limit = Number(process.argv[2] ?? 1000);
 const refs = (JSON.parse(await readFile(".cache/vb/refs.json", "utf8")) as any[]).map((r, i) => ({ ...r, i })).filter((r) => r.i !== 30 && r.i !== 31);

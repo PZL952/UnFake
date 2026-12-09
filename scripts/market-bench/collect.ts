@@ -4,10 +4,11 @@
  * Marketplaces themselves are never fetched; images are Google's thumbnails. ~$0.003 per query.
  *   pnpm tsx scripts/market-bench/collect.ts post|get|thumbs
  */
-import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
 const DIR = ".cache/mb";
 export const MARKETS: Record<string, string> = {
