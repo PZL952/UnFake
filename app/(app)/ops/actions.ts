@@ -14,11 +14,12 @@ import { describeSend, recipientsFor, sendMail } from "@/lib/mail";
 import { siteOrigin } from "@/lib/origin";
 import { serviceDb } from "@/lib/supabase";
 import { CUSTOMER_CATEGORIES, type CustomerCategory, PRIORITIES, type Priority, platformOf, RISK_LEVELS, type RiskLevel, suggestCustomerCategory } from "@/lib/threats";
+import { BULK_SOURCE_PREFIX, bulkScanSpacingMinutes, bulkSource, type Existing, isBulkSource, loadBatchRows, parseBulkLines, splitExisting, staggeredRunAfter } from "@/ops/bulkImport";
 import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
 import { fillCategoryTerms, termsBudget } from "@/ops/categoryTerms";
 import { type AbuseContacts, COMPLAINT_TEMPLATES, draftComplaint, isTemplateKey, observationsFromFacts, templateRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
-import { enqueueMarketSweep, enqueueScan } from "@/ops/jobs";
+import { enqueueMarketSweep, enqueueScan, type ScanOptions } from "@/ops/jobs";
 import { brandProfile, defaultDomainTokens, nameFromWebAddress } from "@/ops/mapping";
 import { approvalNeededMail, newThreatMail, removedMail, takedownUpdateMail } from "@/ops/notifications";
 import { applyDecision, FINDING_DECISIONS, type FindingDecision, GROUP_DECISIONS } from "@/ops/queue";
@@ -97,6 +98,129 @@ export async function importProspects(form: FormData) {
   }
   const msg = `Imported ${inserted} prospects; ${rows.length - fresh.length} already existed; ${errors.length} rows with problems${errors.length ? ` (first: line ${errors[0]?.line} ${errors[0]?.reason})` : ""}.`;
   redirect(`/ops/orgs?stage=prospect&notice=${encodeURIComponent(msg)}`);
+}
+
+// ------------------------------------------------------------------ bulk prospect import (paste: name + website per line)
+const BULK_PAGE = "/ops/orgs/import?stage=prospect";
+const bulkPage = (batch: string) => `${BULK_PAGE}&batch=${encodeURIComponent(batch)}`;
+
+/** The scan a prospect gets from the import: same defaults as the brand page's "Run a scan". */
+const prospectScanOptions = (): ScanOptions => ({ search: !!(process.env.DATAFORSEO_LOGIN && process.env.DATAFORSEO_PASSWORD), typos: true, nrdDays: 2 });
+
+async function existingForImport(db: Awaited<ReturnType<typeof requireStaff>>["db"]): Promise<Existing> {
+  const ex: Existing = { websites: new Set(), names: new Set(), domains: new Set() };
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from("organizations").select("name, website").order("id").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const o of data ?? []) {
+      if (o.website) ex.websites.add(o.website.toLowerCase());
+      ex.names.add(o.name.trim().toLowerCase());
+    }
+    if (!data || data.length < 1000) break;
+  }
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await db.from("brands").select("official_domains").order("id").range(from, from + 999);
+    if (error) throw new Error(error.message);
+    for (const b of data ?? []) for (const d of b.official_domains) ex.domains.add(d.toLowerCase().replace(/^www\./, ""));
+    if (!data || data.length < 1000) break;
+  }
+  return ex;
+}
+
+/** Queues one prospect scan per brand, spaced out (see staggeredRunAfter). Returns how many were queued. */
+async function queueSpacedScans(targets: { orgId: string; brandId: string }[], requestedBy: string) {
+  const jobsDb = serviceDb();
+  const { data: last } = await jobsDb.from("jobs").select("run_after").eq("kind", "scan").eq("status", "queued").order("run_after", { ascending: false }).limit(1).maybeSingle();
+  const times = staggeredRunAfter(targets.length, new Date(), last ? new Date(last.run_after) : null);
+  let queued = 0;
+  const problems: string[] = [];
+  for (const [i, t] of targets.entries()) {
+    const r = await enqueueScan(jobsDb, { orgId: t.orgId, brandId: t.brandId, kind: "prospect", options: prospectScanOptions(), requestedBy, runAfter: times[i] });
+    if ("scanId" in r) queued++;
+    else problems.push(r.error ?? "could not queue");
+  }
+  return { queued, problems };
+}
+
+/**
+ * Creates a prospect + brand (name, official domain) per pasted line, the same records "Add prospect" and
+ * "Add brand" create. Existing organizations/brands are skipped. Product words are filled by AI at the first scan.
+ */
+export async function bulkImportProspects(form: FormData) {
+  const { db, user } = await requireStaff();
+  const { rows, errors } = parseBulkLines(s(form, "lines"));
+  if (!rows.length) fail(BULK_PAGE, errors[0] ? `Nothing to import (line ${errors[0].line}: ${errors[0].reason})` : "Paste at least one company: brand name and website per line");
+  const { fresh, skipped } = splitExisting(rows, await existingForImport(db));
+  const source = bulkSource(new Date());
+  const created: { orgId: string; brandId: string }[] = [];
+  const problems = errors.map((e) => `line ${e.line}: ${e.reason}`);
+  for (const r of fresh) {
+    const fields = { name: r.name, domain_tokens: defaultDomainTokens(r.name), official_domains: [r.host] };
+    try {
+      brandProfile({ id: "check", aliases: [], authorized_domains: [], keywords: [], category_terms: [], countries: ["NL", "BE"], products: [], ...fields });
+    } catch {
+      problems.push(`line ${r.line}: "${r.name}" is not a usable brand name`);
+      continue;
+    }
+    const { data: org, error } = await db.from("organizations").insert({ name: r.name, website: r.website, source, created_by: user.id }).select("id").single();
+    if (error) {
+      if (error.code === "23505") skipped.push({ row: r, reason: "website already exists" });
+      else problems.push(`line ${r.line}: ${error.message}`);
+      continue;
+    }
+    const { data: brand, error: brandError } = await db.from("brands").insert({ org_id: org.id, ...fields }).select("id").single();
+    if (brandError) {
+      problems.push(`line ${r.line}: brand not saved (${brandError.message}); prospect created without brand`);
+      continue;
+    }
+    created.push({ orgId: org.id, brandId: brand.id });
+  }
+  const scans = form.get("auto_scan") === "on" && created.length ? await queueSpacedScans(created, user.id) : null;
+  problems.push(...(scans?.problems ?? []));
+  const parts = [
+    `Imported ${created.length} prospect${created.length === 1 ? "" : "s"}`,
+    skipped.length ? `skipped ${skipped.length} that already exist (${skipped.slice(0, 5).map((x) => x.row.name).join(", ")}${skipped.length > 5 ? ", …" : ""})` : "",
+    scans ? `${scans.queued} scan${scans.queued === 1 ? "" : "s"} queued, one every ${bulkScanSpacingMinutes()} minutes` : "",
+    problems.length ? `${problems.length} problem${problems.length === 1 ? "" : "s"} (${problems.slice(0, 3).join("; ")}${problems.length > 3 ? "; …" : ""})` : "",
+  ].filter(Boolean);
+  const notice = `${parts.join("; ")}.`.slice(0, 900);
+  // Nothing was created: stay on the form with the reason instead of an empty batch.
+  if (!created.length) redirect(`${BULK_PAGE}&${problems.length ? "error" : "notice"}=${encodeURIComponent(notice)}`);
+  redirect(`${bulkPage(source)}&notice=${encodeURIComponent(notice)}`);
+}
+
+/** Queues scans for an import batch: its failed scans again ("failed"), or brands that were never scanned ("unscanned"). */
+export async function queueImportScans(form: FormData) {
+  const { db, user } = await requireStaff();
+  const batch = s(form, "batch");
+  if (!isBulkSource(batch) || batch.length > BULK_SOURCE_PREFIX.length + 30) fail(BULK_PAGE, "unknown import batch");
+  const mode = s(form, "mode") === "unscanned" ? "not scanned" : "failed";
+  const rows = await loadBatchRows(db, [batch]);
+  const targets = rows.filter((r) => r.brandId && r.stage === "prospect" && (r.state === mode || (mode === "failed" && r.state === "cancelled"))).map((r) => ({ orgId: r.orgId, brandId: r.brandId as string }));
+  if (!targets.length) fail(bulkPage(batch), mode === "failed" ? "No failed scans in this import" : "Every prospect in this import has been scanned");
+  const r = await queueSpacedScans(targets, user.id);
+  const msg = `${r.queued} scan${r.queued === 1 ? "" : "s"} queued, one every ${bulkScanSpacingMinutes()} minutes${r.problems.length ? `; ${r.problems.length} not queued (${r.problems[0]})` : ""}.`;
+  redirect(`${bulkPage(batch)}&notice=${encodeURIComponent(msg)}`);
+}
+
+/** Runs a failed (or cancelled) scan again with the same options. Used by the import progress table and the scan page. */
+export async function retryScan(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "scan_id");
+  const rawBack = s(form, "back");
+  const back = /^\/ops\/[\w\-/?=&%.:]*$/.test(rawBack) && !rawBack.startsWith("//") ? rawBack : `/ops/scans/${id}`;
+  const { data: scan } = await db.from("scans").select("org_id, brand_id, kind, options, status").eq("id", id).maybeSingle();
+  if (!scan) fail(back, "scan not found");
+  if (scan.status !== "failed" && scan.status !== "cancelled") fail(back, "only failed or cancelled scans can be retried");
+  const r = await enqueueScan(serviceDb(), {
+    orgId: scan.org_id,
+    brandId: scan.brand_id,
+    kind: scan.kind as "manual" | "prospect" | "monitoring",
+    options: (scan.options ?? {}) as unknown as ScanOptions,
+    requestedBy: user.id,
+  });
+  if ("error" in r) fail(back, r.error ?? "could not queue scan");
+  redirect(back.startsWith("/ops/scans/") ? `/ops/scans/${r.scanId}` : `${back}${back.includes("?") ? "&" : "?"}notice=${encodeURIComponent("Scan queued again.")}`);
 }
 
 export async function updateOrg(form: FormData) {

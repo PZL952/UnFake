@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AutoRefresh } from "@/components/app/AutoRefresh";
-import { Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import { Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import type { UsageRow } from "@/discovery/budget";
 import { requireStaff } from "@/lib/auth";
+import { retryScan } from "../../actions";
 
-export default async function ScanPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ScanPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string }> }) {
   const { id } = await params;
+  const { error } = await searchParams;
   const { db } = await requireStaff();
   const { data: s } = await db.from("scans").select("*, brands(id, name), organizations(name)").eq("id", id).maybeSingle();
   if (!s) notFound();
@@ -19,6 +21,13 @@ export default async function ScanPage({ params }: { params: Promise<{ id: strin
       <div className="flex items-center gap-3"><h1>Scan {fmtDate(s.created_at)}</h1><StatusBadge status={s.status} /></div>
       {s.status === "queued" && <Notice tone="amber">Waiting for the job runner: one scan runs at a time and the next starts on the following cron tick (every 5 minutes). This page refreshes itself.</Notice>}
       {s.error && <Notice tone="red">{s.error}</Notice>}
+      {error && <Notice tone="red">{error}</Notice>}
+      {(s.status === "failed" || s.status === "cancelled") && (
+        <form action={retryScan}>
+          <input type="hidden" name="scan_id" value={id} />
+          <Button type="submit" variant="secondary">Retry scan (same options)</Button>
+        </form>
+      )}
       {s.status === "done" && (
         <p className="text-sm">
           <Link className="link" href={`/ops/findings?brand=${s.brands?.id}`}>Review findings</Link> · <a className="link" href={`/ops/scans/${id}/report`} target="_blank" rel="noreferrer">Prospect report (HTML)</a> · <a className="link" href={`/ops/brands/${s.brands?.id}/sales-report`} target="_blank" rel="noreferrer">Sales report (confirmed findings)</a>
