@@ -707,7 +707,8 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     if (snap && c.domain) c.domain.archivedSnapshot = snap;
   });
   for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);
-  const hints = clusterHints(domainCands);
+  // A CT scan inspects only its new domains but links them to every stored site (shared ids, kits, campaigns).
+  const hints = clusterHints(only ? [...new Set([...domainCands, ...[...store.values()].filter((c) => isDomainSrc(c) && c.page)])] : domainCands);
   for (const c of domainCands) {
     c.clusterHints = hints.get(c.id);
     c.assessment = assessDomainCandidate(c, brand);

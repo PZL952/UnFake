@@ -714,7 +714,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
       score -= 15;
       missing.push("brand confirmation that this domain is theirs");
     } else if (h.startsWith("campaign:")) score += 10;
-    else if (h.startsWith("shop_kit:")) score += 15;
+    else if (h.startsWith("shop_kit:") || h.startsWith("same_operator:")) score += 15;
     signals.push(h);
   }
 
@@ -847,7 +847,7 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   }
 
   const young = !Number.isNaN(regAt) && now - regAt < 365 * DAY;
-  const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("shop_kit:"));
+  const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("shop_kit:") || h.startsWith("same_operator:"));
   // Coupon/deal sites mention the brand a lot but sell nothing themselves. Kept (low score, own label), never dropped;
   // a young domain or a shared shop kit overrides this, so a fake shop with "kortingscode" in its title still surfaces.
   // A shop kit shared by sites registered 15+ years ago is a publisher's own platform (two magazines of one

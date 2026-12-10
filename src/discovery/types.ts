@@ -125,6 +125,8 @@ export interface PageFacts {
   imageUrls: string[];
   /** Unusual same-site asset directories; shared ones link sites built from one shop kit. Absent on older findings. */
   assetFingerprints?: string[];
+  /** Operator ids in the page code ("ga:G-…", "gtm:…", "fbpixel:…", "shopify:…", "jsonld:<domain>"). Absent on older findings. */
+  siteIds?: string[];
   /** Products shown on the page (structured data or product cards). Absent on older findings. */
   products?: PageProduct[];
   /** Version of the page extractor that produced these facts (see PAGE_EXTRACTOR). */

@@ -173,3 +173,25 @@ describe("lookalike permutations for known network patterns", () => {
     expect(new CtMatcher(brands).match("www.airup.com.de").map((m) => m.registrableDomain)).toEqual(["airup.com.de"]);
   });
 });
+
+describe("operator identifiers", () => {
+  it("reads analytics, pixel, Shopify and JSON-LD parent ids from page code", async () => {
+    const { siteIdentifiers } = await import("../src/discovery/inspect");
+    const html = `<script>gtag('config','G-AB12CD34EF');fbq('init', '123456789012345');Shopify.shop = "fixture-kit.myshopify.com";</script>
+      <script src="https://www.googletagmanager.com/gtm.js?id=GTM-ABC1234"></script>
+      <script type="application/ld+json">{"@type":"WebPage","isPartOf":{"@type":"WebSite","@id":"https://fixture-template.example/#website"}}</script>
+      <script type="application/ld+json">{"publisher":{"@type":"Organization","url":"https://fixture-own-shop.example/"}}</script>`;
+    expect(siteIdentifiers(html, "https://www.fixture-own-shop.example/").sort()).toEqual(
+      ["fbpixel:123456789012345", "ga:G-AB12CD34EF", "gtm:GTM-ABC1234", "jsonld:fixture-template.example", "shopify:fixture-kit.myshopify.com"].sort(),
+    );
+  });
+
+  it("links sites that share an operator id, not ids shared by many sites", async () => {
+    const { clusterHints } = await import("../src/discovery/cluster");
+    const mk = (d: string, ids: string[]) => ({ id: d, registrableDomain: d, page: { siteIds: ids } }) as never;
+    const many = Array.from({ length: 10 }, (_, i) => mk(`fixture-vendor-${i}.example`, ["ga:G-VENDOR0001"]));
+    const h = clusterHints([mk("fixture-a.example", ["jsonld:fixture-template.example"]), mk("fixture-b.example", ["jsonld:fixture-template.example"]), ...many]);
+    expect(h.get("fixture-a.example")?.[0]).toBe("same_operator: same jsonld:fixture-template.example as fixture-b.example");
+    expect(h.get("fixture-vendor-0.example")).toBeUndefined();
+  });
+});

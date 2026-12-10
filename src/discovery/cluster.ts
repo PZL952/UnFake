@@ -17,6 +17,7 @@ function isSharedPlatform(ip: string): boolean {
  *    -> probably part of the brand's own defensive portfolio (confirm with brand; never auto-dismiss)
  *  - >= 3 non-brand lookalikes registered via the same registrar within 12 months -> possible campaign
  *  - same unusual asset directory (page.assetFingerprints) as other sites -> probably one shop kit / operator
+ *  - same analytics/pixel id, Shopify store or JSON-LD parent site (page.siteIds) as other sites -> probably one operator
  */
 export function clusterHints(cands: Candidate[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
@@ -25,6 +26,7 @@ export function clusterHints(cands: Candidate[]): Map<string, string[]> {
   const ownedRegistrars = new Set(owned.map((c) => c.domain?.registrar?.toLowerCase()).filter(Boolean));
   const others = cands.filter((c) => !owned.includes(c));
   const kits = shopKitPeers(others);
+  const operators = operatorPeers(others);
   for (const c of others) {
     const hints: string[] = [];
     const sameNet = (c.domain?.a ?? []).some((ip) => ownedNets.has(net24(ip)));
@@ -42,6 +44,8 @@ export function clusterHints(cands: Candidate[]): Map<string, string[]> {
     }
     const kit = kits.get(c.id);
     if (kit) hints.push(kit);
+    const op = operators.get(c.id);
+    if (op) hints.push(op);
     if (hints.length) out.set(c.id, hints);
   }
   return out;
@@ -68,6 +72,29 @@ function shopKitPeers(cands: Candidate[]): Map<string, string> {
     if (!segs.length) continue;
     const peers = [...new Set(segs.flatMap((seg) => [...(domainsBySeg.get(seg) ?? [])]))].filter((d) => d !== c.registrableDomain).sort();
     out.set(c.id, `shop_kit: same unusual asset path (/${segs.slice(0, 3).join("/, /")}/) as ${peers.slice(0, 5).join(", ")}`);
+  }
+  return out;
+}
+
+/** Candidates whose page code carries an operator id (analytics, pixel, Shopify store, JSON-LD parent) that pages on
+ * other registrable domains carry too. Ids on more than MAX_KIT_SITES domains are a vendor's, not one operator's. */
+function operatorPeers(cands: Candidate[]): Map<string, string> {
+  const domainsById = new Map<string, Set<string>>();
+  for (const c of cands)
+    for (const id of c.page?.siteIds ?? []) {
+      const set = domainsById.get(id) ?? new Set<string>();
+      set.add(c.registrableDomain);
+      domainsById.set(id, set);
+    }
+  const out = new Map<string, string>();
+  for (const c of cands) {
+    const ids = (c.page?.siteIds ?? []).filter((id) => {
+      const n = domainsById.get(id)?.size ?? 0;
+      return n >= 2 && n <= MAX_KIT_SITES;
+    });
+    if (!ids.length) continue;
+    const peers = [...new Set(ids.flatMap((id) => [...(domainsById.get(id) ?? [])]))].filter((d) => d !== c.registrableDomain).sort();
+    out.set(c.id, `same_operator: same ${ids.slice(0, 3).join(", ")} as ${peers.slice(0, 5).join(", ")}`);
   }
   return out;
 }

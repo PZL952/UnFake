@@ -1,4 +1,4 @@
-import { isWithinDomains, sha256 } from "./normalize";
+import { isWithinDomains, registrableDomain, sha256 } from "./normalize";
 import { contactLinks, extractProducts, PAGE_EXTRACTOR } from "./shopFacts";
 import type { BrandProfile, PageFacts } from "./types";
 
@@ -30,6 +30,31 @@ const COMMON_ASSET_DIRS = new Set([
   "logos", "img-cdn", "storage", "data", "shop", "store", "nl", "be", "en", "fr", "de", "nl-nl", "nl-be", "fr-be", "en-gb",
   "products", "product", "collections", "on", "_ipx", "_vercel", "__", "global", "common", "shared", "src", "packs", "webpack",
 ]);
+
+/**
+ * Operator identifiers in a page's own code: analytics/tag/pixel ids, the Shopify store handle, and the site that
+ * JSON-LD says the page belongs to when that is another domain (template leftovers: three noindex Little Dutch fakes
+ * all said isPartOf cupshebikinis.com, 2026-12-10). Shared by unrelated domains = probably one operator.
+ */
+export function siteIdentifiers(html: string, finalUrl: string): string[] {
+  const ids = new Set<string>();
+  const add = (kind: string, v: string | undefined) => {
+    if (v) ids.add(`${kind}:${v}`);
+  };
+  for (const m of html.matchAll(/\b(G-[A-Z0-9]{8,12}|UA-\d{4,10}-\d{1,3}|GTM-[A-Z0-9]{5,9}|AW-\d{8,12})\b/g)) {
+    const id = m[1] as string;
+    add(id.startsWith("GTM-") ? "gtm" : id.startsWith("AW-") ? "gads" : "ga", id);
+  }
+  for (const m of html.matchAll(/fbq\(\s*["']init["']\s*,\s*["'](\d{12,20})["']/g)) add("fbpixel", m[1]);
+  for (const m of html.matchAll(/ttq\.load\(\s*["']([A-Z0-9]{16,24})["']/g)) add("ttpixel", m[1]);
+  add("shopify", html.match(/Shopify\.shop\s*=\s*["']([a-z0-9-]+\.myshopify\.com)["']/)?.[1]);
+  const own = registrableDomain(finalUrl);
+  for (const m of html.matchAll(/"(?:isPartOf|publisher)"\s*:\s*\{[^{}]{0,400}?"(?:@id|url)"\s*:\s*"(https?:\/\/[^"]{4,200})"/g)) {
+    const d = registrableDomain(m[1] as string);
+    if (d && d !== own) add("jsonld", d);
+  }
+  return [...ids].slice(0, 12);
+}
 
 /** Unusual same-site asset directories (lowercase first path segments), see COMMON_ASSET_DIRS. */
 export function assetFingerprints(html: string, finalUrl: string): string[] {
@@ -157,6 +182,7 @@ export function inspectHtml(
     prices,
     imageUrls: imgs,
     assetFingerprints: assetFingerprints(html, ctx.finalUrl),
+    siteIds: siteIdentifiers(html, ctx.finalUrl),
     extractor: PAGE_EXTRACTOR,
     products: extractProducts(html, ctx.finalUrl, [brand.name, ...brand.aliases]),
     contactLinks: contactLinks(html, ctx.finalUrl),
