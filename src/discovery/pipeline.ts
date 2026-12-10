@@ -80,6 +80,12 @@ export interface DiscoveryOptions {
   deadlineAt?: number;
   /** Reverse IP lookups from suspicious sites (on unless false; free provider, small daily quota). */
   reverseIp?: boolean;
+  /** Lookalike-domain generation + DNS check (step 1; on unless false). Off in Certificate Transparency scans. */
+  permutations?: boolean;
+  /** Domains from the Certificate Transparency monitor (src/ops/ctWatch.ts), entered as domain candidates. */
+  seedDomains?: { domain: string; query: string; detail: string; at: string }[];
+  /** Inspect only these registrable domains this scan (a CT scan inspects its new domains, not the whole store). */
+  inspectOnly?: string[];
   cacheDir: string;
   log?: (msg: string) => void;
 }
@@ -104,7 +110,7 @@ const MAX_SSCD_CHECKS = Number(process.env.SSCD_CHECKS_PER_SCAN ?? 60);
 export const VISUAL_REFERENCE_MAX = Number(process.env.VISUAL_REFERENCE_MAX ?? 30);
 
 /** Sources whose candidates are whole domains, inspected at their home page. */
-const DOMAIN_SOURCES = new Set(["permutation_dns", "nrd_feed", "urlscan_search", "reverse_ip"]);
+const DOMAIN_SOURCES = new Set(["permutation_dns", "nrd_feed", "urlscan_search", "reverse_ip", "ct_log"]);
 
 /** A page we actually read that shows the brand (worth keeping as evidence when a later fetch fails). */
 export const isGoodPage = (p: PageFacts | undefined): p is PageFacts =>
@@ -176,8 +182,14 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   if (own.via.length) metrics.officialLinksReadFrom = own.via.join(", ");
 
   lap("official");
+  // 0b. Domains seen in Certificate Transparency logs (matched centrally by the CT monitor): domain candidates.
+  for (const s of opts.seedDomains ?? []) {
+    if (isWithinDomains(s.domain, [...brand.officialDomains, ...brand.authorizedDomains, ...PLATFORM_DOMAINS])) continue;
+    upsert(store, brand.id, `https://${s.domain}/`, { source: "ct_log", query: s.query, at: s.at, detail: s.detail.slice(0, 300) });
+  }
+  if (opts.seedDomains?.length) metrics.ctDomains = opts.seedDomains.length;
   // 1. Lookalike domain generation -> registered? (NS delegation)
-  const perms = generatePermutations(brand.domainTokens, { typos: opts.typos, productWords: domainProductWords(brand.categoryTerms) });
+  const perms = opts.permutations === false ? [] : generatePermutations(brand.domainTokens, { typos: opts.typos, productWords: domainProductWords(brand.categoryTerms) });
   metrics.permutationsGenerated = perms.length;
   const registered: { domain: string; kind: string }[] = [];
   let dnsErrors = 0;
@@ -492,13 +504,17 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   const webHits = allWeb.filter((c) => fetchNow.has(c) || c.inspectedAt !== undefined || retailer(c));
   const deferredWeb = allWeb.filter((c) => !webHits.includes(c));
   const capReason = `over the cap of ${MAX_WEB_FETCHES} page fetches in this scan; a later scan inspects it`;
-  for (const c of deferredWeb) {
+  // A CT scan inspects only its new domains: stored web pages keep their facts and assessment untouched.
+  const only = opts.inspectOnly ? new Set(opts.inspectOnly) : undefined;
+  for (const c of only ? [] : deferredWeb) {
     c.retrieval = "not_inspected";
     c.skipReason = capReason;
     c.assessment = deferredAssessment(c, capReason);
   }
   const officialHits = [...store.values()].filter((c) => !isDomainSrc(c) && isWithinDomains(c.registrableDomain, brand.officialDomains));
-  const domainCands = [...store.values()].filter(isDomainSrc).concat(webHits);
+  const domainCands = only
+    ? [...store.values()].filter((c) => isDomainSrc(c) && only.has(c.registrableDomain))
+    : [...store.values()].filter(isDomainSrc).concat(webHits);
   const fetchTarget = (c: Candidate, scheme: "https" | "http") =>
     isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
   metrics.marketplaceListings = listings.length;
@@ -604,7 +620,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   // is compared with the official photo (free; image fetches via safeFetch, deterministic hashes). Inspected pages use
   // their images; marketplace listings, social posts and pages not inspected in this scan get one light fetch. A page
   // that cannot be read stays "unverifiable" and earns no photo points. Once per candidate, at most MAX_PHOTO_CHECKS.
-  const photoCands = [...domainCands, ...listings, ...deferredWeb].filter((c) => foundByPhoto(c) && !c.photoCheck);
+  const photoCands = (only ? domainCands : [...domainCands, ...listings, ...deferredWeb]).filter((c) => foundByPhoto(c) && !c.photoCheck);
   const verdicts: Record<string, number> = {};
   // SSCD second stage (images the hashes rejected), bounded per scan; official descriptors computed once.
   let sscdLeft = MAX_SSCD_CHECKS;

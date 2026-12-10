@@ -73,6 +73,8 @@ photo (2 colour variants of one render).
 
 **Advanced discovery plan (2026-12-10, awaiting approval)**: `docs/ADVANCED_DISCOVERY_PLAN.md` (CT watch, related-shop
 fingerprints, rendered inspection, weekly marketplace sweep, eBay Browse API; GO/NO-GO per technology).
+Phase 1 built: own incremental CT monitor on public static-ct-api logs (no paid CT provider, owner's decision
+2026-12-10), `docs/CT_MONITOR.md`; migration 20261210120000_ct_monitor.sql before merge.
 
 **Deferred (scope freeze)**: CT subscriptions, extra providers, adaptive AI search, major UI changes, international expansion.
 

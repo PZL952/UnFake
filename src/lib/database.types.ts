@@ -23,6 +23,45 @@ export type Database = {
           }
         },"public": {
           Tables: {
+            "ct_logs": {
+                  Row: {
+                    "bytes_total": number,"created_at": string,"enabled": boolean,"entries_total": number,"id": string,"last_entry_at": string | null,"last_error": string | null,"last_run_at": string | null,"lease_owner": string | null,"lease_until": string | null,"name": string,"next_index": number | null,"skipped_total": number,"tree_size": number | null,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bytes_total"?: number,"created_at"?: string,"enabled"?: boolean,"entries_total"?: number,"id": string,"last_entry_at"?: string | null,"last_error"?: string | null,"last_run_at"?: string | null,"lease_owner"?: string | null,"lease_until"?: string | null,"name": string,"next_index"?: number | null,"skipped_total"?: number,"tree_size"?: number | null,"url": string
+                  }
+                  Update: {
+                    "bytes_total"?: number,"created_at"?: string,"enabled"?: boolean,"entries_total"?: number,"id"?: string,"last_entry_at"?: string | null,"last_error"?: string | null,"last_run_at"?: string | null,"lease_owner"?: string | null,"lease_until"?: string | null,"name"?: string,"next_index"?: number | null,"skipped_total"?: number,"tree_size"?: number | null,"url"?: string
+                  }
+                  Relationships: []
+                },
+            "ct_log_daily": {
+                  Row: {
+                    "bytes": number,"cpu_ms": number,"day": string,"entries": number,"errors": number,"log_id": string,"matches": number,"skipped": number,"tiles": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bytes"?: number,"cpu_ms"?: number,"day": string,"entries"?: number,"errors"?: number,"log_id": string,"matches"?: number,"skipped"?: number,"tiles"?: number
+                  }
+                  Update: {
+                    "bytes"?: number,"cpu_ms"?: number,"day"?: string,"entries"?: number,"errors"?: number,"log_id"?: string,"matches"?: number,"skipped"?: number,"tiles"?: number
+                  }
+                  Relationships: []
+                },
+            "ct_matches": {
+                  Row: {
+                    "brand_id": string,"entry_at": string | null,"entry_index": number | null,"first_log_id": string,"first_seen_at": string,"forwarded_at": string | null,"hostname": string,"id": string,"last_seen_at": string,"logs": string[],"match_kind": string,"org_id": string,"registrable_domain": string,"scan_id": string | null,"sightings": number,"status": string,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_id": string,"entry_at"?: string | null,"entry_index"?: number | null,"first_log_id": string,"first_seen_at"?: string,"forwarded_at"?: string | null,"hostname": string,"id"?: string,"last_seen_at"?: string,"logs"?: string[],"match_kind": string,"org_id": string,"registrable_domain": string,"scan_id"?: string | null,"sightings"?: number,"status"?: string,"token": string
+                  }
+                  Update: {
+                    "brand_id"?: string,"entry_at"?: string | null,"entry_index"?: number | null,"first_log_id"?: string,"first_seen_at"?: string,"forwarded_at"?: string | null,"hostname"?: string,"id"?: string,"last_seen_at"?: string,"logs"?: string[],"match_kind"?: string,"org_id"?: string,"registrable_domain"?: string,"scan_id"?: string | null,"sightings"?: number,"status"?: string,"token"?: string
+                  }
+                  Relationships: []
+                },
             "authorizations": {
                   Row: {
                     "brand_id": string,"created_at": string,"document_path": string | null,"id": string,"ip_rights": string | null,"org_id": string,"recorded_by": string | null,"revoked_at": string | null,"scope": string,"signatory_name": string,"signatory_role": string | null,"valid_from": string,"valid_until": string | null
@@ -883,7 +922,16 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "approve_case":
+            "ct_add_daily":
+{ Args: { "p_bytes": number,"p_cpu_ms": number,"p_entries": number,"p_errors": number,"p_log": string,"p_matches": number,"p_skipped": number,"p_tiles": number }; Returns: undefined
+                           },
+"ct_claim_logs":
+{ Args: { "p_lease_seconds"?: number,"p_owner": string }; Returns: Database["public"]["Tables"]["ct_logs"]["Row"][]
+                           },
+"ct_record_matches":
+{ Args: { "p_matches": Json }; Returns: number
+                           },
+"approve_case":
 { Args: { "p_case": string,"p_note"?: string }; Returns: undefined
                            },
 "case_evidence_version":

@@ -44,6 +44,7 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
         { href: "/ops/scans", label: "Scans", icon: <IconScan /> },
         { href: "/ops/meta", label: "Meta ads", icon: <IconAds /> },
         { href: "/ops/google-ads", label: "Google ads", icon: <IconAds /> },
+        { href: "/ops/ct", label: "CT monitor", icon: <IconScan /> },
       ],
     },
     {

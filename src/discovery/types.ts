@@ -40,6 +40,7 @@ export type SourceId =
   | "permutation_dns"
   | "nrd_feed"
   | "crtsh"
+  | "ct_log"
   | "dataforseo_google_organic"
   | "dataforseo_google_shopping"
   | "dataforseo_amazon"

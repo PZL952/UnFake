@@ -16,7 +16,7 @@ abonnementen afgesloten.
 
 | # | Wat | Advies | Waarom (gemeten) | Kosten |
 |---|---|---|---|---|
-| W1 | **Certificate Transparency (CT) op merknaam**, los van de volledige scan | **GO** | 25 van de 29 nog bereikbare bekende nepshops hebben een CT-certificaat, ook op .de/.at/.cz waar geen NRD-lijst bestaat. Certificaat op de registratiedag (4 van 4 recente gevallen). 17,5 uur van één CT-log: 16 lookalikes die de scans van 12-07 niet hadden. | €49/mnd (Merklemap) of ~€5–15/mnd eigen VPS |
+| W1 | **Certificate Transparency (CT) op merknaam**, los van de volledige scan | **GO** | 25 van de 29 nog bereikbare bekende nepshops hebben een CT-certificaat, ook op .de/.at/.cz waar geen NRD-lijst bestaat. Certificaat op de registratiedag (4 van 4 recente gevallen). 17,5 uur van één CT-log: 16 lookalikes die de scans van 12-07 niet hadden. | ~€4–5/mnd Vercel-rekentijd (gemeten), geen leverancier. **Besluit 2026-12-10: geen Merklemap; eigen monitor op publieke logs, zie [CT_MONITOR.md](CT_MONITOR.md)** |
 | W2 | **Gerelateerde shops via vingerafdrukken en netwerk** (urlscan-zoekopdrachten, gedeelde template-id's, eigen register over klanten heen) | **GO** | Eén IP van een bekende air up-nepshop host 24 nepshops van andere merken; de drie Little Dutch-nepshops zonder merknaam in het domein delen één gelekte template-id. | Gratis |
 | W3 | **Gerenderde inspectie via urlscan/Cloudflare URL Scanner** voor onleesbare sites + herhaalde controle | **GO** | 13 van 25 bereikbare nepshops gaven onze gewone fetch een 403/406/522/time-out. | Gratis tier |
 | W4 | Meta Ad Library in productie valideren (bestaat al) | **GO (eerst)** | Nooit in productie gedraaid (token alleen in Vercel). | Gratis |
@@ -252,8 +252,8 @@ Ontwerp dat de bestaande engine, database en cron hergebruikt:
 ```
 Vercel Cron (elke 15 min, bestaat)
  └─ job "watch" (nieuw jobtype in de bestaande jobs-tabel, korte lease)
-     1. CT-poll: per merktoken (+ sterkste varianten) nieuwe hostnamen sinds de vorige poll
-        (Merklemap first_seen_after, of de eigen tailer die matches in een tabel zet)
+     1. CT: eigen monitor leest elke minuut de nieuwe tiles van publieke logs en zet matches in ct_matches
+        (gebouwd, zie docs/CT_MONITOR.md); nieuwe matches gaan als CT-scan naar de bestaande inspectie
      2. Pivot-poll: nieuwe urlscan-scans op bekende sterke IP's / template-id's (1 zoekopdracht per seed per dag)
      3. Elke nieuwe kandidaat: bestaande upsert → DNS/RDAP → inspectie → beoordeling (zelfde code als stap 1-4)
      4. Hoge score → bestaande operatormail (newHighScore)
@@ -263,8 +263,7 @@ Marktplaatsronde (wekelijks, nieuw jobtype, eigen tijdslimiet)
 
 - Een watch-tick inspecteert hoogstens ~10 nieuwe domeinen (begrensd werk, past in de cronlimiet).
 - `runDiscovery` met `search: false` bestaat al; de watch-job is in feite een mini-scan met alleen nieuwe kandidaten.
-- Geen nieuwe queues, geen microservices. Enige nieuwe infrastructuur, en alleen als Merklemap niet voldoet: één
-  kleine VPS die CT-logs volgt en matches naar een Supabase-tabel schrijft.
+- Geen nieuwe queues, geen microservices, geen VPS: de CT-monitor draait als tweede Vercel-cron (gemeten: past ruim).
 
 ---
 
@@ -390,7 +389,7 @@ kandidaten voor de reviewrij.
 
 **Webshops (in deze volgorde):**
 1. Bestaande gaten dichten (gratis): Meta in productie, urlscan-sleutel, `.com.de`/land-ccTLD-permutaties.
-2. **CT-watch** (W1): Merklemap 1 maand proberen tegen een vooraf vastgestelde lat (sectie 10); anders eigen tailer.
+2. **CT-monitor** (W1): eigen incrementele monitor op publieke static-ct-api-logs (besluit 2026-12-10, gebouwd).
 3. **Vingerafdrukregister + pivots** (W2): IP (niet-CDN), template-id's, tracking-id's, officiële winkel-id's van het
    merk op vreemde sites; urlscan `page.ip:`-zoekopdracht vanaf sterke seeds.
 4. **Gerenderde inspectie** (W3) voor onleesbare kandidaten, met herhaalcontrole.
@@ -413,7 +412,7 @@ Elke fase eindigt met een meting op de benchmarkmerken; pas na jouw akkoord naar
 | Fase | Inhoud | Complexiteit | Duur (schatting) | Lat om door te gaan |
 |---|---|---|---|---|
 | 0 | Meta valideren in prod, urlscan-sleutel, `.com.de` + land-ccTLD-permutaties, watchlist-herhaalcontrole | laag | 1–2 dagen | Meta levert ≥1 relevante advertentie op 6 merken, of we weten waarom niet |
-| 1 | CT-watch-job + Merklemap-proef (1 maand, €49) | middel | 2–3 dagen | Merklemap vindt ≥90% van de 25 bekende CT-nepshops met alleen het merktoken; ≥1 nieuw relevant domein per 2 weken over de 6 merken; <50% ruis in de rij |
+| 1 | Eigen CT-monitor op publieke logs (gebouwd 2026-12-10) | middel | gedaan | Na 2 weken: ≥1 nieuw relevant domein per 2 weken over de klantmerken; <50% ruis in de rij; latency <30 min |
 | 2 | Vingerafdrukregister + pivots + gerenderde inspectie | middel | 3–4 dagen | De drie Little Dutch-shops worden aan elkaar gekoppeld; airup-sale.de levert het netwerk; geen koppelingen op alleen Cloudflare/Shopify |
 | 3 | Marktplaatsronde (Google Afbeeldingen + AI-advies) als eigen job | middel | 2–3 dagen | Precisie "zelfde ontwerp" ≥90% op een nieuwe handgelabelde steekproef |
 | 4 | eBay Browse (na jouw developer-account) + Amazon .de/.fr + verkopers | middel | 2–3 dagen | Unieke relevante verkopers/listings die M1 niet vond |
@@ -433,13 +432,13 @@ product (trefwoord + foto); Amazon wekelijks 2 domeinen × 3 queries; AI-oordeel
 
 | Post | 10 klanten | 50 | 100 | 500 |
 |---|---|---|---|---|
-| CT | €49 (Merklemap) | €49 (polls elke 2 uur, ~54k requests) | €15 eigen VPS (of Merklemap meer; tarief onbekend) | €15–30 eigen VPS |
+| CT (eigen monitor, 2 logs) | ~€5 | ~€5 | ~€6 | ~€8 (matcher groeit mee, download niet) |
 | CT-vondsten inspecteren + AI | €1 | €3 | €6 | €30 |
 | Pivots (urlscan/Cloudflare, gratis tiers) | €0 | €0 | €0 (afstemmen met urlscan) | urlscan betaald nodig ($5.000/jaar) of Cloudflare |
 | Marktplaatsronde (12 × 2 queries + 480 AI-oordelen per week) | €7 | €34 | €68 | €340 |
 | eBay Browse | €0 | €0 | €0 (na Growth Check) | €0 (na Growth Check) |
 | Amazon .nl/.de + verkopers | €1 | €5 | €10 | €50 |
-| **Totaal techniek** | **~€60** | **~€90** | **~€95–110** | **~€420–440** + urlscan |
+| **Totaal techniek** | **~€15** | **~€45** | **~€85–100** | **~€400–420** + urlscan |
 
 Ter vergelijking: 10 klanten op Protect = €3.990 per maand omzet.
 
@@ -453,8 +452,9 @@ rij-omvang moet per fase gemeten worden.
 
 ## 12. Risico's en blijvende beperkingen
 
-- **Merklemap** is één kleine leverancier; wildcard-gedrag en latency niet getest. Uitweg: eigen tailer (gemeten
-  haalbaar), code achter één interface.
+- **CT-logs wisselen** elk half jaar (2027h2-shards) en logs kunnen stoppen; de monitor meldt achterstand, en nieuwe
+  shards moeten in `ct_logs` worden gezet. Inkomend verkeer (~35–45 GB/dag) lijkt volgens Vercel niet gefactureerd;
+  na dag 1 controleren op de usage-pagina.
 - **CT ziet geen HTTP-only sites** (het 196.196.13.226-cluster) en geen shops zonder merknaam in het domein. Die blijven
   afhankelijk van pivots, advertenties en meldingen.
 - **urlscan-scans zijn publiek** tenzij `unlisted`; nooit klantnamen meesturen. Gratis gebruik op schaal eerst afstemmen.
@@ -472,7 +472,7 @@ rij-omvang moet per fase gemeten worden.
 
 **Nepwebshops**
 - GO: fase 0 (Meta in productie, urlscan-sleutel, permutaties, herhaalcontrole).
-- GO: CT-watch (fase 1). Merklemap-proef van één maand (€49) is de enige nieuwe uitgave; **jouw akkoord nodig**.
+- GO en gebouwd: eigen CT-monitor op publieke logs (fase 1). Geen Merklemap of andere betaalde CT-leverancier (jouw besluit 2026-12-10).
 - GO: vingerafdrukregister + pivots + gerenderde inspectie via urlscan/Cloudflare (fase 2).
 - CONDITIONAL GO: TikTok Commercial Content API (gratis aanvraag, eerst kijken of landingspagina's erin zitten).
 - NO-GO: betaalde NRD-feeds, CZDS, passive DNS, ScamAdviser en phishing-feeds, uitbreiding Google Ads-checks,

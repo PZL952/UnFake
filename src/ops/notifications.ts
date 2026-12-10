@@ -118,3 +118,15 @@ export function metaTokenMail(p: { daysLeft: number; endsAt?: string; reason: st
       `Status: ${p.url}`,
   };
 }
+
+/** Operator mail when a Certificate Transparency log falls behind or keeps failing (at most hourly). */
+export function ctLagMail(p: { lagging: string[]; url: string }): Mail {
+  return {
+    subject: `CT-monitor loopt achter (${p.lagging.length} log${p.lagging.length === 1 ? "" : "s"})`,
+    text:
+      `De Certificate Transparency-monitor verwerkt deze logs niet op tijd:\n\n${p.lagging.map((l) => `- ${l}`).join("\n")}\n\n` +
+      "Nieuwe nepdomeinen uit deze logs worden later (of na een lange storing niet) gezien. " +
+      "Kijk naar de foutmelding; na herstel haalt de monitor de achterstand zelf in tot CT_MAX_BACKLOG_ENTRIES.\n\n" +
+      `Status: ${p.url}`,
+  };
+}
