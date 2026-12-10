@@ -41,6 +41,14 @@ No manual input is needed. Each sweep first builds a plan (`buildSweepPlan`, cac
 Most "same design" hits were generic pop-up card holders of other brands, and every "logo visible" verdict showed
 another brand's logo. Hence watchlist only. Useful mainly as a sales/insight view and for brands with a registered design.
 
+## Trial without manual input (Secrid, 2026-12-10, from the container)
+No photos or phrases entered, no scan photos available, so the sweep read the official site itself. Families:
+slimwallet, cardprotector, miniwallet, 2 photos each; AI phrases such as "black leather pop-up cardholder" and
+"slim wallet with button closure" (no brand words). 30 queries (10 branded + 20 design, the cap), 384 listings, 271
+judged before the 720 s limit (113 left for the next sweep), 133 same design; 664 s; about $0.15. A second sweep
+with the stored plan paid nothing: 10 queries reused from cache (165 listings). After this trial the sweep also keeps
+the previous sweep's photos when no full scan ran since, instead of reading the site again.
+
 ## Migration
 `supabase/migrations/20261210150000_market_sweep.sql` (adds `brands.market_sweep`, `market_query`, `market_sweep_at`).
 Without it the brand page shows "not available yet" and scheduling is skipped.

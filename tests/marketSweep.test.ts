@@ -159,5 +159,20 @@ describe("marketplace sweep without manual input", () => {
     });
     expect(collected).toBe(1);
     expect(r.plan.refSource).toBe("site");
+    // The next sweep keeps those photos instead of reading the site again.
+    const again = await runMarketSweep(auto, new Map(), new Budget(), {
+      deadlineAt: Date.now() + 600_000,
+      search: async () => [],
+      judge: null,
+      writer: null,
+      previousPlan: r.plan,
+      collect: async () => {
+        collected++;
+        return [];
+      },
+    });
+    expect(collected).toBe(1);
+    expect(again.plan.refSource).toBe("site");
+    expect(again.plan.refsKey).toBe(r.plan.refsKey);
   });
 });

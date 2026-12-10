@@ -174,7 +174,11 @@ export async function buildSweepPlan(
   let refs: RefPhoto[] = [];
   if (manual.length) [refs, refSource] = [manual, "manual"];
   else if (opts.scanRefs?.length) [refs, refSource] = [opts.scanRefs, "scan"];
-  else if (opts.collect) {
+  else if (opts.previous && opts.previous.refSource !== "manual" && opts.previous.families.some((f) => f.refs.length) && Date.now() - Date.parse(opts.previous.createdAt) < PLAN_DAYS * 86_400_000) {
+    // No full scan since: keep the photos the previous sweep found instead of reading the site again.
+    refs = opts.previous.families.flatMap((f) => f.refs.map((image) => ({ image, page: f.page })));
+    refSource = opts.previous.refSource;
+  } else if (opts.collect) {
     refs = await opts.collect().catch(() => []);
     if (refs.length) refSource = "site";
   }
