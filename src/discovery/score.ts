@@ -76,6 +76,8 @@ const PRODUCT_ID: [string, RegExp][] = [
   ["vinted", /^\/items\/(\d{6,})/i],
   ["etsy.com", /^\/(?:[a-z]{2}\/)?listing\/(\d{6,})/i],
   ["wish.com", /\/product\/([a-f0-9]{16,})/i],
+  ["shein.com", /-p-(\d{6,})(?:-cat-\d+)?\.html/i],
+  ["tiktok.com", /\/(?:view\/product|shop\/pdp\/[^/]+)\/(\d{10,})/i],
 ];
 
 /**
@@ -107,7 +109,7 @@ export const wholesaleSignals = (text: string) => [...new Set(WHOLESALE.map((p) 
 /** Listing facts read from the URL and search data (platform, product id, wholesale wording). */
 export function listingFacts(c: Candidate): ListingFacts {
   const w = wholesaleSignals(`${c.title ?? ""} ${c.description ?? ""}`);
-  return { platform: c.registrableDomain, productId: listingKey(c.url)?.split(":")[1], wholesaleSignals: w.length ? w : undefined };
+  return { platform: c.registrableDomain, productId: listingKey(c.url)?.split(":")[1], wholesaleSignals: w.length ? w : undefined, sourceImage: c.listing?.sourceImage, seenThumb: c.listing?.seenThumb };
 }
 
 /**
@@ -712,6 +714,16 @@ function assessListingCore(c: Candidate, brand: BrandProfile): Assessment {
     // watchlist below review. Checked and not the photo: a similar picture of another product.
     if (!brandInTitle && foundByPhoto(c) && c.photoCheck?.verdict !== "no_copy")
       return mk("insufficient_evidence", Math.min(score, 20), signals, ["whether the listing shows the official photo (side by side)"], "Optional: compare the listing photo with the official one.");
+    // A sweep listing whose design check failed or has not run yet is unknown, not unrelated: kept apart (below the
+    // watchlist) and judged again by the next sweep.
+    if (!brandInTitle && !design && c.provenance.some((p) => p.source === "market_sweep"))
+      return mk(
+        "insufficient_evidence",
+        Math.min(score, 15),
+        [...signals, c.designCheckError ? `design check failed (${c.designCheckError.reason}): not judged, retried next sweep` : "design check not done yet: not judged"],
+        ["AI design comparison with the official product photos"],
+        "None until the next sweep has compared it.",
+      );
     if (!brandInTitle)
       return mk("unrelated_business", Math.min(score, 5), [...signals, brandInSnippet ? "brand only in the search snippet: the listing itself sells another or a generic product" : "listing does not name the brand: a generic or competing product"], [], "None.");
     // A name made of everyday words ("air up" insoles) is probably not the brand; a distinctive name probably is, and

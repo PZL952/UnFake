@@ -1,0 +1,1931 @@
+{
+"brand": "bugaboo",
+"step1": {
+"seconds": 23.954,
+"preflight": "ok: official photo vs itself -> {\"sameDesign\":true,\"samePhoto\":true,\"brandVisible\":true,\"confidence\":0.99,\"model\":\"gpt-6-luna\"}",
+"families": [
+{
+"key": "kangaroo",
+"refs": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+],
+"page": "https://www.bugaboo.com/us-en/strollers/bugaboo-kangaroo/bugaboo-kangaroo-stroller-PM008140.html",
+"phrases": [
+"beige canopy baby stroller",
+"large wheel all terrain stroller",
+"black frame stroller with basket",
+"five spoke wheel baby stroller"
+],
+"phraseSource": "ai"
+},
+{
+"key": "dragonfly",
+"refs": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+],
+"page": "https://www.bugaboo.com/us-en/strollers/bugaboo-dragonfly-plus-2-in-1/bugaboo-dragonfly-plus-2-in-1-stroller-PM007940.html",
+"phrases": [
+"modular stroller with bassinet",
+"beige stroller with canopy",
+"stroller with detachable seat",
+"black frame carrycot stroller"
+],
+"phraseSource": "ai"
+},
+{
+"key": "donkey",
+"refs": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw27838934/images/PV007828/Bugaboo-Donkey-6-2-in-1-stroller-black-base-heritage-black-fabrics-heritage-black-sun-canopy-x-PV007828-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw0eb2b40a/images/PV007852/Bugaboo-Donkey-6-double-stroller-black-base-heritage-black-fabrics-heritage-black-sun-canopy-x-PV007852-01.png"
+],
+"page": "https://www.bugaboo.com/us-en/strollers/bugaboo-donkey-6-single/bugaboo-donkey-6-2-in-1-stroller-PM007807.html",
+"phrases": [
+"modular double stroller with bassinets",
+"side-by-side twin stroller frame",
+"black stroller with dual bassinets",
+"convertible stroller with large wheels"
+],
+"phraseSource": "ai"
+}
+],
+"aiCalls": 3,
+"aiErrors": ""
+},
+"step2": {
+"seconds": 524.137,
+"metrics": {
+"marketRefSource": "official photos read by the last scan",
+"marketFamilies": "kangaroo (4 ai phrases), dragonfly (4 ai phrases), donkey (4 ai phrases)",
+"marketQueries": 18,
+"marketListings": 76,
+"marketNotListings": "36 category, search, store or guide page",
+"marketQueryErrors": 2,
+"marketQueryErrorKinds": "2x not ready in time (task kept: collected next sweep without paying again)",
+"marketJudged": 76,
+"marketSameDesign": 11,
+"marketAiStatus": "ok (77 AI calls)",
+"marketAiCalls": 77
+},
+"aiStatus": "ok"
+},
+"usage": [
+{
+"provider": "ai:openai",
+"kind": "ai",
+"requests": 83,
+"estUsd": 0.018999999999999993,
+"errors": 0
+},
+{
+"provider": "dataforseo",
+"kind": "paid",
+"requests": 18,
+"estUsd": 0.05400000000000001,
+"errors": 0
+},
+{
+"provider": "dns.google",
+"kind": "free",
+"requests": 172,
+"estUsd": 0,
+"errors": 0
+},
+{
+"provider": "page-fetch",
+"kind": "free",
+"requests": 86,
+"estUsd": 0,
+"errors": 0
+}
+],
+"fullScanListings": 108,
+"fullScanListingsInQueue": 0,
+"listings": [
+{
+"url": "https://nl.aliexpress.com/i/1005004847398665.html",
+"title": "Kinderwagen Wiel Compatibel Bugaboo Cameleon 3 Voorwiel Met 6900ZZ Lager  Eva Type Vervanging Deel Kinderwagen Accessoires Eva Band - AliExpress 1501",
+"found": [
+"brand search on aliexpress.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfhRfCwusi35DWrQUk4txPJhIgMQ4BCTfUici1-2PM5g&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sf55652e32b204346a434df247f8cb6b87.jpg_960x960.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 45,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005006358654499.html",
+"title": "Bugaboo Bee3 Seat Liner Cushion Bee5/Bee6 1:1 Material Breathable Cotton  Mattress Thickening Pad Cart Mat Stroller Accessories - AliExpress",
+"found": [
+"brand search on aliexpress.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRuMbD_tN6biejGVubn51QRL3NMnhUA2XRxgn0_r91hzQ&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sfd7de5a7804e4bc08084da07bf74d6c6T.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "suspected_counterfeit_listing",
+"score": 75,
+"inFullScan": false
+},
+{
+"url": "https://nl.aliexpress.com/i/4000282679691.html",
+"title": "Kinderwagen Accessoires Verlengen Handvat Hailrail Voor Babyzen Yoyo 2 En  Bugaboo Bee 6 Bee 5",
+"found": [
+"brand search on aliexpress.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyjw1mEcGPb3yglZTYCO6i7gra5co9AXb4bQXBkGePjw&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Hcf14b3f57ba748ec99a63a35bb9b47ebr.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 45,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005004207251506.html",
+"title": "Stroller Sun Canopy Accessories For Bugaboo Bee Bee3 Bee5 Awning Textile Or  Sunshade Support Rod Clamp Baby Buggy Roof Parts - AliExpress 1501",
+"found": [
+"brand search on aliexpress.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQA61KLIkbklnTqFbowlSekEPXZ2n9rE2bH6j8U4xjRJw&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S3c469b9f53894c53bb17d7a98b34f24e2.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "compatible_accessory",
+"score": 10,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012517609638.html",
+"title": "Suitable for Bugaboo bee3/6 stroller accessories Armrest universal  butterfly small butterfly foot pedal - AliExpress 1501",
+"found": [
+"brand search on aliexpress.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRER1YCUYewjdI65cMsOdcjIUQKNcD3a6R-li3cizV7EQ&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S1aa6b59474d04de9ab15528d4b69fac7g.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "compatible_accessory",
+"score": 10,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005002260362123.html",
+"title": "Stroller accessories armrest bumper bar handrail handrest for Bugaboo Bee 5  Bee 3 Bee + - AliExpress 1501",
+"found": [
+"brand search on aliexpress.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlo9_Fzub5VMaL0jW4XStnN1Z0hc7E5VMOpHpAHWGCRg&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/H68f91d71289443b798b24b289e9c4112C.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "compatible_accessory",
+"score": 10,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005005421174165.html",
+"title": "Pushchair Footrest Compatible Bugaboo Bee Pushchair Extension Board Baby  Trolley Foot Plate Adjustable Stroller Accessories",
+"found": [
+"brand search on aliexpress.com, Google Images rank 11"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3mtMnu9JkCbsx3MlnUs_xnFotkNNcGZW4700K5oysYA&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sdca74218cca240d0892a97e9d3d22847q.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 45,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005002760883567.html",
+"title": "Mosquito Nets For Bugaboo Bee Ant Series Baby Trollery Embroidered With  Double Zipper Support Rod Canopy - AliExpress 1501",
+"found": [
+"brand search on aliexpress.com, Google Images rank 13"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqDClMwRP913w4-_uOA9_nmQyHUJd54knfKlKH4yg16Q&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/H03e6983a9bde4ed5915b1364e26495d61.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.93,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "compatible_accessory",
+"score": 10,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/kidilo-6600-hot-selling-baby-stroller_1601601917318.html",
+"title": "Kidilo 6600 Lightweight Aluminum Alloy Frame 3d Pu Wheels Foldable Luxury  Baby Stroller Pram Trolley Travel 0-3 Years - Buy Product on Alibaba.com",
+"found": [
+"brand search on alibaba.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8hbYDI_dt62HlI5-p6ggVPGPNt2JbtY9g_yXsY4YOow&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H5e3d7ad685a64ca68cfd49b59f6982d18/Kidilo-6600-Lightweight-Aluminum-Alloy-Frame-3D-PU-Wheels-Foldable-Luxury-Baby-Stroller-Pram-Trolley-Travel-0-3-Years.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/2-in-1-Multi-functional-and_1602043834405.html",
+"title": "2 in 1 Multi-functional and Easy Fold Design with Basket Portable Travel  System Stroller Lightweight Baby Trolley Folding Buggy| Alibaba.com",
+"found": [
+"brand search on alibaba.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS40ISMZ5wIUUc1J74KknYAa_1giFNnRNboKbiDNsr68g&s",
+"sourceImage": "https://sc04.alicdn.com/kf/H04411eb80c0b4a64b6bde86c1d237e812.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/New-china-factory-supply-model-stroller_1600331877295.html",
+"title": "Dearest 1508 Baby Stroller - Lightweight & Portable Travel System",
+"found": [
+"brand search on alibaba.com, Google Images rank 10"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtwIuexHa9cXcAXNmQbXcQPtx6cxIVm579VqLOx-afCQ&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H1eb7c779f5204ac3845f6e6250ceb095A.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Twin-stroller-two-models-can-sit_1600861204437.html",
+"title": "Twin Stroller - Foldable Double Stroller for Newborns",
+"found": [
+"brand search on alibaba.com, Google Images rank 11"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRyGCw4EeQ4W23TKogy64RH5dq9AerHKjXq3n7sOAhYJQ&s",
+"sourceImage": "https://sc04.alicdn.com/kf/He479fb61942e424685502d21b010a5eeK.jpg_350x350.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.92,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Wholesale-Baby-Stroller-Easy-Folding-Lightweight_1600601263524.html",
+"title": "Wholesale Baby Strollers - Lightweight & Foldable for Travel",
+"found": [
+"brand search on alibaba.com, Google Images rank 14"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQljY3n2jxks6t0VVq7FBfZQIdISOWQVgTfBZ3Rj9TtmA&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H4c8ba8134f8744e6b2cd4632c2dc715cf.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.dhgate.com/product/twin-baby-stroller-foldable-portable-high/1074571288.html",
+"title": "Foldable Twin Baby Bravo For 2 Stroller High Angle,... Strollers# |  DHgate.Com",
+"found": [
+"brand search on dhgate.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSasg-CdJ-MHskv_qfLp3uY_iYKcL6FDAo8fuLX61laA&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/ys/g/10/62491ef2-2f08-4472-9074-ab51bd91269a.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://ie.dhgate.com/product/baby-stroller-3-in-1-foldable-with-shock/1115717217.html",
+"title": "Baby stroller 3 in 1 Foldable With shock absorption an outdoor stroller  that can be pushed in both directions Q260717",
+"found": [
+"brand search on dhgate.com, Google Images rank 11"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREKM_LMnwnGX12SFlJjN1Lj3gu7fCcdmzKLCIMPWZgzA&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/o/17/4f15ee7d-a9cb-4459-b40c-41a26969e3cc.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.dhgate.com/product/baby-strollers-bumper-bar-armrest-handle/980506105.html",
+"title": "Bugaboo Bee Stroller Bumper Bar Armrest Cover | DHgate",
+"found": [
+"brand search on dhgate.com, Google Images rank 13"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzdtgoZb3ABfOL-gYSZZqUWX_5aKOC9MBktDhOwnVphQ&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/jc/s/03/f88d59b0-ad98-4975-8f3a-37de4a5cce5a.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 45,
+"inFullScan": false
+},
+{
+"url": "https://ie.dhgate.com/product/baby-royal-3-in-1-stroller-high-landscape/1111496674.html",
+"title": "Baby Royal 3 In 1 Stroller High Landscape Folding... | DHgate",
+"found": [
+"brand search on dhgate.com, Google Images rank 16"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbV2JVKJn28qL9Ym9kiODggzv5kSZ4eDN7p5AvdC_pHg&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/z/06/bc0bd34f-20dd-4c42-b768-3a078241ee6c.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://ie.dhgate.com/product/foldable-baby-stroller-high-landscape-pushchair/1115542642.html",
+"title": "Foldable Baby Pushchair Stroller High View Convertible To Sit Or Lie,  Lightweight Pushchair Umbrella Stroller, Two-Way Pushchair, Shock  Absorption ...",
+"found": [
+"brand search on dhgate.com, Google Images rank 17"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSW3dGAEFSMAd3WCKDpqgsHvKZoD9wPiIlxU8t2_dm5Ng&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/g/22/96c3bfc9-3baa-4d97-8ed2-6d0db194dfae.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://ie.dhgate.com/product/foldable-baby-stroller-baby-is-pushchair/1116130651.html",
+"title": "Foldable Baby Stroller Baby Is Pushchair Lightweight Two Way Foldable Four  Wheel Shock Absorbing Stroller With A High View Design For Newborns ...",
+"found": [
+"brand search on dhgate.com, Google Images rank 18"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ0puXXj2zkCIQb8qDC6R-Cfk26TbmiM3A4OL2q5yRveQ&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/f3/albu/bw/y/16/e08b2a5e-084e-4c1b-904a-183447a747a5.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/luggage-style-stroller-stroller-luggage-combo-foldable-stroller--as-luggage-4-in-1-stroller-ideal-for-travel-cabin-approved-folds--adjustable--g-606028338928470.html",
+"title": "luggage style stroller stroller luggage combo foldable - Temu",
+"found": [
+"brand search on temu.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5Md0WVMf0GBvgEtep_SsnHF2eQjkkh1yHNL3EXj2NZg&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/a9cbf9b4-9c5f-47e0-a8c6-75fc22cba07d.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/uk/luxury--pet-stroller-premium-foldable-pushchair-for-dogs-cats-high-end-outdoor-carriage-with-durable-polyester-and-metal-frame-ideal--and-travel-pet-travel-essentials-stylish--durable-frame-pet-strollers-g-601101612292561.html",
+"title": "luxury pet stroller premium foldable pushchair - Temu United Kingdom",
+"found": [
+"brand search on temu.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAqCdjv2oHWS2YQjVLmGvC2zgpjsKDEjSI5_oW7gL-Eg&s",
+"sourceImage": "https://img.kwcdn.com/product/open/4a20d779aa884318897a5bf4c0f43791-goods.jpeg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.82,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/mu/stroller-mosquito-net-full-cover-universal-trolley-mosquito-cover-high-landscape-stroller-universal-mosquito-net-g-601099546534159.html",
+"title": "universal mosquito strollers full coverage design - Temu Mauritius",
+"found": [
+"brand search on temu.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT4B3B_tKHdv2vgfwe0s7Alay5wnL9rgxp2EouT4taKZw&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/7ffb6204-a996-4251-abf3-7cdc4d743dc9.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.93,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/bh/1pc-universal-baby-stroller-seat--and-breathable-suitable-for-baby-travel-universal-sleeping-pad-stroller-seat-support-pad-applicable-to-multiple-strollers-g-605551798927285.html",
+"title": "1pc universal baby stroller seat breathable - Temu Bahrain",
+"found": [
+"brand search on temu.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrHdU-DRsNNFv9MhvqabYCx8xyZNLctdAOt78CFzJIJw&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/413502f0-4c41-440b-9a36-5a5496cf0729.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/emu-reversible-baby-stroller-with-reversible-seat-full-size-infant-stroller-with-full-recline-cockpit-compact-foldable-pram-carriage-for-outdoor--g-601101538939062.html",
+"title": "EMU Reversible Baby Stroller With Reversible Seat Full-Size Infant Stroller  With Full Recline Cockpit Compact Foldable Pram Carriage For Outdoor City -  Black",
+"found": [
+"brand search on temu.com, Google Images rank 10"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwtudKPEGYNMPKsgRkOYesUPRaRacO2C_n7tkqokO_Rw&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/8781c659-b304-4a58-9097-8d796d454851.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.92,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/qa/baby-stroller-mosquito-net-mosquito-repellent-cover--mesh-anti-mosquito-net-stroller-additions-g-601100044385771.html",
+"title": "baby stroller mosquito net mosquito repellent cover - Temu Qatar",
+"found": [
+"brand search on temu.com, Google Images rank 11"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjYzR5d1aQb-p4GAHTW2JDGlBTL85nMeXmG01doxOIOA&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/6857cdc5-35a5-4930-b68c-5b7ff9606380.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.87,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://m.shein.com/eur/Luxury-Pet-Stroller-For-Small-Medium-Dogs-1-Hand-Fold-Shock-Absorbing-Dog-Pushchair-For-Travel-Outdoor-Walks-Max-20kg-p-61401713.html",
+"title": "Luxury Pet Stroller For Small & Medium Dogs | 1\u2011Hand Fold Shock\u2011Absorbing  Dog Pushchair For Travel & Outdoor Walks, Max 20kg | SHEIN EUR",
+"found": [
+"brand search on shein.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0MSDGBmuk0yR5sr7wodWcpfVqkpBfT52h0mpICin-rg&s",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/08/01/bd/175404899201b3c912961842ec880f5e5e089330eb_thumbnail_405x552.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://us.shein.com/Bugaboo-Stand-Portable-Bassinet-Stroller-And-Toddler-p-260284643.html",
+"title": "Bugaboo Stand Portable Bassinet Stroller And Toddler | SHEIN USA",
+"found": [
+"brand search on shein.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCEomNY5mnkPVeduJ1HvLz_Bo5dSgQ1jj_RlI1h-Amkw&s",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/07/17/ce/175273175697a608b9dc42d563d9685bec5d83fb7e_thumbnail_750x999.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://eur.shein.com/Bugaboo-Stroller-Accessories-Handrail,-Suitable-For-Bugaboo-Bee3/5-Stroller-Safety-Fence-p-59614805.html",
+"title": "Bugaboo Stroller Accessories Handrail, Suitable For Bugaboo Bee3/5 Stroller  Safety Fence | SHEIN EUR",
+"found": [
+"brand search on shein.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTl4Iz3HJceo4l3IUP1lOeHyxAN7GtSAzm9jTq3sRpqQg&s",
+"sourceImage": "https://img.ltwebstatic.com/images3_spmp/2025/03/03/5d/1740979498cd7f0c1cf16e6ed8d12316e1e28e2266_thumbnail_405x552_thumbnail_720x.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.shein.com/Universal-Baby-Stroller-Sunshade-Breathable-Mesh-Stroller-Canopy-With-Observation-Window-Summer-Outdoor-Travel-Windproof-Accessory-Suitable-For-Newborns-And-Toddlers-Boys-And-Girls-Baby-Shower-Gift-p-453139494.html",
+"title": "Universal Baby Stroller Sunshade, Breathable Mesh Stroller Canopy With  Observation Window, Summer Outdoor Travel Windproof Accessory, Suitable For  Newborns And Toddlers Boys And Girls, Baby Shower Gift | SHEIN USA",
+"found": [
+"brand search on shein.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaVlBwg3-_Mr1Rs7igvKPBoTLM_z5gMyMx1G2UVu8FAg&s=10",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2026/04/23/05/17769413004d7b14037f66b7bef0c0e19958ec935f_thumbnail_405x552_thumbnail_720x.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://m.shein.com/Baby%20Stroller%20Rocker%20Electric%20Baby%20Rocking%20Chair%20Portable%20Baby%20Soothing%20Device%20With%20White%20Noise%20Great%20Helper%20For%20Parenting%20Suitable%20For%20Outdoor%20Use%20Home%20Use%20Gift%20Giving-p-320452682.html",
+"title": "Baby Stroller Rocker Electric Baby Rocking Chair Portable Baby Soothing  Device With White Noise, Great Helper For Parenting, Suitable For Outdoor  Use, Home Use, Gift Giving | SHEIN",
+"found": [
+"brand search on shein.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSiKs-FRmuBhC61ohEqUeX5dmwvTus4XDBcZM11lx4V3g&s=10",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/12/04/38/176484316953712f3d351f19b37ca2561ec9e0eabd_square_thumbnail_750x999.webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.84,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://nl.shein.com/Baby-Stroller-Sunshade-Umbrella-Effectively-Blocks-UV-Rays-Fits-Universal-Stroller-Tricycle-With-Umbrella-Handle-Clip-Sunshade-Canopy-Stroller-Umbrella-Sun-And-Rain-Protection-Shield-p-62942475.html",
+"title": "Baby Stroller Zonnescherm Paraplu, Blokkeert Effectief UV-Straling, Past Op  Universele Kinderwagen/Driewieler, Met Paraplu Handvat, Clip, &  Zonneschermkap, Kinderwagen Paraplu, Zon- En Regenbeschermingsschild |  SHEIN Nederland",
+"found": [
+"brand search on shein.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWRpiTpz8XSydtoQTQ0oMnXQ40rvE45b5F5o0LM3rvXA&s",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/03/21/b5/174255158254cf1f4699f1061e04da4d9e48e88982_thumbnail_750x999.webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://us.shein.com/Side-By-Side-Double-Stroller-For-Twins-Lightweight-Compact-Foldable-Baby-Travel-Stroller-With-High-Landscape-Seat-Adjustable-Canopy-Recline-For-Infant-And-Toddler-p-163744141.html",
+"title": "Side By Side Double Stroller For Twins, Lightweight Compact Foldable Baby  Travel Stroller With High Landscape Seat, Adjustable Canopy & Recline For  Infant And Toddler | SHEIN USA",
+"found": [
+"brand search on shein.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIDU13bktG7KnuIr3eX6-uKDhHrmfq9hedkTZW8FV1wQ&s",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/08/26/e2/1756176395eadae2489ded9d59ac122f7ceb407b05_thumbnail_750x999.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://us.amazon.com/Bugaboo-Butterfly-Ultra-Compact-Stroller-Lightweight/dp/B0DG8Z5QCB",
+"title": "Amazon.com : Butterfly Stroller by Bugaboo : Baby",
+"found": [
+"brand search on amazon.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdhPC9D65HzFe3YM6UUkjCaZZrdMCFu0feZp68pNKUnQ&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/71-IrGktUWL._AC_UF894,1000_QL80_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://us.amazon.com/Bugaboo-Butterfly-Ultra-Compact-Stroller-Lightweight/dp/B0B1QRC69X",
+"title": "Amazon.com : Bugaboo Butterfly - 1 Second Fold Ultra-Compact Stroller -  Lightweight & Compact - Great for Travel - Midnight Black : Baby",
+"found": [
+"brand search on amazon.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQG5CD33Wfomj0BXEuHHEC3NYQn2vSBN4RulbSE-IZtA&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/71b248dfwfL.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.84,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/Bugaboo-Terrain-Premium-Stroller-Newborn/dp/B0F1DPY9QC",
+"title": "Amazon.com : Bugaboo Fox 5 Renew All-Terrain Stroller with Bassinet -  Heritage Black | Newborn to toddler, 2-in-1 conversion, one-hand fold, XL  storage, premium ride : Baby",
+"found": [
+"brand search on amazon.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpknPwEsDikl1utbFOraAfv1R9PNu-evnSSFYDnMWC2Q&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/91DQ-N8774L._AC_UF894,1000_QL80_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/Bugaboo-Dragonfly-Stroller-Compatible-Compact/dp/B0GZQLGG1S",
+"title": "Amazon.com : Bugaboo Dragonfly Plus Stroller - Dusty Pink | Self-standing,  full suspension, XL 22 lb storage basket, reversible reclining seat : Baby",
+"found": [
+"brand search on amazon.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBT_FI4k8CRApT2oVSYsmRdMFq--pIlu664Gf6CwwPeA&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/71bMRUpgK1L._AC_UF894,1000_QL80_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/Bugaboo-Butterfly-Travel-Stroller-airplane-friendly/dp/B0H4MBSTGD",
+"title": "Amazon.com : Bugaboo Butterfly 2 Plus Travel Stroller - Heritage Black |  Car seat compatible, lay-flat recline, airplane-friendly, birth to 50 lbs :  Baby",
+"found": [
+"brand search on amazon.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYPAdhxXKhOWxl7X5Ebp0tyJoDvM1LpQZE6Ue23LYqhg&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/71rzAoL66dL._AC_UF894,1000_QL80_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/Bugaboo-Dragonfly-Plus-Stroller-self-standing/dp/B0GZQ36TD8",
+"title": "Amazon.com : Bugaboo Dragonfly Plus Stroller - Grey Melange | One-hand  compact fold, self-standing, full suspension, XL 22 lb basket, reversible  reclining seat : Baby",
+"found": [
+"brand search on amazon.com, Google Images rank 10"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTx7xcWCsXeDkEXq33_vHhDIMsrEZDNQNSMnWS-TS_NYw&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/91IjD4W1bhL._AC_UF894,1000_QL80_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/nl/listing/766806463/complete-set-bugaboo-cameleon-3bugaboo",
+"title": "Complete Set-Bugaboo Cameleon 3/Bugaboo Buffalo Hood & Covers Set in Echt  Lamsleer in Gewatteerd Design - Etsy Nederland",
+"found": [
+"brand search on etsy.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8hDMuqz6P2ejgI5uDH3CFZKDjCQO4wy8zjinaNpAIVw&s=10",
+"sourceImage": "https://i.etsystatic.com/12608953/r/il/9f1fed/2238570901/il_fullxfull.2238570901_hqmc.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 20,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/nl/listing/609552060/bugaboo-cameleon-leren-frog-lederen",
+"title": "Bugaboo Cameleon, leren Frog-lederen buikbeugelhoes - Etsy Nederland",
+"found": [
+"brand search on etsy.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh6_3YWYZ9_E9fCNglAubBN2ZK2LfN-dKwHpY423icDg&s=10",
+"sourceImage": "https://i.etsystatic.com/10908950/r/il/5b1cfa/1586858239/il_570xN.1586858239_7tvy.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.81,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 20,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/nl/listing/1365780471/bugaboo-donkey-2-stuur-veiligheidsbeugel",
+"title": "Bugaboo Donkey 2 stuur, veiligheidsbeugel en frame duo/twin hoezenset echt  lamsleer Incl. Gratis tassenhaken. - Etsy Nederland",
+"found": [
+"brand search on etsy.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEhbd_TVXRBGs2Desg_sTmaCJg_Wsub3OpoU5Q4E4p3g&s=10",
+"sourceImage": "https://i.etsystatic.com/12608953/r/il/770d4b/4586218626/il_570xN.4586218626_ebbo.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 20,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/nl/listing/752932702/complete-set-bugaboo-cameleon-3bugaboo",
+"title": "Complete set - Bugaboo Cameleon 3/Bugaboo Buffalo set met capuchon en  hoezen in echt lamsleer in effen design - Etsy Nederland",
+"found": [
+"brand search on etsy.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQx0wtMgl7qgAN_hvFYemK1v2Rc2G1NRzuYOc8LDWQhzg&s=10",
+"sourceImage": "https://i.etsystatic.com/12608953/r/il/03150f/4915548309/il_1080xN.4915548309_51ku.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 20,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/nl/listing/557193700/bugaboo-donkey-mono-stuurhoezen-set-echt",
+"title": "Bugaboo Donkey Mono stuurhoezen set echt leer, met gratis tashaken. - Etsy  Nederland",
+"found": [
+"brand search on etsy.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9Z_OV8kiG83coMpo4ArvNG-EattrDrJEB7p_Z_9HHUQ&s=10",
+"sourceImage": "https://i.etsystatic.com/12608953/r/il/576ceb/2248525106/il_570xN.2248525106_6jlz.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.88,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 20,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/ie/listing/1876878704/balance-bike-scooter-holder-for-bugaboo",
+"title": "Balance Bike / Scooter Holder for Bugaboo Pram | Butterfly | Fox 3 | Fox 5  | Donkey | Kangaroo - Etsy Ireland",
+"found": [
+"brand search on etsy.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhMmKIo7MiHuA1cJdxR3u-9PC0jNuCw0BZUJQeI-eI_w&s=10",
+"sourceImage": "https://i.etsystatic.com/25192563/r/il/2fd8ef/6730615796/il_fullxfull.6730615796_kuqb.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.82,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "compatible_accessory",
+"score": 10,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/listing/1362397106/bugaboo-cameleon-3-plus-handlebar-and",
+"title": "Bugaboo Cameleon 3 Plus Handlebar and Safetybar Covers Set Real Lamb  Leather. - Etsy",
+"found": [
+"brand search on etsy.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGIpnhP2-TlHOuxHuF1eQS7w_RmTJiW04i2tizZbLuDw&s=10",
+"sourceImage": "https://i.etsystatic.com/12608953/r/il/c41db6/4589646085/il_fullxfull.4589646085_cst2.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 20,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-cameleon-3-refurbished-rd-avenue-limited-edition/9200000098799225/",
+"title": "Bugaboo Cameleon 3 Limited Edition - Van geboorte tot peuter - Refurbished  | bol",
+"found": [
+"brand search on bol.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXfif96ra1FCHIio-Pesecx5m7t_CblOrXmt_uSs2UxA&s=10",
+"sourceImage": "https://media.s-bol.com/xkv6g1LOjZq3/900x1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "secondhand_resale",
+"score": 15,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-cameleon-kinderwagen-zwart-zwart-petrol-blauw/9200000092920862/",
+"title": "Bugaboo Cameleon\u00b3 Kinderwagen - Petrol Blauw - Van baby tot peuter | bol",
+"found": [
+"brand search on bol.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEwI9gJHCdYzdshA0eweTChpGxPn6gRkfE163m_-YNWg&s=10",
+"sourceImage": "https://media.s-bol.com/31Rg528GKPl9/550x693.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.87,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-cameleon-3-refurbished-zwart-zand/9200000097280918/",
+"title": "Bugaboo Cameleon 3 Kinderwagen - Refurbished Zwart/Zand - Van geboorte tot  peuter | bol",
+"found": [
+"brand search on bol.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTN9sK0LLQLYBcTkXcnNRclZ_EhL0X6Iz_fY4qUCcx1ag&s=10",
+"sourceImage": "https://media.s-bol.com/gJY2Xn3gR23D/550x733.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.92,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "secondhand_resale",
+"score": 15,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-cameleon-2-refurbished-rood-rood/9200000096582225/",
+"title": "Bugaboo Cameleon 2 Refurbished - Rood - Van geboorte tot peuter | bol",
+"found": [
+"brand search on bol.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT44lkW0ZKajY6Qw21LgS89hek2tZpnS3Bccps9Kj3qDQ&s=10",
+"sourceImage": "https://media.s-bol.com/mlM90Km866E/550x632.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "secondhand_resale",
+"score": 15,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-fox-cub-all-terrain-kinderwagen-met-wieg-en-stoel-inklapbaar-en-zelfstaand-desert-beige/9300000145043993/",
+"title": "Bugaboo Fox Cub - All-terrain Kinderwagen met Wieg en Stoel, Inklapbaar en  Zelfstaand,... | bol",
+"found": [
+"brand search on bol.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRz5S-8lWLbt6FGBcgqYGURmSO2tGSa8jN0Vkrb922Leg&s=10",
+"sourceImage": "https://media.s-bol.com/v58JlVKMR4Qr/1Zkj3V/550x547.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": true
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-cameleon-2-refurbished-antraciet-roze/9200000096582159/",
+"title": "Bugaboo Cameleon 2 Refurbished - Antraciet / Roze | bol",
+"found": [
+"brand search on bol.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTu7AB69kuO4465qPQrx7YDbEmQYs9tdOO7AmhrMpO_bg&s=10",
+"sourceImage": "https://media.s-bol.com/EROlW2lvgxjv/550x642.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.87,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "secondhand_resale",
+"score": 15,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-donkey-5-mono-om-te-toveren-tot-duokinderwagen-waarin-je-kindjes-naast-elkaar-zitten-midnight-black/9300000080708833/",
+"title": "Bugaboo Donkey 5 Mono, om te toveren tot duokinderwagen waarin je kindjes  naast elkaar... | bol",
+"found": [
+"brand search on bol.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcDx8Id2JT9Lq4QvvOpnJFjEf8ybi5GhdZjCTeU2394Q&s=10",
+"sourceImage": "https://media.s-bol.com/NpPzj5PK31oL/Gv2jOpL/550x623.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.95,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": true
+},
+{
+"url": "https://www.bol.com/nl/nl/p/bugaboo-cameleon-2-refurbished-donkergrijs-blue/9200000098429822/",
+"title": "Bugaboo Cameleon 2 Refurbished - Donkergrijs / Blue - Van geboorte tot  peuter | bol",
+"found": [
+"brand search on bol.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-MRYZY2NW9qTtbn8n0CrUVdsqPFo1tM1mGSj_t992HA&s=10",
+"sourceImage": "https://media.s-bol.com/37WXmOZoWEM/900x1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.92,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png"
+]
+},
+"designCheckError": null,
+"category": "secondhand_resale",
+"score": 15,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005011992108714.html",
+"title": "Luxurious Reversible Baby Stroller with Adjustable Seat Stroller Foldable  High Landscape Newborn Infant Pram - AliExpress 1501",
+"found": [
+"design search (no brand name, product family kangaroo) on aliexpress.com, Google Images rank 18"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWALBtiW67TyAGA8AYSHfOLlUqyKmMH2LtZVv7VzJR3A&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S63dbd20c65194f518052c90042e5f73cP.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/i/1005007268703124.html",
+"title": "3pcs/set 175\u00b0 Adjustable Canopy Cover Cushion Stroller Accessories  Compatible YOYO2/YOYO3 Replacement Sunshade Seat Mattress - AliExpress 1501",
+"found": [
+"design search (no brand name, product family kangaroo) on aliexpress.com, Google Images rank 29"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzJx_DyfaX9I-tWlUxB2EwMgcAK65VGj_44nWHvk8qQg&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S316039c82e0348159fb755390eb9c223m.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.95,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005009682629745.html",
+"title": "Luxurious 3 in 1 Portable Travel Baby Stroller High Landscape Aluminum  Frame Foldable Pram Newborn Infant Four-Wheel Carriage - AliExpress 1501",
+"found": [
+"design search (no brand name, product family kangaroo) on aliexpress.com, Google Images rank 33"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSG7qvlrXFpkxZJhVhQFJdHH1pBEoWIFdfP5BTWW6dEJw&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S34e10216a67c452ca7d2925ce04dbb599.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.87,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012461979940.html",
+"title": "Magic ZC Premium 3 in 1 Baby Stroller Travel System, Compact Folding Pram  with Carrycot, Car Seat and Reversible Seat, High Landscape Pushchair,  All-Terrain Wheels, Adjustable Handlebar, Luxury Baby Carriage from Birth,",
+"found": [
+"design search (no brand name, product family kangaroo) on aliexpress.com, Google Images rank 35"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh8B3xahFQqXiVN4YsEoK95f1E22KtVSF5xBXwqPxH1w&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sea8ec5420c0749b69f928ad01ba6dee7S.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012466250705.html",
+"title": "Magic ZC 3 in 1 Baby Stroller Travel System, Compact Foldable Pushchair  with Carrycot, Infant Car Seat and Reversible Seat, High Landscape Pram,  Shock Absorber Wheels, Adjustable Handlebar, One-Hand Fold, Newborn to",
+"found": [
+"design search (no brand name, product family kangaroo) on aliexpress.com, Google Images rank 46"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSU82DabYhuEig5crLbCBPT1gP9jCAePjtquzNvIdzzww&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S3fbd5eeb45734432b83cebd51796a3db2.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005013184349042.html",
+"title": "Baby Stroller 2 in 1 Bassinet Stroller Pushchair Foldable Reversible Seat  Pram for Newborns to Toddlers Upto 55lbs - AliExpress 1501",
+"found": [
+"design search (no brand name, product family kangaroo) on aliexpress.com, Google Images rank 48"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwO49speFYVYZ2P7tE18F_avhTm96sW4qEtaj9HHWtDw&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S1db662ad08f7409da5a899cda8d1c885d.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.9,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012831152426.html",
+"title": "3 in 1 Adjustable High Seat Baby Stroller Travel System Infant Safety Car  Seat Breathable Summer Mesh Ultra\u2011Light Aerospace Aluminum Frame Portable  Foldable Travel Buggy for Newborn - AliExpress 1501",
+"found": [
+"design search (no brand name, product family kangaroo) on aliexpress.com, Google Images rank 52"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS8Tg51oPf74hFroCgHIcEpATe-VNoMqBy6KVMoKfXTVw&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S83707b4de92a4a0a91205cca81ac0199d.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/foldable-baby-stroller-baby-is-two-way-reclining/1115726582.html",
+"title": "Shop Foldable Baby Stroller Baby Is Two Way Reclining... | DHgate.Com",
+"found": [
+"design search (no brand name, product family kangaroo) on dhgate.com, Google Images rank 87"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQY4MaTYC_979XQaLBMxGbwEtdjZ1IfU1NiBmdLo6HqHg&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/f3/albu/bw/y/16/34f54908-8715-4168-842a-1ab009063fc6.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/om-en/lightweight-foldable-baby-stroller-compact-travel-stroller-suitable-for-infants-and-toddlers-quick-one-hand-fold-large-capacity-storage-basket-adjustable-sunshade-shock-absorption-feature--design--travel-essen-g-606461207910230.html",
+"title": "Luxury Lightweight Baby Stroller, One-Hand Compact Foldable * for Infant  And Newborn, Sit And Recline, 5-Point Harness, Larger Storage Basket,  Canopy, Shock-Absorbing * Wheels",
+"found": [
+"design search (no brand name, product family kangaroo) on temu.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpJKMiGm1s8BpTwigqmLOxKrLx9pkdGEpkHZm_Wsiyjw&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/1baa4a04-0f61-49ba-b946-f27ce927e606.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/portable-baby-stroller-travel-friendly-pushchair-with-under-seat-basket-adjustable-recline-backrest-and-footrest-lightweight-aluminum-frame-extendable-canopy-kids-travel-wagon-baby-stroller-g-606343146617475.html",
+"title": "portable baby stroller travel friendly pushchair seat basket - Temu",
+"found": [
+"design search (no brand name, product family kangaroo) on temu.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgmCtVmKeL0Lv-jColb8IuZ2890vXWSqKOS3OqrbWfsg&s",
+"sourceImage": "https://img.kwcdn.com/product/open/670706bc57b84c61ae5c162c45f34bfb-goods.jpeg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/stroller-canopy-windproof-and--detachable-sunshade-g-601099613115501.html",
+"title": "stroller canopy, windproof and , detachable sunshade - baby & maternity -  Temu",
+"found": [
+"design search (no brand name, product family kangaroo) on temu.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwRc9UqKpcni_2tUQB4tB1V9OZV-VdlZv7l1i7y-68SA&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/3d2cf4f7-b712-40f8-9509-e2f9026d5c0b.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/baby-stroller-lightweight-and-foldable-can-sit-or-lie-down--in--a-must-have-for-spring-trips-g-601100355714129.html",
+"title": "lightweight baby stroller foldable canopy - Temu",
+"found": [
+"design search (no brand name, product family kangaroo) on temu.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9OuP8ydRTWYJJXSflXNwZRHssFSJnKX6Yo3erj2lj5w&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/9ddffcf3-7de5-4869-974c-c52f6bed24ee.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/baby-stroller-compact-lightweight-stroller-for--to-fold-can-sit-or-lie-removable-handles-larger-storage-basket-reclining-seat-shock-absorbing-quick-release-feature-baby-products--best-christmas-gift-for-baby-g-601101023272442.html",
+"title": "Baby Stroller, Compact Lightweight Stroller for Baby, Easy to Fold, Can Sit  Or Lie, Removable Handles, Larger Storage Basket, Reclining Seat,  Shock-Absorbing * Feature, Baby Products * Best Christmas ...",
+"found": [
+"design search (no brand name, product family kangaroo) on temu.com, Google Images rank 11"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI-kAS4YGfNm4bkWbhFVUgXfjTpTiVvFaN5xEKOKzDcQ&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/5cf33d22-0d81-4bcc-b094-aaae03b0d8c6.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw8e892d7d/images/PV008158/bugaboo-kangaroo-1.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwc28d485e/images/PV008160/bugaboo-kangaroo-double-1.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012517167301.html",
+"title": "3-in-1 Baby Stroller Travel System with Infant Car Seat, Reversible  Convertible Bassinet Pushchair Pram, Compact One-Hand Fold Shock-Absorbing  All-Terrain EVA Wheels, Includes Canopy & Cushion - AliExpress 1501",
+"found": [
+"design search (no brand name, product family dragonfly) on aliexpress.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-JD4HzIrr8t7mVGea9MOPIdlthbbV-UpWMioghNa9eg&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Scbe7e054cd2f46c08a6f831eb775f720h.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012885601740.html",
+"title": "Baby stroller stroller for newborns Stroller 3 in 1 baby career Baby car  seat baby accessories cars for baby pram - AliExpress 1501",
+"found": [
+"design search (no brand name, product family dragonfly) on aliexpress.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRNXhSE-sKwG6GRAxhuBqwdyauP_REGnKIzU1KuIPacQ&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S3bd66b14f9e84839ac484d6604ed0a9do.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012498547879.html",
+"title": "3-in-1 Baby Stroller Travel System with Infant Car Seat, Reversible  Convertible Bassinet Pushchair Pram, Compact One-Hand Fold Shock-Absorbing  All-Terrain Wheels, PU Leather Waterproof Newborn Pushchair, Oversized  Shopping Basket - AliExpress 1501",
+"found": [
+"design search (no brand name, product family dragonfly) on aliexpress.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvJ9yPcJNLh_vTnzFwRXy7tUnES--YaGm0LSjzjxIGyg&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S0c861288cbbe4ec2a3377a5ab9303f5bS.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012630295701.html",
+"title": "Compact 3-in-1 Travel System Baby Stroller One-Hand Easy Folding Pram  Pushchair Lightweight Space-Saving Breathable Cloth Oversized Sun Canopy  Shock-Absorbing Wheels for Urban Outdoor",
+"found": [
+"design search (no brand name, product family dragonfly) on aliexpress.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRD_gG_z1iGZXabyvq2UT0vQpZWzNAR0EW6ivlRC-SHTQ&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S9b0ee4c6ff154c28bfbecb80746b86fdr.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012618116274.html",
+"title": "3\u2011in\u20111 Baby Stroller, Reversible Push Handle, One\u2011Step Fold, Aluminum Frame  3\u2011Piece Four\u2011Wheel Stroller Set for Newborns - AliExpress 1501",
+"found": [
+"design search (no brand name, product family dragonfly) on aliexpress.com, Google Images rank 18"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR32QBvWsNa3yovkfhGe8cTvQkiaNdPUtDKc4lnLdm4kA&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sf6b7b27ba6e5435b98aa31d7bdca610fn.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Factory-Wholesale-Kidilo-H2D-3-in_1601620443283.html",
+"title": "Factory Wholesale Kidilo H2d 3-in-1 Bi-directional Pushing Stainless Steel  Frame Foldable Baby Stroller For 0-3 Years - Buy Product on Alibaba.com",
+"found": [
+"design search (no brand name, product family dragonfly) on alibaba.com, Google Images rank 34"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKhDdgLyzlXcITOAvxYpWaklSaw2pL0AHcVOpOtc89pw&s",
+"sourceImage": "https://s.alicdn.com/@sc01/kf/H855c4184136c4fe7873af19885d4944az.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Weilebao-New-baby-stroller-two-way_1601751835924.html",
+"title": "Weilebao New Two-way Push Multifunction Foldable Aluminum Alloy 3-in-1 Baby  Stroller With Car Seat - Buy Product on Alibaba.com",
+"found": [
+"design search (no brand name, product family dragonfly) on alibaba.com, Google Images rank 36"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrTm-t1nvHwANasKyUFBSlAn_VoN9haEAOo_DIoUa6YQ&s",
+"sourceImage": "https://sc04.alicdn.com/kf/Hd8a2be824f314544a24ced27fd635702c.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Kidilo-Three-in-One-Foldable-Shock_1601292249597.html",
+"title": "Kidilo Three-in-One Foldable Stroller - Shock-Absorbing, High Landscape  Design for Infants & Toddlers, Ideal for Travel",
+"found": [
+"design search (no brand name, product family dragonfly) on alibaba.com, Google Images rank 50"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQIWbCAt4YjGZ-03C-d-_sE1zsJrd6X7UfEAJ8A6faxYw&s=10",
+"sourceImage": "https://s.alicdn.com/@sc01/kf/He016b092f5e54a8993d7d2576a34052cO.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Kidilo-Two-Way-High-Landscape-Stroller-1601292605003.html",
+"title": "Kidilo Two-Way High Landscape Stroller - Three-in-One Foldable Shock  Absorber Linen Stroller for Newborns, Portable & Compact",
+"found": [
+"design search (no brand name, product family dragonfly) on alibaba.com, Google Images rank 54"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSShFHDA1g0078yTIXYKZ8cFIAA9vp76IBBzFOoU9hSmg&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H2a65bba701fb459ebd2fe4fa843d6102A.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Kidilo-535-NewBorn-Buggy-Multiple-Portable_1601588464209.html",
+"title": "Kidilo 535 Lightweight Travel Baby Stroller Newborn Buggy Foldable Portable  Pushchair Wholesale From China - Buy Product on Alibaba.com",
+"found": [
+"design search (no brand name, product family dragonfly) on alibaba.com, Google Images rank 69"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRgfbsRrRd-rOwkEwzK2wQSwBLJI6_0hF5qX7CJhyocpQ&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/Hea854cc3dcea4ba39952193964dfe524E.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dwae328c09/images/PV007997/Bugaboo-Dragonfly-plus-2-in-1-stroller-black-base-desert-taupe-fabrics-desert-taupe-sun-canopy-x-PV007997-01.png",
+"https://www.bugaboo.com/on/demandware.static/-/Sites-bugaboo-master/default/dw564aeb27/images/PV008104/Bugaboo-Dragonfly-plus-seat-stroller-black-base-heritage-black-fabrics-misty-white-sun-canopy-x-PV008104-01.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+}
+]
+}
