@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { IconQueue } from "@/components/app/icons";
 import { QueueKeys } from "@/components/app/QueueKeys";
-import { Btn, BtnLink, Callout, cx, EmptyState, PageHeader, Pagination, Panel, SkeletonRows, Tag } from "@/components/app/ui";
+import { Btn, BtnLink, Callout, cx, EmptyState, OpsUrl, PageHeader, Pagination, Panel, SkeletonRows, Tag } from "@/components/app/ui";
 import { SelectAll } from "@/components/SelectAll";
 import { CATEGORY_LABEL } from "@/components/ui";
 import { MARKETPLACE_DOMAINS, SOCIAL_DOMAINS } from "@/discovery/score";
@@ -183,6 +183,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
                         <Link href={hrefFor[f.id] ?? "#"} scroll={false} className="font-[560] hover:underline">
                           {p.kind === "website" ? f.registrable_domain : `${p.name}${f.seller ? ` · ${f.seller}` : ""}`}
                         </Link>
+                        <OpsUrl url={f.url} label="" className="ml-1.5" />
                         <span className="ml-2 text-[11.5px] text-muted">{f.organizations?.name} · {f.brands?.name}</span>
                         {f.title && <div className="truncate text-[12px] text-muted">{f.title}</div>}
                         <div className="flex flex-wrap gap-x-2 text-[11.5px] text-subtle">

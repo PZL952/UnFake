@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Btn, Callout, DefangedUrl, KeyValues, Level, PageHeader, Panel, StatusDot, Tag, Timeline } from "@/components/app/ui";
+import { Btn, Callout, KeyValues, Level, OpsUrl, PageHeader, Panel, StatusDot, Tag, Timeline } from "@/components/app/ui";
 import { PendingButton } from "@/components/PendingButton";
 import { requireStaff } from "@/lib/auth";
 import { CUSTOMER_CATEGORIES, caseRef, PRIORITIES, REMOVAL_BASES, RISK_LEVELS } from "@/lib/threats";
@@ -75,7 +75,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
         }
       />
       <div className="space-y-6">
-        <DefangedUrl url={c.target_url} className="block" />
+        <OpsUrl url={c.target_url} className="block" />
         {error && <Callout tone="error">{error}</Callout>}
         {c.status === "info_requested" && <Callout tone="attention" title="The customer asked for more information">Answer in the customer conversation below, then move the case back to awaiting approval.</Callout>}
 
@@ -108,7 +108,7 @@ export default async function CasePage({ params, searchParams }: { params: Promi
                   {(findings ?? []).map((f) => (
                     <tr key={f.id}>
                       <td className="num w-12 font-[600]">{f.score}</td>
-                      <td><Link className="link" href={`/ops/findings/${f.id}`}>{f.registrable_domain}</Link><div><DefangedUrl url={f.url} /></div></td>
+                      <td><Link className="link" href={`/ops/findings/${f.id}`}>{f.registrable_domain}</Link><div><OpsUrl url={f.url} /></div></td>
                       <td className="text-[12px] text-muted">{f.review_status.replace("_", " ")}</td>
                       <td className="text-right">
                         {f.id !== c.finding_id && (

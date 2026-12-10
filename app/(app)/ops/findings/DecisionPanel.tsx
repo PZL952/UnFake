@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Btn, BtnLink, DefangedUrl, KeyValues, Panel, StatusDot, Tag } from "@/components/app/ui";
+import { Btn, BtnLink, KeyValues, OpsUrl, Panel, StatusDot, Tag } from "@/components/app/ui";
 import { CATEGORY_LABEL } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { caseRef, platformOf, queueGroupKey } from "@/lib/threats";
@@ -58,7 +58,7 @@ export function FindingHeader({ f, compact }: { f: FindingRow; compact?: boolean
         {f.visible_to_customer && <StatusDot tone="ok">Shared with customer</StatusDot>}
         {compact && <span>{f.organizations?.name} · {f.brands?.name}</span>}
       </div>
-      <DefangedUrl url={f.url} className="block" />
+      <OpsUrl url={f.url} className="block" />
     </header>
   );
 }

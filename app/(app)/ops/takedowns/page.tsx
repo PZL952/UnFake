@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { IconTakedown } from "@/components/app/icons";
-import { Btn, DefangedUrl, EmptyState, hostOf, Metric, MetricStrip, PageHeader, Panel, Segmented, StatusDot, Tag } from "@/components/app/ui";
+import { Btn, EmptyState, hostOf, Metric, MetricStrip, OpsUrl, PageHeader, Panel, Segmented, StatusDot, Tag } from "@/components/app/ui";
 import { requireStaff } from "@/lib/auth";
 import { caseRef } from "@/lib/threats";
 import { updateTakedown } from "../actions";
@@ -80,7 +80,7 @@ export default async function Takedowns({ searchParams }: { searchParams: Promis
                   <tr key={r.id}>
                     <td className="max-w-[22rem]">
                       <Link className="font-[540] hover:underline" href={`/ops/cases/${r.case_id}`}>{r.cases?.title}</Link>
-                      <div className="flex flex-wrap gap-x-2 text-[12px] text-muted"><span className="num">{caseRef(r.case_id)}</span><span>{r.organizations?.name}</span><DefangedUrl url={hostOf(r.cases?.target_url ?? "")} /></div>
+                      <div className="flex flex-wrap gap-x-2 text-[12px] text-muted"><span className="num">{caseRef(r.case_id)}</span><span>{r.organizations?.name}</span><OpsUrl url={hostOf(r.cases?.target_url ?? "")} /></div>
                     </td>
                     <td className="hidden max-w-[14rem] md:table-cell"><Tag>{r.channel}</Tag><div className="mono mt-0.5 text-muted">{r.recipient}</div></td>
                     <td className="num hidden text-[12px] lg:table-cell">{r.submitted_at ? fmt(r.submitted_at) : <span className="text-muted">draft</span>}{r.external_reference && <div className="text-muted">ref {r.external_reference}</div>}</td>
