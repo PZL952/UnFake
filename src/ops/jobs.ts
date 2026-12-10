@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Budget, BudgetExceeded, PILOT_DEFAULTS } from "../discovery/budget";
-import { runMarketSweep } from "../discovery/marketSweep";
+import { type RefPhoto, runMarketSweep, type SweepPlan } from "../discovery/marketSweep";
+import { collectOfficialPhotos } from "../discovery/officialPhotos";
 import { nrdDays, PROD_SEARCH_WAIT_MS, reassessCandidates, runDiscovery } from "../discovery/pipeline";
 import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
@@ -69,6 +70,30 @@ export async function scheduleMonitoring(db: Db, now = new Date()) {
     await db.from("brands").update({ next_scan_at: next }).eq("id", b.id);
   }
   return queued;
+}
+
+/**
+ * What earlier scans of the brand left for the marketplace sweep: the official reference photos the latest full scan
+ * read (metrics.referencePhotos) and the latest sweep's plan (metrics.marketPlan: families, phrases, searched queries).
+ */
+export async function sweepHistory(db: Db, brandId: string, scanId: string): Promise<{ refs?: RefPhoto[]; plan?: SweepPlan }> {
+  const { data } = await db.from("scans").select("metrics").eq("brand_id", brandId).eq("status", "done").neq("id", scanId).order("finished_at", { ascending: false }).limit(20);
+  const parse = <T>(v: unknown): T | undefined => {
+    try {
+      return typeof v === "string" ? (JSON.parse(v) as T) : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  let refs: RefPhoto[] | undefined;
+  let plan: SweepPlan | undefined;
+  for (const row of data ?? []) {
+    const m = (row.metrics ?? {}) as Record<string, unknown>;
+    refs ??= parse<RefPhoto[]>(m.referencePhotos)?.filter((r) => typeof r?.image === "string");
+    plan ??= parse<SweepPlan>(m.marketPlan);
+    if (refs?.length && plan) break;
+  }
+  return { refs: refs?.length ? refs : undefined, plan };
 }
 
 /** Days between two marketplace sweeps of a brand (MARKET_SWEEP_DAYS, default weekly). */
@@ -191,7 +216,15 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
   const visual = await visualHistory(db, b.id);
   const result = opts.market
     ? await runDiscoveryKeepingUsage(db, scanId, budget, async () => {
-        const sweep = await runMarketSweep(profile, store, budget, { deadlineAt: Date.now() + 720_000, log });
+        const history = await sweepHistory(db, b.id, scanId);
+        const sweep = await runMarketSweep(profile, store, budget, {
+          deadlineAt: Date.now() + 720_000,
+          log,
+          scanRefs: history.refs,
+          previousPlan: history.plan,
+          // No scan has read official photos yet: read them from the site now (free page fetches, same rules as a scan).
+          collect: async () => (await collectOfficialPhotos(profile, budget, { max: 6 })).references.map((r) => ({ image: r.image, page: r.page })),
+        });
         // Only the listings this sweep saw are assessed and saved; the brand's other findings stay as they are.
         reassessCandidates(sweep.touched, profile);
         return { candidates: sweep.touched, metrics: sweep.metrics, pendingSearch: (prev?.pending_search ?? []) as unknown as PendingSearch[] };

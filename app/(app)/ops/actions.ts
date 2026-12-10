@@ -228,7 +228,7 @@ export async function updateMarketSweep(form: FormData) {
   const id = s(form, "brand_id");
   const { error } = await db
     .from("brands")
-    .update({ market_sweep: form.get("market_sweep") === "on", market_query: s(form, "market_query").slice(0, 120) || null, updated_at: new Date().toISOString() })
+    .update({ market_sweep: form.get("market_sweep") === "on", market_query: s(form, "market_query").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 8).join("\n").slice(0, 600) || null, updated_at: new Date().toISOString() })
     .eq("id", id);
   if (error) fail(`/ops/brands/${id}`, error.message);
   done(`/ops/brands/${id}`);

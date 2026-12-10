@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, Button, Card, DeleteForm, fmtDate, Notice, StatusBadge } from "@/components/ui";
+import type { SweepPlan } from "@/discovery/marketSweep";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid } from "@/ops/caseFlow";
 import { addAuthorization, deleteBrand, evidenceLink, revokeAuthorization, runMarketSweepNow, startScan, suggestBrandTerms, updateBrand, updateMarketSweep } from "../../actions";
@@ -21,6 +22,20 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     db.from("scans").select("id, status, kind, created_at, metrics").eq("brand_id", id).order("created_at", { ascending: false }).limit(5),
     db.from("findings").select("review_status, score").eq("brand_id", id),
   ]);
+  // The latest marketplace sweep plan and the official photos the latest scan read (both from scan metrics).
+  const { data: history } = await db.from("scans").select("metrics").eq("brand_id", id).eq("status", "done").order("finished_at", { ascending: false }).limit(20);
+  const metricJson = <T,>(key: string): T | undefined => {
+    for (const row of history ?? []) {
+      const v = (row.metrics as Record<string, unknown> | null)?.[key];
+      if (typeof v === "string")
+        try {
+          return JSON.parse(v) as T;
+        } catch {}
+    }
+    return undefined;
+  };
+  const sweepPlan = metricJson<SweepPlan>("marketPlan");
+  const scanRefs = metricJson<{ image: string; page: string }[]>("referencePhotos") ?? [];
   const confirmed = (stats ?? []).filter((f) => f.review_status === "confirmed_threat").length;
   const toReview = (stats ?? []).filter((f) => f.review_status === "new" && f.score >= 30).length;
   const products = Array.isArray(b.products) ? (b.products as { name: string; gtin?: string; price?: number; image?: string }[]) : [];
@@ -110,19 +125,41 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
         {"market_sweep" in b ? (
           <>
             <p className="mb-3 text-sm text-stone-600">
-              Searches AliExpress, Alibaba, DHgate, Temu, SHEIN, Amazon, eBay, Etsy, TikTok and bol through Google Images (the marketplaces themselves are never visited). An AI model compares each result with the product photos entered above: &quot;same design&quot; is advice, never proof. Finds unbranded copies; acting on those usually needs the brand&apos;s registered design. About $0.05–0.20 per run.
+              Searches AliExpress, Alibaba, DHgate, Temu, SHEIN, Amazon, eBay, Etsy, TikTok and bol through Google Images (the marketplaces themselves are never visited): the brand name on every marketplace, and brandless design phrases per core product family on AliExpress, Alibaba, DHgate and Temu. An AI model compares each result with the family&apos;s official photos: &quot;same design&quot; is advice, never proof. Everything is automatic; the fields below only override it. About $0.05–0.20 per run.
             </p>
-            {!products.some((p) => p.image) && <Notice tone="amber">Enter at least one product photo URL under Products: without it the listings are found but not compared.</Notice>}
+            <div className="mb-3 rounded border border-stone-200 p-3 text-sm">
+              <p className="font-medium">Current plan {sweepPlan ? <span className="font-normal text-stone-500">(from the last sweep, {fmtDate(sweepPlan.createdAt)})</span> : <span className="font-normal text-stone-500">(made by the first sweep)</span>}</p>
+              <p className="mt-1 text-xs text-stone-500">
+                Photos: {products.some((p) => p.image) ? "the product photos entered above (override)" : scanRefs.length ? `${scanRefs.length} official photos read by the last scan` : "read from the official site by the first sweep"}.
+                {" "}Phrases: {b.market_query?.trim() ? "your override lines below" : "written by AI per product family, once per set of photos (renewed after 30 days)"}.
+              </p>
+              {sweepPlan?.families.length ? (
+                <ul className="mt-2 space-y-2">
+                  {sweepPlan.families.map((f) => (
+                    <li key={f.key} className="flex items-start gap-3">
+                      <div className="flex gap-1">{f.refs.map((r) => (
+                        // biome-ignore lint/performance/noImgElement: remote official photo, not optimised through next/image
+                        <img key={r} src={r} alt="" className="h-12 w-12 rounded border border-stone-200 object-cover" referrerPolicy="no-referrer" />
+                      ))}</div>
+                      <div>
+                        <p className="font-medium">{f.key}</p>
+                        <p className="text-xs text-stone-600">{f.phrases.length ? f.phrases.join(" · ") : "no phrases"} <span className="text-stone-400">({f.phraseSource})</span></p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
             <form action={updateMarketSweep} className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <input type="hidden" name="brand_id" value={id} />
               <label className="flex items-center gap-2"><input type="checkbox" name="market_sweep" defaultChecked={Boolean(b.market_sweep)} /> Weekly (customers only)</label>
               <label className="md:col-span-2">
-                Design search phrase <span className="font-normal text-stone-400">(without the brand name, optional)</span>
-                <input name="market_query" defaultValue={b.market_query ?? ""} placeholder="ring earplugs noise reduction silicone" />
+                Override design phrases <span className="font-normal text-stone-400">(optional, one per line, without the brand name; replaces the AI phrases)</span>
+                <textarea name="market_query" rows={3} defaultValue={b.market_query ?? ""} placeholder={"ring earplugs noise reduction silicone\nreusable concert earplugs ring shape"} />
               </label>
               <div className="flex items-center gap-3 md:col-span-3">
                 <Button type="submit" variant="secondary">Save</Button>
-                <span className="text-xs text-stone-500">Last sweep: {b.market_sweep_at ? fmtDate(b.market_sweep_at) : "never"}</span>
+                <span className="text-xs text-stone-500">Last sweep: {b.market_sweep_at ? fmtDate(b.market_sweep_at) : "never"}. Product photos entered under Products override the official photos.</span>
               </div>
             </form>
             <form action={runMarketSweepNow} className="mt-3 border-t border-stone-100 pt-3">
