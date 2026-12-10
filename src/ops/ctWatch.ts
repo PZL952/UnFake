@@ -36,7 +36,9 @@ let cached: { key: string; at: number; matcher: CtMatcher; brands: CtBrand[] } |
 
 /** All customer brands as matcher input (tokens, own domains, product words). Cached for 10 minutes. */
 export async function ctBrands(db: Db): Promise<{ matcher: CtMatcher; brands: CtBrand[] }> {
-  const { data, error } = await db.from("brands").select("*, organizations!inner(stage)").eq("organizations.stage", "customer");
+  // Customers and prospects: prospects' matches are only stored (see forwardCtMatches), so a later scan of a prospect
+  // shows the lookalikes registered since it entered the pipeline. Matching more brands costs almost nothing.
+  const { data, error } = await db.from("brands").select("*, organizations!inner(stage)").in("organizations.stage", ["customer", "prospect"]);
   if (error) throw new Error(`loading brands: ${error.message}`);
   const brands: CtBrand[] = (data ?? []).map((b) => {
     const p = brandProfile(b);
@@ -86,7 +88,7 @@ export async function ctTick(db: Db, o: { deadlineMs: number; owner: string; log
   // catch-up once the first customer arrives.
   if (!ctx.brands.length) {
     await release();
-    return { skipped: "no customer brands", logs: [], forwarded: 0 };
+    return { skipped: "no customer or prospect brands", logs: [], forwarded: 0 };
   }
 
   const results = await Promise.all(
@@ -167,7 +169,8 @@ function summary(l: CtLogRow, r: CtProcessResult, newMatches: number, error: str
 
 /** Pending matches become a light scan per brand (inspection only; no search, no permutations). */
 export async function forwardCtMatches(db: Db, log: (m: string) => void = () => {}, maxBrands = 5): Promise<number> {
-  const { data, error } = await db.from("ct_matches").select("brand_id, org_id").eq("status", "pending").limit(500);
+  // Only customers get automatic inspection; a prospect's matches wait for a scan someone starts (they are its seeds).
+  const { data, error } = await db.from("ct_matches").select("brand_id, org_id, organizations!inner(stage)").eq("status", "pending").eq("organizations.stage", "customer").limit(500);
   if (error) {
     if (!missingTable(error)) log(`ct pending: ${error.message}`);
     return 0;

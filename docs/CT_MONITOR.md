@@ -82,8 +82,9 @@ Start: ParcelYard + Statue aan, Sycamore uit. Uitbreiden alleen op meetbare waar
 
 1. **Vóór de merge**: `supabase/migrations/20261210120000_ct_monitor.sql` in de Supabase SQL Editor draaien (additief).
    Zonder migratie doet de cron niets en meldt "ct tables missing".
-2. Merge → Vercel maakt de cron `* * * * *` aan. Alleen merken van organisaties met stage `customer` worden gevolgd;
-   zonder klanten wordt niets gedownload.
+2. Merge → Vercel maakt de cron `* * * * *` aan. Merken van organisaties met stage `customer` en `prospect` worden
+   gevolgd; zonder zulke merken wordt niets gedownload. Treffers van klanten worden automatisch geïnspecteerd; die van
+   prospects worden alleen bewaard en door de eerstvolgende (handmatige) scan van dat merk geïnspecteerd.
 3. Na een uur: `/ops/ct` (latency, achterstand), na een dag: Vercel usage (bandbreedte, CPU).
 
 Lokaal: `pnpm ct:watch --bench --tiles 150` (geen database, testmerken), `pnpm ct:watch --status`, `pnpm ct:watch`.
