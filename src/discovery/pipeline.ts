@@ -444,13 +444,20 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
   }
 
   lap("reverseIp");
-  // 3b. Meta Ad Library: active ads reaching the brand's countries that name the brand (free, token needed).
+  // 3b. Meta Ad Library: active ads reaching the EU (or the brand's countries) that name the brand (free, token needed).
   if (opts.search !== false && metaAdsConfigured()) {
     try {
       const ads = await searchMetaAds(brand, budget);
       metrics.metaAds = ads.length;
       let linked = 0;
+      let own = 0;
+      const brandSites = [...brand.officialDomains, ...brand.authorizedDomains];
       for (const ad of ads) {
+        // The brand's own ads (every link goes to its own or authorized sites) are not stored: EU-wide they are hundreds.
+        if (ad.linkDomains.length && ad.linkDomains.every((d) => isWithinDomains(d, brandSites))) {
+          own++;
+          continue;
+        }
         const at = now();
         const found = upsert(store, brand.id, ad.url, { source: "meta_ad_library", query: ad.query, at, detail: ad.linkDomains.length ? `links to: ${ad.linkDomains.join(", ")}` : undefined }, {
           title: ad.title, description: ad.text, seller: ad.advertiser, externalId: ad.adId,
@@ -465,6 +472,7 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
         }
       }
       metrics.metaAdLinkedDomains = linked;
+      metrics.metaOwnAdsSkipped = own;
     } catch (e) {
       if (e instanceof BudgetExceeded) throw e;
       metrics.metaAdsError = (e as Error).message.slice(0, 300);

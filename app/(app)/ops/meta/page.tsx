@@ -15,7 +15,7 @@ const day = (s: string | null) => (s ? s.slice(0, 10) : "never");
 
 /**
  * Staff-only check of the Meta Ad Library connection: token status (from Meta's debug_token) and a live test search
- * for one brand in NL + BE. Shows counts, pages and how each ad would be scored. Nothing is saved; the token is never shown.
+ * for one brand in the same countries as a scan (all EU by default). Shows counts, pages and how each ad would be scored. Nothing is saved; the token is never shown.
  */
 export default async function MetaCheck({ searchParams }: { searchParams: Promise<{ brand?: string }> }) {
   const { db } = await requireStaff();
@@ -28,7 +28,7 @@ export default async function MetaCheck({ searchParams }: { searchParams: Promis
   if (chosen && info?.valid) {
     const pages: MetaPageStat[] = [];
     const t = Date.now();
-    const profile = { ...chosen.profile, countries: ["NL", "BE"] };
+    const profile = chosen.profile;
     const hits = await searchMetaAds(profile, new Budget(), { onPage: (p) => pages.push(p) }).catch((e: Error) => e);
     run = hits instanceof Error ? { hits: [], pages, error: hits.message, ms: Date.now() - t } : { hits, pages, ms: Date.now() - t };
   }
@@ -57,8 +57,8 @@ export default async function MetaCheck({ searchParams }: { searchParams: Promis
         <p className="mt-3 text-xs text-stone-500">Checked daily by the cron; OPS_NOTIFY_EMAIL gets a mail from 7 days before the token or its data access ends.</p>
       </Card>
 
-      <Card title="Live test search (NL + BE, all ad types, active ads)">
-        <p className="mb-3 text-sm text-stone-600">Runs the scan's own search and scoring, up to 5 pages of 100 per search term. Nothing is saved.</p>
+      <Card title="Live test search (all EU countries, all ad types, active ads)">
+        <p className="mb-3 text-sm text-stone-600">Runs the scan's own search and scoring, up to 8 pages of 100 per search term. Nothing is saved.</p>
         <div className="flex flex-wrap gap-2 text-sm">
           {choices.map((c) => (
             <Link key={c.key} href={`/ops/meta?brand=${encodeURIComponent(c.key)}`} className={`rounded border px-2 py-1 ${c.key === pick ? "border-stone-900 bg-stone-900 text-white" : "border-stone-300 hover:bg-stone-50"}`}>

@@ -172,7 +172,20 @@ export interface MetaPageStat {
   hasNext: boolean;
 }
 
-/** Active ads reaching the brand's countries that mention the brand name (exact phrase). At most `maxPages` pages of 100 (default 5: a brand's own ads can fill the first pages). */
+/** EU member states: for ads reaching them the Ad Library returns every ad type (DSA), so this is the widest free reach. */
+export const META_EU_COUNTRIES = ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"];
+
+/**
+ * Countries searched for ads. Default all EU countries plus the brand's own: fake shops for EU brands advertise in
+ * every market (air up fakes target AT, PT, PL, FI…), and the Ad Library is free. META_AD_COUNTRIES=brand limits it
+ * to the brand's countries.
+ */
+export function metaAdCountries(brand: Pick<BrandProfile, "countries">): string[] {
+  const own = (brand.countries.length ? brand.countries : ["NL", "BE"]).map((c) => c.toUpperCase());
+  return process.env.META_AD_COUNTRIES === "brand" ? own : [...new Set([...own, ...META_EU_COUNTRIES])];
+}
+
+/** Active ads reaching the brand's countries (default all EU) that mention the brand name (exact phrase). At most `maxPages` pages of 100 (default 8: a brand's own ads can fill the first pages). */
 export async function searchMetaAds(
   brand: BrandProfile,
   budget: Budget,
@@ -180,7 +193,7 @@ export async function searchMetaAds(
 ): Promise<MetaAdHit[]> {
   const token = process.env.META_AD_LIBRARY_TOKEN;
   if (!token) return [];
-  const countries = (brand.countries.length ? brand.countries : ["NL", "BE"]).map((c) => c.toUpperCase());
+  const countries = metaAdCountries(brand);
   const hits: MetaAdHit[] = [];
   for (const term of [...new Set([brand.name, ...brand.aliases])].slice(0, 3)) {
     const params = new URLSearchParams({
@@ -194,7 +207,7 @@ export async function searchMetaAds(
       access_token: token,
     });
     let next: string | undefined = `${graphBase()}/ads_archive?${params}`;
-    for (let page = 0; next && page < (opts.maxPages ?? 5); page++) {
+    for (let page = 0; next && page < (opts.maxPages ?? Number(process.env.META_AD_MAX_PAGES ?? 8)); page++) {
       budget.spend("meta-ad-library", "free");
       // paging.next embeds the token: it is only requested, never stored, logged or returned.
       type Page = { data?: MetaAd[]; paging?: { next?: string } };
