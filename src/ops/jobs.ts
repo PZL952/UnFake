@@ -11,6 +11,7 @@ import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
 import type { Database } from "../lib/database.types";
 import { fillCategoryTerms } from "./categoryTerms";
+import { markCtForwarded, pendingCtSeeds } from "./ctWatch";
 import { brandProfile, candidateFromFinding, findingFromCandidate, jsonSafe } from "./mapping";
 import { highScoreFindingsMail, type Mail } from "./notifications";
 
@@ -22,6 +23,8 @@ export interface ScanOptions {
   search: boolean;
   typos: boolean;
   nrdDays: number;
+  /** CT-only scan: inspect just the pending certificate-transparency matches (no search, permutations or pivots). */
+  ct?: boolean;
 }
 
 /** Creates a scan + its job. One active scan job per brand (dedupe key). */
@@ -121,7 +124,10 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     if ("terms" in t) profile.categoryTerms = t.terms;
     log("terms" in t ? `product words suggested by AI: ${t.terms.join(", ")}` : `no product words: ${t.reason}`);
   }
-  const nrd = await nrdDays(opts.nrdDays ?? 2, budget, cacheDir);
+  // Domains the CT monitor matched for this brand; every scan of the brand inspects them (empty without the CT tables).
+  const ct = await pendingCtSeeds(db, b.id);
+  if (ct.seeds.length) log(`CT monitor: ${ct.seeds.length} certificate domains to inspect`);
+  const nrd = opts.ct ? [] : await nrdDays(opts.nrdDays ?? 2, budget, cacheDir);
   // Paid search tasks that the brand's previous scan could not collect in time.
   const { data: prev } = await db
     .from("scans")
@@ -147,6 +153,8 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     // Leave ~80 s of the 800 s function for saving results.
     deadlineAt: Date.now() + 720_000,
     cacheDir,
+    seedDomains: ct.seeds,
+    ...(opts.ct ? { permutations: false, urlscanSearch: false, reverseIp: false, googleAds: false, visualSearch: false, inspectOnly: ct.seeds.map((s) => s.domain) } : {}),
     log,
   }));
 
@@ -161,6 +169,7 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     .update({ status: "done", finished_at: new Date().toISOString(), metrics: jsonSafe(result.metrics), pending_search: jsonSafe(result.pendingSearch), usage: jsonSafe(budget.report()) })
     .eq("id", scanId);
   if (doneError) throw new Error(`saving scan result: ${doneError.message}`);
+  await markCtForwarded(db, ct.ids, scanId);
 
   // One operator mail per scan with new high-score findings. A mail failure never fails the scan.
   const alerts = newHighScore(rows, knownBefore);

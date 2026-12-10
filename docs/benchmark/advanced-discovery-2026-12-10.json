@@ -1,0 +1,1485 @@
+{
+ "_about": "Advanced discovery validation 2026-12-10. Domains are benchmark labels (research brands, not customers). certspotter = SSLMate free API (unexpired certs only); rdap = rdap.org registration date; fetch = one plain HTTPS GET without JS from a cloud container, generic UA.",
+ "domains": {
+  "air-up-belgium.com": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "2026-03-18",
+   "ips": [
+    "196.196.13.226"
+   ],
+   "http": "000",
+   "title": null,
+   "fingerprints": []
+  },
+  "air-uposterreich.at": {
+   "ct": {
+    "unexpiredCerts": 28,
+    "earliestUnexpired": "2026-09-16"
+   },
+   "registered": "?",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "air-upsale.de": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-09-23"
+   },
+   "registered": "?",
+   "ips": [
+    "188.244.119.13"
+   ],
+   "http": "000",
+   "title": null,
+   "fingerprints": []
+  },
+  "airup-netherlands.com": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-10-16"
+   },
+   "registered": "2026-04-15",
+   "ips": [
+    "104.21.65.239",
+    "172.67.152.248"
+   ],
+   "http": "406",
+   "title": null,
+   "fingerprints": []
+  },
+  "airup-portugal.com": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "2026-03-26",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "airup-sale.de": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-10-19"
+   },
+   "registered": "?",
+   "ips": [
+    "45.14.225.5"
+   ],
+   "http": "200",
+   "title": "Air Up DE | Trinkflasche, Strohhalm &amp; Starter Set im Sale",
+   "fingerprints": [
+    "generator:Powered by LayerSlider 7.15.1 - Build Heros, Sliders, and Popups. Create Animations and Beautiful, Rich Web Content as Easy as Never Before on WordPress.",
+    "generator:Powered by WPBakery Page Builder - drag and drop page builder for WordPress.",
+    "generator:WP Rocket 3.20.1",
+    "generator:WordPress 6.8.2",
+    "platform:woocommerce",
+    "wptheme:wp-content/themes/aurum"
+   ]
+  },
+  "airup.com.de": {
+   "ct": {
+    "unexpiredCerts": 1,
+    "earliestUnexpired": "2026-11-03"
+   },
+   "registered": "?",
+   "ips": [
+    "195.96.131.66"
+   ],
+   "http": "200",
+   "title": "air up\u00ae DE | Air Up Flaschen und Pods im Angebot Jetzt Online Kaufen",
+   "fingerprints": [
+    "generator:Powered by Slider Revolution 6.7.10 - responsive, Mobile-Friendly Slider Plugin for WordPress with comfortable drag and drop interface.",
+    "generator:Powered by WPBakery Page Builder - drag and drop page builder for WordPress.",
+    "platform:woocommerce",
+    "wptheme:wp-content/themes/sober"
+   ]
+  },
+  "airupbelgie.com": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "2026-04-10",
+   "ips": [
+    "196.196.13.226"
+   ],
+   "http": "000",
+   "title": null,
+   "fingerprints": []
+  },
+  "airupbottleslovenija.com": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "2026-03-26",
+   "ips": [
+    "196.196.13.226"
+   ],
+   "http": "000",
+   "title": null,
+   "fingerprints": []
+  },
+  "airupbottlesmalaysia.com": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "2026-05-18",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "airupbottleuk.com": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "2026-03-18",
+   "ips": [
+    "196.196.13.226"
+   ],
+   "http": "000",
+   "title": null,
+   "fingerprints": []
+  },
+  "airupnederland.top": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "?",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "airuponline.shop": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-09-18"
+   },
+   "registered": "2026-07-20",
+   "ips": [
+    "146.19.203.178"
+   ],
+   "http": "403",
+   "title": "Access denied",
+   "fingerprints": []
+  },
+  "airupschweiz.com": {
+   "ct": {
+    "unexpiredCerts": 3,
+    "earliestUnexpired": "2026-11-02"
+   },
+   "registered": "2024-04-03",
+   "ips": [
+    "104.21.68.162",
+    "172.67.196.225"
+   ],
+   "http": "406",
+   "title": null,
+   "fingerprints": []
+  },
+  "airupwaterbottlebelgium.com": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-10-18"
+   },
+   "registered": "2026-05-11",
+   "ips": [
+    "104.21.54.198",
+    "172.67.141.140"
+   ],
+   "http": "406",
+   "title": null,
+   "fingerprints": []
+  },
+  "airupwaterbottlephilippines.com": {
+   "ct": {
+    "unexpiredCerts": 3,
+    "earliestUnexpired": "2026-10-18"
+   },
+   "registered": "2026-03-18",
+   "ips": [
+    "104.21.51.185",
+    "172.67.184.33"
+   ],
+   "http": "406",
+   "title": null,
+   "fingerprints": []
+  },
+  "airupwaterbottlesingapore.com": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-10-18"
+   },
+   "registered": "2026-03-18",
+   "ips": [
+    "104.21.17.224",
+    "172.67.178.158"
+   ],
+   "http": "406",
+   "title": null,
+   "fingerprints": []
+  },
+  "babyglunder.com": {
+   "ct": {
+    "unexpiredCerts": 6,
+    "earliestUnexpired": "2026-09-20"
+   },
+   "registered": "2026-01-08",
+   "ips": [
+    "104.21.93.175",
+    "172.67.213.71"
+   ],
+   "http": "200",
+   "title": "Little Dutch | Tot 65% Korting Op De Hele Site - Baby Glunder",
+   "fingerprints": [
+    "generator:Wix.com Website Builder"
+   ]
+  },
+  "bottle-club.shop": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "?",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "getpinkgellac.shop": {
+   "ct": {
+    "unexpiredCerts": 6,
+    "earliestUnexpired": "2026-09-19"
+   },
+   "registered": "2026-05-24",
+   "ips": [
+    "195.96.130.218"
+   ],
+   "http": "000",
+   "title": null,
+   "fingerprints": []
+  },
+  "kleinestad.com": {
+   "ct": {
+    "unexpiredCerts": 5,
+    "earliestUnexpired": "2026-09-24"
+   },
+   "registered": "2025-12-10",
+   "ips": [
+    "104.21.15.201",
+    "172.67.206.230"
+   ],
+   "http": "200",
+   "title": "Little Dutch Outlet | Jouw One-Stop Babywinkel - KleineStad",
+   "fingerprints": [
+    "generator:Wix.com Website Builder"
+   ]
+  },
+  "littledutch-eshop.cz": {
+   "ct": {
+    "unexpiredCerts": 1,
+    "earliestUnexpired": "2026-11-21"
+   },
+   "registered": "2022-11-24",
+   "ips": [
+    "62.109.150.227"
+   ],
+   "http": "200",
+   "title": "Dopl\u0148ky a hra\u010dky pro d\u011bti | Little Dutch",
+   "fingerprints": [
+    "gtm:GTM-KLKRXDH"
+   ]
+  },
+  "littledutchfr.com": {
+   "ct": {
+    "unexpiredCerts": 4,
+    "earliestUnexpired": "2026-09-19"
+   },
+   "registered": "2025-10-18",
+   "ips": [
+    "199.19.95.159"
+   ],
+   "http": "403",
+   "title": "403 Forbidden",
+   "fingerprints": []
+  },
+  "loop-earplugs-nl.com": {
+   "ct": {
+    "unexpiredCerts": 4,
+    "earliestUnexpired": "2026-09-12"
+   },
+   "registered": "2026-09-09",
+   "ips": [
+    "104.21.13.192",
+    "172.67.133.19"
+   ],
+   "http": "406",
+   "title": null,
+   "fingerprints": []
+  },
+  "loop-earplugs.com": {
+   "ct": {
+    "unexpiredCerts": 7,
+    "earliestUnexpired": "2026-11-26"
+   },
+   "registered": "2026-11-26",
+   "ips": [
+    "104.21.67.155",
+    "172.67.177.240"
+   ],
+   "http": "200",
+   "title": "Loop Earplugs",
+   "fingerprints": [
+    "generator:WooCommerce 11.3.1",
+    "generator:WordPress 7.2",
+    "platform:woocommerce",
+    "wptheme:wp-content/themes/loop-store"
+   ]
+  },
+  "loopaerplugs.com": {
+   "ct": {
+    "unexpiredCerts": 3,
+    "earliestUnexpired": "2026-10-30"
+   },
+   "registered": "2026-10-30",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "loopearplugs-shop.top": {
+   "ct": {
+    "unexpiredCerts": 4,
+    "earliestUnexpired": "2026-09-15"
+   },
+   "registered": "2026-03-10",
+   "ips": [
+    "130.94.15.142"
+   ],
+   "http": "200",
+   "title": "loopearplugs",
+   "fingerprints": []
+  },
+  "loopearplugs.site": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-10-15"
+   },
+   "registered": "2026-06-19",
+   "ips": [
+    "104.21.96.92",
+    "172.67.176.70"
+   ],
+   "http": "200",
+   "title": "Experiencia Loop 2: Protecci\u00f3n auditiva con estilo | Loop Earplugs",
+   "fingerprints": [
+    "gtm:GTM-M2VWM8F",
+    "platform:woocommerce",
+    "shopid:14423288",
+    "shopify:loop-korea",
+    "shopify:loop-united-states",
+    "shopify:loopaustralia",
+    "shopify:loopearplugs",
+    "theme:Post Gifting Theme 25 | DO NOT ED..."
+   ]
+  },
+  "loopearplugss.com": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-10-25"
+   },
+   "registered": "2026-08-26",
+   "ips": [
+    "23.227.38.32"
+   ],
+   "http": "403",
+   "title": "Verifying your connection...",
+   "fingerprints": []
+  },
+  "loopearplugsshop.com": {
+   "ct": {
+    "unexpiredCerts": 4,
+    "earliestUnexpired": "2026-10-26"
+   },
+   "registered": "2026-07-01",
+   "ips": [
+    "104.21.82.204",
+    "172.67.162.223"
+   ],
+   "http": "200",
+   "title": "Loop Earplugs Products and Categories",
+   "fingerprints": []
+  },
+  "mypinkgellac.shop": {
+   "ct": {
+    "unexpiredCerts": 1,
+    "earliestUnexpired": "2026-10-25"
+   },
+   "registered": "?",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "outlcoa.com": {
+   "ct": {
+    "unexpiredCerts": 0,
+    "earliestUnexpired": null
+   },
+   "registered": "2026-02-11",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "pinkgellac-nl.shop": {
+   "ct": {
+    "unexpiredCerts": 7,
+    "earliestUnexpired": "2026-10-27"
+   },
+   "registered": "2026-10-27",
+   "ips": [
+    "104.18.13.234"
+   ],
+   "http": "200",
+   "title": "Waarschuwing - p***8",
+   "fingerprints": []
+  },
+  "pinkgellacnl.shop": {
+   "ct": {
+    "unexpiredCerts": 2,
+    "earliestUnexpired": "2026-10-21"
+   },
+   "registered": "?",
+   "ips": [
+    "104.21.17.194",
+    "172.67.178.53"
+   ],
+   "http": "301",
+   "title": null,
+   "fingerprints": []
+  },
+  "pinkgellacstore.shop": {
+   "ct": {
+    "unexpiredCerts": 5,
+    "earliestUnexpired": "2026-09-21"
+   },
+   "registered": "2026-05-20",
+   "ips": [
+    "23.252.79.228"
+   ],
+   "http": "000",
+   "title": null,
+   "fingerprints": []
+  },
+  "secrid-de.com": {
+   "ct": {
+    "unexpiredCerts": 3,
+    "earliestUnexpired": "2026-10-09"
+   },
+   "registered": "2026-02-14",
+   "ips": [
+    "104.21.38.71",
+    "172.67.219.214"
+   ],
+   "http": "522",
+   "title": null,
+   "fingerprints": []
+  },
+  "thepinkgellac.shop": {
+   "ct": {
+    "unexpiredCerts": 4,
+    "earliestUnexpired": "2026-10-09"
+   },
+   "registered": "2026-06-13",
+   "ips": [],
+   "http": null,
+   "title": null,
+   "fingerprints": null
+  },
+  "wehkampoutlet.com": {
+   "ct": {
+    "unexpiredCerts": 4,
+    "earliestUnexpired": "2026-09-16"
+   },
+   "registered": "2026-07-05",
+   "ips": [
+    "104.21.45.85",
+    "172.67.212.69"
+   ],
+   "http": "200",
+   "title": "Wonen &amp; Lifestyle, Speelgoed Online Sale - Wehkamp Outlet",
+   "fingerprints": [
+    "generator:Wix.com Website Builder"
+   ]
+  }
+ },
+ "ctSweep": {
+  "log": "Google ParcelYard 2027h1 (static-ct tiles)",
+  "entries": 14080000,
+  "bytes": 20542824668,
+  "seconds": 2977,
+  "fromMs": 1796837423603,
+  "toMs": 1796900256109,
+  "tokens": [
+   "airup",
+   "secrid",
+   "bugaboo",
+   "littledutch",
+   "loopearplug",
+   "loopplug",
+   "mountainsflame",
+   "pinkgellac",
+   "merrachi",
+   "arteantwerp",
+   "dopper"
+  ],
+  "hits": [
+   [
+    1796841632244,
+    "air-up.store"
+   ],
+   [
+    1796842622080,
+    "*.airupfly.com"
+   ],
+   [
+    1796842622080,
+    "airupfly.com"
+   ],
+   [
+    1796843496473,
+    "*.bugaboocity.com"
+   ],
+   [
+    1796843496473,
+    "bugaboocity.com"
+   ],
+   [
+    1796843524415,
+    "t71rydzs4o2xiel7kxi8ytfpzairupl.memorydb.us-east-1.amazonaws.com"
+   ],
+   [
+    1796843674644,
+    "*.bugaboocity.com"
+   ],
+   [
+    1796843674644,
+    "bugaboocity.com"
+   ],
+   [
+    1796847409107,
+    "www.wheelchairupgrades.com"
+   ],
+   [
+    1796847418548,
+    "www.wheelchairupgrades.com"
+   ],
+   [
+    1796848390098,
+    "mtrc.bugaboo.com"
+   ],
+   [
+    1796848881104,
+    "www.bugaboo-help.com"
+   ],
+   [
+    1796848894115,
+    "www.bugaboo-help.com"
+   ],
+   [
+    1796849014533,
+    "www.wheelchairupgrades.com"
+   ],
+   [
+    1796849682922,
+    "littledutch.nl"
+   ],
+   [
+    1796850141721,
+    "littledutch.nl"
+   ],
+   [
+    1796850160246,
+    "mtrc.bugaboo.com"
+   ],
+   [
+    1796850697159,
+    "www.bugaboo-help.com"
+   ],
+   [
+    1796851007546,
+    "track.hairup.ca"
+   ],
+   [
+    1796851016303,
+    "track.hairup.ca"
+   ],
+   [
+    1796853116142,
+    "oralhistory.pairup.world"
+   ],
+   [
+    1796856013007,
+    "bugaboo.io"
+   ],
+   [
+    1796857065238,
+    "*.bugaboo.bugaboo.svc.connext.com"
+   ],
+   [
+    1796859264201,
+    "*.pairup-campanhas.pages.dev"
+   ],
+   [
+    1796859264201,
+    "pairup-campanhas.pages.dev"
+   ],
+   [
+    1796860607109,
+    "links.agairupdate.com"
+   ],
+   [
+    1796860621095,
+    "links.agairupdate.com"
+   ],
+   [
+    1796860685538,
+    "links.agairupdate.com"
+   ],
+   [
+    1796861330741,
+    "*.bugaboocity.com"
+   ],
+   [
+    1796861330741,
+    "bugaboocity.com"
+   ],
+   [
+    1796861333811,
+    "*.bugaboocity.com"
+   ],
+   [
+    1796861333811,
+    "bugaboocity.com"
+   ],
+   [
+    1796861839569,
+    "links.agairupdate.com"
+   ],
+   [
+    1796863319521,
+    "*.bugaboopocket.com"
+   ],
+   [
+    1796863319521,
+    "bugaboopocket.com"
+   ],
+   [
+    1796863325335,
+    "*.bugaboopocket.com"
+   ],
+   [
+    1796863325335,
+    "bugaboopocket.com"
+   ],
+   [
+    1796863329240,
+    "*.bugaboopocket.com"
+   ],
+   [
+    1796863329240,
+    "bugaboopocket.com"
+   ],
+   [
+    1796863515136,
+    "*.loopearplugchile.com"
+   ],
+   [
+    1796863515136,
+    "loopearplugchile.com"
+   ],
+   [
+    1796863519931,
+    "*.loopearplugchile.com"
+   ],
+   [
+    1796863519931,
+    "loopearplugchile.com"
+   ],
+   [
+    1796863648149,
+    "www.bugaboo-help.com"
+   ],
+   [
+    1796863650355,
+    "www.bugaboo-help.com"
+   ],
+   [
+    1796863650584,
+    "www.bugaboo-help.com"
+   ],
+   [
+    1796863658149,
+    "www.bugaboo-help.com"
+   ],
+   [
+    1796863670720,
+    "www.airuplus.com"
+   ],
+   [
+    1796864243176,
+    "campanhas-pairup.nexosolutions.co"
+   ],
+   [
+    1796864255087,
+    "campanhas-pairup.nexosolutions.co"
+   ],
+   [
+    1796865152539,
+    "campanhas-pairup.nexosolutions.co"
+   ],
+   [
+    1796865160108,
+    "campanhas-pairup.nexosolutions.co"
+   ],
+   [
+    1796865386511,
+    "*.bugaboopocket.com"
+   ],
+   [
+    1796865386511,
+    "bugaboopocket.com"
+   ],
+   [
+    1796865390083,
+    "*.bugaboopocket.com"
+   ],
+   [
+    1796865390083,
+    "bugaboopocket.com"
+   ],
+   [
+    1796865396127,
+    "*.bugaboopocket.com"
+   ],
+   [
+    1796865396127,
+    "bugaboopocket.com"
+   ],
+   [
+    1796865660992,
+    "*.bugaboocity.com"
+   ],
+   [
+    1796865660992,
+    "bugaboocity.com"
+   ],
+   [
+    1796867154776,
+    "*.loopearplugchile.com"
+   ],
+   [
+    1796867154776,
+    "loopearplugchile.com"
+   ],
+   [
+    1796867776014,
+    "*.bugaboopocket.com"
+   ],
+   [
+    1796867776014,
+    "bugaboopocket.com"
+   ],
+   [
+    1796870514152,
+    "account.arte-antwerp.com"
+   ],
+   [
+    1796870560109,
+    "*.pairupdev.com"
+   ],
+   [
+    1796870560109,
+    "pairupdev.com"
+   ],
+   [
+    1796870564067,
+    "*.pairupdev.com"
+   ],
+   [
+    1796870564067,
+    "pairupdev.com"
+   ],
+   [
+    1796870569934,
+    "*.pairupdev.com"
+   ],
+   [
+    1796870569934,
+    "pairupdev.com"
+   ],
+   [
+    1796870668924,
+    "*.loopearplugpolska.com"
+   ],
+   [
+    1796870668924,
+    "loopearplugpolska.com"
+   ],
+   [
+    1796871991658,
+    "*.nz-loopearplug.com"
+   ],
+   [
+    1796871991658,
+    "nz-loopearplug.com"
+   ],
+   [
+    1796872142588,
+    "*.airuplife.com"
+   ],
+   [
+    1796872142588,
+    "airuplife.com"
+   ],
+   [
+    1796873553113,
+    "slidingdoorrepairuppereastside.com"
+   ],
+   [
+    1796873554694,
+    "www.slidingdoorrepairuppereastside.com"
+   ],
+   [
+    1796873701162,
+    "slidingdoorrepairuppereastside.com"
+   ],
+   [
+    1796873707549,
+    "www.slidingdoorrepairuppereastside.com"
+   ],
+   [
+    1796874801094,
+    "links.agairupdate.com"
+   ],
+   [
+    1796874816510,
+    "links.agairupdate.com"
+   ],
+   [
+    1796875049681,
+    "links.agairupdate.com"
+   ],
+   [
+    1796875411085,
+    "*.pairupdev.com"
+   ],
+   [
+    1796875411085,
+    "pairupdev.com"
+   ],
+   [
+    1796877512044,
+    "*.littledutchkids.com"
+   ],
+   [
+    1796877512044,
+    "littledutchkids.com"
+   ],
+   [
+    1796877671540,
+    "*.littledutchbeberemise.com"
+   ],
+   [
+    1796877671540,
+    "littledutchbeberemise.com"
+   ],
+   [
+    1796877674727,
+    "*.littledutchbeberemise.com"
+   ],
+   [
+    1796877674727,
+    "littledutchbeberemise.com"
+   ],
+   [
+    1796878417497,
+    "*.airupaustria.com"
+   ],
+   [
+    1796878417497,
+    "airupaustria.com"
+   ],
+   [
+    1796878420379,
+    "*.airupaustria.com"
+   ],
+   [
+    1796878420379,
+    "airupaustria.com"
+   ],
+   [
+    1796879107148,
+    "*.airupaustria.com"
+   ],
+   [
+    1796879107148,
+    "airupaustria.com"
+   ],
+   [
+    1796879111022,
+    "*.airupaustria.com"
+   ],
+   [
+    1796879111022,
+    "airupaustria.com"
+   ],
+   [
+    1796879620367,
+    "dopperstales.com"
+   ],
+   [
+    1796879620367,
+    "www.dopperstales.com"
+   ],
+   [
+    1796880315267,
+    "dopper.hanegraaff.nl"
+   ],
+   [
+    1796880315340,
+    "dopper.hanegraaff.nl"
+   ],
+   [
+    1796880704118,
+    "*.dopperenpartners.nl"
+   ],
+   [
+    1796880704118,
+    "dopperenpartners.nl"
+   ],
+   [
+    1796882747121,
+    "med.airupagencia.com.br"
+   ],
+   [
+    1796882750017,
+    "med.airupagencia.com.br"
+   ],
+   [
+    1796882759615,
+    "med.airupagencia.com.br"
+   ],
+   [
+    1796884199527,
+    "ricardopperez.com"
+   ],
+   [
+    1796886220576,
+    "*.airupeesti.com"
+   ],
+   [
+    1796886220576,
+    "airupeesti.com"
+   ],
+   [
+    1796887781746,
+    "*.loopearplugs-loop.com"
+   ],
+   [
+    1796887781746,
+    "loopearplugs-loop.com"
+   ],
+   [
+    1796887854520,
+    "*.loopearplugs-loop.com"
+   ],
+   [
+    1796887854520,
+    "loopearplugs-loop.com"
+   ],
+   [
+    1796888138538,
+    "*.loopearplugs-za.com"
+   ],
+   [
+    1796888138538,
+    "loopearplugs-za.com"
+   ],
+   [
+    1796888339897,
+    "*.loopearplugs-nl.com"
+   ],
+   [
+    1796888339897,
+    "loopearplugs-nl.com"
+   ],
+   [
+    1796888503052,
+    "*.serverairupas.direct.quickconnect.to"
+   ],
+   [
+    1796888503052,
+    "serverairupas.direct.quickconnect.to"
+   ],
+   [
+    1796888525880,
+    "*.serverairupas.direct.quickconnect.to"
+   ],
+   [
+    1796888525880,
+    "serverairupas.direct.quickconnect.to"
+   ],
+   [
+    1796888537665,
+    "amairuproducciones.com"
+   ],
+   [
+    1796888537665,
+    "www.amairuproducciones.com"
+   ],
+   [
+    1796888831860,
+    "*.loop-earplugs-no.com"
+   ],
+   [
+    1796888831860,
+    "loop-earplugs-no.com"
+   ],
+   [
+    1796888907937,
+    "med.airupagencia.com.br"
+   ],
+   [
+    1796888923847,
+    "med.airupagencia.com.br"
+   ],
+   [
+    1796888926750,
+    "med.airupagencia.com.br"
+   ],
+   [
+    1796889224810,
+    "*.littledutchkind.com"
+   ],
+   [
+    1796889224810,
+    "littledutchkind.com"
+   ],
+   [
+    1796889233573,
+    "*.littledutchkind.com"
+   ],
+   [
+    1796889233573,
+    "littledutchkind.com"
+   ],
+   [
+    1796889255305,
+    "api.pairup.social"
+   ],
+   [
+    1796889255305,
+    "auth.pairup.social"
+   ],
+   [
+    1796889259437,
+    "api.pairup.social"
+   ],
+   [
+    1796889259437,
+    "auth.pairup.social"
+   ],
+   [
+    1796889259587,
+    "api.pairup.social"
+   ],
+   [
+    1796889259587,
+    "auth.pairup.social"
+   ],
+   [
+    1796890008927,
+    "*.loopearplugs-nl.com"
+   ],
+   [
+    1796890008927,
+    "loopearplugs-nl.com"
+   ],
+   [
+    1796892086113,
+    "*.air-up-fr.fr"
+   ],
+   [
+    1796892086113,
+    "air-up-fr.fr"
+   ],
+   [
+    1796892189344,
+    "chairupholstery.ae"
+   ],
+   [
+    1796892189344,
+    "www.chairupholstery.ae"
+   ],
+   [
+    1796892189888,
+    "chairupholstery.ae"
+   ],
+   [
+    1796892189888,
+    "www.chairupholstery.ae"
+   ],
+   [
+    1796892534106,
+    "*.loopearplugs-in.com"
+   ],
+   [
+    1796892534106,
+    "loopearplugs-in.com"
+   ],
+   [
+    1796892536482,
+    "*.loopearplugs-in.com"
+   ],
+   [
+    1796892536482,
+    "loopearplugs-in.com"
+   ],
+   [
+    1796893733182,
+    "*.air-up-fr.fr"
+   ],
+   [
+    1796893733182,
+    "air-up-fr.fr"
+   ],
+   [
+    1796895310257,
+    "airupsuomis.com"
+   ],
+   [
+    1796895425724,
+    "*.air-up-fr.fr"
+   ],
+   [
+    1796895425724,
+    "air-up-fr.fr"
+   ],
+   [
+    1796895490444,
+    "*.air-up-fr.fr"
+   ],
+   [
+    1796895490444,
+    "air-up-fr.fr"
+   ],
+   [
+    1796895641967,
+    "www.airupsuomis.com"
+   ],
+   [
+    1796897300936,
+    "airupload.com.ph"
+   ],
+   [
+    1796897500961,
+    "dopper.com.br"
+   ],
+   [
+    1796898791349,
+    "airupee.in"
+   ],
+   [
+    1796898791349,
+    "www.airupee.in"
+   ],
+   [
+    1796900074331,
+    "*.merrachi.app"
+   ],
+   [
+    1796900074331,
+    "merrachi.app"
+   ]
+  ]
+ },
+ "ctSweepChecked": {
+  "air-up-fr.fr": {
+   "registered": "2026-06-15",
+   "ips": [
+    "104.21.49.100",
+    "172.67.161.157"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "airupaustria.com": {
+   "registered": "2026-08-14",
+   "ips": [
+    "104.21.20.233",
+    "172.67.194.193"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "airupeesti.com": {
+   "registered": "2024-06-20",
+   "ips": [
+    "104.21.69.194",
+    "172.67.212.102"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "airupsuomis.com": {
+   "registered": "2025-12-10",
+   "ips": [
+    "162.4.84.248"
+   ],
+   "http": "000",
+   "title": null
+  },
+  "airuplife.com": {
+   "registered": null,
+   "ips": [
+    "13.223.25.84",
+    "54.243.117.197"
+   ],
+   "http": "403",
+   "title": "Just a moment..."
+  },
+  "airupfly.com": {
+   "registered": null,
+   "ips": [
+    "54.215.31.113"
+   ],
+   "http": "000",
+   "title": null
+  },
+  "airuplus.com": {
+   "registered": null,
+   "ips": [
+    "23.227.38.65"
+   ],
+   "http": "200",
+   "title": "AIR U+ | Cleaning Tools, Scrub Brushes, Mop Pads &amp; Dusters"
+  },
+  "air-up.store": {
+   "registered": null,
+   "ips": [
+    "162.159.143.30",
+    "172.66.3.26"
+   ],
+   "http": "403",
+   "title": "Just a moment..."
+  },
+  "bugaboocity.com": {
+   "registered": "2014-06-04",
+   "ips": [
+    "104.21.18.204",
+    "172.67.183.86"
+   ],
+   "http": "200",
+   "title": "Crafting Cheerfully - Crafting Cheerfully"
+  },
+  "bugaboopocket.com": {
+   "registered": "2021-05-16",
+   "ips": [
+    "198.71.191.155"
+   ],
+   "http": "200",
+   "title": "Home - Bugaboo Pocket"
+  },
+  "bugaboo-help.com": {
+   "registered": "2025-10-21",
+   "ips": [
+    "198.202.211.1"
+   ],
+   "http": "200",
+   "title": "Bugaboo"
+  },
+  "bugaboo.io": {
+   "registered": null,
+   "ips": [
+    "13.248.169.48",
+    "76.223.54.146"
+   ],
+   "http": "200",
+   "title": null
+  },
+  "littledutchbeberemise.com": {
+   "registered": "2026-03-03",
+   "ips": [
+    "104.21.42.247",
+    "172.67.213.222"
+   ],
+   "http": "403",
+   "title": "403 Forbidden"
+  },
+  "littledutchkind.com": {
+   "registered": "2025-03-24",
+   "ips": [
+    "104.21.34.93",
+    "172.67.202.156"
+   ],
+   "http": "403",
+   "title": "403 Forbidden"
+  },
+  "littledutchkids.com": {
+   "registered": "2025-03-27",
+   "ips": [
+    "104.21.15.121",
+    "172.67.162.152"
+   ],
+   "http": "403",
+   "title": "403 Forbidden"
+  },
+  "loop-earplugs-no.com": {
+   "registered": "2026-06-16",
+   "ips": [
+    "104.21.77.31",
+    "172.67.203.253"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "loopearplugchile.com": {
+   "registered": "2025-12-20",
+   "ips": [
+    "104.21.79.116",
+    "172.67.170.132"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "loopearplugpolska.com": {
+   "registered": "2025-12-20",
+   "ips": [
+    "196.198.12.231"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "loopearplugs-in.com": {
+   "registered": "2026-06-16",
+   "ips": [
+    "104.21.67.111",
+    "172.67.221.157"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "loopearplugs-loop.com": {
+   "registered": "2026-12-10",
+   "ips": [
+    "104.21.16.1",
+    "104.21.32.1"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "loopearplugs-za.com": {
+   "registered": "2026-06-16",
+   "ips": [
+    "104.21.12.5",
+    "172.67.131.215"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "nz-loopearplug.com": {
+   "registered": "2026-10-12",
+   "ips": [
+    "104.21.13.149",
+    "172.67.200.159"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "loopearplugs-nl.com": {
+   "registered": null,
+   "ips": [
+    "104.21.78.145",
+    "172.67.223.4"
+   ],
+   "http": "406",
+   "title": null
+  },
+  "dopperstales.com": {
+   "registered": null,
+   "ips": [
+    "104.21.63.76",
+    "172.67.170.70"
+   ],
+   "http": "200",
+   "title": "Home - Dopper&#039;s Tales"
+  },
+  "dopper.com.br": {
+   "registered": null,
+   "ips": [
+    "216.198.79.1"
+   ],
+   "http": "200",
+   "title": "Doper"
+  },
+  "dopperenpartners.nl": {
+   "registered": null,
+   "ips": [
+    "37.235.84.80"
+   ],
+   "http": "200",
+   "title": "Tinke in Barendrecht | Verzekeringen en hypotheken"
+  },
+  "merrachi.app": {
+   "registered": null,
+   "ips": [
+    "104.21.41.120",
+    "172.67.164.193"
+   ],
+   "http": "400",
+   "title": "400 Bad Request"
+  }
+ },
+ "googleAdsTransparency": {
+  "domainsChecked": 28,
+  "locations": [
+   "NL",
+   "BE",
+   "DE"
+  ],
+  "withAds": 0,
+  "controls": {
+   "air-up.com": 40,
+   "loopearplugs.com": 40
+  }
+ },
+ "urlscanIpPivot": {
+  "45.14.225.5": "24 other-brand lookalike domains (seed airup-sale.de)",
+  "195.96.130.218": "3 .shop domains (seed getpinkgellac.shop)",
+  "195.96.131.66": 0,
+  "196.196.13.226": 0,
+  "130.94.15.142": "2 unrelated .shop"
+ },
+ "whoisdsFree": {
+  "namesPerDay": 70000,
+  "daysDownloadable": "~3",
+  "brandMatches3Days": [
+   "bugaboos.es",
+   "clairup.fr"
+  ]
+ }
+}

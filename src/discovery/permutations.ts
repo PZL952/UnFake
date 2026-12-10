@@ -24,6 +24,18 @@ export const COUNTRY_WORDS = [
   "italy", "portugal", "polska", "sverige", "danmark", "denmark", "norge", "suomi", "finland", "ireland", "uk", "usa",
 ];
 const COUNTRY_TLDS = ["com", "shop", "store", "online", "top"];
+/**
+ * Country word on that country's own ccTLD ("brandosterreich.at", measured 2026-12-07: air-uposterreich.at) and
+ * second-level names sold like a TLD (airup.com.de: one IP hosted a multi-brand .com.de network).
+ */
+const COUNTRY_CCTLD: Record<string, string> = {
+  netherlands: "nl", holland: "nl", nederland: "nl", belgium: "be", belgique: "be", belgien: "be", vlaanderen: "be",
+  deutschland: "de", germany: "de", osterreich: "at", oesterreich: "at", austria: "at", schweiz: "ch", suisse: "ch",
+  swiss: "ch", france: "fr", luxembourg: "lu", espana: "es", spain: "es", italia: "it", italy: "it", portugal: "pt",
+  polska: "pl", sverige: "se", danmark: "dk", denmark: "dk", norge: "no", suomi: "fi", finland: "fi", ireland: "ie", uk: "co.uk",
+};
+// de.com, eu.com and co.com answer NS for every name (wildcard, measured 2026-12-10): never a useful signal.
+const SECOND_LEVEL_TLDS = ["com.de", "uk.com", "us.com"];
 
 /** Product words usable inside a domain name ("bottle" in "brandbottleuk.com"): ASCII, one word, 3 to 12 letters. */
 export const domainProductWords = (terms: string[]) =>
@@ -72,7 +84,7 @@ export function generatePermutations(tokens: string[], opts: { typos?: boolean; 
   };
   for (const raw of tokens) {
     const token = raw.toLowerCase();
-    add(token, [...CORE_TLDS, ...EXTRA_TLDS], "exact_tld");
+    add(token, [...CORE_TLDS, ...EXTRA_TLDS, ...SECOND_LEVEL_TLDS], "exact_tld");
     for (const w of AFFIX_WORDS) {
       add(`${token}${w}`, [...CORE_TLDS, "top", "site"], "affix");
       add(`${token}-${w}`, [...CORE_TLDS, "top", "site"], "affix");
@@ -80,6 +92,10 @@ export function generatePermutations(tokens: string[], opts: { typos?: boolean; 
     for (const w of COUNTRY_WORDS) {
       add(`${token}${w}`, COUNTRY_TLDS, "affix");
       add(`${token}-${w}`, COUNTRY_TLDS, "affix");
+    }
+    for (const [w, cc] of Object.entries(COUNTRY_CCTLD)) {
+      add(`${token}${w}`, [cc], "affix");
+      add(`${token}-${w}`, [cc], "affix");
     }
     // Brand + product word, alone or with a market ("brandbottle.com", "brandbottleuk.com", "brand-bottle-belgium.com").
     for (const p of opts.productWords ?? []) {
