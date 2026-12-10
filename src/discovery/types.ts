@@ -24,6 +24,11 @@ export const BrandProfileSchema = z.object({
   /** Words that indicate the page is about this brand's product category (for relevance). */
   categoryTerms: z.array(z.string()).default([]),
   /**
+   * Marketplace sweep: a search phrase for the product's design WITHOUT the brand name ("ring earplugs noise
+   * reduction"), entered by an operator, to find unbranded copies. Optional.
+   */
+  marketQuery: z.string().optional(),
+  /**
    * The brand's own social accounts ("instagram.com/name", "tiktok.com/@name"), read from links on its official site
    * during a scan. Not stored on the brand row; operators list extra own accounts in authorizedDomains the same way.
    */
@@ -52,6 +57,7 @@ export type SourceId =
   | "meta_ad_library"
   | "dataforseo_google_ads"
   | "urlscan_search"
+  | "market_sweep"
   | "manual";
 
 /** Sources that search with an official product photo (reverse image search): their hits are discovery, verified later. */
@@ -75,6 +81,21 @@ export type ThreatCategory =
   | "inactive_or_suspended"
   | "no_website"
   | "insufficient_evidence";
+
+/** AI judgement (advisory) of a marketplace thumbnail against the brand's official product photos. */
+export interface DesignCheck {
+  /** Same kind of product with the same distinctive design (genuine or copy: a thumbnail cannot tell). */
+  sameDesign: boolean;
+  /** A crop or edit of one of the official photos. */
+  samePhoto: boolean;
+  /** The brand's logo or name is visible in the thumbnail. */
+  brandVisible: boolean;
+  confidence: number;
+  /** The official photos it was compared with. */
+  references: string[];
+  model: string;
+  checkedAt: string;
+}
 
 export interface Provenance {
   source: SourceId;
@@ -169,6 +190,8 @@ export interface Candidate {
   googleAds?: GoogleAdsFacts;
   /** For pages found by Google image search: whether the page really shows the official photo. */
   photoCheck?: PhotoCheck;
+  /** Marketplace sweep: AI comparison of the listing thumbnail with official product photos. Advisory, never proof. */
+  designCheck?: DesignCheck;
   /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
   urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
   /**

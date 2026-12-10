@@ -85,6 +85,12 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
             ["Seller", c.seller],
             ["Price", c.price !== undefined ? `${c.price} ${c.currency ?? ""}` : undefined],
             ["Cluster", c.clusterHints?.join("; ")],
+            [
+              "AI design check (advice)",
+              c.designCheck
+                ? `${c.designCheck.sameDesign ? "same design" : "different design"} as the brand's product${c.designCheck.samePhoto ? " · same photo" : ""}${c.designCheck.brandVisible ? " · brand name/logo visible" : " · no brand name/logo"} · confidence ${Math.round(c.designCheck.confidence * 100)}% · ${fmtDate(c.designCheck.checkedAt)}`
+                : undefined,
+            ],
           ]} />
         </Card>
         {(c.lastGoodPage || c.urlscanSeen?.length) && (

@@ -402,3 +402,31 @@ export async function dataForSeoBalance(): Promise<number | undefined> {
   const money = (got?.tasks?.[0]?.result?.[0] as { money?: { balance?: number } } | undefined)?.money;
   return num(money?.balance);
 }
+
+/** One Google Images result: the page it is on, Google's thumbnail and the full image (third-party URLs, untrusted). */
+export interface ImageHit {
+  url: string;
+  title?: string;
+  thumb?: string;
+  image?: string;
+  rank: number;
+}
+
+/**
+ * Google Images via DataForSEO (normal priority). With a `site:` operator this reaches marketplaces without fetching
+ * them (docs/benchmark/MARKET_BENCH.md). Billed like an organic query: $0.003 with site:, $0.0006 without.
+ */
+export async function googleImages(keyword: string, budget: Budget, opts: SearchRunOptions & { depth?: number } = {}): Promise<ImageHit[]> {
+  const price = organicPrice(keyword);
+  if (!opts.taskId) budget.spend("dataforseo", "paid", price);
+  const items = await dfsTask(
+    "serp/google/images",
+    { keyword, location_code: 2528, language_code: "en", depth: opts.depth ?? 100 },
+    1,
+    opts,
+    () => budget.spend("dataforseo", "paid", price),
+  );
+  return items
+    .filter((i) => i.type === "images_search" && typeof i.url === "string")
+    .map((i, n) => ({ url: str(i.url) as string, title: str(i.title) ?? str(i.alt), thumb: str(i.encoded_url), image: str(i.source_url), rank: n + 1 }));
+}

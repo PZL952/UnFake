@@ -121,6 +121,12 @@ const openAiCompatible: Provider = {
   },
 };
 
+/** Anthropic image source: a data URL (image already fetched through safeFetch) as base64, anything else by URL. */
+function imageSource(url: string) {
+  const m = /^data:(image\/(?:jpeg|png|gif|webp));base64,(.+)$/.exec(url);
+  return m ? { type: "base64" as const, media_type: m[1] as "image/jpeg" | "image/png" | "image/gif" | "image/webp", data: m[2] as string } : { type: "url" as const, url };
+}
+
 const anthropic: Provider = {
   id: "anthropic",
   async classify(input, model, spec = TRIAGE_SPEC) {
@@ -133,7 +139,7 @@ const anthropic: Provider = {
         {
           role: "user",
           content: [
-            ...input.imageUrls.map((url) => ({ type: "image" as const, source: { type: "url" as const, url } })),
+            ...input.imageUrls.map((url) => ({ type: "image" as const, source: imageSource(url) })),
             { type: "text" as const, text: input.user },
           ],
         },

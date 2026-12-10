@@ -31,6 +31,8 @@ const SOURCE_LABEL: Record<string, string> = {
   meta_ad_library: "Meta Ad Library",
   dataforseo_google_ads: "Google Ads",
   urlscan_search: "urlscan.io",
+  ct_log: "CT monitor",
+  market_sweep: "Marketplace sweep",
   manual: "Manual",
 };
 const PAGE = 40;

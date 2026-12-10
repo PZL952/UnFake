@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Badge, Button, Card, DeleteForm, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { authorizationValid } from "@/ops/caseFlow";
-import { addAuthorization, deleteBrand, evidenceLink, revokeAuthorization, startScan, suggestBrandTerms, updateBrand } from "../../actions";
+import { addAuthorization, deleteBrand, evidenceLink, revokeAuthorization, runMarketSweepNow, startScan, suggestBrandTerms, updateBrand, updateMarketSweep } from "../../actions";
 
 // Suggesting product words reads the official site and calls the AI provider.
 export const maxDuration = 60;
@@ -106,6 +106,34 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           </details>
         </Card>
       </div>
+      <Card title="Marketplace sweep">
+        {"market_sweep" in b ? (
+          <>
+            <p className="mb-3 text-sm text-stone-600">
+              Searches AliExpress, Alibaba, DHgate, Temu, SHEIN, Amazon, eBay, Etsy, TikTok and bol through Google Images (the marketplaces themselves are never visited). An AI model compares each result with the product photos entered above: &quot;same design&quot; is advice, never proof. Finds unbranded copies; acting on those usually needs the brand&apos;s registered design. About $0.05–0.20 per run.
+            </p>
+            {!products.some((p) => p.image) && <Notice tone="amber">Enter at least one product photo URL under Products: without it the listings are found but not compared.</Notice>}
+            <form action={updateMarketSweep} className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <input type="hidden" name="brand_id" value={id} />
+              <label className="flex items-center gap-2"><input type="checkbox" name="market_sweep" defaultChecked={Boolean(b.market_sweep)} /> Weekly (customers only)</label>
+              <label className="md:col-span-2">
+                Design search phrase <span className="font-normal text-stone-400">(without the brand name, optional)</span>
+                <input name="market_query" defaultValue={b.market_query ?? ""} placeholder="ring earplugs noise reduction silicone" />
+              </label>
+              <div className="flex items-center gap-3 md:col-span-3">
+                <Button type="submit" variant="secondary">Save</Button>
+                <span className="text-xs text-stone-500">Last sweep: {b.market_sweep_at ? fmtDate(b.market_sweep_at) : "never"}</span>
+              </div>
+            </form>
+            <form action={runMarketSweepNow} className="mt-3 border-t border-stone-100 pt-3">
+              <input type="hidden" name="brand_id" value={id} />
+              <Button type="submit" disabled={!searchReady}>Run marketplace sweep now</Button>
+            </form>
+          </>
+        ) : (
+          <p className="text-sm text-stone-500">Not available yet: apply supabase/migrations/20261210150000_market_sweep.sql.</p>
+        )}
+      </Card>
       <Card title="Brand profile and monitoring">
         <form action={updateBrand} className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <input type="hidden" name="id" value={id} />
