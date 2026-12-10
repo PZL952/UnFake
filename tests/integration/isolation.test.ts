@@ -148,7 +148,7 @@ describe.skipIf(!up)("customer isolation (RLS)", () => {
   });
 
   it("evidence files are signed only when shared with the customer on a published case", async () => {
-    const put = async (name: string, visible: boolean, caseId: string, org: string) => {
+    const put = async (name: string, visible: boolean, caseId: string | undefined, org: string | undefined) => {
       const path = `${org}/${caseId}/${name}-${run}.txt`;
       await staff.storage.from("evidence").upload(path, new Blob([name]), { contentType: "text/plain" });
       await staff.from("evidence").insert({ org_id: org, case_id: caseId, kind: "document", storage_path: path, file_name: `${name}.txt`, sha256: name.padEnd(64, "0"), customer_visible: visible }).throwOnError();
