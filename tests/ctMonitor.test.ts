@@ -160,3 +160,16 @@ describe("processLog (incremental, checkpointed)", () => {
     expect(r.nextIndex).toBe(96 * W);
   });
 });
+
+describe("lookalike permutations for known network patterns", () => {
+  it("adds country word on its own ccTLD and second-level names", async () => {
+    const { generatePermutations } = await import("../src/discovery/permutations");
+    const { registrableDomain } = await import("../src/discovery/normalize");
+    const set = new Set(generatePermutations(["air-up", "airup"], { typos: false }).map((p) => p.domain));
+    expect(set.has("air-uposterreich.at")).toBe(true);
+    expect(set.has("airup.com.de")).toBe(true);
+    expect(set.has("airup-schweiz.ch")).toBe(true);
+    expect(registrableDomain("shop.fixture-brand.com.de")).toBe("fixture-brand.com.de");
+    expect(new CtMatcher(brands).match("www.airup.com.de").map((m) => m.registrableDomain)).toEqual(["airup.com.de"]);
+  });
+});

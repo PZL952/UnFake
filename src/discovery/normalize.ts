@@ -30,10 +30,11 @@ export function normalizeUrl(input: string): string | null {
 }
 
 /**
- * Second-level names that big marketplaces use like a public suffix but that the Public Suffix List does not list, so a
- * PSL lookup returns the shared name ("com.be") for every shop under it. Measured: amazon.com.be became "com.be".
+ * Second-level names sold like a public suffix that the PSL lookup (ICANN section) does not treat as one, so it
+ * returns the shared name for every shop under it. Measured: amazon.com.be became "com.be"; fake-shop networks use
+ * the CentralNic-style names (brand.com.de, tedbaker.com.de, havaianas.com.de on one IP, 2026-12-07).
  */
-const EXTRA_SUFFIXES = new Set(["com.be"]);
+const EXTRA_SUFFIXES = new Set(["com.be", "com.de", "de.com", "eu.com", "uk.com", "us.com", "co.com", "gb.net", "uk.net"]);
 
 export function registrableDomain(hostOrUrl: string): string | null {
   const p = parse(hostOrUrl);

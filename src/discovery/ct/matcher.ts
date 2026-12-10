@@ -7,7 +7,6 @@
  * That keeps "loopearplugs-za.com" and "nz-loopearplug.com" but drops "chairupholstery.ae" for the token "airup".
  */
 import { domainToUnicode } from "node:url";
-import { parse } from "tldts";
 import { isWithinDomains, registrableDomain } from "../normalize";
 import { AFFIX_WORDS, COUNTRY_WORDS, typoVariants } from "../permutations";
 
@@ -170,7 +169,8 @@ export class CtMatcher {
     const reg = registrableDomain(host);
     if (!reg) return [];
     const parts: string[] = [];
-    const name = parse(reg).domainWithoutSuffix;
+    // The registrable domain is one label plus its suffix (also for brand.com.de, see normalize.ts).
+    const name = reg.split(".")[0];
     if (name) parts.push(name);
     if (HOSTED_SUFFIXES.some((s) => reg === s)) {
       const first = host.slice(0, host.length - reg.length - 1).split(".").pop();
