@@ -20,7 +20,8 @@
     "db:start": "supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,supavisor",
     "db:reset": "supabase db reset",
     "worker": "tsx scripts/worker.ts",
-    "ops:add-staff": "tsx scripts/add-staff.ts"
+    "ops:add-staff": "tsx scripts/add-staff.ts",
+    "demo:seed": "tsx --env-file=.env.local scripts/seed-demo.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",

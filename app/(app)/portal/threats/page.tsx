@@ -87,10 +87,10 @@ export default async function Threats({ searchParams }: { searchParams: Promise<
                 <tr>
                   <th>{t.threats.cols.threat}</th>
                   <th className="hidden md:table-cell">{t.threats.cols.category}</th>
-                  <th>{sortLink("risk", t.threats.cols.risk)}</th>
+                  <th className="hidden sm:table-cell">{sortLink("risk", t.threats.cols.risk)}</th>
                   <th className="hidden lg:table-cell">{sortLink("found", t.threats.cols.found)}</th>
                   <th className="hidden xl:table-cell">{t.threats.cols.evidence}</th>
-                  <th>{sortLink("updated", t.threats.cols.status)}</th>
+                  <th className="hidden sm:table-cell">{sortLink("updated", t.threats.cols.status)}</th>
                   <th className="hidden lg:table-cell">{t.threats.cols.action}</th>
                   <th className="hidden xl:table-cell">{t.threats.cols.specialist}</th>
                 </tr>
@@ -107,12 +107,16 @@ export default async function Threats({ searchParams }: { searchParams: Promise<
                           <span>{p.kind === "website" ? <DefangedUrl url={hostOf(c.target_url ?? "")} /> : p.name}</span>
                           <span className="num text-subtle">{caseRef(id)}</span>
                         </span>
+                        <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] sm:hidden">
+                          <StatusDot tone={statusTone(c.status)}>{t.status[c.status ?? ""] ?? c.status}</StatusDot>
+                          {isRisk(c.risk_level) && <Level level={riskLevel(c.risk_level)} label={t.risk[c.risk_level]} />}
+                        </span>
                       </td>
                       <td className="hidden md:table-cell">{c.category ? <Tag>{t.category[c.category as CustomerCategory]}</Tag> : "–"}</td>
-                      <td>{isRisk(c.risk_level) ? <Level level={riskLevel(c.risk_level)} label={t.risk[c.risk_level]} /> : <span className="text-muted">–</span>}</td>
+                      <td className="hidden sm:table-cell">{isRisk(c.risk_level) ? <Level level={riskLevel(c.risk_level)} label={t.risk[c.risk_level]} /> : <span className="text-muted">–</span>}</td>
                       <td className="num hidden whitespace-nowrap lg:table-cell">{day(c.first_seen ?? c.published_at)}</td>
                       <td className="hidden whitespace-nowrap text-muted xl:table-cell">{c.evidence_count ? t.threats.evidenceCount(c.evidence_count) : t.threats.noEvidence}</td>
-                      <td><StatusDot tone={statusTone(c.status)}>{t.status[c.status ?? ""] ?? c.status}</StatusDot></td>
+                      <td className="hidden sm:table-cell"><StatusDot tone={statusTone(c.status)}>{t.status[c.status ?? ""] ?? c.status}</StatusDot></td>
                       <td className="hidden lg:table-cell">
                         {c.status === "awaiting_approval" ? (
                           <Link href={`/portal/approvals#${id}`} className="font-[540] text-alert-ink hover:underline">{t.requiredAction.awaiting_approval}</Link>

@@ -154,7 +154,7 @@ export default async function Overview() {
               </p>
             ))}
             <div className="mt-4">
-              <p className="mb-2 text-[12px] font-[560] text-muted">Estimated spend by provider</p>
+              <p className="mb-2 text-[12px] font-[560] text-muted">Estimated spend by provider (USD)</p>
               <Bars items={spend.perProvider.slice(0, 5).map((p) => ({ key: p.provider, label: p.provider, value: Math.round(p.usd * 100) / 100 }))} empty="No scans in this period." />
             </div>
           </Panel>

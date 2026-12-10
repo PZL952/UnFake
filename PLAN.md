@@ -6,6 +6,14 @@
 - **Phase 3 – internal ops MVP: built and tested locally** (local Supabase stack + `next build` + Playwright walk-through). Not deployed: needs a Supabase project and Vercel account.
 - Phases 4–5: not started.
 
+## Premium portals (2026-12-10, branch claude/project-thread-bazvkm)
+Customer portal and operations platform rebuilt on one app design system (`docs/APP_DESIGN.md`, `docs/DATA_MODEL.md`).
+Customers read only `portal_*` views; approvals are append-only with an evidence version; removal needs a basis.
+Deploy: run `supabase/migrations/20261210010000_premium_portals.sql` in the Supabase SQL Editor before merge; staff
+fill in their profile under /ops/settings and set an account manager per customer. Demo data for local walkthroughs:
+`pnpm demo:seed` (local stack only). Deferred: Slack/Teams notifications, customer self-service brand edits (now a
+proposal message), PDF export of the portal report beyond print-to-PDF, SLA timers.
+
 ## Roadmap (single source; consolidated 2026-12-04 from the engine audit and the tasks below)
 Priority: detection accuracy, reliability, maintainability, commercial readiness. No new features until "Now" is done.
 
