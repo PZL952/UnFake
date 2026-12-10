@@ -10,13 +10,14 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
   const { db, user } = await requireStaff();
   const head = { count: "exact" as const, head: true };
   const today = new Date().toISOString().slice(0, 10);
-  const [{ count: requests }, { data: review }, { count: messages }, { data: toSubmit }, { count: followUps }] = await Promise.all([
+  const [{ count: requests }, { data: review }, { count: messages }, { data: toSubmit }, { count: followUps }, { count: activeScans }] = await Promise.all([
     db.from("scan_requests").select("id", head).eq("status", "new"),
     // Counted per group (domain, or seller/listing on platforms), like the queue.
     db.from("findings").select("brand_id, registrable_domain, url, facts->seller").eq("review_status", "new").gte("score", 30).limit(5000),
     db.from("case_messages").select("id", head).eq("author_kind", "customer").is("handled_at", null),
     db.from("cases").select("id").eq("status", "approved").limit(500),
     db.from("complaints").select("id", head).eq("status", "submitted").lte("follow_up_at", today).in("outcome", ["pending", "acknowledged", "more_info"]),
+    db.from("scans").select("id", head).in("status", ["queued", "running"]),
   ]);
   const queue = new Set((review ?? []).map((f) => queueGroupKey({ ...f, facts: { seller: f.seller as string | undefined } }))).size;
   const groups: NavGroup[] = [
@@ -41,7 +42,7 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
     {
       label: "Intelligence",
       items: [
-        { href: "/ops/scans", label: "Scans", icon: <IconScan /> },
+        { href: "/ops/scans", label: "Scans", icon: <IconScan />, count: activeScans ?? 0 },
         { href: "/ops/meta", label: "Meta ads", icon: <IconAds /> },
         { href: "/ops/google-ads", label: "Google ads", icon: <IconAds /> },
         { href: "/ops/ct", label: "CT monitor", icon: <IconScan /> },
