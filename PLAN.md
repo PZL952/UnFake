@@ -71,6 +71,9 @@ photo (2 colour variants of one render).
 16. Ads: Meta Ad Library search only matches text; add searches on product names and on look-alike domains already
     found; Google Ads checks for every suspicious queue domain instead of at most 3.
 
+**Advanced discovery plan (2026-12-10, awaiting approval)**: `docs/ADVANCED_DISCOVERY_PLAN.md` (CT watch, related-shop
+fingerprints, rendered inspection, weekly marketplace sweep, eBay Browse API; GO/NO-GO per technology).
+
 **Deferred (scope freeze)**: CT subscriptions, extra providers, adaptive AI search, major UI changes, international expansion.
 
 ## Earlier tasks (history)
