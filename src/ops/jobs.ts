@@ -33,8 +33,8 @@ export interface ScanOptions {
 
 const ACTIVE_SCAN = "a scan for this brand is already queued or running";
 
-/** Creates a scan + its job. One active scan job per brand (dedupe key). */
-export async function enqueueScan(db: Db, p: { orgId: string; brandId: string; kind: "manual" | "prospect" | "monitoring"; options: ScanOptions; requestedBy?: string }) {
+/** Creates a scan + its job. One active scan job per brand (dedupe key). `runAfter` delays the job (bulk imports). */
+export async function enqueueScan(db: Db, p: { orgId: string; brandId: string; kind: "manual" | "prospect" | "monitoring"; options: ScanOptions; requestedBy?: string; runAfter?: string }) {
   const { data: active } = await db.from("jobs").select("id").eq("dedupe_key", `scan:${p.brandId}`).in("status", ["queued", "running"]).maybeSingle();
   if (active) return { error: ACTIVE_SCAN };
   const { data: scan, error } = await db
@@ -43,7 +43,7 @@ export async function enqueueScan(db: Db, p: { orgId: string; brandId: string; k
     .select("id")
     .single();
   if (error || !scan) return { error: error?.message ?? "could not create scan" };
-  const job = await db.from("jobs").insert({ kind: "scan", payload: { scanId: scan.id }, dedupe_key: `scan:${p.brandId}`, max_attempts: 2 });
+  const job = await db.from("jobs").insert({ kind: "scan", payload: { scanId: scan.id }, dedupe_key: `scan:${p.brandId}`, max_attempts: 2, ...(p.runAfter ? { run_after: p.runAfter } : {}) });
   if (job.error) {
     await db.from("scans").update({ status: "cancelled", error: job.error.message }).eq("id", scan.id);
     return { error: job.error.message };

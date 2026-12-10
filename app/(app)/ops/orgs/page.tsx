@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { Badge, Button, Card, Notice, StatusBadge } from "@/components/ui";
+import { BtnLink } from "@/components/app/ui";
+import { Badge, Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
+import { batchCounts, bulkSourceTime, loadBatchRows, recentBatches } from "@/ops/bulkImport";
 import { authorizationValid } from "@/ops/caseFlow";
 import { REVIEW_SCORE } from "@/ops/dashboard";
 import { createOrg, importProspects } from "../actions";
@@ -33,17 +35,30 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ s
     if (st && !(b.authorizations ?? []).some((a) => authorizationValid(a))) st.noAuth++;
   }
   const customers = stage === "customer";
+  // Progress of the latest bulk import while its scans are waiting or running.
+  const latestBatch = stage === "prospect" ? (await recentBatches(db, 1))[0] : undefined;
+  const batchRows = latestBatch ? await loadBatchRows(db, [latestBatch]) : [];
+  const bc = batchCounts(batchRows.filter((r) => r.brandId).map((r) => r.state));
   return (
     <>
       <div className="flex items-center justify-between">
         <h1>{stage === "customer" ? "Customers" : stage === "prospect" ? "Prospects" : stage}</h1>
-        <form className="flex gap-2">
-          <input type="hidden" name="stage" value={stage} />
-          <input name="q" defaultValue={q} placeholder="Search name or website" className="w-64" />
-        </form>
+        <div className="flex flex-wrap items-center gap-2">
+          <form className="flex gap-2">
+            <input type="hidden" name="stage" value={stage} />
+            <input name="q" defaultValue={q} placeholder="Search name or website" className="w-64" />
+          </form>
+          {stage === "prospect" && <BtnLink variant="primary" href="/ops/orgs/import?stage=prospect">Import prospects</BtnLink>}
+        </div>
       </div>
       {error && <Notice tone="red">{error}</Notice>}
       {notice && <Notice tone="green">{notice}</Notice>}
+      {latestBatch && bc.queued + bc.running + bc.failed > 0 && (
+        <Notice tone={bc.failed ? "amber" : "gray"}>
+          Import of {fmtDate(bulkSourceTime(latestBatch))}: {bc.done} of {batchRows.length} scans done, {bc.running} running, {bc.queued} waiting{bc.failed ? `, ${bc.failed} failed` : ""}.{" "}
+          <Link className="link" href={`/ops/orgs/import?stage=prospect&batch=${encodeURIComponent(latestBatch)}`}>View progress</Link>
+        </Notice>
+      )}
       <Card>
         <table>
           <thead>
