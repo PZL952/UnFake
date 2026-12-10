@@ -18,7 +18,7 @@ import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/ca
 import { fillCategoryTerms, termsBudget } from "@/ops/categoryTerms";
 import { type AbuseContacts, COMPLAINT_TEMPLATES, draftComplaint, isTemplateKey, observationsFromFacts, templateRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
-import { enqueueScan } from "@/ops/jobs";
+import { enqueueMarketSweep, enqueueScan } from "@/ops/jobs";
 import { brandProfile, defaultDomainTokens, nameFromWebAddress } from "@/ops/mapping";
 import { approvalNeededMail, newThreatMail, removedMail, takedownUpdateMail } from "@/ops/notifications";
 import { applyDecision, FINDING_DECISIONS, type FindingDecision, GROUP_DECISIONS } from "@/ops/queue";
@@ -219,6 +219,34 @@ export async function startScan(form: FormData) {
     requestedBy: user.id,
   });
   if ("error" in r) fail(`/ops/brands/${brandId}`, r.error ?? "could not queue scan");
+  redirect(`/ops/scans/${r.scanId}`);
+}
+
+/** Marketplace sweep settings (own form: these columns exist only after migration 20261210150000_market_sweep.sql). */
+export async function updateMarketSweep(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "brand_id");
+  const { error } = await db
+    .from("brands")
+    .update({ market_sweep: form.get("market_sweep") === "on", market_query: s(form, "market_query").slice(0, 120) || null, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) fail(`/ops/brands/${id}`, error.message);
+  done(`/ops/brands/${id}`);
+}
+
+/** Run one marketplace sweep now (customers and prospects; ~$0.05–0.20 per run). */
+export async function runMarketSweepNow(form: FormData) {
+  const { db, user } = await requireStaff();
+  const brandId = s(form, "brand_id");
+  const { data: brand } = await db.from("brands").select("id, org_id, organizations(stage)").eq("id", brandId).single();
+  if (!brand) fail("/ops", "brand not found");
+  const r = await enqueueMarketSweep(serviceDb(), {
+    orgId: brand.org_id,
+    brandId,
+    kind: brand.organizations?.stage === "customer" ? "manual" : "prospect",
+    requestedBy: user.id,
+  });
+  if ("error" in r) fail(`/ops/brands/${brandId}`, r.error ?? "could not queue the sweep");
   redirect(`/ops/scans/${r.scanId}`);
 }
 

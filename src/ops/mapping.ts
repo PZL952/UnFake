@@ -12,6 +12,8 @@ export interface BrandRow {
   category_terms: string[];
   countries: string[];
   products: Json;
+  /** Absent before migration 20261210150000_market_sweep.sql. */
+  market_query?: string | null;
 }
 
 /** A brand name typed as a web address ("https://merrachi.com"): the site's name ("merrachi"); otherwise undefined. */
@@ -43,6 +45,7 @@ export function brandProfile(b: BrandRow): BrandProfile {
     products: Array.isArray(b.products) ? b.products : [],
     countries: b.countries,
     categoryTerms: b.category_terms,
+    marketQuery: b.market_query?.trim() || undefined,
   });
 }
 

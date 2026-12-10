@@ -6,7 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Budget, BudgetExceeded, PILOT_DEFAULTS } from "../discovery/budget";
-import { nrdDays, PROD_SEARCH_WAIT_MS, runDiscovery } from "../discovery/pipeline";
+import { runMarketSweep } from "../discovery/marketSweep";
+import { nrdDays, PROD_SEARCH_WAIT_MS, reassessCandidates, runDiscovery } from "../discovery/pipeline";
 import type { PendingSearch } from "../discovery/sources/search";
 import type { Candidate } from "../discovery/types";
 import type { Database } from "../lib/database.types";
@@ -25,12 +26,16 @@ export interface ScanOptions {
   nrdDays: number;
   /** CT-only scan: inspect just the pending certificate-transparency matches (no search, permutations or pivots). */
   ct?: boolean;
+  /** Marketplace sweep only (src/discovery/marketSweep.ts): Google Images per marketplace + AI design check. */
+  market?: boolean;
 }
+
+const ACTIVE_SCAN = "a scan for this brand is already queued or running";
 
 /** Creates a scan + its job. One active scan job per brand (dedupe key). */
 export async function enqueueScan(db: Db, p: { orgId: string; brandId: string; kind: "manual" | "prospect" | "monitoring"; options: ScanOptions; requestedBy?: string }) {
   const { data: active } = await db.from("jobs").select("id").eq("dedupe_key", `scan:${p.brandId}`).in("status", ["queued", "running"]).maybeSingle();
-  if (active) return { error: "a scan for this brand is already queued or running" as const };
+  if (active) return { error: ACTIVE_SCAN };
   const { data: scan, error } = await db
     .from("scans")
     .insert({ org_id: p.orgId, brand_id: p.brandId, kind: p.kind, options: { ...p.options }, requested_by: p.requestedBy ?? null })
@@ -58,10 +63,45 @@ export async function scheduleMonitoring(db: Db, now = new Date()) {
   for (const b of due ?? []) {
     const r = await enqueueScan(db, { orgId: b.org_id, brandId: b.id, kind: "monitoring", options: { search: true, typos: true, nrdDays: 2 } });
     if ("scanId" in r) queued++;
+    // Another scan of the brand (a CT or marketplace scan) is busy: try again on a later tick instead of skipping a run.
+    else if (r.error === ACTIVE_SCAN) continue;
     const next = new Date(now.getTime() + b.monitoring_interval_hours * 3_600_000).toISOString();
     await db.from("brands").update({ next_scan_at: next }).eq("id", b.id);
   }
   return queued;
+}
+
+/** Days between two marketplace sweeps of a brand (MARKET_SWEEP_DAYS, default weekly). */
+export const marketSweepDays = () => Number(process.env.MARKET_SWEEP_DAYS ?? 7);
+
+/**
+ * Queue a marketplace sweep for customer brands that have it switched on and were not swept in the last
+ * MARKET_SWEEP_DAYS. A brand with a scan already queued or running is tried again on a later tick. Without the
+ * migration (no market_sweep column) nothing is scheduled.
+ */
+export async function scheduleMarketSweeps(db: Db, now = new Date()): Promise<number> {
+  const before = new Date(now.getTime() - marketSweepDays() * 86_400_000).toISOString();
+  const { data: due, error } = await db
+    .from("brands")
+    .select("id, org_id, organizations!inner(stage)")
+    .eq("market_sweep", true)
+    .eq("organizations.stage", "customer")
+    .or(`market_sweep_at.is.null,market_sweep_at.lte.${before}`)
+    .limit(5);
+  if (error) return 0;
+  let queued = 0;
+  for (const b of due ?? []) {
+    const r = await enqueueMarketSweep(db, { orgId: b.org_id, brandId: b.id, kind: "monitoring" });
+    if ("scanId" in r) queued++;
+  }
+  return queued;
+}
+
+/** One marketplace sweep for a brand (weekly schedule, or an operator's "run now", also for prospects). */
+export async function enqueueMarketSweep(db: Db, p: { orgId: string; brandId: string; kind: "manual" | "prospect" | "monitoring"; requestedBy?: string }) {
+  const r = await enqueueScan(db, { ...p, options: { search: false, typos: false, nrdDays: 0, market: true } });
+  if ("scanId" in r) await db.from("brands").update({ market_sweep_at: new Date().toISOString() }).eq("id", p.brandId);
+  return r;
 }
 
 /** Minimum score of a NEW finding that triggers an operator mail after a scan (OPS_ALERT_MIN_SCORE). */
@@ -111,12 +151,22 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
   const knownBefore = new Set(store.keys());
 
   const opts = (scan.options ?? {}) as Partial<ScanOptions>;
-  const budget = new Budget({
-    maxPaidRequests: b.max_paid_requests_per_run,
-    maxAiCalls: b.max_ai_calls_per_run,
-    maxEstimatedUsd: Number(b.max_usd_per_run),
-    maxFreeRequests: Number(process.env.MAX_FREE_REQUESTS_PER_RUN ?? 8000),
-  });
+  // A marketplace sweep has its own limits: ~20 site: queries and a few hundred cheap image comparisons.
+  const budget = new Budget(
+    opts.market
+      ? {
+          maxPaidRequests: Number(process.env.MARKET_SWEEP_MAX_QUERIES ?? 30),
+          maxAiCalls: Number(process.env.MARKET_SWEEP_MAX_AI ?? 400),
+          maxEstimatedUsd: Number(process.env.MARKET_SWEEP_MAX_USD ?? 0.5),
+          maxFreeRequests: Number(process.env.MAX_FREE_REQUESTS_PER_RUN ?? 8000),
+        }
+      : {
+          maxPaidRequests: b.max_paid_requests_per_run,
+          maxAiCalls: b.max_ai_calls_per_run,
+          maxEstimatedUsd: Number(b.max_usd_per_run),
+          maxFreeRequests: Number(process.env.MAX_FREE_REQUESTS_PER_RUN ?? 8000),
+        },
+  );
   const cacheDir = process.env.DISCOVERY_CACHE_DIR ?? join(tmpdir(), "unfake-cache");
   // Brands without product words (made before this existed, or from a free scan) get AI-suggested ones once.
   if (!profile.categoryTerms.length) {
@@ -125,9 +175,9 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     log("terms" in t ? `product words suggested by AI: ${t.terms.join(", ")}` : `no product words: ${t.reason}`);
   }
   // Domains the CT monitor matched for this brand; every scan of the brand inspects them (empty without the CT tables).
-  const ct = await pendingCtSeeds(db, b.id);
+  const ct = opts.market ? { ids: [] as string[], seeds: [] } : await pendingCtSeeds(db, b.id);
   if (ct.seeds.length) log(`CT monitor: ${ct.seeds.length} certificate domains to inspect`);
-  const nrd = opts.ct ? [] : await nrdDays(opts.nrdDays ?? 2, budget, cacheDir);
+  const nrd = opts.ct || opts.market ? [] : await nrdDays(opts.nrdDays ?? 2, budget, cacheDir);
   // Paid search tasks that the brand's previous scan could not collect in time.
   const { data: prev } = await db
     .from("scans")
@@ -139,7 +189,14 @@ async function runScan(db: Db, scanId: string, log: (m: string) => void, n: Tick
     .limit(1)
     .maybeSingle();
   const visual = await visualHistory(db, b.id);
-  const result = await runDiscoveryKeepingUsage(db, scanId, budget, () => runDiscovery(profile, store, budget, {
+  const result = opts.market
+    ? await runDiscoveryKeepingUsage(db, scanId, budget, async () => {
+        const sweep = await runMarketSweep(profile, store, budget, { deadlineAt: Date.now() + 720_000, log });
+        // Only the listings this sweep saw are assessed and saved; the brand's other findings stay as they are.
+        reassessCandidates(sweep.touched, profile);
+        return { candidates: sweep.touched, metrics: sweep.metrics, pendingSearch: (prev?.pending_search ?? []) as unknown as PendingSearch[] };
+      })
+    : await runDiscoveryKeepingUsage(db, scanId, budget, () => runDiscovery(profile, store, budget, {
     typos: opts.typos ?? true,
     search: opts.search ?? false,
     nrd,
@@ -200,6 +257,7 @@ async function purgeOldScanRequests(db: Db, log: (m: string) => void) {
 
 export interface TickResult {
   monitoringQueued: number;
+  marketQueued: number;
   exhausted: number;
   ran: { id: number; kind: string; ok: boolean; error?: string }[];
 }
@@ -215,6 +273,7 @@ export async function tick(
   await failScansOfDeadJobs(db);
   await purgeOldScanRequests(db, log);
   const monitoringQueued = await scheduleMonitoring(db);
+  const marketQueued = await scheduleMarketSweeps(db).catch(() => 0);
   const ran: TickResult["ran"] = [];
   while (ran.length < (opts.maxJobs ?? 1) && Date.now() < deadline) {
     const { data: jobs, error } = await db.rpc("claim_job", { p_worker: opts.worker, p_lease_seconds: 900 });
@@ -241,7 +300,7 @@ export async function tick(
       ran.push({ id: job.id, kind: job.kind, ok: false, error: msg });
     }
   }
-  return { monitoringQueued, exhausted: exhausted ?? 0, ran };
+  return { monitoringQueued, marketQueued, exhausted: exhausted ?? 0, ran };
 }
 
 /** Scans whose job failed by lease expiry (worker crash) are marked failed too. */

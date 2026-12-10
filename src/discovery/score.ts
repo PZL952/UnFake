@@ -675,6 +675,32 @@ function assessListingCore(c: Candidate, brand: BrandProfile): Assessment {
     score += highRisk ? 10 : 0;
     signals.push(highRisk ? `${photoSignal(c)} on a cross-border marketplace` : `${photoSignal(c)} (normal for a listing that names the brand)`);
   } else if (foundByPhoto(c)) signals.push(photoUnverifiedSignal(c));
+  // Marketplace sweep: an AI model compared the thumbnail with the official product photos (advisory, stored apart
+  // in facts.designCheck). It only routes: an unbranded listing with the brand's design is kept on the watchlist
+  // instead of being dropped as "generic". A logo the AI reports is not trusted (in the trial it was always another
+  // brand's), so it never lifts a listing into the review queue on its own.
+  // Whether that is an infringement needs a human and a design right.
+  const design = c.designCheck;
+  if (design && !photo) {
+    if (design.sameDesign && !brandInTitle) {
+      // Kept on the watchlist, below the review queue, even when the model reports a visible logo: in the Secrid trial
+      // (2026-12-10) 195 of 332 listings were "same design" (mostly generic pop-up card holders of other brands) and
+      // the 12 "logo visible" ones all showed another brand's name. Reachable with the "Marketplace sweep" filter.
+      return mk(
+        "suspected_copied_content",
+        crossBorder ? 28 : 25,
+        [
+          ...signals,
+          "AI (advisory): same design as the brand's product",
+          design.brandVisible ? "AI reports a logo or name in the photo (unreliable: check whose)" : "no brand name or logo visible according to the AI",
+          "listing title does not name the brand",
+        ],
+        ["a registered design right (EU design) or other right covering this product", "side-by-side comparison with the official product", "whose logo or name is on the product"],
+        "Optional: compare with the official product; action usually needs the brand's registered design.",
+      );
+    }
+    signals.push(design.sameDesign ? "AI (advisory): same design as the brand's product" : "AI (advisory): a different design from the brand's product");
+  }
   if (unrelatedWords) signals.push(OFF_TOPIC_SIGNAL);
   const authorizedSeller = c.seller && brand.authorizedDomains.some((a) => c.seller?.toLowerCase().includes(a.split(".")[0] ?? "\u0000"));
   if (authorizedSeller) return mk("potential_legitimate_reseller", 5, [...signals, "seller matches authorized list"], [], "None.");
