@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { IconExternal } from "./icons";
 
 /**
  * Shared application components for the customer portal and the ops workspace (docs/APP_DESIGN.md).
@@ -351,6 +352,20 @@ export function DayColumns({ columns, caption, color = "#0e0f0f", tableLabels }:
         </table>
       </details>
     </figure>
+  );
+}
+
+/**
+ * Ops only: the real URL, clickable, opened in a new tab without referrer or opener (the suspect site learns nothing
+ * about Unfake and cannot reach back into the app). Customers keep seeing DefangedUrl.
+ */
+export function OpsUrl({ url, label, className }: { url: string; label?: ReactNode; className?: string }) {
+  const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer nofollow" referrerPolicy="no-referrer" className={cx("mono inline-flex items-baseline gap-1 text-ink/80 underline decoration-line-strong underline-offset-2 hover:decoration-ink", className)} title={`Open ${url} in a new tab`}>
+      <span className="break-all">{label ?? url}</span>
+      <IconExternal className="relative top-[2px] size-3 shrink-0" />
+    </a>
   );
 }
 

@@ -1,7 +1,8 @@
 
 import { notFound } from "next/navigation";
+import { OpsUrl } from "@/components/app/ui";
 import { PendingButton } from "@/components/PendingButton";
-import { Card, Defanged, fmtDate, Notice, } from "@/components/ui";
+import { Card, fmtDate, Notice } from "@/components/ui";
 import { isWithinDomains } from "@/discovery/normalize";
 import { FAR_BELOW_PCT } from "@/discovery/priceCheck";
 import { PLATFORM_DOMAINS, SOCIAL_DOMAINS, socialHandle } from "@/discovery/score";
@@ -113,7 +114,7 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
               ["Advertiser", c.ad.pageId ? <a key="adv" className="link" href={adLibraryPageUrl(c.ad.pageId)} rel="noreferrer noopener" target="_blank">{c.ad.advertiser || c.ad.pageId}</a> : c.ad.advertiser],
               ["Running since", c.ad.startedAt?.slice(0, 10)],
               ["Shown on", c.ad.platforms.join(", ")],
-              ["Links to", c.ad.linkDomains.length ? c.ad.linkDomains.map((d) => <div key={d}><Defanged url={d} /></div>) : "no link shown"],
+              ["Links to", c.ad.linkDomains.length ? c.ad.linkDomains.map((d) => <div key={d}><OpsUrl url={d} /></div>) : "no link shown"],
               ["Last seen active", fmtDate(c.ad.lastSeen)],
             ]} />
             {[...c.ad.linkTitles, ...c.ad.bodies].map((t, i) => (
@@ -160,7 +161,7 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
                 ) : (
                   <div className="flex h-48 items-center justify-center rounded border border-stone-200 text-xs text-stone-500">no page image to show</div>
                 )}
-                <figcaption className="mt-1 text-xs text-stone-500">{check?.bestImage ? <>Closest image on this page · <Defanged url={check.bestImage} /></> : "This page"}</figcaption>
+                <figcaption className="mt-1 text-xs text-stone-500">{check?.bestImage ? <>Closest image on this page · <OpsUrl url={check.bestImage} /></> : "This page"}</figcaption>
               </figure>
             </div>
             <p className="mt-2 text-xs text-stone-500">
@@ -173,7 +174,7 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
         )}
         {handle && (
           <Card title="Social media">
-            <Facts rows={[["Platform", f.registrable_domain], ["Account", `@${handle}`], ["Post or profile", <Defanged key="u" url={f.url} />]]} />
+            <Facts rows={[["Platform", f.registrable_domain], ["Account", `@${handle}`], ["Post or profile", <OpsUrl key="u" url={f.url} />]]} />
             <p className="mt-2 text-xs text-stone-500">From Google&apos;s public search results only; we never log in or read the platform itself. Open it in a normal browser to check.</p>
           </Card>
         )}
@@ -185,7 +186,7 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
               ["Contact mail", p.shopFacts.emailDomains.length ? `@${p.shopFacts.emailDomains.join(", @")}${p.shopFacts.freeMailContact ? " (free mail provider)" : ""}` : "none found"],
               ["Payment methods", p.shopFacts.payments.join(", ") || "none mentioned"],
               ["Return policy", p.shopFacts.returnPolicy ? "mentioned" : "not mentioned"],
-              ["Read from", p.shopFacts.sources.map((u) => <div key={u}><Defanged url={u} /></div>)],
+              ["Read from", p.shopFacts.sources.map((u) => <div key={u}><OpsUrl url={u} /></div>)],
             ]} />
             <p className="mt-2 text-xs text-stone-500">Only what the pages say. A KvK or VAT number still has to be checked in the register.</p>
           </Card>
@@ -243,7 +244,7 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
                   <tr key={pr.name}>
                     <td>
                       {pr.mentionsBrand ? <span className="font-semibold">{pr.name}</span> : pr.name}
-                      {pr.url && <div><Defanged url={pr.url} /></div>}
+                      {pr.url && <div><OpsUrl url={pr.url} /></div>}
                     </td>
                     <td className="text-right tabular-nums whitespace-nowrap">{pr.price !== undefined ? `€ ${pr.price.toFixed(2)}` : "–"}</td>
                     <td className="text-right tabular-nums whitespace-nowrap text-stone-500">{pr.oldPrice !== undefined ? `€ ${pr.oldPrice.toFixed(2)}` : ""}</td>

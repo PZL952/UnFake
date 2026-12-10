@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { IconCase } from "@/components/app/icons";
-import { Btn, BtnLink, DefangedUrl, EmptyState, hostOf, PageHeader, Panel, StatusDot, Tag } from "@/components/app/ui";
+import { Btn, BtnLink, EmptyState, hostOf, OpsUrl, PageHeader, Panel, StatusDot, Tag } from "@/components/app/ui";
 import { requireStaff } from "@/lib/auth";
 import { caseRef, PRIORITIES } from "@/lib/threats";
 import { CASE_STATUSES } from "@/ops/caseFlow";
@@ -78,7 +78,7 @@ export default async function Cases({ searchParams }: { searchParams: Promise<SP
                 <tr key={c.id}>
                   <td className="max-w-[26rem]">
                     <Link className="font-[560] hover:underline" href={`/ops/cases/${c.id}`}>{c.title}</Link>
-                    <div className="flex flex-wrap gap-x-2 text-[12px] text-muted"><span className="num">{caseRef(c.id)}</span><DefangedUrl url={hostOf(c.target_url)} />{!c.published_at && <span>internal</span>}</div>
+                    <div className="flex flex-wrap gap-x-2 text-[12px] text-muted"><span className="num">{caseRef(c.id)}</span><OpsUrl url={hostOf(c.target_url)} />{!c.published_at && <span>internal</span>}</div>
                   </td>
                   <td className="hidden md:table-cell">{c.organizations?.name}<div className="text-[12px] text-muted">{c.brands?.name}</div></td>
                   <td><StatusDot tone={statusTone(c.status)}>{c.status.replaceAll("_", " ")}</StatusDot>{looksRemoved.has(c.id) && <div><Tag className="mt-1">looks removed</Tag></div>}</td>
