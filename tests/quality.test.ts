@@ -45,18 +45,34 @@ describe("shop-kit fingerprint", () => {
     expect(assetFingerprints(normalShop, "https://fixture-b.example/")).toEqual([]);
   });
 
-  it("links sites on different domains that share a kit, and flags them for review even when the domains are old", () => {
+  it("links sites on different domains that share a kit, without counting the link as fraud by itself", () => {
     const a = cand("fixture-outlet-a.example", kitShop("Sale Fixture Toys"));
     const b = cand("fixture-glunder-b.example", kitShop("Fixture Toys Met Hoge Kortingen"));
     const other = cand("fixture-retail.example", normalShop);
+    for (const c of [a, b, other]) c.assessment = assessDomainCandidate(c, brand, NOW);
     const hints = clusterHints([a, b, other]);
     expect(hints.get(a.id)?.join()).toMatch(/shop_kit: .*\/zorbaqet\/.*fixture-glunder-b\.example/);
     expect(hints.get(b.id)?.join()).toMatch(/fixture-outlet-a\.example/);
     expect(hints.has(other.id)).toBe(false);
+    // Neither site has fraud evidence of its own: the shared kit is a relationship, not a reason to suspect fraud.
+    expect(hints.get(a.id)?.join()).not.toMatch(/related_suspect/);
+    a.clusterHints = hints.get(a.id);
+    const assessed = assessDomainCandidate(a, brand, NOW);
+    expect(assessed.category).not.toBe("suspected_fake_webshop");
+    expect(assessed.signals.join()).toMatch(/shop_kit/);
+  });
+
+  it("flags a kit site once a related site shows fraud indicators of its own", () => {
+    const a = cand("fixture-outlet-a.example", kitShop("Sale Fixture Toys"));
+    const young = cand("fixture-glunder-b.example", kitShop("Fixture Toys Met Hoge Kortingen"), "2026-11-20T00:00:00Z");
+    for (const c of [a, young]) c.assessment = assessDomainCandidate(c, brand, NOW);
+    expect(young.assessment?.dimensions?.fraudEvidence).toBeGreaterThanOrEqual(25);
+    const hints = clusterHints([a, young]);
+    expect(hints.get(a.id)?.join()).toMatch(/related_suspect: .*fixture-glunder-b\.example/);
     a.clusterHints = hints.get(a.id);
     const assessed = assessDomainCandidate(a, brand, NOW);
     expect(assessed.category).toBe("suspected_fake_webshop");
-    expect(assessed.score).toBeGreaterThanOrEqual(30);
+    expect(assessed.dimensions?.fraudSignals.join()).toMatch(/related_suspect/);
   });
 
   it("does not link pages on the same domain, or directories shared by many sites (platform convention)", () => {
@@ -118,7 +134,7 @@ describe("coupon and deal sites", () => {
     const young = assessDomainCandidate(cand("fixture-young.example", kitShop("Fixture Toys kortingscode sale"), "2026-11-20T00:00:00Z"), brand, NOW);
     expect(young.category).not.toBe("coupon_or_deal_site");
     const kit = cand("fixture-kit.example", kitShop("Fixture Toys kortingscode sale"));
-    kit.clusterHints = ["shop_kit: /zorbaqet/ shared with fixture-other.example"];
+    kit.clusterHints = ["shop_kit: /zorbaqet/ shared with fixture-other.example", "related_suspect: tied by a shared shop kit to fixture-other.example, which show fraud indicators of their own"];
     expect(assessDomainCandidate(kit, brand, NOW).category).toBe("suspected_fake_webshop");
   });
 

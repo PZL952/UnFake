@@ -18,6 +18,9 @@ function isSharedPlatform(ip: string): boolean {
  *  - >= 3 non-brand lookalikes registered via the same registrar within 12 months -> possible campaign
  *  - same unusual asset directory (page.assetFingerprints) as other sites -> probably one shop kit / operator
  *  - same analytics/pixel id, Shopify store or JSON-LD parent site (page.siteIds) as other sites -> probably one operator
+ * Shop kits and shared ids are relationships, not fraud evidence: one retailer's country sites share a pixel too.
+ * They become "related_suspect" (scored) only when a related site has fraud evidence of its own (its first-pass
+ * assessment.dimensions); related sites with the same name on other TLDs are "sister_sites" (one company abroad).
  */
 export function clusterHints(cands: Candidate[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
@@ -35,7 +38,9 @@ export function clusterHints(cands: Candidate[]): Map<string, string[]> {
     else if (sameNet) hints.push("brand_portfolio_weak: same network as brand-owned domains");
     const reg = c.domain?.registrar?.toLowerCase();
     const t = c.domain?.registeredAt ? Date.parse(c.domain.registeredAt) : NaN;
-    if (reg && !sameReg && !Number.isNaN(t)) {
+    // A wave of look-alike registrations is a campaign only while it is recent: brand-named domains registered at one
+    // registrar 20 years ago are usually the brand's own defensive portfolio.
+    if (reg && !sameReg && !Number.isNaN(t) && Date.now() - t < CAMPAIGN_WINDOW_MS) {
       const peers = others.filter((o) => {
         const ot = o.domain?.registeredAt ? Date.parse(o.domain.registeredAt) : NaN;
         return o.domain?.registrar?.toLowerCase() === reg && !Number.isNaN(ot) && Math.abs(ot - t) < 365 * 86_400_000;
@@ -43,19 +48,31 @@ export function clusterHints(cands: Candidate[]): Map<string, string[]> {
       if (peers.length >= 3) hints.push(`campaign: ${peers.length} lookalikes via ${c.domain?.registrar} within 12 months`);
     }
     const kit = kits.get(c.id);
-    if (kit) hints.push(kit);
+    if (kit) hints.push(kit.hint);
     const op = operators.get(c.id);
-    if (op) hints.push(op);
+    if (op) hints.push(op.hint);
+    const peers = [...new Set([...(kit?.peers ?? []), ...(op?.peers ?? [])])];
+    const byDomain = new Map(others.map((o) => [o.registrableDomain, o]));
+    const suspects = peers.filter((p) => (byDomain.get(p)?.assessment?.dimensions?.fraudEvidence ?? 0) >= RELATED_FRAUD_MIN);
+    if (suspects.length) hints.push(`related_suspect: tied by ${op ? "a shared tracking id" : "a shared shop kit"} to ${suspects.slice(0, 3).join(", ")}, which show fraud indicators of their own`);
+    const label = (d: string) => d.split(".")[0] ?? d;
+    const sisters = peers.filter((p) => label(p) === label(c.registrableDomain));
+    if (sisters.length) hints.push(`sister_sites: the same name on ${sisters.slice(0, 4).join(", ")} with shared site code (one company's sites in several countries)`);
     if (hints.length) out.set(c.id, hints);
   }
   return out;
 }
 
+/** Fraud evidence (first pass) a related site needs before the relation counts as fraud evidence here. */
+const RELATED_FRAUD_MIN = 25;
+/** Registrations older than this are not a current look-alike campaign. */
+const CAMPAIGN_WINDOW_MS = 2 * 365 * 86_400_000;
+
 /** A directory shared by more sites than this is a platform convention, not one operator's kit. */
 const MAX_KIT_SITES = 8;
 
 /** Candidates whose pages share an unusual asset directory with pages on other registrable domains. */
-function shopKitPeers(cands: Candidate[]): Map<string, string> {
+function shopKitPeers(cands: Candidate[]): Map<string, { hint: string; peers: string[] }> {
   const domainsBySeg = new Map<string, Set<string>>();
   for (const c of cands)
     for (const seg of c.page?.assetFingerprints ?? []) {
@@ -63,7 +80,7 @@ function shopKitPeers(cands: Candidate[]): Map<string, string> {
       set.add(c.registrableDomain);
       domainsBySeg.set(seg, set);
     }
-  const out = new Map<string, string>();
+  const out = new Map<string, { hint: string; peers: string[] }>();
   for (const c of cands) {
     const segs = (c.page?.assetFingerprints ?? []).filter((seg) => {
       const n = domainsBySeg.get(seg)?.size ?? 0;
@@ -71,14 +88,14 @@ function shopKitPeers(cands: Candidate[]): Map<string, string> {
     });
     if (!segs.length) continue;
     const peers = [...new Set(segs.flatMap((seg) => [...(domainsBySeg.get(seg) ?? [])]))].filter((d) => d !== c.registrableDomain).sort();
-    out.set(c.id, `shop_kit: same unusual asset path (/${segs.slice(0, 3).join("/, /")}/) as ${peers.slice(0, 5).join(", ")}`);
+    out.set(c.id, { hint: `shop_kit: same unusual asset path (/${segs.slice(0, 3).join("/, /")}/) as ${peers.slice(0, 5).join(", ")}`, peers });
   }
   return out;
 }
 
 /** Candidates whose page code carries an operator id (analytics, pixel, Shopify store, JSON-LD parent) that pages on
  * other registrable domains carry too. Ids on more than MAX_KIT_SITES domains are a vendor's, not one operator's. */
-function operatorPeers(cands: Candidate[]): Map<string, string> {
+function operatorPeers(cands: Candidate[]): Map<string, { hint: string; peers: string[] }> {
   const domainsById = new Map<string, Set<string>>();
   for (const c of cands)
     for (const id of c.page?.siteIds ?? []) {
@@ -86,7 +103,7 @@ function operatorPeers(cands: Candidate[]): Map<string, string> {
       set.add(c.registrableDomain);
       domainsById.set(id, set);
     }
-  const out = new Map<string, string>();
+  const out = new Map<string, { hint: string; peers: string[] }>();
   for (const c of cands) {
     const ids = (c.page?.siteIds ?? []).filter((id) => {
       const n = domainsById.get(id)?.size ?? 0;
@@ -94,7 +111,7 @@ function operatorPeers(cands: Candidate[]): Map<string, string> {
     });
     if (!ids.length) continue;
     const peers = [...new Set(ids.flatMap((id) => [...(domainsById.get(id) ?? [])]))].filter((d) => d !== c.registrableDomain).sort();
-    out.set(c.id, `same_operator: same ${ids.slice(0, 3).join(", ")} as ${peers.slice(0, 5).join(", ")}`);
+    out.set(c.id, { hint: `same_operator: same ${ids.slice(0, 3).join(", ")} as ${peers.slice(0, 5).join(", ")}`, peers });
   }
   return out;
 }

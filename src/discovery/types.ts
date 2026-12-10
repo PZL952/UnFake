@@ -33,6 +33,12 @@ export const BrandProfileSchema = z.object({
    * officialSocial. Linked by the brand itself, so treated as brand-run or brand-endorsed; not stored on the brand row.
    */
   officialLinked: z.array(z.string()).default([]),
+  /**
+   * Countries (ISO 3166 alpha-2, lowercase) the official site has its own localized pages for ("/pl-en/", hreflang
+   * "de-at"), read during a scan. A brand-named site for a country NOT in this list is typically a regional
+   * distributor; one for a listed country competes with the brand's own shop. Empty = unknown.
+   */
+  officialMarkets: z.array(z.string()).default([]),
 });
 export type BrandProfile = z.infer<typeof BrandProfileSchema>;
 
@@ -74,7 +80,11 @@ export type ThreatCategory =
   | "parked_or_for_sale"
   | "inactive_or_suspended"
   | "no_website"
-  | "insufficient_evidence";
+  | "insufficient_evidence"
+  /** A third-party product sold as fitting the brand's products ("for Bugaboo"): naming the brand to say what it fits. */
+  | "compatible_accessory"
+  /** Second-hand or refurbished resale of the brand's products. */
+  | "secondhand_resale";
 
 export interface Provenance {
   source: SourceId;
@@ -254,9 +264,32 @@ export interface ListingFacts {
  */
 export type Lane = "active" | "unverified" | "historical" | "dismissed";
 
+/**
+ * The separate questions behind an assessment (see evidence.ts). The assessment's score is the investigation urgency;
+ * these say why, and keep brand use, fraud indicators, business legitimacy and the brand's authorization apart.
+ */
+export interface AssessmentDimensions {
+  /** 0..100: how much the site or listing is about this brand. */
+  brandRelevance: number;
+  /** 0..100: observed fraud indicators only. Brand use, shop markers and shared tracking ids are not fraud evidence. */
+  fraudEvidence: number;
+  /** 0..100: signs of an established, identifiable business. Not authorization. */
+  legitimacy: number;
+  /** Only what the brand says: its own domain, its authorized list, linked from its site; else unknown. */
+  authorization: "official" | "authorized_list" | "linked_by_brand" | "unknown";
+  /** Marketplace listings: what kind of offer it looks like (observed wording and facts, not a verdict). */
+  listingKind?: ListingKind;
+  fraudSignals: string[];
+  legitimacySignals: string[];
+}
+
+export type ListingKind = "compatible_accessory" | "secondhand_resale" | "counterfeit_branded" | "design_or_photo_copy" | "branded_offer" | "generic";
+
 export interface Assessment {
   category: ThreatCategory;
-  score: number; // 0..100 investigation priority, NOT a probability of infringement
+  score: number; // 0..100 investigation priority (urgency), NOT a probability of infringement
+  /** Why, per dimension (absent on findings assessed before 2026-12-10). */
+  dimensions?: AssessmentDimensions;
   signals: string[];
   missingEvidence: string[];
   nextStep: string;

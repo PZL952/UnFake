@@ -1,9 +1,10 @@
+import { domainEvidence, FRAUD_MIN, LEGIT_MIN } from "./evidence";
 import { hostOf, isWithinDomains, registrableDomain } from "./normalize";
 import { matchesBrandToken } from "./permutations";
 import { FAR_BELOW_PCT, farBelowMarket, pctBelowReference } from "./priceCheck";
 import { foldText, isAmbiguousName, namesBrand, namesBrandOrCore, productTerms } from "./relevance";
 import { KNOWN_RETAILERS } from "./retailers";
-import { type Assessment, type Availability, type BrandProfile, type Candidate, isPhotoSource, type Lane, type ListingFacts, type ThreatCategory } from "./types";
+import { type Assessment, type AssessmentDimensions, type Availability, type BrandProfile, type Candidate, isPhotoSource, type Lane, type ListingFacts, type ListingKind, type ThreatCategory } from "./types";
 
 const DAY = 86_400_000;
 
@@ -504,7 +505,83 @@ export function assessGoogleAdvertiser(c: Candidate, brand: BrandProfile): Asses
   return mk("suspected_impersonation", score, signals, ["whether the advertiser is an authorized reseller", "where the ads link to", "ad images vs official photos"], "Operator: open the advertiser in the Ads Transparency Center and check its ads and landing pages.");
 }
 
+/** Second-hand marketplaces: a branded listing there is normally someone reselling what they own. */
+export const SECONDHAND_MARKETS = ["vinted.nl", "vinted.be", "vinted.de", "vinted.fr", "vinted.it", "vinted.es", "vinted.pl", "vinted.pt", "vinted.lt", "vinted.cz", "vinted.at", "vinted.ie", "vinted.se", "vinted.dk", "vinted.fi", "vinted.co.uk", "vinted.com", "marktplaats.nl", "2dehands.be"];
+
+const escapeRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A listing that names the brand only to say what its own product fits ("raincover for Bugaboo Fox", "geschikt voor …"). */
+export function compatibleWith(text: string, brand: BrandProfile): boolean {
+  const names = [brand.name, ...brand.aliases].filter((n) => n.trim().length >= 3).map(escapeRe);
+  if (!names.length) return false;
+  const re = new RegExp(
+    `\\b(?:for|fits?|compatible with|suitable for|designed for|geschikt voor|passend voor|passend f(?:ü|ue)r|passt (?:f(?:ü|ue)r|zu)|kompatibel mit|f(?:ü|ue)r|pour|compatible avec|adapt(?:é|e) (?:à|a)|para|per)\\s+(?:the\\s+|de\\s+|den\\s+|die\\s+|le\\s+|la\\s+|alle\\s+|all\\s+)?(?:${names.join("|")})\\b`,
+    "i",
+  );
+  // "Brand footmuff for Brand Fox" is the brand's own accessory: a title that starts with the brand is a branded offer.
+  const startsWithBrand = new RegExp(`^\\W*(?:${names.join("|")})\\b`, "i").test(text);
+  return !startsWithBrand && re.test(text);
+}
+
+/** Listing kind and dimensions (see AssessmentDimensions): what kind of offer, kept apart from the score. */
+function listingDimensions(c: Candidate, brand: BrandProfile, a: Assessment): AssessmentDimensions {
+  const text = `${c.title ?? ""} ${c.description ?? ""}`;
+  const branded = namesBrandOrCore(c.title?.trim() ? c.title : urlWords(c.url), brand);
+  const kind: ListingKind =
+    a.category === "compatible_accessory"
+      ? "compatible_accessory"
+      : a.category === "secondhand_resale"
+        ? "secondhand_resale"
+        : a.category === "suspected_counterfeit_listing" || (branded && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES))
+          ? "counterfeit_branded"
+          : a.category === "suspected_copied_content"
+            ? "design_or_photo_copy"
+            : branded
+              ? "branded_offer"
+              : "generic";
+  const fraudSignals: string[] = [];
+  let fraud = 0;
+  if (REPLICA_WORDS.test(text.toLowerCase()) && branded) {
+    fraud += 50;
+    fraudSignals.push("replica or copy wording");
+  }
+  if (kind === "counterfeit_branded" && isWithinDomains(c.registrableDomain, HIGH_RISK_MARKETPLACES)) {
+    fraud += 20;
+    fraudSignals.push("branded listing on a cross-border marketplace");
+  }
+  if (a.signals.some((x) => x.includes("less than half the brand's typical list price")) && kind !== "secondhand_resale") {
+    fraud += 20;
+    fraudSignals.push("price less than half the brand's list price");
+  }
+  const authorized = a.category === "official" || a.signals.includes("seller matches authorized list");
+  return {
+    brandRelevance: Math.min(100, (branded ? 60 : 0) + (photoVerified(c) ? 30 : 0) + (namesBrand(c.description, brand) ? 10 : 0)),
+    fraudEvidence: Math.min(100, fraud),
+    legitimacy: authorized ? 60 : kind === "secondhand_resale" ? 20 : 0,
+    authorization: a.category === "official" ? "official" : authorized ? "authorized_list" : "unknown",
+    listingKind: kind,
+    fraudSignals,
+    legitimacySignals: authorized ? ["seller matches the brand or its authorized list"] : kind === "secondhand_resale" ? ["second-hand trade"] : [],
+  };
+}
+
+/**
+ * Marketplace listing, kept apart into: a compatible third-party accessory, second-hand resale, a branded offer
+ * (possibly counterfeit: replica wording, cross-border, far below price) and a design or photo copy (unbranded with
+ * the official photo). Each is its own category or listingKind; none is a verdict.
+ */
 export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
+  const a = assessListingCore(c, brand);
+  if (!["meta_ad", "social"].includes(listingSource(c))) a.dimensions = listingDimensions(c, brand, a);
+  return a;
+}
+
+function listingSource(c: Candidate): "meta_ad" | "social" | "listing" {
+  if (c.provenance.some((p) => p.source === "meta_ad_library") || (c.host === "adstransparency.google.com" && c.googleAds)) return "meta_ad";
+  return isWithinDomains(c.registrableDomain, SOCIAL_DOMAINS) ? "social" : "listing";
+}
+
+function assessListingCore(c: Candidate, brand: BrandProfile): Assessment {
   if (c.provenance.some((p) => p.source === "meta_ad_library")) return assessMetaAd(c, brand);
   if (c.host === "adstransparency.google.com" && c.googleAds) return assessGoogleAdvertiser(c, brand);
   if (!c.provenance.some((p) => p.source === "dataforseo_google_shopping") && (isPlatformSearchPage(c.url) || isMarketplaceNonListing(c.url, c.registrableDomain)))
@@ -558,6 +635,19 @@ export function assessListing(c: Candidate, brand: BrandProfile): Assessment {
     category = "suspected_counterfeit_listing";
     signals.push("replica/copy wording in listing");
   }
+  // Naming the brand to say what a product fits, or reselling it second-hand, is normal trade: kept apart, below the
+  // queue, unless replica wording says otherwise.
+  if (category !== "suspected_counterfeit_listing" && brandInTitle && compatibleWith(c.title ?? text, brand) && !photoVerified(c))
+    return mk("compatible_accessory", Math.min(score, 10), [...signals, "names the brand to say what the product fits (third-party accessory)"], [], "None, unless the listing also uses the brand's logo or photos as its own.");
+  const secondhandMarket = isWithinDomains(c.registrableDomain, SECONDHAND_MARKETS);
+  if (category !== "suspected_counterfeit_listing" && brandInTitle && (secondhandMarket || RESALE_WORDS.test(c.title ?? "")))
+    return mk(
+      "secondhand_resale",
+      Math.min(score, 15),
+      [...signals, secondhandMarket ? `on ${c.registrableDomain} (second-hand marketplace)` : "second-hand or refurbished wording", "resale of genuine products is normally lawful"],
+      ["whether the item is genuine"],
+      "None, unless the price or photos suggest a counterfeit.",
+    );
   // Observed only: how the brand is offered says nothing on its own about authorization or authenticity.
   if (brandInTitle && wholesale.length) signals.push(`offered in bulk or as private label (${wholesale.slice(0, 3).join(", ")}): who supplies it is unknown`);
   // Google image search is discovery only: a listing counts as showing the brand's photo only when its images were
@@ -628,8 +718,13 @@ const COUNTRY_LABEL = /(nederland|netherlands|holland|belgi[eu]|belgique|belgien
 /** Phishing warning pages that hosts and CDNs put in front of a site they flagged. */
 const PHISHING_INTERSTITIAL = /suspected phishing|phishing (site|warning)|deceptive site ahead|this site has been reported as unsafe/i;
 
+/** Second-hand, refurbished and pre-owned trade, in a title, description, domain or listing. */
+export const RESALE_WORDS = /refurbished|refurb\b|second[- ]?hand|pre-?owned|pre-?loved|tweedehands|2dehands|gebraucht|occasion\b|reconditioned|seconde main|d'occasion|used condition|\bgebrauchte?\b/i;
+
 /** Highest priority for a site whose content nobody has seen: just under the review queue (30). */
 export const WATCHLIST_MAX = 29;
+/** Highest priority for a newly registered brand-named domain whose content is hidden from us: review, not proof. */
+export const URGENT_UNSEEN_MAX = 40;
 
 /** HTTP answers that mean "not for you" rather than "not here". */
 const BLOCKED_STATUS = new Set([401, 403, 406, 429, 503]);
@@ -638,6 +733,7 @@ const BLOCKED_STATUS = new Set([401, 403, 406, 429, 503]);
 export function assessDomainCandidate(c: Candidate, brand: BrandProfile, now = Date.now()): Assessment {
   c.availability = availabilityOf(c);
   const a = withEarlierEvidence(c, brand, assessDomain(c, brand, now), now);
+  a.dimensions = domainEvidence(c, brand, now);
   const ads = c.googleAds?.creatives.length ?? 0;
   if (!ads || a.category === "official" || a.score < 30) return a;
   const adv = c.googleAds?.advertisers[0];
@@ -709,12 +805,14 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     signals.push(`country or market name next to the brand in the domain (${label}), a common fake-shop pattern`);
   }
 
+  // Relationships (shared tracking id, shop kit, the same company's sites in other countries) are recorded, not
+  // scored: they raise the priority only through a related site with fraud evidence of its own ("related_suspect").
   for (const h of c.clusterHints ?? []) {
     if (h.startsWith("brand_portfolio:")) {
       score -= 15;
       missing.push("brand confirmation that this domain is theirs");
     } else if (h.startsWith("campaign:")) score += 10;
-    else if (h.startsWith("shop_kit:") || h.startsWith("same_operator:")) score += 15;
+    else if (h.startsWith("related_suspect:")) score += 15;
     signals.push(h);
   }
 
@@ -785,6 +883,16 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
     }
     // Without any content (ours, archived or a public scan) the only signals are the name and registration data: never
     // enough for the review queue on their own. Watchlist (max 29) until a screenshot or earlier copy shows the site.
+    // Urgency is not evidence: a brand-named domain registered in the last 6 months that hides its content from us is
+    // exactly what a fresh fake shop looks like, so it is checked first (review queue, max URGENT_UNSEEN_MAX), still
+    // as "insufficient evidence": nothing about the site itself has been seen.
+    const recent = !Number.isNaN(regAt) && now - regAt < 180 * DAY;
+    // The name must lead the domain ("brand-nl", "brandsale"): a token inside another word ("…rainstorm") is no brand use.
+    const leadsWithBrand = brand.domainTokens.some((t) => label.replace(/-/g, "").startsWith(t.replace(/-/g, "")));
+    if (leadsWithBrand && refused && recent && !portfolio && kind !== "typo") {
+      blockedSignals.push("newly registered brand-named domain that hides its content from scanners: check it first (screenshot), nothing seen yet");
+      return mk("insufficient_evidence", Math.min(Math.max(score, 35), URGENT_UNSEEN_MAX), blockedSignals, missing, "Urgent: capture a screenshot via urlscan.io (or an isolated browser) to see the site.");
+    }
     if (score >= WATCHLIST_MAX) blockedSignals.push(`content unseen: watchlist (max ${WATCHLIST_MAX}) until a screenshot, archive copy or public scan shows what the site does`);
     return mk("insufficient_evidence", Math.min(score, WATCHLIST_MAX), blockedSignals, missing, "Watchlist: capture a screenshot via urlscan.io (or an isolated browser) to see the site.");
   }
@@ -847,7 +955,8 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
   }
 
   const young = !Number.isNaN(regAt) && now - regAt < 365 * DAY;
-  const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("shop_kit:") || h.startsWith("same_operator:"));
+  // A tie (shared id or shop kit) to a site with fraud evidence of its own; a tie alone is a relationship only.
+  const shopKit = (c.clusterHints ?? []).some((h) => h.startsWith("related_suspect:"));
   // Coupon/deal sites mention the brand a lot but sell nothing themselves. Kept (low score, own label), never dropped;
   // a young domain or a shared shop kit overrides this, so a fake shop with "kortingscode" in its title still surfaces.
   // A shop kit shared by sites registered 15+ years ago is a publisher's own platform (two magazines of one
@@ -922,8 +1031,37 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
       "Check against the authorized-seller list; not a fake-shop pattern.",
     );
   }
-  if (page.shopSignals.length && titleHasBrand && (young || shopKit || (brandNamedDomain && page.discountSignals.length > 0))) {
-    return mk("suspected_fake_webshop", Math.min(score, 100), signals, missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
+  // Brand relevance (brand in title or domain, a shop) is not fraud evidence: a fake-webshop suspicion needs observed
+  // fraud indicators (see evidence.ts). Without them, a brand-named shop with legitimacy signals is most likely a
+  // regional distributor or long-standing reseller; whether the brand authorizes it is the brand's to say.
+  const ev = domainEvidence(c, brand, now);
+  if (page.shopSignals.length && titleHasBrand && ev.fraudEvidence >= FRAUD_MIN && (young || shopKit || ev.legitimacy < LEGIT_MIN || ev.fraudEvidence >= 2 * FRAUD_MIN)) {
+    return mk("suspected_fake_webshop", Math.min(score, 100), [...signals, `fraud evidence: ${ev.fraudSignals.join("; ")}`], missing, "Operator review with screenshot; check imprint/KvK and payment methods.");
+  }
+  // Second-hand and refurbished trade names the brand to say what it resells: not a fake-shop pattern by itself.
+  if (page.shopSignals.length && ev.fraudEvidence < FRAUD_MIN && RESALE_WORDS.test(`${d} ${page.title ?? ""}`)) {
+    return mk(
+      "secondhand_resale",
+      Math.min(score, 25),
+      [...signals, "second-hand or refurbished trade (resale of genuine products is normally lawful)", ev.fraudSignals.length ? `weak signals only: ${ev.fraudSignals.join("; ")}` : "no fraud indicators observed"],
+      [...missing, "whether the products are genuine", "whether the brand objects to its name in the domain"],
+      "Usually none; check only if the brand objects to its name in the domain or doubts the goods are genuine.",
+    );
+  }
+  if (page.shopSignals.length && ev.fraudEvidence < FRAUD_MIN && ev.legitimacy >= LEGIT_MIN) {
+    const distributor = brandNamedDomain;
+    return mk(
+      "potential_legitimate_reseller",
+      Math.min(score, 25),
+      [
+        ...signals,
+        `established business: ${ev.legitimacySignals.join("; ")}`,
+        ev.fraudSignals.length ? `weak signals only: ${ev.fraudSignals.join("; ")}` : "no fraud indicators observed",
+        ...(distributor ? ["brand-named domain of an established business: typically a regional distributor or licensed partner"] : []),
+      ],
+      [...missing, distributor ? "whether the brand appoints this company as distributor (ask the brand)" : "whether the brand authorizes this reseller"],
+      distributor ? "Ask the brand whether this is its distributor; add it to the authorized list if so." : "Check against the authorized-seller list; not a fake-shop pattern.",
+    );
   }
   if (page.shopSignals.length && !young && !shopKit && (page.otherBrandsHint > 0 || !brandNamedDomain)) {
     // Long-established stores stay below the review-queue threshold (30); newer ones stay in it. Some registries (.nl,
@@ -937,6 +1075,15 @@ function assessDomain(c: Candidate, brand: BrandProfile, now: number): Assessmen
       [...signals, "multi-brand store markers"],
       established ? [...missing, "archive history (rules out an expired-domain takeover)"] : missing,
       "Check against authorized seller list.",
+    );
+  }
+  if (titleHasBrand && !page.shopSignals.length && ev.fraudEvidence < FRAUD_MIN && ev.legitimacy >= 35) {
+    return mk(
+      "insufficient_evidence",
+      Math.min(score, 25),
+      [...signals, `long-standing site without a shop and without fraud indicators (${ev.legitimacySignals.join("; ")}): often the brand's own old or defensive domain, or an information site`],
+      [...missing, "who owns the domain (ask the brand)"],
+      "Watchlist: ask the brand whether the domain is theirs.",
     );
   }
   if (titleHasBrand) {
@@ -1011,6 +1158,8 @@ export function withEarlierEvidence(c: Candidate, brand: BrandProfile, now: Asse
   const seen = (c.urlscanSeen ?? []).filter(
     (s) =>
       namesBrand(s.title, brand) &&
+      // A title that is only the host name ("brand.es") is what browsers show for an empty or error page: no content.
+      !isHostTitle(s.title, c) &&
       !/just a moment|security checkpoint|attention required|prohibited ip|parked|for sale/i.test(s.title ?? "") &&
       // Everyday-word names need the brand's product or a shop word in that title too ("Airup Center : Annecy" is not it).
       (!isAmbiguousName(brand) || productTerms(s.title ?? "", brand).length > 0 || shopWords.test(s.title ?? "")) &&
@@ -1043,12 +1192,18 @@ export function withEarlierEvidence(c: Candidate, brand: BrandProfile, now: Asse
   );
 }
 
+/** Whether a page title is nothing but the site's own host or domain name. */
+function isHostTitle(title: string | undefined, c: Candidate): boolean {
+  const t = (title ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+  return t === c.host.toLowerCase().replace(/^www\./, "") || t === c.registrableDomain.toLowerCase();
+}
+
 function mk(category: Assessment["category"], rawScore: number, signals: string[], missingEvidence: string[], nextStep: string): Assessment {
   return { category, score: Math.max(0, rawScore), signals, missingEvidence, nextStep };
 }
 
 // A "potential legitimate reseller" is not confirmed as authorized: it stays reviewable (unverified), never dismissed.
-const DISMISSED: ThreatCategory[] = ["official", "authorized_or_brand_owned", "unrelated_business", "coupon_or_deal_site"];
+const DISMISSED: ThreatCategory[] = ["official", "authorized_or_brand_owned", "unrelated_business", "coupon_or_deal_site", "compatible_accessory"];
 const DORMANT: ThreatCategory[] = ["no_website", "inactive_or_suspended", "parked_or_for_sale"];
 
 /**

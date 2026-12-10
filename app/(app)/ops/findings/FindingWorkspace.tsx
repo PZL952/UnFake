@@ -31,6 +31,13 @@ function Facts({ rows }: { rows: [string, React.ReactNode][] }) {
   );
 }
 
+const AUTH_LABEL: Record<string, string> = {
+  official: "official domain",
+  authorized_list: "on the brand's authorized list",
+  linked_by_brand: "linked from the brand's site",
+  unknown: "unknown (ask the brand)",
+};
+
 /**
  * The investigation workspace for one finding: observed facts, earlier evidence, ads, photo comparison, shop
  * details, deterministic signals, AI opinion, decisions and case actions. Rendered as a full page and as the
@@ -196,6 +203,16 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
           <Card title="Risk signals (deterministic, advisory)">
             {a ? (
               <div className="space-y-2 text-sm">
+                {a.dimensions && (
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 rounded border border-stone-200 p-2 text-xs">
+                    <dt className="text-stone-500">Urgency (score)</dt><dd>{f.score ?? a.score}</dd>
+                    <dt className="text-stone-500">Brand relevance</dt><dd>{a.dimensions.brandRelevance}</dd>
+                    <dt className="text-stone-500">Fraud evidence</dt><dd>{a.dimensions.fraudEvidence}{a.dimensions.fraudSignals.length ? `: ${a.dimensions.fraudSignals.join("; ")}` : " (none observed)"}</dd>
+                    <dt className="text-stone-500">Legitimacy</dt><dd>{a.dimensions.legitimacy}{a.dimensions.legitimacySignals.length ? `: ${a.dimensions.legitimacySignals.join("; ")}` : ""}</dd>
+                    <dt className="text-stone-500">Authorization</dt><dd>{AUTH_LABEL[a.dimensions.authorization] ?? a.dimensions.authorization}</dd>
+                    {a.dimensions.listingKind && (<><dt className="text-stone-500">Listing kind</dt><dd>{a.dimensions.listingKind.replaceAll("_", " ")}</dd></>)}
+                  </dl>
+                )}
                 <p className="font-medium">Signals</p>
                 <ul className="list-disc pl-5">{a.signals.map((s) => <li key={s}>{s}</li>)}</ul>
                 {a.missingEvidence.length > 0 && (<><p className="font-medium">Missing evidence</p><ul className="list-disc pl-5 text-stone-600">{a.missingEvidence.map((s) => <li key={s}>{s}</li>)}</ul></>)}

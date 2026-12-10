@@ -31,7 +31,27 @@
    "noari.es": "legit",
    "bugaboonl.com": "unverified",
    "bugaboobe.com": "unverified",
-   "bugaboo.pl": "unverified"
+   "bugaboo.pl": "legit",
+   "kindermaxx.nl": "legit",
+   "kindermaxx.de": "legit",
+   "mamasandpapas.com": "legit",
+   "mamasandpapas.ie": "legit",
+   "bugabooarabia.ae": "legit",
+   "zebbingtons-refurbished-bugaboos.com": "legit",
+   "bugabookids.com": "unverified"
+  },
+  "reviewNotes": {
+   "_checked": "2026-12-10, by hand from public pages (not from engine output)",
+   "kindermaxx.nl": "multi-brand baby store; same company runs kindermaxx.de (shared Facebook pixel); 13+ years registered",
+   "kindermaxx.de": "see kindermaxx.nl",
+   "mamasandpapas.com": "UK nursery retailer (multi-brand), country sites .ie/.hu",
+   "mamasandpapas.ie": "see mamasandpapas.com",
+   "bugaboo.pl": "WooCommerce shop run by a Polish company (4KIDS GROUP, named on the site); public archive since 2009; bugaboo.com's country selector lists Poland as a market without its own shop",
+   "bugabooarabia.ae": "Gulf shop (Shopify); bugaboo.com's country selector lists the UAE as a market without its own shop: regional distributor. Authorization not confirmed by the brand",
+   "zebbingtons-refurbished-bugaboos.com": "refurbished second-hand Bugaboo trade (resale), not a fake shop",
+   "bugaboonl.com": "registered 2026-11-17, Cloudflare bot check, content unseen: must be checked first",
+   "bugaboobe.com": "registered 2026-11-17, Cloudflare bot check, content unseen: must be checked first",
+   "bugabookids.com": "archive since 2001 but re-registered 2026-06 (new owner), bot check: unknown"
   }
  },
  "little-dutch": {
@@ -126,7 +146,10 @@
  "secrid": {
   "knownActive": [],
   "labels": {
-   "deleye.be": "legit"
+   "deleye.be": "legit",
+   "travelbags.nl": "legit",
+   "travelbags.be": "legit",
+   "secridhk.com": "unverified"
   },
   "note": "Holdout. deleye.be: Belgian multi-brand retailer (archive since 2001, Google-verified advertiser); flagged via a shop-kit match on the generic /metrics/ path shared with boozt.com. Other queue items not yet hand-checked.",
   "external": [
@@ -134,7 +157,13 @@
     "domain": "secrid-de.com",
     "source": "user research 2026-12-06"
    }
-  ]
+  ],
+  "reviewNotes": {
+   "_checked": "2026-12-10, by hand from public pages",
+   "travelbags.nl": "Dutch bag and luggage retailer (multi-brand), 19+ years, same company runs travelbags.be",
+   "travelbags.be": "see travelbags.nl",
+   "secridhk.com": "presents itself as the Hong Kong site; secrid.com has no own HK shop; authorization unknown"
+  }
  },
  "air-up": {
   "knownActive": [],

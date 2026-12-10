@@ -34,12 +34,16 @@ describe("coupon pages of long-established publishers", () => {
     expect(a.score).toBeLessThan(30);
   });
 
-  it("still flags a young or not long-established site that shares a shop kit", () => {
+  it("still flags a young site, or one tied by a shop kit to a suspect site", () => {
     const shared = ["shop_kit: same unusual asset path (/coupon-element/) as fixture-other.example"];
     const young = assessDomainCandidate(cand("fixture-young.example", couponPage("Fixture Toys Discount Codes sale"), "2026-11-01T00:00:00Z", shared), brand, NOW);
     expect(young.category).not.toBe("coupon_or_deal_site");
+    // A shared kit is a relationship: it counts only through a related site with fraud indicators of its own.
     const fiveYears = assessDomainCandidate(cand("fixture-kit.example", couponPage("Fixture Toys Discount Codes sale"), "2021-06-01T00:00:00Z", shared), brand, NOW);
-    expect(fiveYears.category).toBe("suspected_fake_webshop");
+    expect(fiveYears.category).toBe("coupon_or_deal_site");
+    const related = [...shared, "related_suspect: tied by a shared shop kit to fixture-other.example, which show fraud indicators of their own"];
+    const relatedFive = assessDomainCandidate(cand("fixture-kit.example", couponPage("Fixture Toys Discount Codes sale"), "2021-06-01T00:00:00Z", related), brand, NOW);
+    expect(relatedFive.category).toBe("suspected_fake_webshop");
   });
 });
 
