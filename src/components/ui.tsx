@@ -1,28 +1,18 @@
 import type { ComponentProps, ReactNode } from "react";
 import { isPlatformUrl } from "@/lib/platformLink";
 
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
+import { btnClass, cx } from "./app/ui";
 
+// Legacy primitives used by older ops pages, restyled onto the app design system (docs/APP_DESIGN.md).
 export function Button({ variant = "primary", className, ...p }: ComponentProps<"button"> & { variant?: "primary" | "secondary" | "danger" }) {
-  return (
-    <button
-      {...p}
-      className={cx(
-        "inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium shadow-xs disabled:opacity-50",
-        variant === "primary" && "bg-brand text-white hover:bg-brand-dark",
-        variant === "secondary" && "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100",
-        variant === "danger" && "bg-red-700 text-white hover:bg-red-800",
-        className,
-      )}
-    />
-  );
+  return <button {...p} className={cx(btnClass(variant === "primary" ? "primary" : variant === "danger" ? "danger" : "secondary"), className)} />;
 }
 
 export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-lg border border-stone-200 bg-white p-4 shadow-xs", className)}>
+    <section className={cx("rounded-xl border border-line bg-white p-4", className)}>
       {(title || actions) && (
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <h2>{title}</h2>}
           {actions}
         </div>
@@ -33,15 +23,21 @@ export function Card({ title, actions, children, className }: { title?: ReactNod
 }
 
 const TONE: Record<string, string> = {
-  red: "bg-red-50 text-red-800 ring-red-200",
-  amber: "bg-amber-50 text-amber-800 ring-amber-200",
-  green: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  blue: "bg-sky-50 text-sky-800 ring-sky-200",
-  gray: "bg-stone-100 text-stone-700 ring-stone-200",
+  red: "bg-alert",
+  amber: "bg-warn-dot",
+  green: "bg-brand",
+  blue: "bg-ink",
+  gray: "bg-subtle",
 };
 
+/** Status as a dot plus text (no colored pills). */
 export function Badge({ tone = "gray", children }: { tone?: keyof typeof TONE; children: ReactNode }) {
-  return <span className={cx("inline-flex rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset whitespace-nowrap", TONE[tone])}>{children}</span>;
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md bg-panel px-1.5 py-0.5 text-[11.5px] font-[540] whitespace-nowrap text-ink/80">
+      <span className={cx("size-1.5 rounded-full", TONE[tone])} aria-hidden="true" />
+      {children}
+    </span>
+  );
 }
 
 export const CATEGORY_LABEL: Record<string, string> = {
@@ -83,8 +79,9 @@ export function Defanged({ url }: { url: string }) {
   return <span className="mono">{url.replace(/^http/, "hxxp").replace(/\./g, "[.]")}</span>;
 }
 
+const NOTICE: Record<string, string> = { red: "border-[#efcfc6] bg-alert-soft", amber: "border-[#ecd9a6] bg-[#fdf9ee]", green: "border-[#cfe5d8] bg-tint", gray: "border-line bg-canvas" };
 export function Notice({ tone = "gray", children }: { tone?: "red" | "amber" | "green" | "gray"; children: ReactNode }) {
-  return <p className={cx("rounded-md px-3 py-2 text-sm ring-1 ring-inset", TONE[tone])}>{children}</p>;
+  return <p role={tone === "red" ? "alert" : undefined} className={cx("rounded-xl border px-4 py-2.5 text-[13px]", NOTICE[tone])}>{children}</p>;
 }
 
 export const fmtDate = (s: string | null | undefined) => (s ? new Date(s).toLocaleString("nl-NL", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Amsterdam" }) : "–");
@@ -93,10 +90,10 @@ export const fmtDate = (s: string | null | undefined) => (s ? new Date(s).toLoca
 export function DeleteForm({ action, id, name, what, warning }: { action: (form: FormData) => Promise<void>; id: string; name: string; what: string; warning: string }) {
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer text-red-700">Delete {what}…</summary>
+      <summary className="cursor-pointer text-alert-ink">Delete {what}…</summary>
       <form action={action} className="mt-2 space-y-2">
         <input type="hidden" name="id" value={id} />
-        <p className="text-stone-600">{warning} This cannot be undone.</p>
+        <p className="text-muted">{warning} This cannot be undone.</p>
         <label>
           Type <span className="font-mono">{name}</span> to confirm
           <input name="confirm" required autoComplete="off" />

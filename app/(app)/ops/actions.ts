@@ -9,16 +9,19 @@ import { rdapDomain, rdapIp } from "@/discovery/sources/rdap";
 import { UrlscanError, urlscanCapture, urlscanConfigured } from "@/discovery/sources/urlscan";
 import { requireStaff } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
-import { approverEmails, describeSend, sendMail } from "@/lib/mail";
+import { findOrInviteUser } from "@/lib/invite";
+import { describeSend, recipientsFor, sendMail } from "@/lib/mail";
 import { siteOrigin } from "@/lib/origin";
 import { serviceDb } from "@/lib/supabase";
+import { CUSTOMER_CATEGORIES, type CustomerCategory, PRIORITIES, type Priority, platformOf, RISK_LEVELS, type RiskLevel, suggestCustomerCategory } from "@/lib/threats";
 import { authorizationValid, type CaseStatus, transitionBlocker } from "@/ops/caseFlow";
 import { fillCategoryTerms, termsBudget } from "@/ops/categoryTerms";
 import { type AbuseContacts, COMPLAINT_TEMPLATES, draftComplaint, isTemplateKey, observationsFromFacts, templateRecipient } from "@/ops/complaint";
 import { normalizeWebsite, prospectsFromCsv } from "@/ops/csv";
 import { enqueueScan } from "@/ops/jobs";
 import { brandProfile, defaultDomainTokens, nameFromWebAddress } from "@/ops/mapping";
-import { approvalNeededMail, removedMail } from "@/ops/notifications";
+import { approvalNeededMail, newThreatMail, removedMail, takedownUpdateMail } from "@/ops/notifications";
+import { applyDecision, FINDING_DECISIONS, type FindingDecision, GROUP_DECISIONS } from "@/ops/queue";
 import { describeObservation, judgeTarget, observeTarget } from "@/ops/recheck";
 import { renderedCheck } from "@/ops/urlscanFinding";
 
@@ -256,48 +259,126 @@ export async function revokeAuthorization(form: FormData) {
 }
 
 // ------------------------------------------------------------------ findings review
+type Db = Awaited<ReturnType<typeof requireStaff>>["db"];
+type FindingUpdate = Database["public"]["Tables"]["findings"]["Update"];
+
+/** Applies one analyst decision to findings and writes the append-only decision log. */
+async function applyFindingDecision(db: Db, actor: string, ids: string[], d: FindingDecision, reason: string, extra: { category?: string; mergeTarget?: string } = {}): Promise<string | null> {
+  const { data: rows } = await db.from("findings").select("id, org_id, score, review_status, category, human_category").in("id", ids);
+  if (!rows?.length) return "finding not found";
+  if (d === "confirm" && rows.length > 1) return "confirm findings one by one";
+  const now = new Date().toISOString();
+  const log: Database["public"]["Tables"]["finding_decisions"]["Insert"][] = [];
+  for (const r of rows) {
+    const res = applyDecision({ decision: d, score: r.score, reviewStatus: r.review_status, category: r.human_category ?? r.category, reason, newCategory: extra.category, mergeTarget: extra.mergeTarget });
+    if ("error" in res) return rows.length > 1 ? `${res.error} (at least one selected finding has priority ${r.score})` : res.error;
+    const update: FindingUpdate = { ...res.update, ...(res.update.review_status ? { reviewed_by: actor, reviewed_at: now } : {}) };
+    const { error } = await db.from("findings").update(update).eq("id", r.id);
+    if (error) return error.message;
+    log.push({ finding_id: r.id, org_id: r.org_id, decision: d, from_status: r.review_status, to_status: res.update.review_status ?? r.review_status, from_category: r.human_category ?? r.category, to_category: res.update.human_category ?? null, reason: reason || null, actor });
+  }
+  await db.from("finding_decisions").insert(log);
+  return null;
+}
+
+/** Bulk and quick review from the queue: watch, dismiss, back to new (applied per domain or seller group). */
 export async function reviewFinding(form: FormData) {
   const { db, user } = await requireStaff();
-  // The queue groups URLs per domain, so a quick review can carry several ids (also comma-joined, from bulk checkboxes).
+  // The queue groups URLs per domain or seller, so a quick review can carry several ids (also comma-joined, from bulk checkboxes).
   const ids = form
     .getAll("id")
     .flatMap((v) => String(v).split(","))
     .map((v) => v.trim())
-    .filter(Boolean)
+    .filter((v) => /^[0-9a-f-]{36}$/.test(v))
     .slice(0, 1000);
-  const back = s(form, "back");
-  if (!ids.length) {
-    if (back.startsWith("/ops/")) fail(back, "select at least one finding");
-    fail("/ops/findings", "select at least one finding");
+  const back = s(form, "back").startsWith("/ops/") ? s(form, "back") : "/ops/findings";
+  if (!ids.length) fail(back, "select at least one finding");
+  const status = s(form, "review_status");
+  const d: FindingDecision = status === "dismissed" ? "dismiss" : status === "watch" ? "watch" : status === "confirmed_threat" ? "confirm" : "reopen";
+  const err = await applyFindingDecision(db, user.id, ids, d, s(form, "reason"));
+  if (err) fail(back, err);
+  redirect(back);
+}
+
+/** One decision from the investigation workspace. Group decisions only for watch/dismiss, never confirm. */
+export async function decideFinding(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const back = s(form, "back").startsWith("/ops/") ? s(form, "back") : `/ops/findings/${id}`;
+  const d = s(form, "decision") as FindingDecision;
+  if (!(FINDING_DECISIONS as readonly string[]).includes(d)) fail(back, "unknown decision");
+  let mergeTarget: string | undefined;
+  if (d === "merge") {
+    const t = s(form, "target");
+    const { data: target } = /^[0-9a-f-]{36}$/.test(t)
+      ? await db.from("findings").select("id, brand_id").eq("id", t).maybeSingle()
+      : await db.from("findings").select("id, brand_id").eq("url", t).limit(1).maybeSingle();
+    const { data: self } = await db.from("findings").select("brand_id").eq("id", id).maybeSingle();
+    if (!target || target.id === id || target.brand_id !== self?.brand_id) fail(back, "duplicate target not found for this brand");
+    mergeTarget = target.id;
   }
-  const id = ids[0] ?? "";
-  const status = s(form, "review_status") as "new" | "confirmed_threat" | "watch" | "dismissed";
-  const { error } = await db
-    .from("findings")
-    .update({ review_status: status, review_note: opt(form, "review_note"), reviewed_by: user.id, reviewed_at: new Date().toISOString(), visible_to_customer: form.get("visible_to_customer") === "on" })
-    .in("id", ids);
-  if (error) fail(`/ops/findings/${id}`, error.message);
-  if (back.startsWith("/ops/")) redirect(back);
-  done(`/ops/findings/${id}`);
+  const group = (GROUP_DECISIONS.includes(d) ? s(form, "group").split(",") : []).filter((x) => /^[0-9a-f-]{36}$/.test(x));
+  const err = await applyFindingDecision(db, user.id, [id, ...group], d, s(form, "reason"), { category: s(form, "category") || undefined, mergeTarget });
+  if (err) fail(back, err);
+  redirect(`${back}${back.includes("?") ? "&" : "?"}note=${encodeURIComponent(`Saved: ${d.replaceAll("_", " ")}`)}`);
 }
 
 // ------------------------------------------------------------------ cases
+/** Opens a case from a finding, unless the finding already belongs to one (one case per underlying threat). */
 export async function createCase(form: FormData) {
   const { db, user } = await requireStaff();
   const findingId = s(form, "finding_id");
-  const { data: f } = await db.from("findings").select("id, org_id, brand_id, url, category, registrable_domain").eq("id", findingId).single();
+  const { data: f } = await db.from("findings").select("id, org_id, brand_id, url, category, human_category, registrable_domain, case_id, review_status").eq("id", findingId).single();
   if (!f) fail("/ops/findings", "finding not found");
+  if (f.case_id) redirect(`/ops/cases/${f.case_id}`);
+  const category = f.human_category ?? f.category;
   const { data: c, error } = await db
     .from("cases")
-    .insert({ org_id: f.org_id, brand_id: f.brand_id, finding_id: f.id, title: s(form, "title") || `${f.registrable_domain}: ${f.category ?? "review"}`, target_url: f.url, threat_type: f.category, created_by: user.id })
+    .insert({
+      org_id: f.org_id, brand_id: f.brand_id, finding_id: f.id, title: s(form, "title") || `${f.registrable_domain}: ${category ?? "review"}`, target_url: f.url, threat_type: category,
+      customer_category: suggestCustomerCategory(category, f.url), created_by: user.id, assigned_to: user.id,
+      channel: platformOf(f.url).kind === "website" ? "registrar" : platformOf(f.url).kind === "marketplace" ? "marketplace" : "platform",
+    })
     .select("id")
     .single();
   if (error) fail(`/ops/findings/${findingId}`, error.message);
-  await db.from("findings").update({ review_status: "confirmed_threat", reviewed_by: user.id, reviewed_at: new Date().toISOString() }).eq("id", f.id).eq("review_status", "new");
+  await db.from("findings").update({ case_id: c.id }).eq("id", f.id);
+  if (f.review_status === "new") await applyFindingDecision(db, user.id, [f.id], "confirm", "case opened");
   // Screenshots taken on the finding (urlscan) become the case's first evidence.
   await db.from("evidence").update({ case_id: c.id }).eq("finding_id", f.id).is("case_id", null);
   await db.from("case_events").insert({ case_id: c.id, org_id: f.org_id, kind: "note", note: "Case opened from finding", actor: user.id });
   redirect(`/ops/cases/${c.id}`);
+}
+
+/** Adds a finding to an existing case of the same brand (a case can hold several URLs or listings). */
+export async function linkFindingToCase(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id") || s(form, "finding_id");
+  const caseId = s(form, "case_id");
+  const back = s(form, "back").startsWith("/ops/") ? s(form, "back") : `/ops/findings/${id}`;
+  const [{ data: f }, { data: c }] = await Promise.all([
+    db.from("findings").select("id, brand_id, case_id, url").eq("id", id).maybeSingle(),
+    db.from("cases").select("id, brand_id, org_id").eq("id", caseId).maybeSingle(),
+  ]);
+  if (!f || !c || f.brand_id !== c.brand_id) fail(back, "finding and case must belong to the same brand");
+  if (f.case_id && f.case_id !== c.id) fail(back, "this finding already belongs to another case");
+  await db.from("findings").update({ case_id: c.id }).eq("id", f.id);
+  await db.from("evidence").update({ case_id: c.id }).eq("finding_id", f.id).is("case_id", null);
+  await db.from("case_events").insert({ case_id: c.id, org_id: c.org_id, kind: "note", note: `Finding added: ${f.url}`, actor: user.id });
+  if (s(form, "from_case")) done(`/ops/cases/${c.id}`);
+  redirect(`${back}${back.includes("?") ? "&" : "?"}note=${encodeURIComponent("Added to case")}`);
+}
+
+/** Removes a finding from a case (the finding goes back to the reviewed list). */
+export async function unlinkFinding(form: FormData) {
+  const { db, user } = await requireStaff();
+  const caseId = s(form, "case_id");
+  const { data: c } = await db.from("cases").select("org_id, finding_id").eq("id", caseId).maybeSingle();
+  if (!c) fail("/ops/cases", "case not found");
+  if (c.finding_id === s(form, "finding_id")) fail(`/ops/cases/${caseId}`, "the case's primary finding stays linked");
+  await db.from("findings").update({ case_id: null }).eq("id", s(form, "finding_id")).eq("case_id", caseId);
+  await db.from("case_events").insert({ case_id: caseId, org_id: c.org_id, kind: "note", note: "Finding removed from case", actor: user.id });
+  done(`/ops/cases/${caseId}`);
 }
 
 /** Screenshot + rendered page via urlscan.io for a finding whose site refuses our own fetch; re-scores it. */
@@ -314,43 +395,210 @@ export async function changeCaseStatus(form: FormData) {
   const { db, user } = await requireStaff();
   const id = s(form, "id");
   const to = s(form, "to") as CaseStatus;
+  const basis = s(form, "removal_basis");
   const { data: c } = await db.from("cases").select("*").eq("id", id).single();
   if (!c) fail("/ops/cases", "case not found");
-  const [{ data: auths }, { count: evidenceCount }, { count: submitted }, { data: lastVerification }] = await Promise.all([
+  const [{ data: auths }, { count: evidenceCount }, { count: submitted }, { data: lastVerification }, { data: lastStatus }, { count: responses }] = await Promise.all([
     db.from("authorizations").select("valid_from, valid_until, revoked_at").eq("brand_id", c.brand_id),
-    db.from("evidence").select("id", { count: "exact", head: true }).eq("case_id", id),
+    db.from("evidence").select("id", { count: "exact", head: true }).eq("case_id", id).eq("customer_visible", true),
     db.from("complaints").select("id", { count: "exact", head: true }).eq("case_id", id).eq("status", "submitted"),
-    db.from("case_events").select("created_at, note").eq("case_id", id).eq("kind", "verification").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("case_events").select("created_at, note, data").eq("case_id", id).eq("kind", "verification").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("case_events").select("created_at").eq("case_id", id).eq("kind", "submission_recorded").order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    db.from("case_events").select("id", { count: "exact", head: true }).eq("case_id", id).eq("kind", "response_received"),
   ]);
-  const verifiedSinceSubmit = lastVerification && Date.parse(lastVerification.created_at) > Date.parse(c.updated_at) ? { checkedAt: lastVerification.created_at, observation: lastVerification.note ?? "" } : undefined;
+  // A verification only counts when it happened after the last submission and saw the target gone.
+  const since = lastStatus?.created_at ?? c.created_at;
+  const outcome = (lastVerification?.data as { outcome?: string } | null)?.outcome;
+  const verified = lastVerification && Date.parse(lastVerification.created_at) > Date.parse(since) && outcome !== "online" ? { checkedAt: lastVerification.created_at, observation: lastVerification.note ?? "", outcome } : undefined;
   const blocker = transitionBlocker(c.status as CaseStatus, to, {
     hasValidAuthorization: (auths ?? []).some((a) => authorizationValid(a)),
     hasEvidence: (evidenceCount ?? 0) > 0,
     hasSubmittedComplaint: (submitted ?? 0) > 0,
-    verification: verifiedSinceSubmit,
+    published: Boolean(c.published_at),
+    removalBasis: basis || undefined,
+    verification: verified,
+    hasRecipientResponse: (responses ?? 0) > 0,
   });
   if (blocker) fail(`/ops/cases/${id}`, blocker);
-  const { error } = await db.from("cases").update({ status: to, updated_at: new Date().toISOString() }).eq("id", id).eq("status", c.status);
+  const closingBasis = ["inaccessible", "already_inactive", "not_attributable"].includes(basis) && to === "closed" ? basis : null;
+  const { error } = await db
+    .from("cases")
+    .update({
+      status: to,
+      updated_at: new Date().toISOString(),
+      ...(to === "removed" ? { removal_basis: basis, removal_verified_at: basis === "independently_verified" ? verified?.checkedAt ?? null : null } : {}),
+      ...(closingBasis ? { removal_basis: closingBasis } : {}),
+      ...(to === "investigating" || to === "submitted" ? { removal_basis: null, removal_verified_at: null } : {}),
+    })
+    .eq("id", id)
+    .eq("status", c.status);
   if (error) fail(`/ops/cases/${id}`, error.message);
-  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "status_change", from_status: c.status, to_status: to, note: opt(form, "note"), actor: user.id });
-  if (to === "awaiting_approval" || to === "removed") {
+  const customerNote = opt(form, "customer_note");
+  await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "status_change", from_status: c.status, to_status: to, note: opt(form, "note"), actor: user.id, data: customerNote ? { customer_note: customerNote } : null });
+  if (customerNote && c.published_at) await db.from("case_messages").insert({ org_id: c.org_id, case_id: id, author: user.id, author_kind: "unfake", kind: "update", body: customerNote });
+  const mailKind = to === "awaiting_approval" ? "approvals" : ["removed", "submitted", "not_removed"].includes(to) ? "takedowns" : undefined;
+  if (mailKind && c.published_at) {
     const { data: b } = await db.from("brands").select("name").eq("id", c.brand_id).single();
-    const p = { brand: b?.name ?? "", title: c.title, url: `${await siteOrigin()}/portal/cases/${id}` };
-    const result = await sendMail(await approverEmails(c.org_id), to === "awaiting_approval" ? approvalNeededMail(p) : removedMail(p));
-    await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: describeSend(to === "awaiting_approval" ? "Approval request" : "Removal notice", result), actor: user.id });
+    const p = { brand: b?.name ?? "", title: c.customer_title || c.title, url: `${await siteOrigin()}/portal/threats/${id}` };
+    const mail = to === "awaiting_approval" ? approvalNeededMail(p) : to === "removed" ? removedMail(p) : takedownUpdateMail({ ...p, status: to });
+    const result = await sendMail(await recipientsFor(c.org_id, mailKind), mail);
+    await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: describeSend(`Customer mail (${to})`, result), actor: user.id });
   }
   done(`/ops/cases/${id}`);
 }
 
-/** Records approval the customer gave outside the portal (e.g. by email). The note must say where. */
+/** Records a decision the customer gave outside the portal (e.g. by email). The note must say where. */
 export async function recordApproval(form: FormData) {
   const { db } = await requireStaff();
   const id = s(form, "id");
   const note = s(form, "note");
   if (note.length < 10) fail(`/ops/cases/${id}`, "describe how and when the customer approved (e.g. 'email from J. Jansen 2026-12-01')");
-  const { error } = await db.rpc("approve_case", { p_case: id, p_note: `Recorded by operator: ${note}` });
+  const decision = ["approved", "rejected", "info_requested"].includes(s(form, "decision")) ? s(form, "decision") : "approved";
+  const { error } = await db.rpc("decide_case", { p_case: id, p_decision: decision, p_comment: note });
   if (error) fail(`/ops/cases/${id}`, error.message);
   done(`/ops/cases/${id}`);
+}
+
+/** Internal case fields: priority, assignee, follow-up. */
+export async function updateCaseMeta(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const priority = (PRIORITIES as readonly string[]).includes(s(form, "priority")) ? (s(form, "priority") as Priority) : "normal";
+  const assignee = s(form, "assigned_to");
+  const { error } = await db
+    .from("cases")
+    .update({ priority, assigned_to: /^[0-9a-f-]{36}$/.test(assignee) ? assignee : null, follow_up_at: opt(form, "follow_up_at"), title: s(form, "title") || undefined, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) fail(`/ops/cases/${id}`, error.message);
+  done(`/ops/cases/${id}`);
+}
+
+/**
+ * The customer-facing layer of a case. Publishing makes the case (title, category, risk, summary, recommended
+ * and proposed action, customer-visible evidence, timeline) visible in the customer portal; nothing else is.
+ */
+export async function publishCase(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const { data: c } = await db.from("cases").select("org_id, brand_id, published_at, title, risk_level").eq("id", id).single();
+  if (!c) fail("/ops/cases", "case not found");
+  const category = s(form, "customer_category");
+  const risk = s(form, "risk_level");
+  const fields = {
+    customer_title: s(form, "customer_title").slice(0, 200) || null,
+    customer_category: (CUSTOMER_CATEGORIES as readonly string[]).includes(category) ? (category as CustomerCategory) : null,
+    risk_level: (RISK_LEVELS as readonly string[]).includes(risk) ? (risk as RiskLevel) : null,
+    customer_summary: s(form, "customer_summary").slice(0, 4000) || null,
+    recommended_action: s(form, "recommended_action").slice(0, 1000) || null,
+    proposed_action: s(form, "proposed_action").slice(0, 1000) || null,
+  };
+  const publish = s(form, "publish") === "1";
+  const unpublish = s(form, "publish") === "0";
+  if (publish && (!fields.customer_category || !fields.risk_level || (fields.customer_summary ?? "").length < 20))
+    fail(`/ops/cases/${id}`, "to publish, set a customer category, a risk level and a summary of at least 20 characters");
+  const { error } = await db
+    .from("cases")
+    .update({ ...fields, ...(publish && !c.published_at ? { published_at: new Date().toISOString() } : {}), ...(unpublish ? { published_at: null } : {}), updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) fail(`/ops/cases/${id}`, error.message);
+  if (publish && !c.published_at) {
+    await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: "Published to the customer portal", actor: user.id });
+    if (fields.risk_level === "high") {
+      const { data: b } = await db.from("brands").select("name").eq("id", c.brand_id).single();
+      const result = await sendMail(await recipientsFor(c.org_id, "threats"), newThreatMail({ brand: b?.name ?? "", title: fields.customer_title || c.title, url: `${await siteOrigin()}/portal/threats/${id}` }));
+      await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: describeSend("High-risk threat mail", result), actor: user.id });
+    }
+  }
+  if (unpublish) await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "note", note: "Unpublished: hidden from the customer portal", actor: user.id });
+  done(`/ops/cases/${id}`);
+}
+
+/** Evidence is internal until marked customer-visible. */
+export async function setEvidenceVisibility(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const { data } = await db.from("evidence").update({ customer_visible: s(form, "visible") === "1" }).eq("id", id).select("case_id").single();
+  done(data?.case_id ? `/ops/cases/${data.case_id}` : "/ops/cases");
+}
+
+/** A message from Unfake to the customer, on a case or in the general conversation. */
+export async function replyToCustomer(form: FormData) {
+  const { db, user } = await requireStaff();
+  const orgId = s(form, "org_id");
+  const caseId = s(form, "case_id") || null;
+  const back = s(form, "back").startsWith("/ops/") ? s(form, "back") : caseId ? `/ops/cases/${caseId}` : "/ops/messages";
+  const body = s(form, "body").slice(0, 4000);
+  if (!body) fail(back, "message is empty");
+  if (caseId) {
+    const { data: c } = await db.from("cases").select("published_at, org_id").eq("id", caseId).single();
+    if (!c?.published_at) fail(back, "publish the case before messaging the customer about it");
+    if (c.org_id !== orgId) fail(back, "case belongs to another customer");
+  }
+  const { error } = await db.from("case_messages").insert({ org_id: orgId, case_id: caseId, author: user.id, author_kind: "unfake", kind: "message", body });
+  if (error) fail(back, error.message);
+  // Answering closes the customer's open messages in the same thread.
+  let q = db.from("case_messages").update({ handled_at: new Date().toISOString() }).eq("org_id", orgId).eq("author_kind", "customer").is("handled_at", null);
+  q = caseId ? q.eq("case_id", caseId) : q.is("case_id", null);
+  await q;
+  done(back);
+}
+
+export async function markMessageHandled(form: FormData) {
+  const { db } = await requireStaff();
+  await db.from("case_messages").update({ handled_at: new Date().toISOString() }).eq("id", Number(s(form, "id")));
+  done(s(form, "back").startsWith("/ops/") ? s(form, "back") : "/ops/messages");
+}
+
+/** Tracking fields of a submitted takedown request: follow-up date, outcome, method, complaint type. */
+export async function updateTakedown(form: FormData) {
+  const { db, user } = await requireStaff();
+  const id = s(form, "id");
+  const back = s(form, "back").startsWith("/ops/") ? s(form, "back") : "/ops/takedowns";
+  const outcome = ["pending", "acknowledged", "more_info", "removed", "rejected", "no_response"].includes(s(form, "outcome")) ? s(form, "outcome") : undefined;
+  const { data: cp } = await db.from("complaints").select("case_id, org_id, outcome, recipient").eq("id", id).single();
+  if (!cp) fail(back, "request not found");
+  const { error } = await db
+    .from("complaints")
+    .update({
+      follow_up_at: opt(form, "follow_up_at"),
+      ...(outcome ? { outcome: outcome as "pending" } : {}),
+      ...(["email", "web_form", "platform_portal", "letter", "other"].includes(s(form, "submission_method")) ? { submission_method: s(form, "submission_method") as "email" } : {}),
+      ...(["trademark", "copyright", "design", "fraud", "impersonation", "other"].includes(s(form, "complaint_type")) ? { complaint_type: s(form, "complaint_type") as "trademark" } : {}),
+      ...(s(form, "external_reference") ? { external_reference: s(form, "external_reference") } : {}),
+    })
+    .eq("id", id);
+  if (error) fail(back, error.message);
+  const response = s(form, "response");
+  if (response || (outcome && outcome !== cp.outcome)) {
+    await db.from("complaints").update({ last_response_at: new Date().toISOString() }).eq("id", id);
+    await db.from("case_events").insert({
+      case_id: cp.case_id, org_id: cp.org_id, kind: "response_received", actor: user.id,
+      note: `${cp.recipient}: ${outcome ? `outcome ${outcome}` : "response"}${response ? `. ${response}` : ""}`,
+      data: { complaint_id: id, outcome: outcome ?? null, ...(opt(form, "customer_note") ? { customer_note: opt(form, "customer_note") } : {}) },
+    });
+  }
+  done(back);
+}
+
+/** Staff profile shown to customers as their contact (only what the staff member enters). */
+export async function updateStaffProfile(form: FormData) {
+  const { db, user } = await requireStaff();
+  const { error } = await db
+    .from("staff")
+    .update({ display_name: opt(form, "display_name"), title: opt(form, "title"), contact_email: opt(form, "contact_email"), phone: opt(form, "phone") })
+    .eq("user_id", user.id);
+  if (error) fail("/ops/settings", error.message);
+  redirect("/ops/settings?saved=1");
+}
+
+/** Assigns the customer's account contact (a staff member). */
+export async function setAccountManager(form: FormData) {
+  const { db } = await requireStaff();
+  const orgId = s(form, "org_id");
+  const who = s(form, "account_manager");
+  const { error } = await db.from("organizations").update({ account_manager: /^[0-9a-f-]{36}$/.test(who) ? who : null }).eq("id", orgId);
+  if (error) fail(orgPath(form, orgId), error.message);
+  done(orgPath(form, orgId));
 }
 
 export async function addCaseNote(form: FormData) {
@@ -390,6 +638,8 @@ export async function uploadEvidence(form: FormData) {
   await db.from("evidence").insert({
     org_id: c.org_id, case_id: id, finding_id: c.finding_id, kind, storage_path: up.path, file_name: up.fileName, content_type: up.contentType, bytes: up.bytes, sha256: up.sha256,
     source_url: opt(form, "source_url") ?? c.target_url, captured_at: opt(form, "captured_at") ? new Date(s(form, "captured_at")).toISOString() : null, description: opt(form, "description"), uploaded_by: user.id,
+    // HTML files from suspect sites stay internal; other evidence follows the checkbox.
+    customer_visible: (kind as string) !== "html" && form.get("customer_visible") === "on",
   });
   await db.from("case_events").insert({ case_id: id, org_id: c.org_id, kind: "evidence_added", note: `${kind}: ${up.fileName} (sha256 ${up.sha256.slice(0, 12)}…)`, actor: user.id });
   done(`/ops/cases/${id}`);
@@ -444,6 +694,7 @@ export async function captureScreenshot(form: FormData) {
   await db.from("evidence").insert({
     org_id: c.org_id, case_id: id, finding_id: c.finding_id, kind: "screenshot", storage_path: shot.path, file_name: shot.fileName, content_type: "image/png", bytes: shot.bytes, sha256: shot.sha256,
     source_url: cap.finalUrl ?? c.target_url, captured_at: capturedAt, description: `Screenshot by urlscan.io (${cap.visibility} scan ${cap.resultUrl}) of ${where}`, uploaded_by: user.id,
+    customer_visible: true,
   });
   let note = `Screenshot via urlscan.io (sha256 ${shot.sha256.slice(0, 12)}…), ${cap.resultUrl}`;
   if (cap.dom) {
@@ -625,24 +876,11 @@ export async function inviteMember(form: FormData) {
   const orgId = s(form, "org_id");
   const path = orgPath(form, orgId);
   const email = s(form, "email").toLowerCase();
-  const role = s(form, "role") === "viewer" ? "viewer" : "approver";
+  const role = (["admin", "approver", "viewer"].includes(s(form, "role")) ? s(form, "role") : "approver") as "admin" | "approver" | "viewer";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(path, "invalid email");
-  const admin = serviceDb();
-  // Reuse an existing account (e.g. a user of another organization) instead of inviting twice.
-  let userId: string | undefined;
-  for (let page = 1; !userId; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) fail(path, error.message);
-    userId = data.users.find((u) => u.email?.toLowerCase() === email)?.id;
-    if (data.users.length < 1000) break;
-  }
-  let invited = false;
-  if (!userId) {
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${await siteOrigin()}/auth/callback?next=/account/password` });
-    if (error || !data.user) fail(path, `invite failed: ${error?.message ?? "no user returned"}`);
-    userId = data.user.id;
-    invited = true;
-  }
+  const found = await findOrInviteUser(email);
+  if ("error" in found) fail(path, found.error);
+  const { userId, invited } = found;
   const { error } = await db.from("org_members").upsert({ org_id: orgId, user_id: userId, role }, { onConflict: "org_id,user_id" });
   if (error) fail(path, error.message);
   redirect(`${path}${path.includes("?") ? "&" : "?"}notice=${encodeURIComponent(invited ? `Invite sent to ${email}` : `${email} added (existing account)`)}`);

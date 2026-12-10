@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
  * Small server-rendered charts (plain SVG/HTML, no chart library). Colors come from a validated categorical order
  * (slot 1 blue, slot 2 orange); slot 2 is below 3:1 on white, so every chart also has a legend and a table view.
  */
-export const SERIES = ["#257de0", "#f47230"] as const;
+export const SERIES = ["#257de0", "#f47230"] as const; // legacy two-series charts (validated pair); new charts use DayColumns
 
 export interface Column {
   label: string; // x-axis label, e.g. "1 dec"
@@ -118,10 +118,10 @@ export function BarList({ items, format = (n) => String(n), empty = "Nothing yet
 /** A headline number with a short label; links to where the work is. */
 export function Stat({ label, value, href, hint, tone }: { label: string; value: ReactNode; href?: string; hint?: string; tone?: "attention" }) {
   const body = (
-    <div className={`rounded-lg border bg-white p-4 shadow-xs ${tone === "attention" ? "border-amber-300" : "border-stone-200"} ${href ? "hover:border-brand" : ""}`}>
-      <p className="text-sm text-stone-500">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
-      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+    <div className={`h-full rounded-xl border border-line bg-white px-4 py-3.5 ${href ? "transition-colors hover:bg-canvas" : ""}`}>
+      <p className="flex items-center gap-1.5 text-[12.5px] font-[520] text-muted">{tone === "attention" && <span className="size-1.5 rounded-full bg-alert" aria-hidden="true" />}{label}</p>
+      <p className="mt-1.5 text-[26px] leading-none font-[600] tracking-[-0.03em] tabular-nums">{value}</p>
+      {hint && <p className="mt-1.5 text-[12px] text-muted">{hint}</p>}
     </div>
   );
   return href ? <Link href={href}>{body}</Link> : body;
@@ -130,16 +130,16 @@ export function Stat({ label, value, href, hint, tone }: { label: string; value:
 /** Tabs as links (server-rendered; the active tab lives in the URL). */
 export function Tabs({ tabs, active }: { tabs: { key: string; label: string; href: string; count?: number }[]; active: string }) {
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-stone-200 text-sm" aria-label="Sections">
+    <nav className="flex gap-5 overflow-x-auto border-b border-line text-[13px]" aria-label="Sections">
       {tabs.map((t) => (
         <Link
           key={t.key}
           href={t.href}
           aria-current={t.key === active ? "page" : undefined}
-          className={`-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 whitespace-nowrap ${t.key === active ? "border-brand font-medium text-stone-900" : "border-transparent text-stone-500 hover:text-stone-800"}`}
+          className={`-mb-px flex items-center gap-1.5 border-b-2 py-2.5 whitespace-nowrap ${t.key === active ? "border-ink font-[560] text-ink" : "border-transparent text-muted hover:text-ink"}`}
         >
           {t.label}
-          {t.count ? <span className="rounded-full bg-stone-100 px-1.5 text-xs tabular-nums text-stone-600">{t.count}</span> : null}
+          {t.count ? <span className="rounded-full bg-panel px-1.5 text-[11px] tabular-nums text-muted">{t.count}</span> : null}
         </Link>
       ))}
     </nav>

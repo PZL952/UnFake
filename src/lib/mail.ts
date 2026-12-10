@@ -36,17 +36,29 @@ export async function sendMail(to: string[], mail: Mail, fetchImpl: typeof fetch
   }
 }
 
-/** E-mail addresses of an organization's members with the approver role (service role: reads auth users). */
-export async function approverEmails(orgId: string): Promise<string[]> {
+export type NotifyKind = "threats" | "approvals" | "takedowns";
+
+/**
+ * E-mail addresses of an organization's members who want this kind of notification (service role: reads auth
+ * users). Approval requests only go to roles that can decide. This is the single dispatch point for customer
+ * notifications, so a Slack or Teams channel can be added here later without touching callers.
+ */
+export async function recipientsFor(orgId: string, kind: NotifyKind): Promise<string[]> {
   const db = serviceDb();
-  const { data } = await db.from("org_members").select("user_id").eq("org_id", orgId).eq("role", "approver");
+  let q = db.from("org_members").select("user_id, role, notify").eq("org_id", orgId);
+  if (kind === "approvals") q = q.in("role", ["admin", "approver"]);
+  const { data } = await q;
   const emails: string[] = [];
   for (const m of data ?? []) {
+    if ((m.notify as Record<string, boolean> | null)?.[kind] === false) continue;
     const { data: u } = await db.auth.admin.getUserById(m.user_id);
     if (u.user?.email) emails.push(u.user.email);
   }
   return emails;
 }
+
+/** Kept for older callers: members who can approve and want approval mails. */
+export const approverEmails = (orgId: string) => recipientsFor(orgId, "approvals");
 
 /** One line for the case timeline (internal note) describing what happened to a notification. */
 export function describeSend(what: string, r: SendResult): string {

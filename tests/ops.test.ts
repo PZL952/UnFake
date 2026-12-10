@@ -43,6 +43,7 @@ describe("case flow", () => {
     expect(transitionBlocker("investigating", "awaiting_approval", { ...ok, hasValidAuthorization: false })).toMatch(/authorization/);
     expect(transitionBlocker("investigating", "awaiting_approval", { ...ok, hasEvidence: false })).toMatch(/evidence/);
     expect(transitionBlocker("investigating", "awaiting_approval", ok)).toBeNull();
+    expect(transitionBlocker("investigating", "awaiting_approval", { ...ok, published: false })).toMatch(/publish/);
   });
   it("never jumps to approved or submitted without the required steps", () => {
     expect(transitionBlocker("investigating", "approved", ok)).toMatch(/cannot/);
@@ -51,8 +52,13 @@ describe("case flow", () => {
     expect(transitionBlocker("approved", "submitted", { ...ok, hasSubmittedComplaint: false })).toMatch(/submission/);
   });
   it("does not treat submitted as removed without verification", () => {
-    expect(transitionBlocker("submitted", "removed", ok)).toMatch(/verification/);
-    expect(transitionBlocker("submitted", "removed", { ...ok, verification: { checkedAt: "2026-12-01", observation: "HTTP 404" } })).toBeNull();
+    expect(transitionBlocker("submitted", "removed", ok)).toMatch(/how the removal is known/);
+    expect(transitionBlocker("submitted", "removed", { ...ok, removalBasis: "independently_verified" })).toMatch(/verification/);
+    expect(transitionBlocker("submitted", "removed", { ...ok, removalBasis: "independently_verified", verification: { checkedAt: "2026-12-01", observation: "HTTP 404" } })).toBeNull();
+    expect(transitionBlocker("submitted", "removed", { ...ok, removalBasis: "recipient_confirmed" })).toMatch(/response/);
+    expect(transitionBlocker("acknowledged", "removed", { ...ok, removalBasis: "recipient_confirmed", hasRecipientResponse: true })).toBeNull();
+    // A site going offline by itself is never a removal.
+    expect(transitionBlocker("submitted", "removed", { ...ok, removalBasis: "inaccessible", verification: { checkedAt: "2026-12-01", observation: "DNS gone" } })).toMatch(/how the removal is known/);
   });
   it("checks authorization validity windows", () => {
     const on = new Date("2026-12-01T12:00:00Z");

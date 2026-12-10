@@ -42,10 +42,22 @@ isOneToOne: false
       referencedRelation: "brands"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "authorizations_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "portal_brands"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "authorizations_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "authorizations_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
       referencedColumns: ["id"]
     }
                   ]
@@ -66,6 +78,50 @@ isOneToOne: false
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brands_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_decisions": {
+                  Row: {
+                    "action": string,"case_id": string,"channel": string | null,"comment": string | null,"created_at": string,"decision": string,"evidence_version": string,"id": number,"org_id": string,"recorded_by_staff": boolean,"target_url": string,"user_email": string | null,"user_id": string,"user_role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"case_id": string,"channel"?: string | null,"comment"?: string | null,"created_at"?: string,"decision": string,"evidence_version": string,"id"?: never,"org_id": string,"recorded_by_staff"?: boolean,"target_url": string,"user_email"?: string | null,"user_id": string,"user_role": string
+                  }
+                  Update: {
+                    "action"?: string,"case_id"?: string,"channel"?: string | null,"comment"?: string | null,"created_at"?: string,"decision"?: string,"evidence_version"?: string,"id"?: never,"org_id"?: string,"recorded_by_staff"?: boolean,"target_url"?: string,"user_email"?: string | null,"user_id"?: string,"user_role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_decisions_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_decisions_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_decisions_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_decisions_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
       referencedColumns: ["id"]
     }
                   ]
@@ -88,23 +144,73 @@ isOneToOne: false
       referencedRelation: "cases"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "case_events_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "case_events_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_events_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_messages": {
+                  Row: {
+                    "author": string | null,"author_kind": string,"body": string,"case_id": string | null,"created_at": string,"handled_at": string | null,"id": number,"kind": string,"org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author"?: string | null,"author_kind": string,"body": string,"case_id"?: string | null,"created_at"?: string,"handled_at"?: string | null,"id"?: never,"kind"?: string,"org_id": string
+                  }
+                  Update: {
+                    "author"?: string | null,"author_kind"?: string,"body"?: string,"case_id"?: string | null,"created_at"?: string,"handled_at"?: string | null,"id"?: never,"kind"?: string,"org_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_messages_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_messages_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_messages_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_messages_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"cases": {
                   Row: {
-                    "approved_at": string | null,"approved_by": string | null,"brand_id": string,"channel": string | null,"created_at": string,"created_by": string | null,"finding_id": string | null,"id": string,"org_id": string,"status": string,"target_url": string,"threat_type": string | null,"title": string,"updated_at": string
+                    "approved_at": string | null,"approved_by": string | null,"assigned_to": string | null,"brand_id": string,"channel": string | null,"created_at": string,"created_by": string | null,"customer_category": string | null,"customer_summary": string | null,"customer_title": string | null,"finding_id": string | null,"follow_up_at": string | null,"id": string,"org_id": string,"priority": string,"proposed_action": string | null,"published_at": string | null,"recommended_action": string | null,"removal_basis": string | null,"removal_verified_at": string | null,"risk_level": string | null,"status": string,"target_url": string,"threat_type": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"brand_id": string,"channel"?: string | null,"created_at"?: string,"created_by"?: string | null,"finding_id"?: string | null,"id"?: string,"org_id": string,"status"?: string,"target_url": string,"threat_type"?: string | null,"title": string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"assigned_to"?: string | null,"brand_id": string,"channel"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_category"?: string | null,"customer_summary"?: string | null,"customer_title"?: string | null,"finding_id"?: string | null,"follow_up_at"?: string | null,"id"?: string,"org_id": string,"priority"?: string,"proposed_action"?: string | null,"published_at"?: string | null,"recommended_action"?: string | null,"removal_basis"?: string | null,"removal_verified_at"?: string | null,"risk_level"?: string | null,"status"?: string,"target_url": string,"threat_type"?: string | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"brand_id"?: string,"channel"?: string | null,"created_at"?: string,"created_by"?: string | null,"finding_id"?: string | null,"id"?: string,"org_id"?: string,"status"?: string,"target_url"?: string,"threat_type"?: string | null,"title"?: string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"assigned_to"?: string | null,"brand_id"?: string,"channel"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_category"?: string | null,"customer_summary"?: string | null,"customer_title"?: string | null,"finding_id"?: string | null,"follow_up_at"?: string | null,"id"?: string,"org_id"?: string,"priority"?: string,"proposed_action"?: string | null,"published_at"?: string | null,"recommended_action"?: string | null,"removal_basis"?: string | null,"removal_verified_at"?: string | null,"risk_level"?: string | null,"status"?: string,"target_url"?: string,"threat_type"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -114,10 +220,22 @@ isOneToOne: false
       referencedRelation: "brands"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "cases_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "portal_brands"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "cases_finding_id_fkey"
       columns: ["finding_id"]
 isOneToOne: false
       referencedRelation: "findings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cases_finding_id_fkey"
+      columns: ["finding_id"]
+isOneToOne: false
+      referencedRelation: "portal_findings"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "cases_org_id_fkey"
@@ -125,18 +243,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cases_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"complaints": {
                   Row: {
-                    "body": string,"case_id": string,"channel": string,"created_at": string,"created_by": string | null,"external_reference": string | null,"id": string,"org_id": string,"recipient": string,"status": string,"subject": string,"submitted_at": string | null,"submitted_by": string | null
+                    "body": string,"case_id": string,"channel": string,"complaint_type": string | null,"created_at": string,"created_by": string | null,"external_reference": string | null,"follow_up_at": string | null,"id": string,"last_response_at": string | null,"org_id": string,"outcome": string,"recipient": string,"status": string,"subject": string,"submission_method": string | null,"submitted_at": string | null,"submitted_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"case_id": string,"channel": string,"created_at"?: string,"created_by"?: string | null,"external_reference"?: string | null,"id"?: string,"org_id": string,"recipient": string,"status"?: string,"subject": string,"submitted_at"?: string | null,"submitted_by"?: string | null
+                    "body": string,"case_id": string,"channel": string,"complaint_type"?: string | null,"created_at"?: string,"created_by"?: string | null,"external_reference"?: string | null,"follow_up_at"?: string | null,"id"?: string,"last_response_at"?: string | null,"org_id": string,"outcome"?: string,"recipient": string,"status"?: string,"subject": string,"submission_method"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string | null
                   }
                   Update: {
-                    "body"?: string,"case_id"?: string,"channel"?: string,"created_at"?: string,"created_by"?: string | null,"external_reference"?: string | null,"id"?: string,"org_id"?: string,"recipient"?: string,"status"?: string,"subject"?: string,"submitted_at"?: string | null,"submitted_by"?: string | null
+                    "body"?: string,"case_id"?: string,"channel"?: string,"complaint_type"?: string | null,"created_at"?: string,"created_by"?: string | null,"external_reference"?: string | null,"follow_up_at"?: string | null,"id"?: string,"last_response_at"?: string | null,"org_id"?: string,"outcome"?: string,"recipient"?: string,"status"?: string,"subject"?: string,"submission_method"?: string | null,"submitted_at"?: string | null,"submitted_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -146,23 +270,35 @@ isOneToOne: false
       referencedRelation: "cases"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "complaints_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "complaints_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complaints_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"evidence": {
                   Row: {
-                    "bytes": number | null,"captured_at": string | null,"case_id": string | null,"content_type": string | null,"created_at": string,"description": string | null,"file_name": string,"finding_id": string | null,"id": string,"kind": string,"org_id": string,"sha256": string,"source_url": string | null,"storage_path": string,"uploaded_by": string | null
+                    "bytes": number | null,"captured_at": string | null,"case_id": string | null,"content_type": string | null,"created_at": string,"customer_visible": boolean,"description": string | null,"file_name": string,"finding_id": string | null,"id": string,"kind": string,"org_id": string,"sha256": string,"source_url": string | null,"storage_path": string,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "bytes"?: number | null,"captured_at"?: string | null,"case_id"?: string | null,"content_type"?: string | null,"created_at"?: string,"description"?: string | null,"file_name": string,"finding_id"?: string | null,"id"?: string,"kind": string,"org_id": string,"sha256": string,"source_url"?: string | null,"storage_path": string,"uploaded_by"?: string | null
+                    "bytes"?: number | null,"captured_at"?: string | null,"case_id"?: string | null,"content_type"?: string | null,"created_at"?: string,"customer_visible"?: boolean,"description"?: string | null,"file_name": string,"finding_id"?: string | null,"id"?: string,"kind": string,"org_id": string,"sha256": string,"source_url"?: string | null,"storage_path": string,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "bytes"?: number | null,"captured_at"?: string | null,"case_id"?: string | null,"content_type"?: string | null,"created_at"?: string,"description"?: string | null,"file_name"?: string,"finding_id"?: string | null,"id"?: string,"kind"?: string,"org_id"?: string,"sha256"?: string,"source_url"?: string | null,"storage_path"?: string,"uploaded_by"?: string | null
+                    "bytes"?: number | null,"captured_at"?: string | null,"case_id"?: string | null,"content_type"?: string | null,"created_at"?: string,"customer_visible"?: boolean,"description"?: string | null,"file_name"?: string,"finding_id"?: string | null,"id"?: string,"kind"?: string,"org_id"?: string,"sha256"?: string,"source_url"?: string | null,"storage_path"?: string,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -172,10 +308,22 @@ isOneToOne: false
       referencedRelation: "cases"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "evidence_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "evidence_finding_id_fkey"
       columns: ["finding_id"]
 isOneToOne: false
       referencedRelation: "findings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_finding_id_fkey"
+      columns: ["finding_id"]
+isOneToOne: false
+      referencedRelation: "portal_findings"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "evidence_org_id_fkey"
@@ -183,18 +331,62 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"finding_decisions": {
+                  Row: {
+                    "actor": string | null,"created_at": string,"decision": string,"finding_id": string,"from_category": string | null,"from_status": string | null,"id": number,"org_id": string,"reason": string | null,"to_category": string | null,"to_status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor"?: string | null,"created_at"?: string,"decision": string,"finding_id": string,"from_category"?: string | null,"from_status"?: string | null,"id"?: never,"org_id": string,"reason"?: string | null,"to_category"?: string | null,"to_status"?: string | null
+                  }
+                  Update: {
+                    "actor"?: string | null,"created_at"?: string,"decision"?: string,"finding_id"?: string,"from_category"?: string | null,"from_status"?: string | null,"id"?: never,"org_id"?: string,"reason"?: string | null,"to_category"?: string | null,"to_status"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "finding_decisions_finding_id_fkey"
+      columns: ["finding_id"]
+isOneToOne: false
+      referencedRelation: "findings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "finding_decisions_finding_id_fkey"
+      columns: ["finding_id"]
+isOneToOne: false
+      referencedRelation: "portal_findings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "finding_decisions_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "finding_decisions_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"findings": {
                   Row: {
-                    "ai": Json | null,"assessment": Json | null,"brand_id": string,"candidate_key": string,"category": string | null,"facts": NonNullable<Json>,"first_seen": string,"id": string,"inspected_at": string | null,"last_scan_id": string | null,"last_seen": string,"normalized_url": string,"org_id": string,"registrable_domain": string,"retrieval": string,"review_note": string | null,"review_status": string,"reviewed_at": string | null,"reviewed_by": string | null,"score": number,"sources": (string)[],"url": string,"visible_to_customer": boolean
+                    "ai": Json | null,"assessment": Json | null,"brand_id": string,"candidate_key": string,"case_id": string | null,"category": string | null,"facts": NonNullable<Json>,"first_seen": string,"human_category": string | null,"id": string,"inspected_at": string | null,"last_scan_id": string | null,"last_seen": string,"merged_into": string | null,"normalized_url": string,"org_id": string,"registrable_domain": string,"retrieval": string,"review_note": string | null,"review_status": string,"reviewed_at": string | null,"reviewed_by": string | null,"score": number,"sources": (string)[],"url": string,"visible_to_customer": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai"?: Json | null,"assessment"?: Json | null,"brand_id": string,"candidate_key": string,"category"?: string | null,"facts"?: NonNullable<Json>,"first_seen": string,"id"?: string,"inspected_at"?: string | null,"last_scan_id"?: string | null,"last_seen": string,"normalized_url": string,"org_id": string,"registrable_domain": string,"retrieval"?: string,"review_note"?: string | null,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"score"?: number,"sources"?: (string)[],"url": string,"visible_to_customer"?: boolean
+                    "ai"?: Json | null,"assessment"?: Json | null,"brand_id": string,"candidate_key": string,"case_id"?: string | null,"category"?: string | null,"facts"?: NonNullable<Json>,"first_seen": string,"human_category"?: string | null,"id"?: string,"inspected_at"?: string | null,"last_scan_id"?: string | null,"last_seen": string,"merged_into"?: string | null,"normalized_url": string,"org_id": string,"registrable_domain": string,"retrieval"?: string,"review_note"?: string | null,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"score"?: number,"sources"?: (string)[],"url": string,"visible_to_customer"?: boolean
                   }
                   Update: {
-                    "ai"?: Json | null,"assessment"?: Json | null,"brand_id"?: string,"candidate_key"?: string,"category"?: string | null,"facts"?: NonNullable<Json>,"first_seen"?: string,"id"?: string,"inspected_at"?: string | null,"last_scan_id"?: string | null,"last_seen"?: string,"normalized_url"?: string,"org_id"?: string,"registrable_domain"?: string,"retrieval"?: string,"review_note"?: string | null,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"score"?: number,"sources"?: (string)[],"url"?: string,"visible_to_customer"?: boolean
+                    "ai"?: Json | null,"assessment"?: Json | null,"brand_id"?: string,"candidate_key"?: string,"case_id"?: string | null,"category"?: string | null,"facts"?: NonNullable<Json>,"first_seen"?: string,"human_category"?: string | null,"id"?: string,"inspected_at"?: string | null,"last_scan_id"?: string | null,"last_seen"?: string,"merged_into"?: string | null,"normalized_url"?: string,"org_id"?: string,"registrable_domain"?: string,"retrieval"?: string,"review_note"?: string | null,"review_status"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"score"?: number,"sources"?: (string)[],"url"?: string,"visible_to_customer"?: boolean
                   }
                   Relationships: [
                     {
@@ -204,16 +396,58 @@ isOneToOne: false
       referencedRelation: "brands"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "findings_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "portal_brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_last_scan_id_fkey"
+      columns: ["last_scan_id"]
+isOneToOne: false
+      referencedRelation: "portal_scans"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "findings_last_scan_id_fkey"
       columns: ["last_scan_id"]
 isOneToOne: false
       referencedRelation: "scans"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "findings_merged_into_fkey"
+      columns: ["merged_into"]
+isOneToOne: false
+      referencedRelation: "findings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_merged_into_fkey"
+      columns: ["merged_into"]
+isOneToOne: false
+      referencedRelation: "portal_findings"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "findings_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
       referencedColumns: ["id"]
     }
                   ]
@@ -233,14 +467,14 @@ isOneToOne: false
                   ]
                 },"org_members": {
                   Row: {
-                    "created_at": string,"org_id": string,"role": string,"user_id": string
+                    "created_at": string,"notify": NonNullable<Json>,"org_id": string,"role": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"org_id": string,"role"?: string,"user_id": string
+                    "created_at"?: string,"notify"?: NonNullable<Json>,"org_id": string,"role"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"org_id"?: string,"role"?: string,"user_id"?: string
+                    "created_at"?: string,"notify"?: NonNullable<Json>,"org_id"?: string,"role"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -249,18 +483,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_members_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"organizations": {
                   Row: {
-                    "contact_email": string | null,"contact_name": string | null,"converted_at": string | null,"country": string | null,"created_at": string,"created_by": string | null,"id": string,"monthly_fee_eur": number | null,"name": string,"notes": string | null,"plan": string | null,"source": string | null,"stage": string,"updated_at": string,"website": string | null
+                    "account_manager": string | null,"contact_email": string | null,"contact_name": string | null,"converted_at": string | null,"country": string | null,"created_at": string,"created_by": string | null,"id": string,"monthly_fee_eur": number | null,"name": string,"notes": string | null,"plan": string | null,"source": string | null,"stage": string,"updated_at": string,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_email"?: string | null,"contact_name"?: string | null,"converted_at"?: string | null,"country"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"monthly_fee_eur"?: number | null,"name": string,"notes"?: string | null,"plan"?: string | null,"source"?: string | null,"stage"?: string,"updated_at"?: string,"website"?: string | null
+                    "account_manager"?: string | null,"contact_email"?: string | null,"contact_name"?: string | null,"converted_at"?: string | null,"country"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"monthly_fee_eur"?: number | null,"name": string,"notes"?: string | null,"plan"?: string | null,"source"?: string | null,"stage"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Update: {
-                    "contact_email"?: string | null,"contact_name"?: string | null,"converted_at"?: string | null,"country"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"monthly_fee_eur"?: number | null,"name"?: string,"notes"?: string | null,"plan"?: string | null,"source"?: string | null,"stage"?: string,"updated_at"?: string,"website"?: string | null
+                    "account_manager"?: string | null,"contact_email"?: string | null,"contact_name"?: string | null,"converted_at"?: string | null,"country"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"monthly_fee_eur"?: number | null,"name"?: string,"notes"?: string | null,"plan"?: string | null,"source"?: string | null,"stage"?: string,"updated_at"?: string,"website"?: string | null
                   }
                   Relationships: [
                     
@@ -283,6 +523,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scan_requests_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"scans": {
@@ -304,23 +550,35 @@ isOneToOne: false
       referencedRelation: "brands"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "scans_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "portal_brands"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "scans_org_id_fkey"
       columns: ["org_id"]
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scans_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"staff": {
                   Row: {
-                    "created_at": string,"role": string,"user_id": string
+                    "contact_email": string | null,"created_at": string,"display_name": string | null,"phone": string | null,"role": string,"title": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"role"?: string,"user_id": string
+                    "contact_email"?: string | null,"created_at"?: string,"display_name"?: string | null,"phone"?: string | null,"role"?: string,"title"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"role"?: string,"user_id"?: string
+                    "contact_email"?: string | null,"created_at"?: string,"display_name"?: string | null,"phone"?: string | null,"role"?: string,"title"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -328,11 +586,314 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "portal_brands": {
+                  Row: {
+                    "aliases": (string)[],"authorized_domains": (string)[],"countries": (string)[],"id": string,"last_scan_at": string | null,"monitoring_enabled": boolean,"monitoring_interval_hours": number,"name": string,"official_domains": (string)[],"org_id": string,"products": NonNullable<Json>,"scans_30d": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "aliases"?: (string)[] | null,"authorized_domains"?: (string)[] | null,"countries"?: (string)[] | null,"id"?: string | null,"last_scan_at"?: never,"monitoring_enabled"?: boolean | null,"monitoring_interval_hours"?: number | null,"name"?: string | null,"official_domains"?: (string)[] | null,"org_id"?: string | null,"products"?: Json | null,"scans_30d"?: never
+                         }
+                        Update: {
+                           "aliases"?: (string)[] | null,"authorized_domains"?: (string)[] | null,"countries"?: (string)[] | null,"id"?: string | null,"last_scan_at"?: never,"monitoring_enabled"?: boolean | null,"monitoring_interval_hours"?: number | null,"name"?: string | null,"official_domains"?: (string)[] | null,"org_id"?: string | null,"products"?: Json | null,"scans_30d"?: never
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "brands_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "brands_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_case_events": {
+                  Row: {
+                    "case_id": string,"created_at": string,"customer_note": string | null,"id": number,"kind": string,"org_id": string,"to_status": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "case_id"?: string | null,"created_at"?: string | null,"customer_note"?: never,"id"?: number | null,"kind"?: string | null,"org_id"?: string | null,"to_status"?: string | null
+                         }
+                        Update: {
+                           "case_id"?: string | null,"created_at"?: string | null,"customer_note"?: never,"id"?: number | null,"kind"?: string | null,"org_id"?: string | null,"to_status"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "case_events_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_events_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_events_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_events_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_cases": {
+                  Row: {
+                    "approved_at": string | null,"brand_id": string,"brand_name": string,"category": string | null,"channel": string | null,"created_at": string,"evidence_count": number | null,"first_seen": string | null,"id": string,"org_id": string,"proposed_action": string | null,"published_at": string | null,"recommended_action": string | null,"removal_basis": string | null,"removal_verified_at": string | null,"removed_at": string | null,"risk_level": string | null,"specialist": string | null,"status": string,"submitted_at": string | null,"summary": string | null,"target_url": string,"title": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "cases_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cases_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "portal_brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cases_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "cases_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_complaints": {
+                  Row: {
+                    "body": string,"case_id": string,"channel": string,"created_at": string,"external_reference": string | null,"id": string,"last_response_at": string | null,"org_id": string,"outcome": string,"recipient": string,"status": string,"subject": string,"submitted_at": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "complaints_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complaints_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complaints_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complaints_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_evidence": {
+                  Row: {
+                    "bytes": number | null,"captured_at": string | null,"case_id": string | null,"content_type": string | null,"created_at": string,"description": string | null,"file_name": string,"finding_id": string | null,"id": string,"kind": string,"org_id": string,"sha256": string,"storage_path": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "bytes"?: number | null,"captured_at"?: string | null,"case_id"?: string | null,"content_type"?: string | null,"created_at"?: string | null,"description"?: string | null,"file_name"?: string | null,"finding_id"?: string | null,"id"?: string | null,"kind"?: string | null,"org_id"?: string | null,"sha256"?: string | null,"storage_path"?: string | null
+                         }
+                        Update: {
+                           "bytes"?: number | null,"captured_at"?: string | null,"case_id"?: string | null,"content_type"?: string | null,"created_at"?: string | null,"description"?: string | null,"file_name"?: string | null,"finding_id"?: string | null,"id"?: string | null,"kind"?: string | null,"org_id"?: string | null,"sha256"?: string | null,"storage_path"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "evidence_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_finding_id_fkey"
+      columns: ["finding_id"]
+isOneToOne: false
+      referencedRelation: "findings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_finding_id_fkey"
+      columns: ["finding_id"]
+isOneToOne: false
+      referencedRelation: "portal_findings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "evidence_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_findings": {
+                  Row: {
+                    "ad": Json | null,"availability": string | null,"brand_id": string,"case_id": string | null,"category": string | null,"currency": string | null,"domain": Json | null,"first_seen": string,"id": string,"last_seen": string,"org_id": string,"photo": Json | null,"price": string | null,"registrable_domain": string,"review_status": string,"seller": string | null,"title": string | null,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "ad"?: never,"availability"?: never,"brand_id"?: string | null,"case_id"?: string | null,"category"?: never,"currency"?: never,"domain"?: never,"first_seen"?: string | null,"id"?: string | null,"last_seen"?: string | null,"org_id"?: string | null,"photo"?: never,"price"?: never,"registrable_domain"?: string | null,"review_status"?: string | null,"seller"?: never,"title"?: never,"url"?: string | null
+                         }
+                        Update: {
+                           "ad"?: never,"availability"?: never,"brand_id"?: string | null,"case_id"?: string | null,"category"?: never,"currency"?: never,"domain"?: never,"first_seen"?: string | null,"id"?: string | null,"last_seen"?: string | null,"org_id"?: string | null,"photo"?: never,"price"?: never,"registrable_domain"?: string | null,"review_status"?: string | null,"seller"?: never,"title"?: never,"url"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "findings_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "portal_brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_case_id_fkey"
+      columns: ["case_id"]
+isOneToOne: false
+      referencedRelation: "portal_cases"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "findings_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_members": {
+                  Row: {
+                    "created_at": string,"email": string | null,"notify": NonNullable<Json>,"org_id": string,"role": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "org_members_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_members_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"portal_organizations": {
+                  Row: {
+                    "contact_email": string | null,"contact_name": string | null,"contact_phone": string | null,"contact_title": string | null,"id": string,"name": string,"plan": string | null,"stage": string,"website": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"portal_scans": {
+                  Row: {
+                    "brand_id": string,"finished_at": string | null,"id": string,"org_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "brand_id"?: string | null,"finished_at"?: string | null,"id"?: string | null,"org_id"?: string | null
+                         }
+                        Update: {
+                           "brand_id"?: string | null,"finished_at"?: string | null,"id"?: string | null,"org_id"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "scans_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scans_brand_id_fkey"
+      columns: ["brand_id"]
+isOneToOne: false
+      referencedRelation: "portal_brands"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scans_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "scans_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "portal_organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "approve_case":
 { Args: { "p_case": string,"p_note"?: string }; Returns: undefined
+                           },
+"case_evidence_version":
+{ Args: { "p_case": string }; Returns: string
+                           },
+"case_published":
+{ Args: { "p_case": string }; Returns: boolean
+                           },
+"case_published_in":
+{ Args: { "p_case": string,"p_org": string }; Returns: boolean
                            },
 "claim_job":
 { Args: { "p_lease_seconds"?: number,"p_worker": string }; Returns: {
@@ -356,6 +917,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"decide_case":
+{ Args: { "p_case": string,"p_comment"?: string,"p_decision": string,"p_evidence_version"?: string }; Returns: undefined
+                           },
 "fail_exhausted_jobs":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -364,6 +928,15 @@ isOneToOne: false
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"member_role":
+{ Args: { "p_org": string }; Returns: string
+                           },
+"set_member_role":
+{ Args: { "p_org": string,"p_role": string,"p_user": string }; Returns: undefined
+                           },
+"set_my_notify":
+{ Args: { "p_notify": Json,"p_org": string }; Returns: undefined
                            }
           }
           Enums: {
