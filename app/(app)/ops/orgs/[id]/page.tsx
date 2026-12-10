@@ -6,7 +6,7 @@ import { requireStaff } from "@/lib/auth";
 import { serviceDb } from "@/lib/supabase";
 import { authorizationValid } from "@/ops/caseFlow";
 import { CASE_PIPELINE, findingsPerDay, REVIEW_SCORE } from "@/ops/dashboard";
-import { createBrand, deleteOrganization, inviteMember, removeMember, setStage, updateOrg } from "../../actions";
+import { createBrand, deleteOrganization, inviteMember, removeMember, setAccountManager, setStage, updateOrg } from "../../actions";
 
 /** Emails live in auth.users, which only the service role can read. */
 async function memberEmails(ids: string[]) {
@@ -37,6 +37,7 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
     db.from("cases").select("id, title, status, brand_id, updated_at").eq("org_id", id).order("updated_at", { ascending: false }).limit(1000),
     db.from("findings").select("brand_id").eq("org_id", id).eq("review_status", "confirmed_threat").limit(10000),
   ]);
+  const { data: staffRows } = await db.from("staff").select("user_id, display_name, title");
   const emails = await memberEmails((members ?? []).map((m) => m.user_id));
   const f = findings ?? [];
   const confirmed = (brandId: string) => (confirmedRows ?? []).filter((x) => x.brand_id === brandId).length;
@@ -204,6 +205,7 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
             <label>
               Role
               <select name="role" defaultValue="approver">
+                <option value="admin">admin (approves, manages team)</option>
                 <option value="approver">approver (can approve cases)</option>
                 <option value="viewer">viewer (read only)</option>
               </select>
@@ -252,6 +254,19 @@ export default async function OrgPage({ params, searchParams }: { params: Promis
             ) : (
               <p className="text-sm text-stone-600">Customer since {fmtDate(org.converted_at)}.</p>
             )}
+            <form action={setAccountManager} className="mt-4 space-y-2 border-t border-line pt-3">
+              <input type="hidden" name="org_id" value={id} />
+              {tabField("details")}
+              <label>Account manager (shown in the portal)
+                <select name="account_manager" defaultValue={org.account_manager ?? ""}>
+                  <option value="">None</option>
+                  {(staffRows ?? []).map((st) => (
+                    <option key={st.user_id} value={st.user_id} disabled={!st.display_name}>{st.display_name ?? "(no profile name: fill in Settings)"}{st.title ? ` · ${st.title}` : ""}</option>
+                  ))}
+                </select>
+              </label>
+              <Button variant="secondary" type="submit">Save</Button>
+            </form>
             <form action={setStage} className="mt-4 flex gap-2">
               <input type="hidden" name="id" value={id} />
               {tabField("details")}

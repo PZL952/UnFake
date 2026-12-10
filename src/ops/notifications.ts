@@ -29,6 +29,24 @@ export function removedMail(p: { brand: string; title: string; url: string }): M
   };
 }
 
+/** To the customer: a new high-risk threat was investigated and shared. */
+export function newThreatMail(p: { brand: string; title: string; url: string }): Mail {
+  return {
+    subject: `Nieuwe dreiging met hoog risico: ${p.title} (${p.brand})`,
+    text: `Hallo,\n\nWe hebben een nieuwe dreiging voor ${p.brand} onderzocht en met je gedeeld: ${p.title}. We houden het bewijs bij en stellen een vervolgstap voor.\n\nBekijk de details in het portaal:\n${p.url}${footer}`,
+  };
+}
+
+const TAKEDOWN_NL: Record<string, string> = { submitted: "is ingediend bij de ontvanger", not_removed: "is (nog) niet verwijderd door de ontvanger; we bekijken de vervolgstap" };
+
+/** To the customer: a takedown was submitted or not honoured. */
+export function takedownUpdateMail(p: { brand: string; title: string; url: string; status: string }): Mail {
+  return {
+    subject: `Update takedown: ${p.title} (${p.brand})`,
+    text: `Hallo,\n\nDe melding over ${p.title} ${TAKEDOWN_NL[p.status] ?? "heeft een nieuwe status"}.\n\nDetails in het portaal:\n${p.url}${footer}`,
+  };
+}
+
 /** To the operator: a new free-scan request from the website. */
 export function scanRequestMail(p: {
   company: string;
