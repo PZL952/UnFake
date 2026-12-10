@@ -35,6 +35,9 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     return undefined;
   };
   const sweepPlan = metricJson<SweepPlan>("marketPlan");
+  // Health of the latest sweep (AI provider, searches), so a failing provider is visible here and not only in the scan.
+  const lastSweep = (history ?? []).map((r) => r.metrics as Record<string, string | number> | null).find((m) => m && "marketPlan" in m);
+  const sweepAi = lastSweep?.marketAiStatus === undefined ? undefined : String(lastSweep.marketAiStatus);
   const scanRefs = metricJson<{ image: string; page: string }[]>("referencePhotos") ?? [];
   const confirmed = (stats ?? []).filter((f) => f.review_status === "confirmed_threat").length;
   const toReview = (stats ?? []).filter((f) => f.review_status === "new" && f.score >= 30).length;
@@ -133,6 +136,14 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
                 Photos: {products.some((p) => p.image) ? "the product photos entered above (override)" : scanRefs.length ? `${scanRefs.length} official photos read by the last scan` : "read from the official site by the first sweep"}.
                 {" "}Phrases: {b.market_query?.trim() ? "your override lines below" : "written by AI per product family, once per set of photos (renewed after 30 days)"}.
               </p>
+              {lastSweep ? (
+                <p className={`mt-2 rounded px-2 py-1 text-xs ${sweepAi?.startsWith("FAILED") ? "bg-red-50 text-red-800" : sweepAi?.startsWith("DEGRADED") || lastSweep.marketQueryErrors ? "bg-amber-50 text-amber-800" : "bg-stone-50 text-stone-600"}`}>
+                  Last sweep: AI {sweepAi ?? "not used"}
+                  {lastSweep.marketAiErrors ? ` · errors: ${String(lastSweep.marketAiErrors)}` : ""}
+                  {lastSweep.marketQueryErrors ? ` · searches: ${String(lastSweep.marketQueryErrorKinds ?? `${lastSweep.marketQueryErrors} failed`)}` : ""}
+                  {lastSweep.marketJudged !== undefined ? ` · judged ${lastSweep.marketJudged} of ${lastSweep.marketListings ?? "?"} listings` : ""}
+                </p>
+              ) : null}
               {sweepPlan?.families.length ? (
                 <ul className="mt-2 space-y-2">
                   {sweepPlan.families.map((f) => (
@@ -143,7 +154,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
                       ))}</div>
                       <div>
                         <p className="font-medium">{f.key}</p>
-                        <p className="text-xs text-stone-600">{f.phrases.length ? f.phrases.join(" · ") : "no phrases"} <span className="text-stone-400">({f.phraseSource})</span></p>
+                        <p className="text-xs text-stone-600">{f.phrases.length ? f.phrases.join(" · ") : `no phrases${f.phraseError ? ` (${f.phraseError}; tried again next sweep)` : ""}`} <span className="text-stone-400">({f.phraseSource})</span></p>
                       </div>
                     </li>
                   ))}

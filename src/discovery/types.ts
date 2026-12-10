@@ -202,6 +202,11 @@ export interface Candidate {
   photoCheck?: PhotoCheck;
   /** Marketplace sweep: AI comparison of the listing thumbnail with official product photos. Advisory, never proof. */
   designCheck?: DesignCheck;
+  /**
+   * Marketplace sweep: the last design check that could not be done (AI error, unreadable image). Not a verdict: the
+   * listing is not judged and is tried again by the next sweep.
+   */
+  designCheckError?: { reason: string; at: string };
   /** Last urlscan.io check of this candidate (screenshot + rendered page), if any. */
   urlscan?: { uuid: string; resultUrl: string; checkedAt: string; status?: number; error?: string };
   /**
@@ -278,6 +283,10 @@ export interface ListingFacts {
   duplicateOf?: string;
   /** Wholesale / bulk / private-label wording in the title or snippet ("MOQ", "wholesale", "OEM"). */
   wholesaleSignals?: string[];
+  /** The listing's own product image URL as the search engine reported it (marketplace CDN). */
+  sourceImage?: string;
+  /** The search engine's thumbnail of that image (what the AI design check compared). */
+  seenThumb?: string;
 }
 
 /**

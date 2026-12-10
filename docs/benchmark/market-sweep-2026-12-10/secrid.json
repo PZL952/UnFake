@@ -1,0 +1,2579 @@
+{
+"brand": "secrid",
+"step1": {
+"seconds": 15.73,
+"preflight": "ok: official photo vs itself -> {\"sameDesign\":true,\"samePhoto\":true,\"brandVisible\":true,\"confidence\":0.99,\"model\":\"gpt-6-luna\"}",
+"families": [
+{
+"key": "miniwallet",
+"refs": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+],
+"page": "https://secrid.com/en-nl/miniwallet-vintage-oak/",
+"phrases": [
+"brown leather wallet with snap strap",
+"compact card holder with ejector",
+"slim leather wallet with metal card case",
+"textured leather wallet with button closure"
+],
+"phraseSource": "ai"
+},
+{
+"key": "slimwallet",
+"refs": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+],
+"page": "https://secrid.com/en-nl/slimwallet-matte-black/",
+"phrases": [
+"slim wallet with stitched leather cover",
+"black leather wallet with metal card case",
+"bifold wallet with slim aluminum cardholder",
+"leather wallet with side card slider"
+],
+"phraseSource": "ai"
+},
+{
+"key": "cardprotector",
+"refs": [
+"https://a.storyblok.com/f/132418/344x720/c19e9b0f3c/cfm-black-1-front.png",
+"https://a.storyblok.com/f/132418/354x720/6c00fe8db4/cfl-silver-plus-1-front.png"
+],
+"page": "https://secrid.com/en-nl/cardprotector-for-magsafe-black/",
+"phrases": [
+"textured magnetic card holder",
+"slim wallet with circular ring",
+"black card holder with magnetic loop",
+"metal wallet with textured finish"
+],
+"phraseSource": "ai"
+}
+],
+"aiCalls": 3,
+"aiErrors": ""
+},
+"step2": {
+"seconds": 535.406,
+"metrics": {
+"marketRefSource": "official photos read by the last scan",
+"marketFamilies": "miniwallet (4 ai phrases), slimwallet (4 ai phrases), cardprotector (4 ai phrases)",
+"marketQueries": 18,
+"marketListings": 103,
+"marketNotListings": "120 category, search, store or guide page; 56 TikTok video",
+"marketQueryErrors": 2,
+"marketQueryErrorKinds": "2x not ready in time (task kept: collected next sweep without paying again)",
+"marketJudged": 103,
+"marketSameDesign": 52,
+"marketAiStatus": "ok (104 AI calls)",
+"marketAiCalls": 104
+},
+"aiStatus": "ok"
+},
+"usage": [
+{
+"provider": "ai:openai",
+"kind": "ai",
+"requests": 110,
+"estUsd": 0.02439999999999996,
+"errors": 0
+},
+{
+"provider": "dataforseo",
+"kind": "paid",
+"requests": 18,
+"estUsd": 0.05400000000000001,
+"errors": 0
+},
+{
+"provider": "dns.google",
+"kind": "free",
+"requests": 226,
+"estUsd": 0,
+"errors": 0
+},
+{
+"provider": "page-fetch",
+"kind": "free",
+"requests": 113,
+"estUsd": 0,
+"errors": 0
+}
+],
+"fullScanListings": 117,
+"fullScanListingsInQueue": 0,
+"listings": [
+{
+"url": "https://www.aliexpress.com/item/1005010373717942.html",
+"title": "Microfiber Leather Business Card Holder Rfid Carbon Cardholder Wallet Pop  Up Aluminium Case Coin Purse Trifold Wallets for Men - AliExpress 21",
+"found": [
+"brand search on aliexpress.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXHzfxqdxAHjDoTuBRzj-swTtNqAruQmZ2VD902SwAQw&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S19b82c93e17f451caa969c694f920b6dZ.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://nl.aliexpress.com/item/1005006994637447.html",
+"title": "Split lederen heren slanke kaarthouder portemonnee met geldclip RFID  blokkerende pop-up creditcardhouder minimalistische portefeuilles voor  heren - AliExpress 1524",
+"found": [
+"brand search on aliexpress.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQUODi-s1oGyWcoYG5UHhZ7iPxx1lFvYUS9Ow5_VItTpA&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sf7f9e1c92a7749dcb2caef19910475adG.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005007245137491.html",
+"title": "RFIDShieldPULather Automatic Pop-up Card Clamp,Double Aluminum Alloy Credit  Card Wallet,With More than One Card Slots - AliExpress 1524",
+"found": [
+"brand search on aliexpress.com, Google Images rank 18"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRx1zjWOZRP2jg_rRbJVl33VPI8nvkmT-QqbY9T615hmQ&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sd8252f25d2fd4887bdad8a12b9164c99o.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.92,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005006996479149.html",
+"title": "New Double Layer High Capacity Men ID Credit Bank Card Holder Wallet Anti  Rfid Blocking Protected Magic Mini Small Money Wallets - AliExpress 1524",
+"found": [
+"brand search on aliexpress.com, Google Images rank 21"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRphsT36sxutb_jA0_PPZfvHv7R2ciigvaHcDhUwU8_og&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S51f2f441141a4a62b2ba7823865b56365.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.95,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/i/1005009086165402.html",
+"title": "Rfid Credit Card Holder Wallet Mens Bank Cardholder Aluminium Metal Case  Slim Minimalist Walet Coin Purse Smart Wallets for Men - AliExpress 1524",
+"found": [
+"brand search on aliexpress.com, Google Images rank 22"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmI-JTA_2NgF5AuI9xScckMNID-V4XGRpTFQfB_0R_SA&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sfe12634c5f9d4744a6f990c5f5cdc932s.jpg?has_lang=1&ver=2",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005006052451521.html",
+"title": "Cowhide Leather Men's Wallet RFID Blocking Protect Cardholder Automatic  Card Case for Women with Apple AirTag Holder - AliExpress 1524",
+"found": [
+"brand search on aliexpress.com, Google Images rank 23"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQwMjMctOlF1OgA3h7r0GP1VUrQCoWymePry9lBQdG0g&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sdc552b350d34452dbbaf2a026a7a44d7K.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.84,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/i/1005008144983190.html",
+"title": "Rfid PU Leather Men Wallets Credit Card Holder Trifold Wallet Card Case  Smart Slim Thin Coin Pocket Wallet for Daily Use",
+"found": [
+"brand search on aliexpress.com, Google Images rank 26"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTufVdI1q5aeIQr73PIqGdkgo2LFlmnvpYnMhgNoGNZEQ&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S06a19a44905a465dbf98033405d005baL.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Dropshipping-RFID-Anti-Theft-Pop-Out_1600686317752.html",
+"title": "Casekey RFID Anti Theft Pop Out Cardholder - Minimalist PU",
+"found": [
+"brand search on alibaba.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ9flKlhePIZtV6oGVQEVI4o0no9wn5wekf5lK3QZC1UA&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/Hb95c7ec9a6ec433ba3a4b020c13f6b89p.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.86,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Casekey-Personalized-Custom-Camo-Pattern-Leather_1601029360827.html",
+"title": "Casekey Personalized Custom Camo Pattern PU Wallet RFID Protection Ultra  Thin Quick Access Automatic Men Smart Wallet| Alibaba.com",
+"found": [
+"brand search on alibaba.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4VSSO3Qd1PZKpfJUuYtWi2bGyMNOK_WS1ErAI_mrn2Q&s=10",
+"sourceImage": "https://s.alicdn.com/@sc04/kf/Hf6ac2b71aabd40d081a0308eb46a0e78b.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Crazy-Horse-Leather-Men-Wallets-Retro_1600093888383.html",
+"title": "Crazy Horse Leather Men Wallets - Retro & Minimalist",
+"found": [
+"brand search on alibaba.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzdDSnRsnEn6f6HTOvVr9ynJ8WV3IGx5qxYXk18BTAPQ&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/Ha836cff387874c2095f7464cd442d26eR.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.87,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Casekey-Multi-colors-Men-s-Slim_1600844816811.html",
+"title": "Casekey Carbon Fiber Men's Slim Rfid Blocking Bifold Business Card Wallet  For Up 6-8 Cards Capacity Fashion Black - Buy Product on Alibaba.com",
+"found": [
+"brand search on alibaba.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTirx4PZvfvmbuDb0cRoqegPAMPYZHHZhdWkekqlOGTHw&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H76cec1910a934e559cd621d6f16b0ee3h.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Minibook-PU-Leather-RFID-Blocking-Business_1601448716748.html",
+"title": "Minibook Pu Leather Rfid Blocking Business Style Aluminum Alloy Leather  Money Wallet Button Closure Pu Card Holder Credit Cards - Buy Product on ...",
+"found": [
+"brand search on alibaba.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSfud2FEn5r0rxr_RocXFtVV8vltn52JtwInD5Kn4laBQ&s",
+"sourceImage": "https://s.alicdn.com/@sc04/kf/H80554b13139d4167b472371b54e70e3dj.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Customize-Leather-Wallet-Men-Automatic-Pop_1600920067248.html",
+"title": "Customizable Men's Short Leather Wallet with RFID Blocking",
+"found": [
+"brand search on alibaba.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCqc4PX-bUNbFAlWXSugm0bhio37bSKme5dfwhQsfYRg&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H524591f8d51f466aa72b3a1238c7d7ccu.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Men-s-RFID-Blocking-Leather-Aluminum_1601636748839.html",
+"title": "Men's Rfid Blocking Leather Aluminum Wallet With Button Closure Plain  Design For Credit Cards & Id Protection - Buy Product on Alibaba.com",
+"found": [
+"brand search on alibaba.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvuTDECqq91JVNJ2B5WtVuoGveM1ddquMM_uZEQNoyLg&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H34f14eb44e904bbf80c0d9215d29aa0fK/Men's-RFID-Blocking-Leather-Aluminum-Wallet-with-Button-Closure-Plain-Design-for-Credit-Cards-&-ID-Protection.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.92,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Genuine-Leather-Card-Holder-Men-Rfid_1601268782494.html",
+"title": "DIENQI Leather RFID Bank Credit Card Holder Men Wallet Smart Slim Thin  Aluminium Cardholder Case Pop Up Mini Trifold Wallet Bag| Alibaba.com",
+"found": [
+"brand search on alibaba.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdU_tbo-TNwDYd36cTsDa-kwrfgKClCUwSbZclR_Vwew&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/H887e3dca73184538ab63af43aa0627aff.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.92,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.dhgate.com/product/saffiano-leather-anti-rfid-wallet-credit/720403012.html",
+"title": "Saffiano Leather RFID Mini Wallet Card Holder | DHgate",
+"found": [
+"brand search on dhgate.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQK0-o_xHsZTB2wiB5R0qPeo0yb6LolyY6VW9ndZpLZGg&s=10",
+"sourceImage": "https://www.dhresource.com/webp/m/0x0/f2/albu/g20/M00/69/E3/rBNaOGDjyTuAYaYAAAEuBBFXSo4432.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.93,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.dhgate.com/product/wallets-genuine-leather-for-apple-airtag/754931711.html",
+"title": "Wallets Genuine Leather For Apple AirTag Case ... From Liehuzuo, $13.73 |  DHgate.Com",
+"found": [
+"brand search on dhgate.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxla6ZD84_nCejn5zjsLBJlD2VQiahgz42c10Oxx0Xtg&s=10",
+"sourceImage": "https://image.dhgate.com/webp/m/0x0/f2/albu/g21/M00/FB/D3/rBVaqmIcYkmAbaNKAAWM5yYbKJE962.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/rfid-blocking-wallet-for-men-short-bifold/1131535480.html",
+"title": "RFID Blocking Slim Aluminum Wallet for Men - Short Bifold Card Holder with  Pop-Up ID Case, Metal Money Clip, Magnetic Closure, Gift Box Included",
+"found": [
+"brand search on dhgate.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTA4qL2LabAY312H9lbmcgy8f3iXaZ1huOGYUfuy7T7Ug&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/z/22/192c55a4-6176-45dc-874c-f256cbc31554.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.83,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/rfid-men-s-slim-wallet-blocking-front-pocket/1119901760.html",
+"title": "RFID Blocking Mens Slim Bifold Wallet With Money... Wallets | DHgate",
+"found": [
+"brand search on dhgate.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQFZzYk1pvAQQmwKp79UcfMTBaAvkUmDmQOPnG9oezAZw&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/260x260/f3/albu/bw/s/30/319becf6-3817-49c8-946b-eb78dd4fafb6.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.84,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/quality-luxury-card-holders-womens-calvi/1104257966.html",
+"title": "Minimalist Ultra Thin RFID Blocking Credit Card... Wallets | DHgate",
+"found": [
+"brand search on dhgate.com, Google Images rank 12"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRA3nr07-2lAerRcVN3LnsAru5XyHVTLLavs8y_UjxCHg&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/260x260/f3/albu/bw/s/20/9af0b47e-80eb-48b0-b34e-1e32e5f00bce.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.dhgate.com/product/wallets-men-s-wallet-rfid-anti-theft-short/856219195.html",
+"title": "Wallets Mens Wallet RFID Anti Theft Short... From Kong07, $15.35 |  DHgate.Com",
+"found": [
+"brand search on dhgate.com, Google Images rank 13"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQahFq1ejXePhiGy_9i_v7X6euPuCt1Wmfgqxkk7uBaoQ&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/km/s/04/02c8470b-2dbb-4766-9162-d7c75cce9630.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.dhgate.com/product/yat-mens-leather-wallet-with-coin-pocket/1088956130.html?f=bm%7CGMC%7C%7Bifdyn:dyn%7D%7Bifpla:pla%7D%7Bifdbm:DBM%7D%7C%7Bcampaignid%7D%7C%7Badgroupid%7D%7C1088956130%7C%7Btargetid%7D%7C107009004%7CUS%7Cjiao004%7C%7Bdevice%7D%7C2%7C%7Bgclid%7D%7C&linkPage=channelSale&skuid=1462499157060935716",
+"title": "YAT Mens Leather Wallet with Coin Pocket - RFID Blocking Card Holder with  AirTag Slot - Anti-Theft Magnetic Protection",
+"found": [
+"brand search on dhgate.com, Google Images rank 14"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMIQd1xWC-qfGZkAlBCgRrUZ_rwivHU_Jl2YDgrzVp5Q&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/ys/n/19/25420a28-313a-41d3-9b31-3e8d1621ec10.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.87,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/pk-en/wallet-for-men-with-zipper-coin-purse-automatic--up-metal-credit-card-holder--minimalist-rfid-blocking-business-card-wallet-g-601099526456755.html",
+"title": "wallet men zipper coin purse automatic metal credit card - Temu Pakistan",
+"found": [
+"brand search on temu.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRK5C4qnvMQIdKrDM2h4uSRXi82nPpPb0lvUvpDUlnJCQ&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/0d029a7f-cebe-4919-a177-33523c585ac9.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/bh/shielded-credit-card-wallet--wallet-for-men-and--and-document-holder-with-rfid-protection-and-carbon-fiber---card--black-purse-card-holder-purse-wallet-for-men-card-holders-mens-gifts-gift-for-husband-g-601104251018531.html",
+"title": "Shielded Credit Card Wallet | * Wallet for Men And Women | Card And  Document Holder with RFID Protection And Carbon Fiber * * Card * Black  Purse Card Holder Purse Wallet for Men Card Holders Mens ...",
+"found": [
+"brand search on temu.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRClb_hBQXF6PPoxBHDTTx_UwSNWsqYR6p_k2GrLLo_MQ&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/b45efc17-d1ec-43f7-ac37-ec8843fcfb76.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.84,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/bh/ultra-thin-rfid-magnetic-wallet-credit-card-holder-with-wallet-and-id-card-contrasting-color-matching-design-niche-your-unique-wallet-can-hold-14-cards-and--high-cost-performance--for-gifts-g-605736432155572.html",
+"title": "ultra thin rfid magnetic wallet credit card holder wallet id - Temu Bahrain",
+"found": [
+"brand search on temu.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzjvYGqffaUTyqQCQ61lUodJz8MrHRzlCSef5h4DuFgQ&s",
+"sourceImage": "https://img.kwcdn.com/product/open/d2198d6a60bd4bfda4519dd9e51ae574-goods.jpeg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/uk/mens-wallet-ultra-thin--up-card-holder-with-rfid-protection-id-window-and-retractable-cash-slot-microfiber-leather--g-606426445494459.html",
+"title": "mens wallet 9 13 card slots ultra thin card holder tri - Temu United Kingdom",
+"found": [
+"brand search on temu.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRTQXZZhbZ-LN2u1OwxGGBsa5WhAwDoWKDzrIjBzbEJCA&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/65e5c354-0c09-4daf-9e20-ec529c9e3b79.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.84,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/lv-en/carbon-fiber--wallet-ultra-thin-aluminum--up-bank-card-box-rfid-proof-money-wallet-metal-aluminum-box--wallet-g-601099814083853.html",
+"title": "Carbon Fiber * Wallet Ultra-Thin Aluminum *-Up Bank Card Box Rfid-Proof *  Wallet Metal Aluminum Box * Wallet",
+"found": [
+"brand search on temu.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRbi4USPfX-kVFyGW-aIoUklwuflYg1v36qPeRKwWbVA&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/0a6ce07c-029d-491f-aab2-b7199a38a775.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.86,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/cy-en/wallet-for-men-mens-smart-wallet-for-rfid-blocking-minimalist-bifold--up-credit-card-case-holder-10-cards-with-id-window-gift-for-men-g-605903180891599.html",
+"title": "wallet men mens smart wallet rfid blocking minimalist bifold - Temu Cyprus",
+"found": [
+"brand search on temu.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcx5kPS--edGM9ed6ioPM7IPleh_K7v0f0R6_Aid67Fw&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/eebad613-cc69-49f3-9b54-7865e9cf8ba5.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://us.shein.com/Personalized-Wallet-For-Men-Women-Business-Card-Holder-Birthday-Anniversary-Gifts-Ideas-Leather-Secrid-Wallets-For-Men-Accessories-Purses-And-Bags-Women-p-45915683.html",
+"title": "Personalized Wallet For Men Women Business Card Holder Birthday Anniversary  Gifts Ideas Leather Secrid Wallets For Men Accessories, Purses And Bags  Women | SHEIN USA",
+"found": [
+"brand search on shein.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3qogyY1kAFHDNsvffwfqkgOjKVWip-WpbJLZ69fOHSQ&s",
+"sourceImage": "https://img.ltwebstatic.com/images3_spmp/2024/10/25/fb/17298394254dac116a70efcbfba910f455a515bfaf_thumbnail_750x999.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.shein.com/FID-Blocking-CreditCard-Holder-Automatic-Pop-Up-Aluminum-AlloyCard-Case-WithSnap-Closure-Multi-Functional-CardOrganizerforCredit-Cards-DebitCards-ID-p-233843067.html",
+"title": "RFID Anti-Theft Credit Card Holder - Automatic Pop-Up Aluminum Alloy Card  Case With Snap Closure, Multi-Function Credit Card, Debit Card And ID Card  Organizer | SHEIN USA",
+"found": [
+"brand search on shein.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReHo_Nygpv_8zKV3t1Q3c5T6GPnHHReq7k7lmGntHiUA&s=10",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/10/20/3d/17609545942e9684d2190fbabcc8bb6d5d62a61f67_square_thumbnail_750x999.webp",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://eur.shein.com/Magnetic-RFID-Credit-Card-Holder-Men-s-Wallet-High-Quality-Trifold-RFID-Minimalist-Pop-Up-Wallet-Small-Metal-Wallet-Magnetic-Men-s-Wallet-Men-s-Gift-Business-Wallet-Travel-Wallet-p-323047478.html",
+"title": "Magnetic RFID Credit Card Holder Men's Wallet, High Quality Trifold RFID  Minimalist Pop-Up Wallet, Small Metal Wallet, Magnetic Men's Wallet, Men's  Gift, Business Wallet, Travel Wallet | SHEIN EUR",
+"found": [
+"brand search on shein.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRMZ2qvhJeoVR50F6QndfqIFovojFj4jZnVKvSNe7AswA&s=10",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/12/05/dd/1764903962f68bba911e6a058fd7a4a04d688b51d2_thumbnail_750x999.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.84,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://eur.shein.com/Men-s-RFID-Blocking-Carbon-Fiber-Pop-Up-Card-Holder-Ultra-Thin-Minimalist-Credit-Card-Sleeve-With-Zipper-Coin-Pocket-And-Snap-Closure-Anti-Theft-Metal-Wallet-p-561460401.html",
+"title": "Men's RFID Blocking Carbon Fiber Pop-Up Card Holder, Ultra-Thin Minimalist  Credit Card Sleeve With Zipper Coin Pocket And Snap Closure, Anti-Theft  Metal Wallet - Product Video",
+"found": [
+"brand search on shein.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZ9-F_UXMEAAmU7BASpT3qlwDiTdwiKpA7fnpVwPtVRg&s",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2026/10/13/fb/179186371873d8c34d3e038d79feec4a1babf9017b_thumbnail_750x999.webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.9,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://us.shein.com/Men-s-RFID-Smart-Metal-Slim-Pop-Up-Minimalist-Card-Holder-Wallet-Card-Wallet-p-563785589.html",
+"title": "Men's RFID Smart Metal Slim Pop-Up Minimalist Card Holder Wallet, Card  Wallet | SHEIN USA",
+"found": [
+"brand search on shein.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTgp_Pbrivk7cIGgLDTD2kegE6Ch87viHzypQk5rJEd3g&s",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2026/09/01/07/17882334714b71764176a1a777fe63cbd4993073f6_thumbnail_405x552_thumbnail_720x.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://eur.shein.com/RFID-Credit-Card-Holder-Wallet-Men-s-ID-Card-Bank-Card-Holder-Aluminum-Alloy-Ultra-Thin-Minimalist-Wallet-Clutch-Smart-Wallet-Suitable-For-Men-Holiday-Gift-Anniversary-Gift-Birthday-Gift-Accessory-Black-Wallet-p-97496004.html",
+"title": "RFID Credit Card Holder Wallet, Men's ID Card & Bank Card Holder, Aluminum  Alloy Ultra-Thin Minimalist Wallet, Clutch, Smart Wallet, Suitable For Men,  Holiday Gift, Anniversary Gift, Birthday Gift, Accessory, Black Wallet |",
+"found": [
+"brand search on shein.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSekUjKD5JWyo9ATAN_W65jKU8NYvKmJKW2DADpDWg-0g&s=10",
+"sourceImage": "https://img.ltwebstatic.com/v4/j/spmp/2025/06/14/3d/1749884367b8494f8ca1cbc1e6654ea3297b38dc85_thumbnail_405x552.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://za.shein.com/Men-Credit-Card-Holder-Slim-Fit-Pop-Up-Metal-Wallet-With-RFID-Blocking-Minimalist-Carbon-Fiber-Leather-Wallet-p-31017178.html",
+"title": "Men Credit Card Holder Slim Fit Pop Up Metal Wallet With RFID Blocking  Minimalist Carbon Fiber Leather Wallet For Men Wallet Purse Wallet Small  Wallet Men Wallet Leather | SHEIN South Africa",
+"found": [
+"brand search on shein.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSVS9-4GdkZ_0JH7Jdgt1LRfU5zVlHINbi0P3C-1mVVg&s",
+"sourceImage": "https://img.ltwebstatic.com/images3_spmp/2025/02/25/97/17404606818eb93ae42b2026fda95090564502acbc_square_thumbnail_405x552_thumbnail_720x.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/Secrid-Wallet-Leather-Vintage-Black/dp/B00IUNN3OY",
+"title": "Amazon.com: Secrid Unisex Slimwallet Travel Accessory Card Holder Envelope,  black, S : Clothing, Shoes & Jewelry",
+"found": [
+"brand search on amazon.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR79uUDbxzhKqCVazNCMt9gQZZqq1llk3FlNqLvzeYHvA&s",
+"sourceImage": "https://m.media-amazon.com/images/I/71jglybplAL._AC_UY1000_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.84,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": true
+},
+{
+"url": "https://www.amazon.com/Secrid-CS-Cardslide-Wallet/dp/B07F5XW7X8",
+"title": "Amazon.com: Double Carry, Not Size - Secrid Twinwallet : Clothing, Shoes &  Jewelry",
+"found": [
+"brand search on amazon.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5Tqi4eU-ma83gFepAKg8uOM8Ya9ePxAuo5C6NwNnauw&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/6110QW5theL._AC_UY1000_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/Secrid-Seaclid-Wallet-Original-Black/dp/B07D185PXB",
+"title": "Amazon.com: Secrid Seaclid Mini Wallet Original Black : Clothing, Shoes &  Jewelry",
+"found": [
+"brand search on amazon.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0h4Ov4PnHq5YGrNfCV3MTBpB6y0_fShBeYdX3UIAEFg&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/81wRy3xTGNL._AC_UY1000_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/SECRID-1409900-P-Mens-Modern/dp/B0CKDLDWWF",
+"title": "Amazon.com: Secrid Men Mini Wallet Genuine Leather RFID Safe Card Case for  max 12 cards 16mm slim Brown : Clothing, Shoes & Jewelry",
+"found": [
+"brand search on amazon.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVbyAyD-FAtMsIEmJiSCOunr5hl14dBDNUHAvCH9KiNA&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/91jbrAfadmL._CR6,0,3828,2160_SR684,386_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/SECRID-Genuine-Leather-Protection-MM/dp/B0CSK6K18H",
+"title": "Amazon.com: SECRID Mini Wallet, Genuine Matte Leather, RFID Protection,  Holds up to 12 Cards (Black Blue MM, BK/BL) : Clothing, Shoes & Jewelry",
+"found": [
+"brand search on amazon.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbfotL07X6GSrE5eSaa9RZ4aDe2oaxtC1FIEfDS_I7Pw&s",
+"sourceImage": "https://m.media-amazon.com/images/I/612Npazi4tL._AC_UY1000_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.93,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/Secrid-Miniwallet-in-Prism-Black-Red/dp/B074QR61J7",
+"title": "Amazon.com: Secrid Miniwallet in Prism Black-Red : Clothing, Shoes & Jewelry",
+"found": [
+"brand search on amazon.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRciPV422_fM26yYA4upkdy9nk9lDQIv3ykYPsrDtzLhw&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/61NmXxyq0rL._AC_UY1000_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.9,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.amazon.com/SECRID-Wallet-Genuine-Original-Leather/dp/B0CGY6JMFB",
+"title": "Amazon.com: SECRID - Men Mini Wallet Genuine Original Leather RFID Safe  Card Case for max 12 cards (Orange) : Clothing, Shoes & Jewelry",
+"found": [
+"brand search on amazon.com, Google Images rank 10"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTFvMDbs407Ee6uwUWNv60EwlhX06NsVze6Z3fS9dG2Vw&s=10",
+"sourceImage": "https://m.media-amazon.com/images/I/81iVWHXaOSL._AC_UY1000_.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.96,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/286087038449",
+"title": "SECRID - Slim Wallet Genuine Vintage Leather RFID Safe Card Case 12 Cards  SV-... | eBay",
+"found": [
+"brand search on ebay.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSG17aL-vZF16YpjhHtnVgmowCFOjLPg47VxXMVb6pZgQ&s=10",
+"sourceImage": "https://i.ebayimg.com/images/g/DxEAAOSwMvpm-~0D/s-l1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/398234497756",
+"title": "Secrid Miniwallet Original Black Navy Leather RFID Wallet M-BLACK-NAVY NEW  | eBay",
+"found": [
+"brand search on ebay.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBz8UcrWfHYJF5J7gD9277Zr1KSnR81GqNmEbDXkeNAA&s=10",
+"sourceImage": "https://i.ebayimg.com/images/g/jysAAeSwYrtqbI5y/s-l1200.png",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/256889981445",
+"title": "Secrid Slimwallet Original Black-Brown",
+"found": [
+"brand search on ebay.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfjR2BMPFX-7TwNezN7oNmd4vbH6CRDtG1yyYB09r2fA&s=10",
+"sourceImage": "https://i.ebayimg.com/images/g/J2kAAOSw2L9n-TXg/s-l1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.96,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/198272848769",
+"title": "Secrid Mini Wallet Unisex - Green Faux Leather with Snap Closure and  Elegant Des",
+"found": [
+"brand search on ebay.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDtzmWkCAl8nc4ZkS7K8aMaXpCoDKceqvF-rUNwt0Uow&s",
+"sourceImage": "https://m.media-amazon.com/images/I/61EsVhIJ0dL.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.96,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/188691060067",
+"title": "Secrid Men's Most Iconic Miniwallet Black Genuine Leather, with RFID  Protection 8718215281009| eBay",
+"found": [
+"brand search on ebay.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkwR0Xp3cz4YNMCg8UK2LhPZYGm4KC8mttfPzSz0t8CQ&s=10",
+"sourceImage": "https://i.ebayimg.com/images/g/0hUAAeSw3QFqY340/s-l1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/236158049389",
+"title": "Secrid Men's Wallet Case, 16 mm Slim SO-BLACK-BROWN | eBay",
+"found": [
+"brand search on ebay.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_l-5l0MSAuz6WjR3oAIcqhXOB2qEIAnecOcJtf24tvA&s=10",
+"sourceImage": "https://i.ebayimg.com/images/g/43AAAOSwreZoVD7q/s-l400.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/395452750270",
+"title": "Secrid Twin Wallet, Vintage Chocolate, Genuine Leather with RFID Protecton  TV... | eBay",
+"found": [
+"brand search on ebay.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpABFdjmd4Z4t7qqhoABNfRhLH9pl3HrQwh9ve1Kg8qQ&s=10",
+"sourceImage": "https://i.ebayimg.com/images/g/IKgAAOSw~zZmYbVM/s-l1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.ebay.com/itm/265549297333",
+"title": "NEW Secrid Leather Mini Wallet | eBay",
+"found": [
+"brand search on ebay.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRo3nmUJQRZY-JxzMjMAbY2mxyL_6ZVsT23_LhpfUX-cQ&s=10",
+"sourceImage": "https://i.ebayimg.com/images/g/fyQAAOSwsJBg7KQ3/s-l1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/listing/4442932025/secrid-mini-wallet-vintage-blue-genuine",
+"title": "SECRID Mini Wallet Vintage Blue Genuine Leather, RFID Protection - Etsy",
+"found": [
+"brand search on etsy.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5gF5eRc-nB4YvEl_dn3rqlf2aNYKf1fpBV_fo9C5pIw&s=10",
+"sourceImage": "https://i.etsystatic.com/62517232/c/1600/1600/200/448/il/a847c8/7406095804/il_340x270.7406095804_jx9e.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/listing/1827353719/personalized-leather-pop-up-wallet-rfid",
+"title": "Personalized Leather Pop up Wallet, RFID Card Holder, Slim Front Pocket  Wallet - Etsy",
+"found": [
+"brand search on etsy.com, Google Images rank 24"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQTCEhOHCfkjXF8o2ibof-ZY-M9MFPpgOSuXoWR4-Ai8g&s=10",
+"sourceImage": "https://i.etsystatic.com/55924143/r/il/786055/6831722825/il_fullxfull.6831722825_ievy.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/uk/listing/4451243686/personalized-leather-pop-up-wallet-with",
+"title": "Personalized Leather Pop up Wallet With RFID Protection, Father's Day Gift  for Him or Her, Handmade Card Holder With Coin Pocket - Etsy UK",
+"found": [
+"brand search on etsy.com, Google Images rank 38"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQNf-rJ022M3yX8hzPBcEgwCSPVZeOnjCZsXDy9y58UfA&s=10",
+"sourceImage": "https://i.etsystatic.com/47122115/r/il/c4c0fe/7691701928/il_fullxfull.7691701928_47dm.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.92,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/ca/listing/4364370771/slim-pop-up-card-holder-wallet-rfid?gpla=1&gao=1&",
+"title": "Men's Leather Pop up RFID Blocking Wallet With Coin Pocket - Etsy Canada",
+"found": [
+"brand search on etsy.com, Google Images rank 41"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR5tI9j4NJnE2S_o70tE-w545RM-2Ulmi29aPH1lZE9rQ&s=10",
+"sourceImage": "https://i.etsystatic.com/27867447/r/il/143a71/8753645164/il_fullxfull.8753645164_liv3.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.87,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/uk/listing/1879186082/easy-wallet-in-red-with-personalization",
+"title": "Easy Wallet in Red With Personalization - Etsy UK",
+"found": [
+"brand search on etsy.com, Google Images rank 42"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3wbv-h7-FA5zG-vqvL6e_JATkSSLtOuoBWwXGOnZzwA&s=10",
+"sourceImage": "https://i.etsystatic.com/18342708/r/il/08f1f7/6742670624/il_300x300.6742670624_540d.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.92,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.etsy.com/listing/1791915426/rfid-protected-leather-wallet-groomsmen",
+"title": "Rfid protected leather wallet, Groomsmen gift, Rfid slim wallet with name,  Christmas gift, personalized card wallet minimalist cardholder",
+"found": [
+"brand search on etsy.com, Google Images rank 43"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ74QpByjNwWA834_NPpHlmgHIkdWyvxIq8MCZxZ9yCeQ&s=10",
+"sourceImage": "https://v.etsystatic.com/c/video/upload/q_auto/1727864002471877_ofsdz0.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-mini-wallet/9200000036199066/",
+"title": "Secrid mini wallet - Miniwallet - Aluminium, leer - 10,2 x 6,5 x 2,1 cm |  bol",
+"found": [
+"brand search on bol.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdm34EJEVNlg1rZS8eUvgKZVhZ5OjMo0lfaENOfGiuCQ&s=10",
+"sourceImage": "https://media.s-bol.com/Rj14gJpDZJKK/Br85qnk/562x1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-miniwallet-crisple-crisple-zwart-goud/9200000102678907/",
+"title": "Secrid miniwallet crisple - Zwart Goud - Aluminium, leer - 10,2 x 6,5 x 2,1  cm | bol",
+"found": [
+"brand search on bol.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWKquU51-Li51t95BUwT_P9OmMcT-kwHd1KZvYga4CaA&s=10",
+"sourceImage": "https://media.s-bol.com/qwglvk7zrKy/1200x1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-twinwallet-mat-paars/9200000068300013/",
+"title": "Secrid Twin Wallet - Mat Paars - 12 pasjes - Lederen portemonnee | bol",
+"found": [
+"brand search on bol.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVkB0FTaSym2qCoEhWeHcoImPkwQs_-46hc6KsYPWuMQ&s=10",
+"sourceImage": "https://media.s-bol.com/YEv7rygWJgk2/1167x1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-miniwallet-mat-grijs-zwart/9200000102678799/",
+"title": "Secrid miniwallet - Mat - Grijs - Zwart | bol",
+"found": [
+"brand search on bol.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkK7km1ZMrMqRXV8j2TbnzVBDY3bRZUw7pstz9Lqr3Pw&s=10",
+"sourceImage": "https://media.s-bol.com/qw7K91mOokp/1000x1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-miniwallet-carbon-cool-grey/9300000138792171/",
+"title": "Secrid Pasjeshouder / Kaarthouder - Kunstleer - Miniwallet Carbon - Grijs |  bol",
+"found": [
+"brand search on bol.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0m8CaCxuM1Iz5oi4t0DwkYyt4TOfRRDfhmRyhHGmCcg&s=10",
+"sourceImage": "https://media.s-bol.com/Q8RP1YYyXz15/YElOA8p/550x821.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-miniwallet-vintage-ochre/9200000132926750/",
+"title": "Secrid Pasjeshouder / Kaarthouder - Kunstleer - Miniwallet Vintage - Geel |  bol",
+"found": [
+"brand search on bol.com, Google Images rank 10"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQtuMTtZ2XiB9UJ6WYZTxTdkg-BaFD-BEOhskbjdnYgew&s",
+"sourceImage": "https://media.s-bol.com/x00XKxKy1WA9/jRkoPAW/481x840.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-miniwallet-crisple-crisple-lemon/9200000040673338/",
+"title": "Secrid miniwallet crisple - Crisple - Lemon (geel) | bol",
+"found": [
+"brand search on bol.com, Google Images rank 12"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlXOnlbWiEQgpI58RJttivPUfjSABLyts8qMu8bb-H8Q&s=10",
+"sourceImage": "https://media.s-bol.com/ml3ZJ8LY4G3/1060x1200.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": true
+},
+{
+"url": "https://www.bol.com/nl/nl/p/secrid-miniwallet-blauw-azuur/9200000068299684/",
+"title": "Secrid miniwallet - Blauw - Azuur | bol",
+"found": [
+"brand search on bol.com, Google Images rank 13"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVsuBPnI6Zh_5jijea6l8jdo8D2RBuneryfufwcaCpng&s=10",
+"sourceImage": "https://media.s-bol.com/J66pZ7XJyJW9/550x425.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.91,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120"
+]
+},
+"designCheckError": null,
+"category": "insufficient_evidence",
+"score": 25,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005007737238443.html",
+"title": "Retro Genuine Leather Travel Wallet Snap Closure Card Holder Coin Purse -  AliExpress 1524",
+"found": [
+"design search (no brand name, product family miniwallet) on aliexpress.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSxZsNLeSP-ybb8MZ1H3camng6b6Xc68I56MBvIGql_1g&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Scb0a9dd761a44c63a81628e54107cd64y.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012176968910.html",
+"title": "Men's Wallet Rfid Vintage Genuine Leather Wallets for Men Credit Card  Holder Purse Money Bag Wallet Man",
+"found": [
+"design search (no brand name, product family miniwallet) on aliexpress.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4K1_9iALVuV-imk127XctyihPJ5TelZMnrOWWEAgFpQ&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S165905d7b4af4517986edcc3c3136b4aq.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005008943298606.html",
+"title": "Genuine Leather Mini Coin Purse for Men Women Vintage Leather Handmade  Small Wallet Portable Snap Pocket Change Holder Pouch - AliExpress 1524",
+"found": [
+"design search (no brand name, product family miniwallet) on aliexpress.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRKG1dibKACdzaIZKcB2FvVXfQWHKXT8rg2hUBV7qRa8A&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S520b8c0390bf43af9e487f7e3439c8d6Y.jpg?has_lang=1&ver=1",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://he.aliexpress.com/i/1005005402627649.html",
+"title": "HUMERPAUL Genuine Leather Men's Wallet Short Multi Function ID Credit Card  Holder Portemonnee High Quality Zip Coin Pocket - AliExpress 1524",
+"found": [
+"design search (no brand name, product family miniwallet) on aliexpress.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT2lTxk_fjBVzt1COO713V1y0h3XG8P5IfJvXtV09p_bg&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sef35761a0d594c388ea39ac2af070daaN.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.92,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012495969392.html",
+"title": "Men's Vintage Crazy Horse Leather Chain Wallet Genuine Leather Bifold Long Wallet  Snap Card Holder Purse Zipper Coin Rfid Pocket - AliExpress 1524",
+"found": [
+"design search (no brand name, product family miniwallet) on aliexpress.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRooJYV0NTRlwIBzZqk2oVRESckH-STEmqMYRGLhplcw&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S50c46a4a5e444ca995ddaf07ad2f9cb3q.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005006384796958.html",
+"title": "Vintage Men High Quality PU Leather Small Wallet Short Horizontal Zipper  Coin Pocket Tri-fold Card Case Purse Billetera Hombre - AliExpress",
+"found": [
+"design search (no brand name, product family miniwallet) on aliexpress.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrYXCkMRzLvrK5aYkEDskeKp2vX55ACNdpN9npU9i4qQ&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S51b0f309b7db43ec98facc39ec8eb6eaJ.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012339860921.html",
+"title": "High Quality Genuine Leather Women Wallet Portable Retro Small Storage Bag  Automatic Closing Magnetic Male Coin Wallet - AliExpress 1524",
+"found": [
+"design search (no brand name, product family miniwallet) on aliexpress.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAoM8JGuMK4Qoracqa8hHg0DV9m3pt6_XoVcIH8HY05g&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S6e82602b7a9943fcb6a35569ba413169f.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.95,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Personalized-Leather-Trifold-Wallet-With-Snap_11000011607530.html",
+"title": "Personalized Leather Trifold Wallet With Snap Closure and Chain Leather  Threefold Wallet Men TDW-0051| Alibaba.com",
+"found": [
+"design search (no brand name, product family miniwallet) on alibaba.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVA1JD9soCtwXZb6I-NPr0esEI_CjarY5x-wVkGioT7g&s",
+"sourceImage": "https://sc04.alicdn.com/kf/Ade4ac4b23ba04ac1a16e4cb900f0d991O.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Vintage-Western-Boot-Wallet-Snap-Strap_1601675494666.html",
+"title": "Vintage Western Boot Wallet Snap Strap Handmade Synthetic Cowboy Boot Pouch  Leather Women Slim Fashion Card Boots Wallet - Buy Product on Alibaba.com",
+"found": [
+"design search (no brand name, product family miniwallet) on alibaba.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkG2FFNntWdjfO_680WGpLIFN8AgSDtOV05xOt3bHPNA&s",
+"sourceImage": "https://s.alicdn.com/@sc04/kf/H7e174808ff0e47b99556f140902f41bc5.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Fashion-Western-Boot-Wallet-with-Snap_1601726460428.html",
+"title": "Fashion Western Boot Wallet with Snap Strap PU Leather Slim Cowboy Wallet  Vintage Cowboy Boot Pouch Card Boots Wallet| Alibaba.com",
+"found": [
+"design search (no brand name, product family miniwallet) on alibaba.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzfzlfUrKj6gTWE8dbwAI37ZDEQVcrnhr32twxOWMxzA&s",
+"sourceImage": "https://sc04.alicdn.com/kf/H9fc8889a800a4414901591c83ecb7c69f.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.94,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Genuine-Leather-Men-s-Wallet-High_10000026494357.html",
+"title": "High Quality Cow Leather Men's Short Wallet Snap Closure Custom Logo  Polyester Premium Card Holder Genuine Leather OEM Wholesale| Alibaba.com",
+"found": [
+"design search (no brand name, product family miniwallet) on alibaba.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLDtCuTOXMSqtMp40KA3kVQAjbTF8SR1l11YFK_sR5Tw&s",
+"sourceImage": "https://s.alicdn.com/@sc04/kf/A68b8d54d666c4dd0b3212465e35b08577.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Rfid-Blocking-Genuine-Leather-Wallets-Credit_1601069103230.html",
+"title": "Rfid Blocking Genuine Leather Wallets Credit Card Holder Purse Short Bifold  Cowhide Leather Men Wallets Money Clip - Buy Product on Alibaba.com",
+"found": [
+"design search (no brand name, product family miniwallet) on alibaba.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSOmKY5y5n2Sy0Xz1vKtz6g7KQOXSagd88y904B0aNguQ&s=10",
+"sourceImage": "https://sc04.alicdn.com/kf/Hd41d3cd00ee1460eb516624473c53131x.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/classic-mens-faux-leather-wallet-double-layer/1111163850.html",
+"title": "Classic Mens Faux Leather Wallet Double Layer Snap Closure Zippered Card  Holder Photo Compartment Color BlockingT260618",
+"found": [
+"design search (no brand name, product family miniwallet) on dhgate.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQgq8muFsuvKsqEe5SJxUrp3YNmcO7lKja-Cfk5ryMzrw&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/y/18/c21c1fee-fc4e-4dcd-a837-28accba2b791.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/vintage-faux-leather-wallet-for-men-multi/1118516460.html",
+"title": "Vintage Faux Leather Wallet For Men Large Capacity... Wallets | DHgate",
+"found": [
+"design search (no brand name, product family miniwallet) on dhgate.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSK8ZnBwCYs6PhvAxddZHFdZeB4ZA7ylJgmz4kTmYyciA&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/j/04/c3aa501f-a271-42f5-b882-8008a56ac38e.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/designer-bag-multifunctional-compact-leather/1110886772.html",
+"title": "Designer Bag Multifunctional Compact Leather Wallet for Men and Women",
+"found": [
+"design search (no brand name, product family miniwallet) on dhgate.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTq9xuXUrla5Sx5C1AB9XWICHWK1YoOyCHFZ6M4ctLmyQ&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/f3/albu/bw/m/29/b95b6437-b69c-41e6-bf6e-447cba48b08a.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/coin-purse-card-holder-grain-leather-bi-fold/1117593741.html",
+"title": "Coin Purse Card Holder Bi-Fold Wallet, Grain Leather Mini Purse with Snap  Closure, Multi-Compartment Credit Cash Storage, Contrast Trim, Metallic ...",
+"found": [
+"design search (no brand name, product family miniwallet) on dhgate.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRkuZLt-HUp09HNxBYlI8AIxfQpgLSc43OZw8zRHMUOw&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/o/29/f1f72275-ed4f-44f8-80d1-3adc24baf96c.jpeg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.93,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/leather-new-horse-vintage-crazy-wallet-zipper/1119902613.html",
+"title": "Vintage Crazy Leather Bifold Wallet, Multi-Card Holder with Zipper Coin  Pocket, Snap Closure, RFID Blocking",
+"found": [
+"design search (no brand name, product family miniwallet) on dhgate.com, Google Images rank 9"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMGnv1g0LnuCdDMK8Ni3nIH1nvC1N71i5EDPtWZea_kQ&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/f3/albu/bw/j/10/4f635da4-1c40-44c1-8bf3-0a840ef5ffcb.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://in.dhgate.com/product/wallet-gaekeao-women-s-rfid-shielded-leather/1119428377.html",
+"title": "Womens RFID-Blocked Leather Wristlet Wallet, Large Capacity Credit Card  Holder with Hand Strap, Classic Brown Leather Purse",
+"found": [
+"design search (no brand name, product family miniwallet) on dhgate.com, Google Images rank 10"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPm-m7hE0jHGOknOAu5dNFYmUVbApUfFliI1plxVU0Xg&s=10",
+"sourceImage": "https://img4.dhresource.com/webp/m/0x0/f3/albu/ys/s/27/223231cf-c0d9-4b43-bc91-f25a70eea865.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/kw/mens-rfid-blocking--leather-wallet-heavy-duty-dual-zipper-snap-closure-multi-card-holder-with-detachable-case-theft-credit-card-brown-casual-business-ideal-gift-for-christmas-travel-everyday-use-g-601104309511340.html",
+"title": "mens rfid blocking leather wallet dual zipper snap - Temu Kuwait",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 1"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1DExO2Rmk3V5xXQgkY3i6zMRxWxGSYbrxwpKWfl0HuA&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/bdf7df85-8f46-47f2-8912-11a28d57968c.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/mu/mens-vintage-faux-leather-rfid-blocking-wallet-brown-flip-cover-4-card-slots-snap---compartment-perfect-fathers-day-gift-g-601101262205054.html",
+"title": "mens vintage rfid blocking wallet brown flip cover 4 card - Temu Mauritius",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 2"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRXdUX6Fgbx8OHfSxNTQxlT1IoeNmBHzWMwKnCDaISTg&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/e00eb83c-a3a1-4be1-b924-bbf1b59d6c43.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/mu/-womens-vintage-tri-fold-wallet-with-wrist-strap-zippered--pocket-large-capacity-compact-billfold-snap-closure-card-holder-suitable-for-cash-cards-ids-g-601100474740031.html",
+"title": "womens vintage tri fold wallet wrist strap zippered - Temu Mauritius",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 3"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcDtOAYx85InjT7eVPMJ20kbgsSDSFdzO1BlQa0-e0vg&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/86a34144-0c13-4194-9616-cad88c79412e.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": true,
+"samePhoto": false,
+"brandVisible": true,
+"confidence": 0.88,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "suspected_copied_content",
+"score": 28,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/be/genuine-leather-mens-tri-fold-wallet-with-coin-pocket-and-anti-theft-brush-money-clip-valentines-day-gift-for-men-g-601099704944358.html",
+"title": "Genuine Leather *'S * Wallet with * Pocket And Anti-Theft Brush Money Clip,  Valentine'S Day Gift for *",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 4"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVb18s6HY5TwizY2FYx1fKPKmpqHsn8UOMI1Y0CR6YeQ&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/9563d082-bf53-40a6-b3c2-092cf22651c0.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/mu/mens--fit-business-card-holder--synthetic-synthetic-leather-with-secure-snap-closure-zippered-coin--print-design-for-professional-use-g-601101620591371.html",
+"title": "good luck xi mens business wallet stylish brown double layer - Temu  Mauritius",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 5"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSjm1MeUMP6lfIih3W9GHPhgcDN07WVL_e039yunho5GA&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/ca1b4925-ff38-4eed-bb45-04bb8e86ec81.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/lv-en/1pc-pu-wallet-with-wrist-strap-wet-wipeable-lining--cow-print-suitable-for-travel-snap-closure-card-holder-coin-purse-multi-functional-for-cash-cards-wet-wipes-storage-g-601099640107074.html",
+"title": "1pc pu wallet wrist strap wet wipeable lining cow - Temu Latvia",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 6"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ72WNxmXu6aiM0b9oyCL9xu7Ho4J23UezZ2lZHV_3VTg&s",
+"sourceImage": "https://img.kwcdn.com/product/fancy/a4272b70-580d-4a18-a8ac-7017ae0e1ef6.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/women-rfid-blocking-wallet-with-bifold-2-zipper-snap-closure-suitable-for-credit-cards-cash-holder--multi-color-options-bifold-wallet-for-ladies-g-601099764002847.html",
+"title": "women rfid blocking wallet bifold 2 zipper snap closure - Temu",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 7"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzg-aGBTolJNnMh8jpLVsjaN07-wd-7m3nZNZb28fSFg&s",
+"sourceImage": "https://img.kwcdn.com/product/open/4e3d44c0a713453f83e14b7de598cee8-goods.jpeg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.88,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.temu.com/large-card-holder-trifold-wallet--pocket-snap-closure-id-windows-for-men-g-601101557241789.html",
+"title": "large card holder trifold wallet pocket snap closure id - Temu",
+"found": [
+"design search (no brand name, product family miniwallet) on temu.com, Google Images rank 8"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR83bLbu3eiBihmYu1IPB31j1GbSx3yK0EqUPsUnyq3qg&s=10",
+"sourceImage": "https://img.kwcdn.com/product/fancy/4022ef30-ab81-43c8-b5d8-426a1f3c8efe.jpg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://a.storyblok.com/f/132418/380x720/bf4d78d232/mv-oak-1-front.png",
+"https://a.storyblok.com/f/132418/402x720/1e69a6a19c/mw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005009632492197.html",
+"title": "Sized Stitched PU Leather Credit Card Holder Visiting Business Card Case  Wallet with Magnetic Shut for Men & Women - AliExpress 21",
+"found": [
+"design search (no brand name, product family slimwallet) on aliexpress.com, Google Images rank 58"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyZj3Csv0_slkS349XXODHx2bneJyRD9ShMP-urOknJQ&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S546f911b11404810b7d7c10f1e7f12faX.jpg?has_lang=1&ver=1",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.87,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/i/1005012566224078.html",
+"title": "1Pcs Minimalist Leather Credit Card Holder Slim Wallet Multi Slot Credit ID  Card Holder Portable Pocket Card Case DIY Christmas - AliExpress 1524",
+"found": [
+"design search (no brand name, product family slimwallet) on aliexpress.com, Google Images rank 69"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3qO6fBZLYJJaSF82ffXgwg_CBjrX9ut_D6R1bkZBoYw&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S64be16dcff054eb5a5fcb385f1af16d0d.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.97,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://vi.aliexpress.com/item/1005012890241004.html?gps-id=platformRecommendH5ForSpider&scm=1007.10668.432016.0&scm_id=1007.10668.432016.0&scm-url=1007.10668.432016.0&pvid=89f214fe-d1e5-47cd-89ca-f9ad027a0e8e&_t=gps-id:platformRecommendH5ForSpider,scm-url:1007.10668.432016.0,pvid:89f214fe-d1e5-47cd-89ca-f9ad027a0e8e,tpp_buckets:668%232846%238107%231934&pdp_ext_f=%7B%22order%22%3A%223%22%2C%22eval%22%3A%221%22%2C%22sceneId%22%3A%228499%22%2C%22fromPage%22%3A%22recommend%22%7D&pdp_npi=6%40dis%21VND%21602332%21602332%21%21%2121.00%2121.00%21%402101e80f17883623895014235e1048%2112000059634477076%21rec%21VN%21%21AB%211%210%21&utparam-url=scene%3AplatformRecommendH5ForSpider%7Cquery_from%3A%7Cx_object_id%3A1005012890241004%7C_p_origin_prod%3A",
+"title": "Leather Case compatible with Xteink X3 X4, Handmade Full Grain Leather E  Reader Cover, Minimalist Folio Sleeve, Reading Gift",
+"found": [
+"design search (no brand name, product family slimwallet) on aliexpress.com, Google Images rank 73"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR78RZERcElif-Rr6hgdfbFe8OFofQlG2XebuDRFC7x2Q&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sb6831efa62cf4a5495b38acd161e2e6e2.png_960x960.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005009194915094.html",
+"title": "2025 New Hot Sellings Women Leather Wallet Short Foldable Multi Card Slots  Cowhide Stitched Fashion Ladies Coin Purses - AliExpress 1524",
+"found": [
+"design search (no brand name, product family slimwallet) on aliexpress.com, Google Images rank 74"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1ZzlUJxqJIXmBmNHhLy2sJSK54gkEaHbIroc4IBPE-g&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/Sb7e5e2ab683447319a6bc72efd62cf84J.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.77,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005007010465042.html",
+"title": "Retro Foldable PU Leather Womens Wallet with Zipper ID Window Portable  Multifunctional Elegant Clutch with Wrist Strap - AliExpress 1524",
+"found": [
+"design search (no brand name, product family slimwallet) on aliexpress.com, Google Images rank 75"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSODlyIuhW_VPtM6JJuJyZImxJQQ6Tx2fnj-bu7N75WIg&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S44a82f0b4a144594b989ce14e3fd94a7K.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005012716344362.html",
+"title": "Genuine Cowhide Leather Wallet for Men Women Vintage Handmade Short Small  Men's Wallets Compact Card Holder Leather Coin Purse - AliExpress 1524",
+"found": [
+"design search (no brand name, product family slimwallet) on aliexpress.com, Google Images rank 77"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQf8nQ4-h3IMWNr0HKEGouUgEbpY_QA-RlLrfzhMwCnvg&s=10",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S7dea5b83911344fea0569945208db4cdB.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.aliexpress.com/item/1005011854780712.html",
+"title": "Handmade Epsom Leather Bi-fold Wallet | Saddle Stitch Wax Thread |  Multi-Card Slot Design Luxury Card Holder - AliExpress 1524",
+"found": [
+"design search (no brand name, product family slimwallet) on aliexpress.com, Google Images rank 83"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzqYI-rphCY2jrxQpb1gME9w3roPUrUjKjUTGLfxDIlA&s",
+"sourceImage": "https://ae-pic-a1.aliexpress-media.com/kf/S454d3c90ad4f4f879c18760255d70245v.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Bifold-Stitched-Promotion-Leather-Magic-Wallet_1394412046.html",
+"title": "Bifold Stitched Promotion Leather Magic Wallet,Custom Wallet - Buy Product  on Alibaba.com",
+"found": [
+"design search (no brand name, product family slimwallet) on alibaba.com, Google Images rank 43"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrJ2m35MjzzPgP9Ozpc6TTDB3-oVDJX1j4a9bPupQWfQ&s=10",
+"sourceImage": "http://g01.s.alicdn.com/kf/HTB11NJCGXXXXXb2XVXXq6xXFXXXI/200594836/HTB11NJCGXXXXXb2XVXXq6xXFXXXI.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Baellerry-Fashion-2019-New-Style-Four_62396323833.html",
+"title": "Baellerry Fashion 2019 - Four-Leaf Clover Wallet for Women",
+"found": [
+"design search (no brand name, product family slimwallet) on alibaba.com, Google Images rank 57"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHhutw8EKvscgMoHsKTlvjxnKo5i_apZfxwy4MQlOTig&s",
+"sourceImage": "https://sc04.alicdn.com/kf/H68acc025b507456fa254f1f9e916e45eX.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/The-Secret-Life-Of-Walter-Mitty_10000014115616.html",
+"title": "Real Leather Slim Wallet - the Secret Life of Walter Mitty",
+"found": [
+"design search (no brand name, product family slimwallet) on alibaba.com, Google Images rank 58"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeAAe-eT2zN_r1BL8M6HvbnrCF4VZvhNNfw4qqIWHQSw&s",
+"sourceImage": "https://sc04.alicdn.com/kf/Sbd3b211d1e7a4ba69a518068f37f4247y.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.96,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/New-Real-Handmade-Hair-On-Hide_11000008070109.html",
+"title": "Real Handmade Hair on Hide Wallets for Women - Slim Bifold",
+"found": [
+"design search (no brand name, product family slimwallet) on alibaba.com, Google Images rank 59"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRo2Q9OMuzMYyZ36AttJx0Zs6G3LYCAbvgr5OKvcU7niQ&s=10",
+"sourceImage": "https://s.alicdn.com/@sc04/kf/Aa6dc50e1500f4b95b2739f047bdfcf10B.jpeg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.99,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/Handmade-Luxury-Fashion-Genuine-Leather-Black_1601676785651.html",
+"title": "Handmade Luxury Fashion Genuine Leather Black Wallet for Men Slim Wallet|  Alibaba.com",
+"found": [
+"design search (no brand name, product family slimwallet) on alibaba.com, Google Images rank 60"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTKhVf--9otwoY8FY2gt3dJMQwqIM0s4VatX4L38EO1mA&s",
+"sourceImage": "https://sc04.alicdn.com/kf/Ha5699c117c49478d8ac8c1c71ff0061aA.png",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+},
+{
+"url": "https://www.alibaba.com/product-detail/SCHLATUM-Mens-Slim-Bifold-Black-Wallet_1601309706601.html",
+"title": "Schlatum Mens Slim Bifold Black Wallet Genuine Leather Rfid Front Pocket  Billfold Wallet With 2 Id Windows - Buy Product on Alibaba.com",
+"found": [
+"design search (no brand name, product family slimwallet) on alibaba.com, Google Images rank 70"
+],
+"thumb": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeNRU8vuA5lH4tAasu3BFlJbtPqMRW6gtk2Tdb98XvtA&s",
+"sourceImage": "https://sc04.alicdn.com/kf/H110161270ade41b89537fdd896d8074eO/SCHLATUM-Mens-Slim-Bifold-Black-Wallet-Genuine-Leather-RFID-Front-Pocket-Billfold-Wallet-with-2-ID-Windows.jpg",
+"seller": null,
+"designCheck": {
+"sameDesign": false,
+"samePhoto": false,
+"brandVisible": false,
+"confidence": 0.98,
+"references": [
+"https://cdn.shopify.com/s/files/1/2658/9686/products/sm-black_front.png?v=1533286120",
+"https://a.storyblok.com/f/132418/419x720/e6616d8988/sw-matte-nightblue-orange-1-front.png"
+]
+},
+"designCheckError": null,
+"category": "unrelated_business",
+"score": 5,
+"inFullScan": false
+}
+]
+}
