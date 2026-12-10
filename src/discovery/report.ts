@@ -18,6 +18,8 @@ const LABEL: Record<string, string> = {
   coupon_or_deal_site: "Coupon / deal site",
   potential_legitimate_reseller: "Potential legitimate reseller",
   authorized_or_brand_owned: "Brand-owned / authorized",
+  compatible_accessory: "Compatible third-party accessory",
+  secondhand_resale: "Second-hand resale",
   official: "Official",
 };
 

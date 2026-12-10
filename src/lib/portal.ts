@@ -26,6 +26,8 @@ export const CATEGORY_NL: Record<string, string> = {
   unrelated_business: "Niet gerelateerd",
   coupon_or_deal_site: "Kortingscode-site",
   authorized_or_brand_owned: "Van jouw merk of geautoriseerd",
+  compatible_accessory: "Accessoire van een ander merk",
+  secondhand_resale: "Tweedehands doorverkoop",
   official: "Officieel",
 };
 

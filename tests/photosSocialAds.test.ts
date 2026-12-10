@@ -256,7 +256,8 @@ describe("paid-search review (7 research brands, 2026-12-02)", async () => {
   it("gives no cross-border boost to a listing that names the brand for another kind of product", () => {
     const a = assessListing(listing("https://www.dhgate.com/goods/1.html", "Solo Seat Spring for Fixture Toys Motorcycle"), brand);
     expect(a.score).toBeLessThan(30);
-    expect(a.signals.join()).toMatch(/none of the brand's product words/);
+    // "… for Fixture Toys Motorcycle" names the brand to say what the part fits: a compatible accessory.
+    expect(a.category).toBe("compatible_accessory");
     const onTopic = assessListing(listing("https://www.dhgate.com/goods/2.html", "Fixture Toys speelgoed konijn"), brand);
     expect(onTopic.score).toBeGreaterThanOrEqual(30);
   });

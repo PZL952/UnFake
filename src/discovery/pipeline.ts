@@ -5,6 +5,7 @@
 import { type Budget, BudgetExceeded, PILOT_DEFAULTS } from "./budget";
 import { AiCallFailed, aiConfigured, classifyCandidate } from "./classify";
 import { clusterHints } from "./cluster";
+import { shareDomainFacts } from "./evidence";
 import { inspectHtml } from "./inspect";
 import { mapLimit } from "./net";
 import { candidateId, isWithinDomains, normalizeUrl, registrableDomain } from "./normalize";
@@ -51,7 +52,7 @@ import {
 } from "./sources/search";
 import { urlscanDiscover } from "./sources/urlscanSearch";
 import { lensConfigured, lensExactMatches, visionConfigured, visionWebDetection } from "./sources/visualSearch";
-import { type BrandProfile, type Candidate, type GoogleAdsFacts, isPhotoSource, type PageFacts, type Provenance, type UrlscanSighting } from "./types";
+import { type BrandProfile, type Candidate, type GoogleAdsFacts, isPhotoSource, type PageFacts, type Provenance, type ThreatCategory, type UrlscanSighting } from "./types";
 import { engineVersion } from "./version";
 
 export interface DiscoveryOptions {
@@ -174,9 +175,11 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
 
   // 0. The brand's own properties linked from its official site (or the site's latest archive capture when the live
   // site blocks us): its social accounts and brand-named domains it links to are not look-alikes. Free, <= 4 fetches.
-  const own = await officialProperties(brand, budget).catch(() => ({ social: [], domains: [], via: [] }));
+  const own = await officialProperties(brand, budget).catch(() => ({ social: [], domains: [], markets: [], via: [] }));
   brand.officialSocial = [...new Set([...brand.officialSocial, ...own.social])];
   brand.officialLinked = [...new Set([...brand.officialLinked, ...own.domains])];
+  brand.officialMarkets = [...new Set([...brand.officialMarkets, ...(own.markets ?? [])])];
+  if (own.markets?.length) metrics.officialMarkets = own.markets.join(", ").slice(0, 300);
   if (own.social.length) metrics.officialSocialAccounts = own.social.join(", ").slice(0, 300);
   if (own.domains.length) metrics.officialLinkedDomains = own.domains.join(", ").slice(0, 300);
   if (own.via.length) metrics.officialLinksReadFrom = own.via.join(", ");
@@ -503,11 +506,17 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     [...store.values()].filter((c) => c.assessment && ["official", "authorized_or_brand_owned"].includes(c.assessment.category)).map((c) => c.registrableDomain),
   );
   const retailer = (c: Candidate) => isWithinDomains(c.registrableDomain, KNOWN_RETAILERS);
-  const rank = (c: Candidate) => inspectionRank(c, brand, ownSites);
-  const toFetch = allWeb
-    .filter((c) => !fresh(c) && !retailer(c))
-    .sort((a, b) => rank(a) - rank(b) || b.lastSeen.localeCompare(a.lastSeen))
-    .slice(0, MAX_WEB_FETCHES);
+  // Domains an earlier scan read and found to be an ordinary business (reseller, resale, coupon site, unrelated).
+  const settled = new Set(
+    [...store.values()]
+      .filter((c) => c.retrieval === "retrieved" && c.assessment && SETTLED_CATEGORIES.includes(c.assessment.category))
+      .map((c) => c.registrableDomain),
+  );
+  const rank = (c: Candidate) => inspectionRank(c, brand, ownSites, settled);
+  const toFetch = fetchOrder(
+    allWeb.filter((c) => !fresh(c) && !retailer(c)),
+    rank,
+  ).slice(0, MAX_WEB_FETCHES);
   const fetchNow = new Set(toFetch);
   const webHits = allWeb.filter((c) => fetchNow.has(c) || c.inspectedAt !== undefined || retailer(c));
   const deferredWeb = allWeb.filter((c) => !webHits.includes(c));
@@ -527,7 +536,10 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     isDomainSrc(c) ? `${scheme}://${c.host}/` : c.url.replace(/^https?:/, `${scheme}:`);
   metrics.marketplaceListings = listings.length;
   metrics.searchWebPagesInspected = toFetch.length;
-  if (deferredWeb.length) metrics.searchWebPagesWaiting = `${deferredWeb.length} new pages over the cap of ${MAX_WEB_FETCHES}; inspected by the next scan`;
+  if (deferredWeb.length) {
+    const risky = deferredWeb.filter((c) => rank(c) === 0).length;
+    metrics.searchWebPagesWaiting = `${deferredWeb.length} new pages over the cap of ${MAX_WEB_FETCHES} (${risky} on brand-named hosts); inspected by the next scan`;
+  }
   let skippedFresh = 0;
   await mapLimit(domainCands, 6, async (c) => {
     // Previously inspected web pages that did not make this scan's fetch list keep their stored facts.
@@ -714,7 +726,13 @@ export async function runDiscovery(brand: BrandProfile, store: Map<string, Candi
     const snap = await waybackSnapshot(c.registrableDomain, budget).catch(() => undefined);
     if (snap && c.domain) c.domain.archivedSnapshot = snap;
   });
-  for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);
+  shareDomainFacts(domainCands);
+  // First pass without relationship hints (stored ones are from an earlier scan): related sites' own fraud evidence
+  // must not include the relation it is about to create.
+  for (const c of domainCands) {
+    c.clusterHints = undefined;
+    c.assessment = assessDomainCandidate(c, brand);
+  }
   // A CT scan inspects only its new domains but links them to every stored site (shared ids, kits, campaigns).
   const hints = clusterHints(only ? [...new Set([...domainCands, ...[...store.values()].filter((c) => isDomainSrc(c) && c.page)])] : domainCands);
   for (const c of domainCands) {
@@ -902,7 +920,11 @@ export function reassessCandidates(cands: Candidate[], brand: BrandProfile): Can
   const web = cands.filter((c) => !listings.includes(c) && !official(c));
   const inspected = (c: Candidate) => isDomainSrc(c) || c.inspectedAt !== undefined || isWithinDomains(c.registrableDomain, KNOWN_RETAILERS);
   const domainCands = web.filter(inspected);
-  for (const c of domainCands) c.assessment = assessDomainCandidate(c, brand);
+  shareDomainFacts(domainCands);
+  for (const c of domainCands) {
+    c.clusterHints = undefined;
+    c.assessment = assessDomainCandidate(c, brand);
+  }
   const hints = clusterHints(domainCands);
   for (const c of domainCands) {
     c.clusterHints = hints.get(c.id);
@@ -924,15 +946,43 @@ export function reassessCandidates(cands: Candidate[], brand: BrandProfile): Can
  * Order in which search-found web pages are fetched within the per-scan cap (lower first): the brand in the host or
  * search title, then found by an official photo, then never inspected, then stale; the brand's own sites last.
  */
-export function inspectionRank(c: Candidate, brand: BrandProfile, ownSites: Set<string>): number {
+export function inspectionRank(c: Candidate, brand: BrandProfile, ownSites: Set<string>, settled: Set<string> = new Set()): number {
   if (ownSites.has(c.registrableDomain)) return 5;
   // The brand in the host first: photo search adds hundreds of pages with the brand in their title (mostly resellers),
   // which pushed brand-named domains past the cap on 2026-12-08.
   if (matchesBrandToken(c.host, brand.domainTokens) !== null) return 0;
+  // A domain an earlier scan already read as an ordinary business: its other product pages wait.
+  if (settled.has(c.registrableDomain)) return 4;
   const names = [brand.name, ...brand.aliases].map((n) => n.toLowerCase());
   if (names.some((n) => (c.title ?? "").toLowerCase().includes(n))) return 1;
   if (c.provenance.some((p) => isPhotoSource(p.source))) return 2;
   return c.inspectedAt === undefined ? 3 : 4;
+}
+
+/** Categories of a domain read before that need no new page fetch ahead of unknown domains. */
+const SETTLED_CATEGORIES: ThreatCategory[] = [
+  "potential_legitimate_reseller",
+  "secondhand_resale",
+  "coupon_or_deal_site",
+  "unrelated_business",
+  "compatible_accessory",
+];
+
+/**
+ * Fetch order for search-found pages: by inspectionRank, but one page per domain first. Ordinary product pages of a
+ * shop that already has a page in the list (photo search finds dozens per retailer) go after the first page of
+ * every other domain of the same or the next-lower tier, so new and brand-named domains are not crowded out.
+ */
+export function fetchOrder(cands: Candidate[], rank: (c: Candidate) => number): Candidate[] {
+  const sorted = [...cands].sort((a, b) => rank(a) - rank(b) || b.lastSeen.localeCompare(a.lastSeen));
+  const seen = new Map<string, number>();
+  const key = new Map<Candidate, number>();
+  for (const c of sorted) {
+    const n = seen.get(c.registrableDomain) ?? 0;
+    seen.set(c.registrableDomain, n + 1);
+    key.set(c, rank(c) + (n > 0 ? 3 : 0));
+  }
+  return sorted.sort((a, b) => (key.get(a) ?? 0) - (key.get(b) ?? 0));
 }
 
 /**

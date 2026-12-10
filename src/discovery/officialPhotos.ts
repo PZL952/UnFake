@@ -42,8 +42,8 @@ export function ogImage(html: string, base: string): string | undefined {
 const NOT_PRODUCT =
   /\/(about|over-?ons|contact|klantenservice|customer-?service|service|faq|help|blog|news|nieuws|magazine|stories|inspiratie|inspiration|privacy|cookie|cookies|terms|voorwaarden|algemene-voorwaarden|disclaimer|account|login|inloggen|register|cart|winkelwagen|basket|checkout|wishlist|verlanglijst|search|zoeken|careers|jobs|vacatures|stores|winkels|store-locator|dealers|retour|returns|shipping|verzending|bezorging|giftcard|gift-card|cadeaukaart|cadeaubon|tags?|brands|merken|sitemap)(\/|\.html|$)/i;
 const ASSET = /\.(css|js|json|xml|txt|pdf|jpe?g|png|gif|webp|avif|svg|ico|woff2?|mp4)$/i;
-/** Locale prefixes that say nothing about the page ("/en-us/", "/nl/", "/us-en/"). */
-const LOCALE = /^\/[a-z]{2}(?:[-_][a-z]{2})?(?=\/|$)/i;
+/** Locale prefixes that say nothing about the page ("/en-us/", "/nl/", "/us-en/", "/en-global/"). */
+const LOCALE = /^\/[a-z]{2}(?:[-_](?:[a-z]{2}|global|intl|int|eu|row|world))?(?=\/|$)/i;
 
 /**
  * How likely a same-site link is a product page: 3 = product path (/products/x), 2 = a leaf .html page (Lightspeed,
@@ -124,6 +124,38 @@ function sitemapUrls(xml: string, max = 300): string[] {
   return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((m) => decode(m[1] as string)).slice(0, max);
 }
 
+/** Accessory, spare-part, service and gift paths: real products of the brand, but not what copies are made of. */
+const ACCESSORY = /(?:^|[/_-])(accessor(?:y|ies)|accessoires?|zubeh(?:oe|ö)r|toebehoren|spare|spares|parts|onderdelen|ersatzteile|replacement|add-?on|care|repair|cleaning|gift|giftcards?|cadeau|brooch|keyrings?|keychains?|stickers?|charms?|merch)(?=$|[/_.-])/i;
+/** Sitemaps of content, not products. */
+const NON_PRODUCT_SITEMAP = /(stor(?:y|ies)|press|blog|news|pages|menu|footer|images?|video|categor|collection|brand|tag|author|post)s?[^/]*\.xml/i;
+
+/** A brand's core product words: its category terms and product names, lowercase, at least 3 letters. */
+function coreWords(brand: BrandProfile): string[] {
+  const words = [...brand.categoryTerms, ...brand.products.map((p) => p.name)].map((w) => w.toLowerCase().trim()).filter((w) => w.length >= 3);
+  return [...new Set(words.flatMap((w) => [w, w.replace(/\s+/g, "-"), w.replace(/\s+/g, "")]))];
+}
+
+/**
+ * How much a URL (and optional link or page text) looks like one of the brand's core products: +2 when it names a
+ * category term or product (strollers, wallet), -2 when it is an accessory, spare part, care or gift item.
+ */
+export function coreProductBias(url: string, brand: BrandProfile, text = ""): number {
+  let path: string;
+  try {
+    path = decodeURIComponent(new URL(url).pathname).toLowerCase();
+  } catch {
+    return 0;
+  }
+  const hay = `${path} ${text.toLowerCase()}`;
+  return (coreWords(brand).some((w) => hay.includes(w)) ? 2 : 0) - (ACCESSORY.test(path) ? 2 : 0);
+}
+
+/** Child sitemaps of a sitemap index, product sitemaps first: "product" in the name, then the brand's category words; content sitemaps last. */
+export function rankChildSitemaps(urls: string[], brand: BrandProfile): string[] {
+  const score = (u: string) => (/product/i.test(u) ? 4 : 0) + coreProductBias(u, brand) - (NON_PRODUCT_SITEMAP.test(u) ? 3 : 0);
+  return urls.map((u, i) => ({ u, i, s: score(u) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.u);
+}
+
 export interface OfficialPhotoResult {
   /** Photo URLs to search, most useful first, at most `max`. */
   photos: string[];
@@ -166,10 +198,27 @@ export async function collectOfficialPhotos(
   };
   const queue = new Map<string, number>();
   const seen = new Set<string>();
+  // One page in several locales (/en-us/x/, /nl-nl/x/) is read once: the first locale met stands for all.
+  const localeFree = (u: string) => {
+    try {
+      const x = new URL(u);
+      return `${x.hostname}${x.pathname.replace(LOCALE, "")}`;
+    } catch {
+      return u;
+    }
+  };
+  const pageKeys = new Map<string, string>();
   const add = (links: { url: string; rank: number }[]) => {
-    for (const l of links) if (!seen.has(l.url) && (queue.get(l.url) ?? -1) < l.rank) queue.set(l.url, l.rank);
+    for (const l of links) {
+      const key = localeFree(l.url);
+      const first = pageKeys.get(key) ?? l.url;
+      pageKeys.set(key, first);
+      if (first !== l.url) continue;
+      if (!seen.has(l.url) && (queue.get(l.url) ?? -1) < l.rank) queue.set(l.url, l.rank);
+    }
   };
   const perProduct: string[][] = [];
+  const coreOf = new Map<string[], number>();
   const pageOf = new Map<string, string>();
   const usedOn = new Map<string, number>();
   // Links on the home page are mostly navigation; links that only appear on a category page are mostly product tiles.
@@ -192,10 +241,16 @@ export async function collectOfficialPhotos(
     const sm = await page(`https://${brand.officialDomains[0]}/sitemap.xml`);
     if (sm) {
       let urls = sitemapUrls(sm.body);
-      // A sitemap index: open the product sitemap (Shopify, WooCommerce and Yoast name it so), else the first one.
-      if (/<sitemapindex/i.test(sm.body)) {
-        const child = urls.find((u) => /product/i.test(u)) ?? urls[0];
+      // A sitemap index: open the product sitemap (Shopify, WooCommerce and Yoast name it so; others name it after
+      // the category, e.g. sitemap-wallets.xml), else the first one. Indexes can nest (one per country, then one per
+      // content type): follow at most two levels.
+      let body = sm.body;
+      let productSitemap = false;
+      for (let depth = 0; depth < 2 && /<sitemapindex/i.test(body); depth++) {
+        const child = rankChildSitemaps(urls, brand)[0];
+        productSitemap = child !== undefined && (/product/i.test(child) || coreProductBias(child, brand) > 0);
         const sub = child ? await page(child) : null;
+        body = sub?.body ?? "";
         urls = sub ? sitemapUrls(sub.body) : [];
       }
       add(
@@ -203,7 +258,8 @@ export async function collectOfficialPhotos(
           try {
             const url = new URL(u);
             const rank = productLinkRank(url, brand.officialDomains);
-            return rank !== undefined ? [{ url: url.toString(), rank }] : [];
+            // Entries of a product sitemap (sitemap-products.xml, sitemap-wallets.xml) are product pages, whatever their path.
+            return rank !== undefined ? [{ url: url.toString(), rank: productSitemap ? Math.max(rank, 2) : rank }] : [];
           } catch {
             return [];
           }
@@ -218,7 +274,7 @@ export async function collectOfficialPhotos(
     // gave three non-product pages is tried last. Shops differ (/products/x, /x.html, /en-us/x/), so no fixed rule fits.
     const priority = (u: string, rank: number) => {
       const sh = shapeOf(u);
-      return rank + (productShapes.has(sh) ? 5 : 0) - ((otherShapes.get(sh) ?? 0) >= 3 ? 4 : 0);
+      return rank + (productShapes.has(sh) ? 5 : 0) - ((otherShapes.get(sh) ?? 0) >= 3 ? 4 : 0) + coreProductBias(u, brand);
     };
     const [url] = [...queue].sort((a, b) => priority(b[0], b[1]) - priority(a[0], a[1]))[0] as [string, number];
     queue.delete(url);
@@ -236,13 +292,18 @@ export async function collectOfficialPhotos(
     }
     const photos = productPagePhotos(p.body, p.finalUrl, brand.name);
     if (!photos.length) continue;
+    // Core products (a category term or product name in the URL or page title) before accessories and gifts: copies
+    // are made of the wallet or the stroller, not of the gift card or the spare part.
+    const title = /<title[^>]*>([^<]{0,200})/i.exec(p.body)?.[1] ?? "";
     perProduct.push(photos);
+    coreOf.set(photos, coreProductBias(p.finalUrl, brand, title));
     for (const ph of photos) {
       usedOn.set(ph, (usedOn.get(ph) ?? 0) + 1);
       if (!pageOf.has(ph)) pageOf.set(ph, p.finalUrl);
     }
   }
-  // One photo per product first (variety), then other angles.
+  // One photo per product first (variety), then other angles; core products first within each round (stable order).
+  perProduct.sort((a, b) => (coreOf.get(b) ?? 0) - (coreOf.get(a) ?? 0));
   const ordered: string[] = [];
   const angle = new Map<string, number>();
   for (let i = 0; i < 4; i++)
@@ -315,11 +376,41 @@ export function brandLinkedDomains(html: string, brand: BrandProfile): string[] 
   return [...out].slice(0, 20);
 }
 
+/**
+ * Countries the official site has localized pages for: hreflang codes ("nl-be", "de-AT") and same-site locale paths
+ * ("/en-pl/", "/pl-en/", "/nl_BE/"). Lowercase alpha-2 country codes; language-only codes ("en", "x-default") skipped.
+ */
+export function officialMarkets(html: string, brand: BrandProfile): string[] {
+  const codes: [string, string][] = [];
+  const push = (code: string) => {
+    const parts = code.toLowerCase().split(/[-_]/);
+    if (parts.length === 2) codes.push(parts as [string, string]);
+  };
+  for (const m of html.matchAll(/hreflang=["']([a-z]{2}[-_][a-z]{2})["']/gi)) push(m[1] as string);
+  for (const m of decode(html).matchAll(/href=["'](?:https?:\/\/([a-z0-9.-]+))?\/([a-z]{2}[-_][a-z]{2})\/?["'/]/gi)) {
+    if (m[1] && !isWithinDomains(m[1].toLowerCase(), brand.officialDomains)) continue;
+    push(m[2] as string);
+  }
+  // "en-pl" (language-country) or "pl-en" (country-language): where one part is not a language, it is the country;
+  // where both are ("fi-en"), the site's usual order decides.
+  const countryFirst = codes.filter(([a, b]) => !LANGS.has(a) && LANGS.has(b)).length > codes.filter(([a, b]) => LANGS.has(a) && !LANGS.has(b)).length;
+  const out = new Set<string>();
+  for (const [a, b] of codes) {
+    const country = !LANGS.has(a) && LANGS.has(b) ? a : LANGS.has(a) && !LANGS.has(b) ? b : countryFirst ? a : b;
+    if (/^[a-z]{2}$/.test(country) && country !== "xx" && country !== "en") out.add(country === "gb" ? "uk" : country);
+  }
+  return [...out].sort();
+}
+/** Common language codes, to tell "en-pl" from "pl-en". */
+const LANGS = new Set(["en", "nl", "de", "fr", "es", "it", "pt", "sv", "da", "no", "nb", "fi", "pl", "cs", "sk", "hu", "ro", "el", "ja", "ko", "zh", "ar", "he", "tr", "ru", "uk", "hr", "sl"]);
+
 export interface OfficialProperties {
   /** "instagram.com/name", "tiktok.com/@name" style entries, lowercase. */
   social: string[];
   /** Brand-named domains linked from the official site. */
   domains: string[];
+  /** Countries the official site has localized pages for (see officialMarkets). */
+  markets: string[];
   /** Where the links were read: "site" (live home page) or "archive" (latest Wayback capture, when the live site blocks us). */
   via: ("site" | "archive")[];
 }
@@ -333,10 +424,12 @@ export async function officialProperties(brand: BrandProfile, budget: Budget, op
   const get = opts.fetch ?? ((url: string, b: Budget) => safeFetch(url, b));
   const social = new Set<string>();
   const domains = new Set<string>();
+  const markets = new Set<string>();
   const via = new Set<OfficialProperties["via"][number]>();
   const read = (body: string, how: "site" | "archive") => {
     const links = socialAccountLinks(body);
     const linked = brandLinkedDomains(body, brand);
+    for (const m of officialMarkets(body, brand)) markets.add(m);
     for (const a of links) social.add(a);
     for (const d of linked) domains.add(d);
     if (links.length || linked.length) via.add(how);
@@ -350,7 +443,7 @@ export async function officialProperties(brand: BrandProfile, budget: Budget, op
     const archived = await get(`https://web.archive.org/web/${year}id_/https://${d}/`, budget).catch(() => null);
     if (archived && archived.status < 400 && !GATE.test(archived.body.slice(0, 5000))) read(archived.body, "archive");
   }
-  return { social: [...social], domains: [...domains], via: [...via] };
+  return { social: [...social], domains: [...domains], markets: [...markets], via: [...via] };
 }
 
 /** Social accounts the brand links from the home page of its official domains (see officialProperties). */

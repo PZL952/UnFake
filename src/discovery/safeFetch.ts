@@ -92,7 +92,7 @@ export async function safeFetch(raw: string, budget: Budget, opts: SafeFetchOpti
       continue;
     }
     const contentType = res.headers.get("content-type") ?? "";
-    const isText = opts.binary || /text\/html|application\/xhtml|text\/plain/i.test(contentType) || contentType === "";
+    const isText = opts.binary || /text\/html|application\/xhtml|text\/plain|text\/xml|application\/xml/i.test(contentType) || contentType === "";
     let bytes = 0;
     let truncated = false;
     const chunks: Buffer[] = [];

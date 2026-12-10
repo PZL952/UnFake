@@ -52,6 +52,8 @@ export const CATEGORY_LABEL: Record<string, string> = {
   coupon_or_deal_site: "Coupon / deal site",
   potential_legitimate_reseller: "Possible reseller",
   authorized_or_brand_owned: "Brand-owned / authorized",
+  compatible_accessory: "Compatible accessory",
+  secondhand_resale: "Second-hand resale",
   official: "Official",
 };
 
