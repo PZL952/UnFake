@@ -69,7 +69,7 @@ describe("Meta Ad Library source", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("searches active ads in the brand's countries by exact phrase and follows one page", async () => {
+  it("searches active ads EU-wide (brand countries first) by exact phrase and follows one page", async () => {
     vi.stubEnv("META_AD_LIBRARY_TOKEN", "fixture-token");
     const hits = await searchMetaAds(brand, new Budget());
     expect(hits.map((h) => h.adId)).toEqual(["1", "2", "3"]);
@@ -77,7 +77,11 @@ describe("Meta Ad Library source", () => {
     expect(first.pathname).toBe("/v27.0/ads_archive");
     expect(first.searchParams.get("search_terms")).toBe("Fixture Brand");
     expect(first.searchParams.get("search_type")).toBe("KEYWORD_EXACT_PHRASE");
-    expect(first.searchParams.get("ad_reached_countries")).toBe('["NL","BE"]');
+    const reached = JSON.parse(first.searchParams.get("ad_reached_countries") ?? "[]") as string[];
+    // Brand countries first, then the rest of the EU (fake shops advertise in every market).
+    expect(reached.slice(0, 2)).toEqual(["NL", "BE"]);
+    expect(reached).toContain("DE");
+    expect(reached).toHaveLength(27);
     expect(first.searchParams.get("ad_active_status")).toBe("ACTIVE");
     expect(JSON.stringify(hits)).not.toContain("fixture-token");
   });
@@ -163,5 +167,16 @@ describe("scoring Meta ads", () => {
   it("keeps an ordinary third-party ad below the review threshold", () => {
     const a = assessListing(cand(adToHit({ id: "4", page_name: "Fixture Speelgoedhuis", ad_creative_bodies: ["Fixture Brand houten speelgoed"] }, "Fixture Brand")), brand);
     expect(a.score).toBeLessThan(30);
+  });
+});
+
+describe("Meta ad countries", () => {
+  it("limits to the brand's countries with META_AD_COUNTRIES=brand", async () => {
+    const { metaAdCountries } = await import("../src/discovery/sources/metaAds");
+    const before = process.env.META_AD_COUNTRIES;
+    process.env.META_AD_COUNTRIES = "brand";
+    expect(metaAdCountries({ countries: ["nl", "be"] })).toEqual(["NL", "BE"]);
+    process.env.META_AD_COUNTRIES = before;
+    if (before === undefined) delete process.env.META_AD_COUNTRIES;
   });
 });
