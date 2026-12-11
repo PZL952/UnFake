@@ -15,6 +15,7 @@ import { type Candidate, isPhotoSource } from "../discovery/types";
 import type { Json } from "../lib/database.types";
 import { isPlatformUrl } from "../lib/platformLink";
 import { defaultTemplate } from "./complaint";
+import { inactiveForReport, type SiteCheck, type SiteStatus, siteCheckOf, unverified } from "./siteStatus";
 
 export type Lang = "nl" | "en";
 
@@ -37,6 +38,8 @@ export interface SalesFindingRow {
   report_sources?: Json | null;
   /** Analyst's conclusion for the report; empty = derived conservatively (reportLevel). */
   report_conclusion?: string | null;
+  /** Website availability at the last check (findings.site_check); separate from the assessment. */
+  site_check?: Json | null;
 }
 
 /** Evidence level shown per finding: what we can stand behind, not what the rules scored. */
@@ -83,6 +86,8 @@ export interface SalesItem {
   photoVerified: boolean;
   /** Listing/product image URLs to try for platform listings. Internal only: never rendered as a URL. */
   imageUrls: string[];
+  /** Website availability at the last check (stand-alone websites only). Internal: shown to staff, not in the report body. */
+  site?: SiteCheck;
 }
 
 export interface ReportScope {
@@ -110,6 +115,15 @@ export interface SalesReport {
   kinds: [KindKey, number][];
   featured: SalesItem[];
   others: SalesItem[];
+  /**
+   * Confirmed websites that were offline, parked, suspended or redirected elsewhere at the last check. Left out of
+   * the active findings and counts; listed in their own section only when the operator asks for it.
+   */
+  historical: SalesItem[];
+  /** Number of historical findings left out (also when they are not shown). */
+  historicalCount: number;
+  /** Active website findings whose availability could not be verified (never checked, unknown, blocked, inconclusive). */
+  unverified: SalesItem[];
 }
 
 // ------------------------------------------------------------------ platforms and kinds
@@ -243,6 +257,12 @@ const T = {
     colKind: "Soort",
     colAddress: "Adres",
     colFound: "Gevonden",
+    historicalTitle: "Eerder gezien, nu niet meer actief",
+    historicalIntro:
+      "Deze websites zijn eerder door een analist bevestigd, maar waren bij onze laatste controle niet meer actief. Ze tellen niet mee in de cijfers hierboven. Niet bereikbaar betekent niet dat ze definitief weg zijn: zulke sites komen vaak terug onder dezelfde of een nieuwe naam.",
+    colStatus: "Bij laatste controle",
+    colChecked: "Gecontroleerd",
+    siteStatus: { offline: "Offline", parked: "Geparkeerd domein", suspended: "Opgeschort", redirected: "Doorgestuurd", live_webshop: "Actieve webshop", live_website: "Actieve website", blocked: "Niet te controleren", unknown: "Onbekend" } as Record<SiteStatus, string>,
     moreHidden: (n: number) => `En nog ${n} ${n === 1 ? "bevestigde vondst" : "bevestigde vondsten"}; de volledige lijst krijg je bij de start.`,
     pendingTitle: (n: number) => `${n} mogelijke ${n === 1 ? "dreiging wacht" : "dreigingen wachten"} nog op onderzoek`,
     pendingBody: (b: string) =>
@@ -392,6 +412,12 @@ const T = {
     colKind: "Type",
     colAddress: "Address",
     colFound: "Found",
+    historicalTitle: "Seen before, no longer active",
+    historicalIntro:
+      "An analyst confirmed these websites earlier, but they were no longer active at our last check. They are not counted in the figures above. Unreachable does not mean gone for good: such sites often return under the same or a new name.",
+    colStatus: "At last check",
+    colChecked: "Checked",
+    siteStatus: { offline: "Offline", parked: "Parked domain", suspended: "Suspended", redirected: "Redirected", live_webshop: "Active web shop", live_website: "Active website", blocked: "Could not be checked", unknown: "Unknown" } as Record<SiteStatus, string>,
     moreHidden: (n: number) => `Plus ${n} more confirmed ${n === 1 ? "finding" : "findings"}; you receive the full list when we start.`,
     pendingTitle: (n: number) => `${n} possible ${n === 1 ? "threat is" : "threats are"} awaiting investigation`,
     pendingBody: (b: string) =>
@@ -667,6 +693,7 @@ export function salesItem(row: SalesFindingRow): SalesItem {
     detectedPhotoUrl,
     photoVerified,
     imageUrls: [...new Set(imageUrls)].slice(0, 3),
+    site: isWeb ? (siteCheckOf(row.site_check) ?? undefined) : undefined,
   };
 }
 
@@ -689,17 +716,22 @@ export interface BuildInput {
   withScreenshot?: Set<string>;
   maxFeatured?: number;
   maxOthers?: number;
+  /** Add the historical (no longer active) websites as a separate section. Default: left out. */
+  includeHistorical?: boolean;
 }
 
 /** Report model. Confirmed findings are deduplicated per target (a site's domain, or a listing's URL). */
 export function buildSalesReport(i: BuildInput): SalesReport {
   const seen = new Set<string>();
   const items: SalesItem[] = [];
+  const historical: SalesItem[] = [];
   for (const row of [...i.confirmed].sort((a, b) => b.score - a.score)) {
     const it = salesItem(row);
     if (seen.has(it.target)) continue;
     seen.add(it.target);
-    items.push(it);
+    // Offline, parked, suspended and unrelated redirects are not active threats now (and not takedown results).
+    if (it.platformKind === "webshop" && inactiveForReport(it.site)) historical.push(it);
+    else items.push(it);
   }
   const shots = i.withScreenshot ?? new Set<string>();
   // Strongest first: a screenshot, then infringement/fraud before observations, then more observed reasons, then
@@ -736,6 +768,9 @@ export function buildSalesReport(i: BuildInput): SalesReport {
     kinds: tally(items.map((x) => x.kind)),
     featured,
     others: ranked.filter((x) => !featured.includes(x)).slice(0, i.maxOthers ?? 12),
+    historical: i.includeHistorical ? historical.slice(0, 20) : [],
+    historicalCount: historical.length,
+    unverified: items.filter((x) => x.platformKind === "webshop" && unverified(x.site)),
   };
 }
 
@@ -1040,6 +1075,12 @@ ${r.others.map((x) => `<tr><td>${esc(x.platform || t.standalone)}</td><td>${esc(
 </tbody></table>${more > 0 ? `<p class="more">${esc(t.moreHidden(more))}</p>` : ""}` : ""}
 ${r.pending ? `<div class="pending"><b>${r.pending}</b><div><strong>${esc(t.pendingTitle(r.pending))}</strong><p>${esc(t.pendingBody(r.brand))}</p></div></div>` : ""}
 </section>` : ""}
+${r.historical.length ? `<section class="sec hist">
+<h2>${esc(t.historicalTitle)}</h2><p class="sub">${esc(t.historicalIntro)}</p>
+<table><thead><tr><th>${esc(t.colKind)}</th><th>${esc(t.colLevel)}</th>${o.showLinks ? `<th>${esc(t.colAddress)}</th>` : `<th>${esc(t.colPlatform)}</th>`}<th>${esc(t.colStatus)}</th><th>${esc(t.colFound)}</th></tr></thead><tbody>
+${r.historical.map((x) => `<tr><td>${esc(t.kinds[x.kind])}</td><td>${esc(t.levelLabel[x.level])}</td>${o.showLinks ? `<td class="u">${urlHtml(x.url)}</td>` : `<td>${esc(x.platform || t.standalone)}</td>`}<td>${esc(x.site ? `${t.siteStatus[x.site.status]}, ${dateL(x.site.checkedAt, L)}` : "")}</td><td>${esc(dateL(x.firstSeen, L))}</td></tr>`).join("")}
+</tbody></table>
+</section>` : ""}
 <section class="sec svc">
 <h2>${esc(t.serviceTitle)}</h2><p class="sub">${esc(t.serviceIntro)}</p>
 <div class="steps">${t.steps.map(([h, p]) => `<div class="step"><b>${esc(h)}</b>${esc(p)}</div>`).join("")}</div>
@@ -1070,5 +1111,5 @@ export function pdfHeaderFooter(brand: string, lang: Lang): { header: string; fo
 /** Query options shared by the HTML and PDF routes: `?lang=en`, `?teaser=1` (no URLs), `?download=1`. */
 export function reportParams(req: Request) {
   const sp = new URL(req.url).searchParams;
-  return { sp, lang: (sp.get("lang") === "en" ? "en" : "nl") as Lang, links: !sp.has("teaser"), download: sp.has("download") };
+  return { sp, lang: (sp.get("lang") === "en" ? "en" : "nl") as Lang, links: !sp.has("teaser"), download: sp.has("download"), historical: sp.get("historical") === "1", recheckNow: sp.get("recheck") === "1" };
 }

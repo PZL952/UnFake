@@ -25,6 +25,7 @@ import { approvalNeededMail, newThreatMail, removedMail, takedownUpdateMail } fr
 import { applyDecision, FINDING_DECISIONS, type FindingDecision, GROUP_DECISIONS } from "@/ops/queue";
 import { describeObservation, judgeTarget, observeTarget } from "@/ops/recheck";
 import { parseExternalSources, REPORT_CONCLUSIONS } from "@/ops/salesReport";
+import { checkFindings, isWebsiteFinding, SITE_STATUS_LABEL } from "@/ops/siteAvailability";
 import { renderedCheck } from "@/ops/urlscanFinding";
 
 const s = (f: FormData, k: string) => {
@@ -451,6 +452,36 @@ export async function reviewFinding(form: FormData) {
   const err = await applyFindingDecision(db, user.id, ids, d, s(form, "reason"));
   if (err) fail(back, err);
   redirect(back);
+}
+
+/**
+ * "Recheck website" (one finding) and "Recheck selected" (queue selection): website availability only. Writes the
+ * site_* columns; review status, evidence and cases are not touched. At most 30 websites per click.
+ */
+export async function recheckWebsites(form: FormData) {
+  const { db } = await requireStaff();
+  const ids = form
+    .getAll("id")
+    .flatMap((v) => String(v).split(","))
+    .map((v) => v.trim())
+    .filter((v) => /^[0-9a-f-]{36}$/.test(v));
+  const back = s(form, "back").startsWith("/ops/") ? s(form, "back") : "/ops/findings";
+  if (!ids.length) fail(back, "select at least one finding");
+  const { data: rows } = await db.from("findings").select("id, url").in("id", ids.slice(0, 1000));
+  const sites = (rows ?? []).filter((r) => isWebsiteFinding(r.url)).map((r) => r.id);
+  if (!sites.length) fail(back, "no website findings selected (marketplace listings, social posts and ads are not checked)");
+  const r = await checkFindings(db, sites.slice(0, 30), { concurrency: 6, deadlineMs: 90_000, log: (m) => console.error(m) });
+  if (r.missingColumns) fail(back, "website availability needs migration 20261211160000_site_availability.sql (run it in the Supabase SQL Editor)");
+  if (!r.checked) fail(back, "the website check failed; try again");
+  const { data: after } = sites.length === 1 ? await db.from("findings").select("site_status").eq("id", sites[0] as string).maybeSingle() : { data: null };
+  const parts = [
+    sites.length === 1 && after?.site_status ? `Website checked: ${SITE_STATUS_LABEL[after.site_status as keyof typeof SITE_STATUS_LABEL] ?? after.site_status}` : `${r.checked} website${r.checked === 1 ? "" : "s"} checked`,
+    r.changed.length && sites.length > 1 ? `${r.changed.length} changed status` : "",
+    sites.length > 30 ? `${sites.length - 30} not checked (max 30 per click)` : "",
+    r.failed.length ? `${r.failed.length} could not be checked in time` : "",
+    (rows?.length ?? 0) > sites.length ? `${(rows?.length ?? 0) - sites.length} non-website finding(s) skipped` : "",
+  ].filter(Boolean);
+  redirect(`${back}${back.includes("?") ? "&" : "?"}note=${encodeURIComponent(parts.join(" · "))}`);
 }
 
 /** One decision from the investigation workspace. Group decisions only for watch/dismiss, never confirm. */

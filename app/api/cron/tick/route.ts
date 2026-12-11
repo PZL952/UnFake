@@ -5,6 +5,7 @@ import { serviceDb } from "@/lib/supabase";
 import { tick } from "@/ops/jobs";
 import { type Mail, metaTokenMail } from "@/ops/notifications";
 import { recheckSubmittedCases } from "@/ops/recheck";
+import { recheckDueFindings } from "@/ops/siteAvailability";
 import { renderedCheckBlockedFindings } from "@/ops/urlscanFinding";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,11 @@ export async function GET(req: Request) {
     notify: ops ? (m: Mail) => sendMail([ops], m) : undefined,
   };
   const recheck = await recheckSubmittedCases(db, { ...n, log: (m) => console.error(m) }).catch((e) => ({ error: (e as Error).message }));
+  // Daily website availability check of open website findings, a few per tick (free: DNS + one page, retried).
+  // Writes only the site_* columns; never changes review status, evidence or cases.
+  const availability = await recheckDueFindings(db, { limit: 4, log: (m) => console.error(m) })
+    .then((r) => ({ checked: r.checked, changed: r.changed.length, failed: r.failed.length, ...(r.missingColumns ? { missingColumns: true } : {}) }))
+    .catch((e) => ({ error: (e as Error).message }));
   // One blocked lookalike per tick gets a urlscan.io screenshot + rendered-page check (free; only with URLSCAN_API_KEY).
   const rendered = await renderedCheckBlockedFindings(db, { limit: 1, log: (m) => console.error(m) }).catch((e) => ({ error: (e as Error).message }));
   // Once a day (first tick after 07:00 UTC): warn the operator from 7 days before the Meta token stops working.
@@ -36,7 +42,7 @@ export async function GET(req: Request) {
   const metaToken = now.getUTCHours() === 7 && now.getUTCMinutes() < 5 ? await checkMetaToken(n).catch((e) => ({ error: (e as Error).message })) : undefined;
   // New findings with a high score after a scan are mailed to the operator as well.
   const result = await tick(db, { worker: `cron-${Date.now()}`, maxJobs: 1, deadlineMs: 60_000, ...n });
-  return Response.json({ ...result, recheck, rendered, metaToken });
+  return Response.json({ ...result, recheck, availability, rendered, metaToken });
 }
 
 async function checkMetaToken(n: { origin: string; notify?: (m: Mail) => Promise<unknown> }) {
