@@ -4,6 +4,11 @@
  * high-priority ones are "awaiting investigation". Observed facts (page, domain, screenshot) are kept apart from
  * the analyst's note; AI output is not used. Missing evidence is left out, never filled in.
  *
+ * Each confirmed finding carries an evidence level: a confirmed observation, confirmed infringement or suspected
+ * fraud (see reportLevel). An image-search match on its own is never more than an observation, and a takedown is
+ * only recommended for infringement/fraud when the brand's authorisation is on file. How a finding was discovered
+ * (search engines, image search, domain feeds) is never shown.
+ *
  * Pure: no I/O. Images (screenshots, photos) are loaded and re-encoded by the caller and passed in as data URIs.
  */
 import { type Candidate, isPhotoSource } from "../discovery/types";
@@ -26,6 +31,21 @@ export interface SalesFindingRow {
   assessment?: Json | null;
   review_note?: string | null;
   reviewed_at?: string | null;
+  /** Analyst note written for the brand; replaces the internal review note in the report. */
+  report_note?: string | null;
+  /** External evidence sources the analyst attached: [{ label, url }]. */
+  report_sources?: Json | null;
+  /** Analyst's conclusion for the report; empty = derived conservatively (reportLevel). */
+  report_conclusion?: string | null;
+}
+
+/** Evidence level shown per finding: what we can stand behind, not what the rules scored. */
+export type Level = "observation" | "infringement" | "fraud";
+export const REPORT_CONCLUSIONS = ["observation", "infringement", "suspected_fraud"] as const;
+export type ReportConclusion = (typeof REPORT_CONCLUSIONS)[number];
+export interface ExternalSource {
+  label: string;
+  url?: string;
 }
 
 export type PlatformKind = "marketplace" | "social" | "search" | "webshop";
@@ -45,6 +65,9 @@ export interface SalesItem {
   lastSeen: string;
   reviewedAt?: string;
   analystNote?: string;
+  /** External evidence sources (analyst-attached). */
+  externalSources: ExternalSource[];
+  level: Level;
   price?: { amount: number; currency: string };
   /** Brand's own price for the matching product (from the brand's price list): the only price we compare with. */
   officialPrice?: { amount: number; name: string };
@@ -52,17 +75,20 @@ export interface SalesItem {
   reasons: { key: ReasonKey; v?: string }[];
   domainFacts: { registeredAt?: string; registrar?: string; hostCountry?: string; hostNetwork?: string };
   shop?: { kvk: boolean; vat: boolean; payments: string[]; returnPolicy: boolean; freeMail: boolean };
-  /** Official product photo this finding was matched on (Google image search), if any. Internal URL. */
+  /** Official product photo this finding was matched on, if any. Internal URL, never rendered. */
   officialPhotoUrl?: string;
+  /** The image on the page/listing that matched the official photo, if known. Internal URL, never rendered. */
+  detectedPhotoUrl?: string;
+  /** Our own pixel comparison confirmed the photo is a copy (not only a search-engine match). */
+  photoVerified: boolean;
   /** Listing/product image URLs to try for platform listings. Internal only: never rendered as a URL. */
   imageUrls: string[];
 }
 
 export interface ReportScope {
   officialDomains: string[];
+  /** Countries the scan actually searched (ISO2), see searchMarkets(). */
   countries: string[];
-  /** Source families that produced findings for this brand (search, shopping, marketplaces, social, image, domains). */
-  sources: SourceKey[];
   lastScanAt?: string;
 }
 
@@ -76,6 +102,10 @@ export interface SalesReport {
   watch: number;
   /** Not yet reviewed, at review priority. */
   pending: number;
+  /** Confirmed targets per evidence level. */
+  levels: Record<Level, number>;
+  /** A valid written authorisation from the brand is on file: only then do we recommend takedowns. */
+  authorised: boolean;
   platforms: [string, number][];
   kinds: [KindKey, number][];
   featured: SalesItem[];
@@ -113,6 +143,15 @@ const PLATFORMS: [RegExp, string, PlatformKind][] = [
   [/^google\.[a-z.]+$/, "Google Shopping", "search"],
 ];
 
+/**
+ * Countries the scan actually searches. Mirrors the search locations in src/discovery/sources/search.ts (LOCATION):
+ * a brand country without a search location is searched as NL there, so it is reported as NL here.
+ */
+const SEARCH_LOCATIONS = new Set(["NL", "BE", "DE", "FR", "GB"]);
+export function searchedCountries(countries: string[]): string[] {
+  return [...new Set((countries.length ? countries : ["NL"]).map((cc) => (SEARCH_LOCATIONS.has(cc.toUpperCase()) ? cc.toUpperCase() : "NL")))];
+}
+
 /** Platform name for a registrable domain. Any other domain is a stand-alone website. */
 export function platformOf(domain: string): { name: string; kind: PlatformKind } {
   const d = domain.toLowerCase();
@@ -126,9 +165,7 @@ type ReasonKey =
   | "domainBrandOtherTld" | "domainTypo" | "domainContainsBrand" | "domainSaleWord" | "registeredRecently" | "tlsInvalid"
   | "brandMentions" | "brandInTitle" | "officialLinks" | "discountLanguage" | "officialPhoto" | "replica" | "listingTitle"
   | "accountName" | "accountSaleWord" | "advertiserLookalike" | "adSendsTo" | "sendsTo" | "decoratedName" | "noCompanyIds"
-  | "freeMail" | "noReturns";
-
-type SourceKey = "search" | "shopping" | "amazon" | "marketplaces" | "social" | "image" | "domains" | "ads";
+  | "freeMail" | "noReturns" | "photoVerified";
 
 const T = {
   nl: {
@@ -138,16 +175,18 @@ const T = {
     scanDate: "Datum",
     scope: "Onderzocht",
     official: "Officiële site",
-    countries: "Landen",
+    countries: "Scangebied",
     headline: (b: string, n: number) =>
       n === 1 ? `We vonden een plek waar ${b} wordt misbruikt.` : `We vonden ${n} plekken waar ${b} wordt nagemaakt of misbruikt.`,
+    headlineSeen: (b: string, n: number) =>
+      n === 1 ? `We vonden een plek waar ${b} of je productbeeld opduikt.` : `We vonden ${n} plekken waar ${b} of je productbeeld opduikt.`,
     headlineNone: (b: string) => `Onze eerste scan van ${b}: dit vonden we.`,
     intro: (where: string) =>
-      `Iedere vondst hieronder is door een analist van Unfake gecontroleerd${where ? `, onder meer op ${where}` : ""}. Je ziet per vondst wat we zagen, waarom het niet klopt en hoe het offline kan.`,
+      `Iedere vondst hieronder is door een analist van Unfake gecontroleerd${where ? `, onder meer op ${where}` : ""}. Je ziet per vondst wat we zagen, hoe sterk het bewijs is en wat de vervolgstap is.`,
     statConfirmed: "Bevestigd door analist",
     statWatch: "Verdacht, onder toezicht",
     statPending: "Wacht nog op onderzoek",
-    statConfirmedHelp: "Gecontroleerd en aangemerkt als misbruik van je merk.",
+    statConfirmedHelp: "Gecontroleerd door een analist: waarneming, inbreuk of vermoedelijke fraude.",
     statWatchHelp: "Beoordeeld en verdacht, maar nog niet genoeg bewijs.",
     statPendingHelp: "Automatisch gevonden, nog niet door een analist bekeken.",
     whereTitle: "Waar we het vonden",
@@ -160,8 +199,14 @@ const T = {
       ["Marketinginvestering", "Je advertenties en content trekken bezoekers die bij nepshops en kopieën uitkomen."],
     ] as [string, string][],
     findingsTitle: "De sterkste vondsten",
-    findingsIntro: "Per vondst: wat we zagen, waarom het verdacht is en wat we zouden doen.",
-    statusConfirmed: "Bevestigd door analist",
+    findingsIntro: "Per vondst: wat we zagen, hoe we het beoordelen en wat de vervolgstap is.",
+    levelLabel: { observation: "Bevestigde waarneming", infringement: "Bevestigde inbreuk", fraud: "Vermoedelijke fraude" } as Record<Level, string>,
+    levelHelp: {
+      observation: "Gezien en vastgelegd door een analist. Nog niet genoeg bewijs om van inbreuk te spreken.",
+      infringement: "Een analist stelde vast dat je merk, beeld of content zonder toestemming wordt gebruikt.",
+      fraud: "Sterke aanwijzingen voor oplichting. Of het fraude is, stellen platform, registrar of politie vast.",
+    } as Record<Level, string>,
+    checked: "gecontroleerd",
     url: "Adres",
     screenshot: "Screenshot van de pagina",
     captured: "vastgelegd",
@@ -169,8 +214,13 @@ const T = {
     firstSeen: "Gevonden",
     officialPhoto: "Jouw officiële productfoto",
     foundPhoto: "Foto in het aanbod",
+    foundPhotoSite: "Foto op de website",
+    photoSearchOnly: "Beeldovereenkomst gevonden, nog niet door ons vergeleken. Een beeldovereenkomst alleen is geen bewijs van inbreuk.",
+    photoCompared: "Door ons vergeleken: dezelfde foto als jouw officiële productfoto.",
     whyTitle: "Waarom dit niet klopt",
+    seenTitle: "Wat we zagen",
     analyst: "Oordeel analist",
+    sourcesTitle: "Externe bronnen",
     factsTitle: "Feiten",
     registered: "Domein geregistreerd",
     registrar: "Registrar",
@@ -184,7 +234,11 @@ const T = {
     yourPrice: "Jouw prijs",
     impactTitle: "Mogelijke impact",
     actionTitle: "Aanbevolen actie",
+    nextTitle: "Vervolgstap",
+    afterAuth: (route: string) => `Na jouw machtiging en akkoord: ${route.charAt(0).toLowerCase()}${route.slice(1)}`,
+    needMore: "Nog geen verwijderverzoek: het bewijs is daarvoor nog niet sterk genoeg. Eerst verzamelen we meer bewijs, zoals een productvergelijking of een testaankoop.",
     othersTitle: "Overige bevestigde vondsten",
+    colLevel: "Beoordeling",
     colPlatform: "Platform",
     colKind: "Soort",
     colAddress: "Adres",
@@ -196,7 +250,7 @@ const T = {
     serviceTitle: "Zo werkt Unfake",
     serviceIntro: "Een beheerde dienst: wij doen het werk, jij houdt de regie.",
     steps: [
-      ["Ontdekken", "We doorzoeken continu zoekmachines, Google Shopping, marktplaatsen, social media en nieuw geregistreerde domeinen."],
+      ["Ontdekken", "We bewaken continu webshops, marktplaatsen, social media en advertenties op misbruik van je merk."],
       ["Onderzoeken", "Een analist controleert elke vondst en legt het bewijs vast met screenshots en tijdstempels."],
       ["Akkoord", "Jij beslist. We dienen niets in zonder jouw machtiging en akkoord per zaak."],
       ["Handhaven", "We dienen het verwijderverzoek in bij het platform, de registrar, de hoster of de betaalprovider."],
@@ -204,8 +258,8 @@ const T = {
     ] as [string, string][],
     noGuarantee: "Platforms beslissen zelf over verwijdering; wij zorgen voor een volledig en goed onderbouwd verzoek.",
     limitsTitle: "Reikwijdte van deze scan",
-    limits: (sources: string) =>
-      `Deze scan bekeek openbaar vindbare pagina's${sources ? ` (${sources})` : ""}. Besloten groepen, apps en pagina's achter een login vallen erbuiten. Elke vondst is een momentopname: pagina's veranderen of verdwijnen.`,
+    limits: (where: string) =>
+      `Deze scan bekeek openbaar vindbare pagina's${where ? `, gericht op ${where}` : ""}. Internationale marktplaatsen en buitenlandse websites tellen mee als ze daar te vinden zijn; andere landen zijn niet apart onderzocht. Besloten groepen, apps en pagina's achter een login vallen erbuiten. Elke vondst is een momentopname: pagina's veranderen of verdwijnen.`,
     ctaTitle: "Jij bouwde het merk. Wij beschermen het.",
     ctaBody: "Plan een gratis brand protection review van 15 minuten. We lopen de vondsten met je door en laten zien wat we als eerste offline halen.",
     ctaButton: "Plan je gratis review van 15 minuten",
@@ -218,10 +272,6 @@ const T = {
       copied: "Gekopieerde content", social: "Aanbod via social media", listing: "Namaakaanbod",
     } as Record<KindKey, string>,
     standalone: "Losse website",
-    sources: {
-      search: "Google", shopping: "Google Shopping", amazon: "Amazon", marketplaces: "marktplaatsen", social: "social media",
-      image: "Google afbeeldingen", domains: "domeinregistraties", ads: "Meta-advertenties",
-    } as Record<SourceKey, string>,
     impact: {
       webshop: "Klanten denken bij jou te kopen, betalen en krijgen niets of namaak. De klacht komt bij jouw merk terecht.",
       listing: "Goedkopere kopieën trekken kopers weg van jouw winkel en verkopers, en drukken je prijs.",
@@ -251,7 +301,8 @@ const T = {
       brandInTitle: "Je merknaam staat in de titel van de pagina.",
       officialLinks: (v?: string) => `${v} links of afbeeldingen komen rechtstreeks van jouw officiële site.`,
       discountLanguage: (v?: string) => `De pagina schreeuwt korting${v ? ` (${v})` : ""}.`,
-      officialPhoto: "Google vindt hier een van jouw officiële productfoto's.",
+      officialPhoto: "Er staat een beeld dat lijkt op een van jouw officiële productfoto's.",
+      photoVerified: "Een foto op deze pagina is een kopie van jouw officiële productfoto.",
       replica: "Het aanbod gebruikt woorden als replica of kopie.",
       listingTitle: "Je merknaam staat in de titel van het aanbod.",
       accountName: (v?: string) => `Het account${v ? ` @${v}` : ""} gebruikt je merknaam, maar is niet van jou.`,
@@ -275,15 +326,16 @@ const T = {
     scanDate: "Date",
     scope: "Scope",
     official: "Official site",
-    countries: "Countries",
+    countries: "Scan area",
     headline: (b: string, n: number) => (n === 1 ? `We found one place where ${b} is being misused.` : `We found ${n} places where ${b} is being copied or misused.`),
+    headlineSeen: (b: string, n: number) => (n === 1 ? `We found one place where ${b} or your product imagery appears.` : `We found ${n} places where ${b} or your product imagery appears.`),
     headlineNone: (b: string) => `Our first scan of ${b}: here is what we found.`,
     intro: (where: string) =>
-      `Every finding below was checked by an Unfake analyst${where ? `, including on ${where}` : ""}. For each one you see what we observed, why it is wrong and how it can be taken down.`,
+      `Every finding below was checked by an Unfake analyst${where ? `, including on ${where}` : ""}. For each one you see what we observed, how strong the evidence is and what the next step is.`,
     statConfirmed: "Confirmed by analyst",
     statWatch: "Suspicious, under watch",
     statPending: "Awaiting investigation",
-    statConfirmedHelp: "Checked and marked as misuse of your brand.",
+    statConfirmedHelp: "Checked by an analyst: observation, infringement or suspected fraud.",
     statWatchHelp: "Reviewed and suspicious, not enough evidence yet.",
     statPendingHelp: "Found automatically, not yet reviewed by an analyst.",
     whereTitle: "Where we found it",
@@ -296,8 +348,14 @@ const T = {
       ["Marketing investment", "Your ads and content attract visitors who end up at fake shops and copies."],
     ] as [string, string][],
     findingsTitle: "The strongest findings",
-    findingsIntro: "For each finding: what we saw, why it is suspicious and what we would do.",
-    statusConfirmed: "Confirmed by analyst",
+    findingsIntro: "For each finding: what we saw, how we assess it and what the next step is.",
+    levelLabel: { observation: "Confirmed observation", infringement: "Confirmed infringement", fraud: "Suspected fraud" } as Record<Level, string>,
+    levelHelp: {
+      observation: "Seen and recorded by an analyst. Not yet enough evidence to call it infringement.",
+      infringement: "An analyst established that your brand, images or content are used without permission.",
+      fraud: "Strong indications of a scam. Whether it is fraud is for the platform, registrar or police to establish.",
+    } as Record<Level, string>,
+    checked: "checked",
     url: "Address",
     screenshot: "Screenshot of the page",
     captured: "captured",
@@ -305,8 +363,13 @@ const T = {
     firstSeen: "Found",
     officialPhoto: "Your official product photo",
     foundPhoto: "Photo in the listing",
+    foundPhotoSite: "Photo on the website",
+    photoSearchOnly: "Image match found, not yet compared by us. An image match on its own is not evidence of infringement.",
+    photoCompared: "Compared by us: the same photo as your official product photo.",
     whyTitle: "Why this is wrong",
+    seenTitle: "What we saw",
     analyst: "Analyst's assessment",
+    sourcesTitle: "External sources",
     factsTitle: "Facts",
     registered: "Domain registered",
     registrar: "Registrar",
@@ -320,7 +383,11 @@ const T = {
     yourPrice: "Your price",
     impactTitle: "Potential impact",
     actionTitle: "Recommended action",
+    nextTitle: "Next step",
+    afterAuth: (route: string) => `Once you authorise and approve: ${route.charAt(0).toLowerCase()}${route.slice(1)}`,
+    needMore: "No takedown request yet: the evidence is not strong enough for one. We first gather more evidence, such as a product comparison or a test purchase.",
     othersTitle: "Other confirmed findings",
+    colLevel: "Assessment",
     colPlatform: "Platform",
     colKind: "Type",
     colAddress: "Address",
@@ -332,7 +399,7 @@ const T = {
     serviceTitle: "How Unfake works",
     serviceIntro: "A managed service: we do the work, you stay in control.",
     steps: [
-      ["Discover", "We continuously search search engines, Google Shopping, marketplaces, social media and newly registered domains."],
+      ["Discover", "We continuously monitor web shops, marketplaces, social media and ads for misuse of your brand."],
       ["Investigate", "An analyst checks every finding and captures evidence with screenshots and timestamps."],
       ["Approve", "You decide. Nothing is submitted without your authorisation and your approval per case."],
       ["Enforce", "We file the takedown request with the platform, registrar, host or payment provider."],
@@ -340,8 +407,8 @@ const T = {
     ] as [string, string][],
     noGuarantee: "Platforms decide on removal themselves; we make sure every request is complete and well documented.",
     limitsTitle: "Scope of this scan",
-    limits: (sources: string) =>
-      `This scan covered publicly findable pages${sources ? ` (${sources})` : ""}. Closed groups, apps and pages behind a login are out of scope. Every finding is a snapshot: pages change or disappear.`,
+    limits: (where: string) =>
+      `This scan covered publicly findable pages${where ? `, focused on ${where}` : ""}. International marketplaces and foreign websites are included when they can be found there; other countries were not searched separately. Closed groups, apps and pages behind a login are out of scope. Every finding is a snapshot: pages change or disappear.`,
     ctaTitle: "You built the brand. Let's protect it.",
     ctaBody: "Book a free 15-minute brand protection review. We walk you through the findings and show what we would take down first.",
     ctaButton: "Book your free 15-minute review",
@@ -354,10 +421,6 @@ const T = {
       copied: "Copied content", social: "Social media offer", listing: "Counterfeit listing",
     } as Record<KindKey, string>,
     standalone: "Stand-alone website",
-    sources: {
-      search: "Google", shopping: "Google Shopping", amazon: "Amazon", marketplaces: "marketplaces", social: "social media",
-      image: "Google Images", domains: "domain registrations", ads: "Meta ads",
-    } as Record<SourceKey, string>,
     impact: {
       webshop: "Customers think they are buying from you, pay, and receive nothing or a fake. The complaint lands with your brand.",
       listing: "Cheaper copies pull buyers away from your shop and resellers and push your price down.",
@@ -387,7 +450,8 @@ const T = {
       brandInTitle: "Your brand name is in the page title.",
       officialLinks: (v?: string) => `${v} links or images are taken directly from your official site.`,
       discountLanguage: (v?: string) => `The page pushes heavy discounts${v ? ` (${v})` : ""}.`,
-      officialPhoto: "Google finds one of your official product photos here.",
+      officialPhoto: "An image here resembles one of your official product photos.",
+      photoVerified: "A photo on this page is a copy of your official product photo.",
       replica: "The offer uses words like replica or copy.",
       listingTitle: "Your brand name is in the listing title.",
       accountName: (v?: string) => `The account${v ? ` @${v}` : ""} uses your brand name but is not yours.`,
@@ -420,7 +484,11 @@ const SIGNAL_MAP: [RegExp, ReasonKey][] = [
   [/^brand name in page title/, "brandInTitle"],
   [/^(\d+) links\/assets point to official domain/, "officialLinks"],
   [/^discount language: (.+)/, "discountLanguage"],
+  [/official product photos \(verified/, "photoVerified"],
   [/official product photo/, "officialPhoto"],
+  [/^the official photo is on the page/, "photoVerified"],
+  // Image-search hit whose images could not be compared: a resemblance only (never evidence on its own).
+  [/^found via [\w ]*image search; its images could not be checked/, "officialPhoto"],
   [/^replica\/copy wording/, "replica"],
   [/^brand name in listing title/, "listingTitle"],
   [/^account name @(\S+) contains the brand name/, "accountName"],
@@ -454,6 +522,65 @@ const httpUrl = (u: unknown): string | undefined => {
     return undefined;
   }
 };
+
+/** Review notes written by a decision other than "confirm" are internal bookkeeping, never report text. */
+const INTERNAL_NOTE = /^(Reclassified|Legitimate|Duplicate of|More evidence needed)\b/;
+
+/** External sources from the stored JSON: label required, URL only when http(s). At most 5. */
+export function externalSourcesOf(v: Json | null | undefined): ExternalSource[] {
+  if (!Array.isArray(v)) return [];
+  const out: ExternalSource[] = [];
+  for (const x of v) {
+    if (!x || typeof x !== "object" || Array.isArray(x)) continue;
+    const label = typeof x.label === "string" ? x.label.trim().slice(0, 160) : "";
+    const url = httpUrl(x.url);
+    if (label || url) out.push({ label: label || shortUrl(url as string, 60), url });
+  }
+  return out.slice(0, 5);
+}
+
+/**
+ * Parses the ops form field: one source per line, "label | https://url", "https://url" or just a label.
+ * Returns the sources or a readable error.
+ */
+export function parseExternalSources(text: string): { sources: ExternalSource[] } | { error: string } {
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (lines.length > 5) return { error: "at most 5 external sources" };
+  const sources: ExternalSource[] = [];
+  for (const line of lines) {
+    const m = line.match(/^(.*?)\s*\|?\s*(https?:\/\/\S+)$/i);
+    const rawUrl = m?.[2];
+    const url = rawUrl ? httpUrl(rawUrl) : undefined;
+    if (rawUrl && !url) return { error: `not a valid web address: ${rawUrl.slice(0, 80)}` };
+    const label = (m ? (m[1] ?? "") : line).replace(/\|\s*$/, "").trim().slice(0, 160);
+    if (!label && !url) continue;
+    sources.push({ label: label || shortUrl(url as string, 60), ...(url ? { url } : {}) });
+  }
+  return { sources };
+}
+
+/**
+ * Evidence level for the report. The analyst's conclusion wins, with one hard rule: a search-engine image match
+ * with nothing else (no other observed reason, no own photo comparison, no analyst note or external source) is
+ * never presented as infringement. Without a conclusion: suspected fake web shops are suspected fraud, findings with
+ * observed reasons beyond the photo (or a note/source) are infringement, the rest are observations.
+ */
+export function reportLevel(i: {
+  conclusion?: string | null;
+  kind: KindKey;
+  reasons: { key: ReasonKey }[];
+  photoVerified: boolean;
+  hasNote: boolean;
+  sources: number;
+}): Level {
+  const beyondPhoto = i.reasons.some((r) => r.key !== "officialPhoto" && r.key !== "photoVerified");
+  const support = beyondPhoto || i.hasNote || i.sources > 0;
+  if (i.conclusion === "suspected_fraud") return "fraud";
+  if (i.conclusion === "observation") return "observation";
+  if (i.conclusion === "infringement") return support || i.photoVerified ? "infringement" : "observation";
+  if (i.kind === "webshop") return "fraud";
+  return support ? "infringement" : "observation";
+}
 
 export function salesItem(row: SalesFindingRow): SalesItem {
   const facts = (row.facts ?? {}) as Partial<Candidate>;
@@ -489,6 +616,16 @@ export function salesItem(row: SalesFindingRow): SalesItem {
 
   const assessed = (row.assessment ?? facts.assessment) as { signals?: string[] } | null | undefined;
   const reasons = reasonsFrom(assessed?.signals ?? []);
+  // Our own pixel comparison (photoCheck) is stronger than the search engine's match: say which one we have.
+  const pc = facts.photoCheck;
+  const photoVerified = !!pc?.matched || reasons.some((r) => r.key === "photoVerified");
+  if (photoVerified) {
+    const at = reasons.findIndex((r) => r.key === "officialPhoto");
+    if (reasons.some((r) => r.key === "photoVerified")) {
+      if (at >= 0) reasons.splice(at, 1);
+    } else if (at >= 0) reasons.splice(at, 1, { key: "photoVerified" });
+    else reasons.unshift({ key: "photoVerified" });
+  }
   const sf = facts.page?.shopFacts;
   if (sf && platformKind === "webshop") {
     if (!sf.kvk.length && !sf.vat.length) reasons.push({ key: "noCompanyIds" });
@@ -500,6 +637,12 @@ export function salesItem(row: SalesFindingRow): SalesItem {
   const imageUrls = [facts.imageUrl, product?.image, ...products.filter((x) => x.mentionsBrand).map((x) => x.image)]
     .map(httpUrl)
     .filter((u): u is string => !!u);
+  const reportNote = row.report_note?.trim();
+  const reviewNote = row.review_note?.trim();
+  const analystNote = reportNote || (reviewNote && !INTERNAL_NOTE.test(reviewNote) ? reviewNote : undefined);
+  const externalSources = externalSourcesOf(row.report_sources);
+  const officialPhotoUrl = httpUrl(pc?.matched ? pc.officialImage : undefined) ?? (photoProv ? httpUrl(photoProv.query) : undefined);
+  const detectedPhotoUrl = httpUrl(pc?.matched ? pc.bestImage : undefined) ?? (photoProv ? httpUrl(facts.imageUrl) : undefined);
   return {
     id: row.id,
     url: row.url,
@@ -512,45 +655,19 @@ export function salesItem(row: SalesFindingRow): SalesItem {
     firstSeen: row.first_seen,
     lastSeen: row.last_seen ?? row.first_seen,
     reviewedAt: row.reviewed_at ?? undefined,
-    analystNote: row.review_note?.trim() || undefined,
+    analystNote,
+    externalSources,
+    level: reportLevel({ conclusion: row.report_conclusion, kind, reasons, photoVerified, hasNote: !!analystNote, sources: externalSources.length }),
     price,
     officialPrice,
     reasons,
     domainFacts: isWeb && d ? { registeredAt: d.registeredAt?.slice(0, 10), registrar: d.registrar, hostCountry: d.ipCountry, hostNetwork: d.ipNetwork } : {},
     shop: isWeb && sf ? { kvk: sf.kvk.length > 0, vat: sf.vat.length > 0, payments: sf.payments, returnPolicy: sf.returnPolicy, freeMail: sf.freeMailContact } : undefined,
-    officialPhotoUrl: photoProv ? httpUrl(photoProv.query) : undefined,
+    officialPhotoUrl,
+    detectedPhotoUrl,
+    photoVerified,
     imageUrls: [...new Set(imageUrls)].slice(0, 3),
   };
-}
-
-const SOURCE_OF: Record<string, SourceKey> = {
-  dataforseo_google_organic: "search",
-  serpapi_google: "search",
-  dataforseo_google_shopping: "shopping",
-  dataforseo_amazon: "amazon",
-  dataforseo_search_by_image: "image",
-  meta_ad_library: "ads",
-  dnstwist: "domains",
-  typo: "domains",
-  nrd_feed: "domains",
-  crtsh: "domains",
-};
-
-/** Source families seen across all findings (any status), for the scope line. */
-export function sourcesOf(rows: { facts: Json }[]): SourceKey[] {
-  const set = new Set<SourceKey>();
-  for (const r of rows) {
-    for (const p of ((r.facts ?? {}) as Partial<Candidate>).provenance ?? []) {
-      if (p.source === "dataforseo_google_organic" && /site:(instagram|facebook|tiktok)/.test(p.query)) set.add("social");
-      else if (p.source === "dataforseo_google_organic" && /site:/.test(p.query)) set.add("marketplaces");
-      else {
-        const k = SOURCE_OF[p.source] ?? (/(typo|permut|lookalike|nrd|whois)/i.test(p.source) ? "domains" : undefined);
-        if (k) set.add(k);
-      }
-    }
-  }
-  const order: SourceKey[] = ["search", "shopping", "amazon", "marketplaces", "social", "image", "ads", "domains"];
-  return order.filter((k) => set.has(k));
 }
 
 const tally = <K extends string>(xs: K[]): [K, number][] => {
@@ -566,6 +683,8 @@ export interface BuildInput {
   watch?: number;
   pending?: number;
   scope?: Partial<ReportScope>;
+  /** The brand has a valid written authorisation on file. */
+  authorised?: boolean;
   /** Finding ids that have a screenshot: preferred for the detailed section. */
   withScreenshot?: Set<string>;
   maxFeatured?: number;
@@ -583,8 +702,9 @@ export function buildSalesReport(i: BuildInput): SalesReport {
     items.push(it);
   }
   const shots = i.withScreenshot ?? new Set<string>();
-  // Strongest first: a screenshot, then more observed reasons, then score; one per platform before repeats.
-  const rank = (x: SalesItem) => (shots.has(x.id) ? 1000 : 0) + x.reasons.length * 10 + x.score / 10;
+  // Strongest first: a screenshot, then infringement/fraud before observations, then more observed reasons, then
+  // score; one per platform before repeats.
+  const rank = (x: SalesItem) => (shots.has(x.id) ? 1000 : 0) + (x.level === "observation" ? 0 : 100) + x.reasons.length * 10 + x.score / 10;
   const ranked = [...items].sort((a, b) => rank(b) - rank(a));
   const maxF = Math.min(i.maxFeatured ?? 4, ranked.length);
   const featured: SalesItem[] = [];
@@ -602,10 +722,16 @@ export function buildSalesReport(i: BuildInput): SalesReport {
   return {
     brand: i.brand,
     lang,
-    scope: { officialDomains: i.scope?.officialDomains ?? [], countries: i.scope?.countries ?? [], sources: i.scope?.sources ?? [], lastScanAt: i.scope?.lastScanAt },
+    scope: { officialDomains: i.scope?.officialDomains ?? [], countries: i.scope?.countries ?? [], lastScanAt: i.scope?.lastScanAt },
     confirmed: items.length,
     watch: i.watch ?? 0,
     pending: i.pending ?? 0,
+    levels: {
+      infringement: items.filter((x) => x.level === "infringement").length,
+      fraud: items.filter((x) => x.level === "fraud").length,
+      observation: items.filter((x) => x.level === "observation").length,
+    },
+    authorised: !!i.authorised,
     platforms: tally(items.map((x) => x.platform || T[lang].standalone)),
     kinds: tally(items.map((x) => x.kind)),
     featured,
@@ -633,6 +759,15 @@ const dateTimeL = (iso: string, lang: Lang) =>
 const listL = (xs: string[], lang: Lang) => {
   if (xs.length <= 1) return xs[0] ?? "";
   return `${xs.slice(0, -1).join(", ")} ${lang === "nl" ? "en" : "and"} ${xs[xs.length - 1]}`;
+};
+
+/** Country name for an ISO2 code in the report language ("NL" -> "Nederland" / "the Netherlands"). */
+export const countryName = (cc: string, lang: Lang) => {
+  try {
+    return new Intl.DisplayNames([lang === "nl" ? "nl-NL" : "en-GB"], { type: "region" }).of(cc.toUpperCase()) ?? cc;
+  } catch {
+    return cc;
+  }
 };
 
 /** URL without scheme and "www."; query strings dropped; very long URLs cut in the middle. */
@@ -695,7 +830,7 @@ export function renderSalesReport(r: SalesReport, img: ReportImages, o: RenderOp
 
   const finding = (x: SalesItem, n: number) => {
     const shot = img.screenshots.get(x.id);
-    const photo = !shot && x.platformKind !== "webshop" ? img.photos.get(x.id) : undefined;
+    const photo = img.photos.get(x.id);
     const official = img.officialPhotos.get(x.id);
     const facts: [string, string][] = [];
     if (x.domainFacts.registeredAt) facts.push([t.registered, esc(dateL(x.domainFacts.registeredAt, L))]);
@@ -710,25 +845,42 @@ export function renderSalesReport(r: SalesReport, img: ReportImages, o: RenderOp
     if (x.officialPrice) facts.push([t.yourPrice, esc(money({ amount: x.officialPrice.amount, currency: "EUR" }, L))]);
     facts.push([t.firstSeen, esc(dateL(x.firstSeen, L))]);
     if (x.lastSeen !== x.firstSeen) facts.push([t.lastSeen, esc(dateL(x.lastSeen, L))]);
-    const route = t.route[x.platformKind === "webshop" ? "registrar" : defaultTemplate(x.url)] ?? t.route.platform;
-    const visual = shot
+    const route = t.route[x.platformKind === "webshop" ? "registrar" : defaultTemplate(x.url)] ?? t.route.platform ?? "";
+    // A takedown is recommended only with enough evidence (not an observation) and the brand's authorisation.
+    const enough = x.level !== "observation";
+    const action = enough && r.authorised ? route : enough ? t.afterAuth(route) : t.needMore;
+    const fig = (src: string, cap: string) => `<figure><img src="${src}" alt=""><figcaption>${esc(cap)}</figcaption></figure>`;
+    const photoCap = x.platformKind === "webshop" ? t.foundPhotoSite : t.foundPhoto;
+    // The official photo always stands next to what we saw: the detected photo and/or the page screenshot.
+    const photoNote = official && photo ? `<p class="pnote">${esc(x.photoVerified ? t.photoCompared : t.photoSearchOnly)}</p>` : "";
+    const shotFig = shot
       ? `<figure class="shot"><img src="${shot.uri}" alt="${esc(t.screenshot)}"><figcaption>${esc(t.screenshot)}${shot.capturedAt ? `, ${t.captured} ${esc(dateTimeL(shot.capturedAt, L))}` : ""}</figcaption></figure>`
-      : photo || official
-        ? `<div class="pair">${official ? `<figure><img src="${official}" alt=""><figcaption>${esc(t.officialPhoto)}</figcaption></figure>` : ""}${photo ? `<figure><img src="${photo}" alt=""><figcaption>${esc(t.foundPhoto)}</figcaption></figure>` : ""}</div>`
-        : "";
-    const officialRow = shot && official ? `<div class="pair small"><figure><img src="${official}" alt=""><figcaption>${esc(t.officialPhoto)}</figcaption></figure></div>` : "";
-    const head = `<header class="fhead"><span class="num">${n}</span><div><h3>${label(x)}</h3><p class="badge">${esc(t.statusConfirmed)}${x.reviewedAt ? ` · ${esc(dateL(x.reviewedAt, L))}` : ""}</p></div></header>
+      : "";
+    const side = [official ? fig(official, t.officialPhoto) : "", photo ? fig(photo, photoCap) : ""].filter(Boolean);
+    const visual = shot && side.length
+      ? `<div class="compare"><div class="side">${side.join("")}${photoNote}</div>${shotFig}</div>`
+      : shot
+        ? shotFig
+        : side.length
+          ? `<div class="pair">${side.join("")}</div>${photoNote}`
+          : "";
+    const levelBadge = `<p class="badge ${x.level}">${esc(t.levelLabel[x.level])}${x.reviewedAt ? ` · ${esc(t.checked)} ${esc(dateL(x.reviewedAt, L))}` : ""}</p>`;
+    const head = `<header class="fhead"><span class="num">${n}</span><div><h3>${label(x)}</h3>${levelBadge}</div></header>
 ${o.showLinks ? `<p class="addr"><span>${esc(t.url)}</span>${urlHtml(x.url)}</p>` : ""}`;
+    const sources = x.externalSources.length
+      ? `<h4>${esc(t.sourcesTitle)}</h4><ul class="src">${x.externalSources
+          .map((y) => `<li>${esc(y.label)}${o.showLinks && y.url ? ` <span class="url">${esc(shortUrl(y.url, 70))}</span>` : ""}</li>`)
+          .join("")}</ul>`
+      : "";
     const cols = `<div class="cols">
-<div>${x.reasons.length ? `<h4>${esc(t.whyTitle)}</h4><ul>${x.reasons.slice(0, 6).map((y) => `<li>${esc(reasonText(y))}</li>`).join("")}</ul>` : ""}
-${x.analystNote ? `<h4>${esc(t.analyst)}</h4><p class="note">${esc(x.analystNote)}</p>` : ""}</div>
+<div>${x.reasons.length ? `<h4>${esc(x.level === "observation" ? t.seenTitle : t.whyTitle)}</h4><ul>${x.reasons.slice(0, 6).map((y) => `<li>${esc(reasonText(y))}</li>`).join("")}</ul>` : ""}
+${x.analystNote ? `<h4>${esc(t.analyst)}</h4><p class="note">${esc(x.analystNote)}</p>` : ""}${sources}</div>
 <div><h4>${esc(t.factsTitle)}</h4><dl>${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl></div>
 </div>`;
-    // Print: the heading always stays with its screenshot, or (without one) with its facts.
-    const body = visual ? `<div class="keep">${head}${visual}</div>${officialRow}${cols}` : `<div class="keep">${head}${cols}</div>`;
+    // Print: the whole finding stays on one page when it fits (see .finding in the print CSS).
     return `<article class="finding">
-${body}
-<div class="cols act"><div><h4>${esc(t.impactTitle)}</h4><p>${esc(t.impact[x.kind])}</p></div><div><h4>${esc(t.actionTitle)}</h4><p>${esc(route)}</p></div></div>
+<div class="keep">${head}${visual}</div>${cols}
+<div class="cols act"><div><h4>${esc(t.impactTitle)}</h4><p>${esc(t.impact[x.kind])}</p></div><div><h4>${esc(enough && r.authorised ? t.actionTitle : t.nextTitle)}</h4><p>${esc(action)}</p></div></div>
 </article>`;
   };
 
@@ -741,7 +893,8 @@ ${body}
     c.website ? `<a href="${esc(c.website)}">${esc(c.website.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</a>` : "",
   ].filter(Boolean);
   const company = [c.legalName, c.kvk ? `KvK ${c.kvk}` : ""].filter(Boolean).join(" · ");
-  const scopeSources = listL(r.scope.sources.map((s) => t.sources[s]), L);
+  const scopeArea = listL(r.scope.countries.map((cc) => countryName(cc, L)), L);
+  const strong = r.levels.infringement + r.levels.fraud;
   const more = r.confirmed - r.featured.length - r.others.length;
 
   return `<!doctype html><html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -781,6 +934,11 @@ h2{font-size:21px;letter-spacing:-.015em;margin:0 0 6px;font-weight:720}
 .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--mint);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
 h3{margin:2px 0 0;font-size:17px;letter-spacing:-.01em}
 .badge{margin:4px 0 0;display:inline-block;font-size:11.5px;font-weight:600;color:var(--neg);background:#fdecea;border-radius:999px;padding:2px 10px}
+.badge.fraud{color:#8a4b00;background:#fff1db}.badge.observation{color:var(--fg);background:var(--soft);border:1px solid var(--line)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 0}
+.lvl{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);line-height:1.4}
+.lvl b{font-size:18px;color:var(--fg);margin-right:6px}.lvl strong{color:var(--fg);font-size:13px}.lvl span{display:block;margin-top:4px}
+.lvl.infringement{border-left:3px solid var(--neg)}.lvl.fraud{border-left:3px solid #e0a040}.lvl.observation{border-left:3px solid var(--muted)}
 .addr{margin:12px 0 0;font-size:13px;display:flex;gap:10px;align-items:baseline}
 .addr>span:first-child{color:var(--muted);flex:none;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .url{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;word-break:break-all;color:var(--fg)}a.url{color:var(--deep)}
@@ -789,12 +947,16 @@ figure{margin:14px 0 0}
 figcaption{font-size:11.5px;color:var(--muted);margin-top:6px}
 .pair{display:flex;gap:14px;flex-wrap:wrap}.pair figure{flex:0 1 220px}
 .pair img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
-.pair.small figure{flex:0 1 130px}
+.compare{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.compare .side{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}.compare .side .pnote{grid-column:1/-1}
+.compare .side figure{margin-top:14px}.compare .side img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+.pnote{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+.cols ul.src{list-style:none;padding-left:0}.src .url{display:block;font-size:11.5px;color:var(--muted)}
 .cols{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;margin-top:16px}
 .cols.act{grid-template-columns:1fr 1fr;background:var(--soft);border-radius:10px;padding:14px 16px;gap:20px;margin-top:14px}
 h4{margin:0 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:650}
 .cols ul{margin:0 0 12px;padding-left:18px;font-size:13.5px}.cols li{margin:3px 0}
-.cols p{margin:0;font-size:13.5px}.note{border-left:3px solid var(--ink);padding-left:10px}
+.cols p{margin:0;font-size:13.5px}.note{border-left:3px solid var(--ink);padding-left:10px}.cols p.note{margin-bottom:12px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:13px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
 .neg{color:var(--neg);font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:650;padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
@@ -818,19 +980,23 @@ td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .pb{display:none}
 @media screen and (max-width:720px){
 .doc{margin:0}.sec,.cover,.cta{padding:24px 18px}.foot{padding:14px 18px}h1{font-size:27px}
-.stats,.risks,.cols,.cols.act{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}
+.stats,.risks,.cols,.cols.act,.levels,.compare{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}
 .addr{flex-direction:column;gap:2px}td.u{width:auto}
 }
 @media print{
 @page{size:A4 portrait;margin:18mm 14mm 16mm}
 body{background:#fff;font-size:10pt;line-height:1.45}
 .toolbar{display:none}.doc{max-width:none;margin:0;box-shadow:none}
-.sec{padding:7mm 0}.cover{padding:9mm 8mm 10mm;border-radius:3mm}.cta{padding:10mm 9mm;border-radius:3mm}.foot{display:none}
-h1{font-size:23pt}.lead{font-size:11pt}.eyebrow{margin-top:9mm}.stat b{font-size:22pt}h2{font-size:15pt}
+.sec{padding:4mm 0}.cover{padding:7mm 8mm 8mm;border-radius:3mm}.cta{padding:10mm 9mm;border-radius:3mm}.foot{display:none}
+h1{font-size:22pt}.lead{font-size:10.5pt;margin-top:3.5mm}.eyebrow{margin-top:6mm}.meta{margin-top:5mm}
+.stat span{font-size:8pt}.risk{padding:2.5mm 3.5mm}.risks{gap:2.5mm}.sub{margin-bottom:3.5mm}.stat b{font-size:22pt}h2{font-size:15pt}
 .pb{display:block;break-before:page;height:0}
-.finding{break-inside:auto}.keep{break-inside:avoid}
-.shot{break-inside:avoid}.shot img{max-height:92mm}.svc{break-inside:avoid}.cta{break-inside:avoid}
-.cols.act,.risk,.stat,.step,.pending,.pair,tr,.cols>div{break-inside:avoid}
+.finding{break-inside:avoid;page-break-inside:avoid}.keep{break-inside:avoid}
+.shot{break-inside:avoid}.shot img{max-height:88mm}.pair img{max-height:52mm}
+.compare{grid-template-columns:64mm 1fr;gap:5mm}.compare .shot img{max-height:54mm}.cols{margin-top:3.5mm}.cols.act{margin-top:3mm}.fhead+.addr,.addr{margin-top:2.5mm}.compare .side{gap:3mm}
+.compare .side figure{margin-top:3.5mm}.levels{margin:4mm 0 0;gap:3mm}.lvl{padding:2mm 3mm;font-size:7.5pt}.lvl b{font-size:12pt}.lvl strong{font-size:8.5pt}.lvl span{margin-top:1mm}
+.chips{margin-top:4mm}.stat{padding:3mm 4mm}.svc{break-inside:avoid}.cta{break-inside:avoid}
+.cols.act,.risk,.stat,.step,.pending,.pair,.compare,.levels,tr,.cols>div{break-inside:avoid}
 h2,h3,h4{break-after:avoid}
 .steps{grid-template-columns:repeat(5,1fr)}
 }
@@ -840,13 +1006,13 @@ ${o.toolbar ?? ""}
 <section class="cover">
 <div class="bar">${LOGO}<span class="conf">${esc(t.confidential)} · ${esc(dateL(o.generatedAt, L))}</span></div>
 <p class="eyebrow">${esc(t.title(r.brand))}</p>
-<h1>${esc(r.confirmed ? t.headline(r.brand, r.confirmed) : t.headlineNone(r.brand))}</h1>
+<h1>${esc(strong ? t.headline(r.brand, strong) : r.confirmed ? t.headlineSeen(r.brand, r.confirmed) : t.headlineNone(r.brand))}</h1>
 <p class="lead">${esc(t.intro(r.confirmed ? where : ""))}</p>
 <div class="meta">${[
     [t.preparedFor, r.brand],
     [t.scanDate, dateL(r.scope.lastScanAt ?? o.generatedAt, L)],
     ...(r.scope.officialDomains.length ? [[t.official, r.scope.officialDomains.slice(0, 2).join(", ")]] : []),
-    ...(r.scope.countries.length ? [[t.countries, r.scope.countries.join(", ")]] : []),
+    ...(r.scope.countries.length ? [[t.countries, scopeArea]] : []),
   ].map(([k, v]) => `<div><span>${esc(k)}</span>${esc(v)}</div>`).join("")}</div>
 </section>
 <section class="sec">
@@ -856,6 +1022,9 @@ ${o.toolbar ?? ""}
 <div class="stat"><b>${r.pending}</b><strong>${esc(t.statPending)}</strong><span>${esc(t.statPendingHelp)}</span></div>
 </div>
 ${r.platforms.length ? `<div class="chips">${r.platforms.map(([p, n]) => `<span class="chip">${esc(p)}<b>${n}</b></span>`).join("")}</div>` : ""}
+${r.confirmed ? `<div class="levels">${(["infringement", "fraud", "observation"] as Level[])
+    .map((k) => `<div class="lvl ${k}"><b>${r.levels[k]}</b><strong>${esc(t.levelLabel[k])}</strong><span>${esc(t.levelHelp[k])}</span></div>`)
+    .join("")}</div>` : ""}
 </section>
 <section class="sec">
 <h2>${esc(t.risksTitle)}</h2><p class="sub">${esc(t.risksIntro)}</p>
@@ -866,8 +1035,8 @@ ${r.featured.length ? `<div class="pb"></div><section class="sec">
 ${r.featured.map((x, n) => finding(x, n + 1)).join("")}
 </section>` : ""}
 ${r.others.length || r.pending ? `<section class="sec">
-${r.others.length ? `<h2>${esc(t.othersTitle)}</h2><table><thead><tr><th>${esc(t.colPlatform)}</th><th>${esc(t.colKind)}</th>${o.showLinks ? `<th>${esc(t.colAddress)}</th>` : ""}<th>${esc(t.colFound)}</th></tr></thead><tbody>
-${r.others.map((x) => `<tr><td>${esc(x.platform || t.standalone)}</td><td>${esc(t.kinds[x.kind])}</td>${o.showLinks ? `<td class="u">${urlHtml(x.url)}</td>` : ""}<td>${esc(dateL(x.firstSeen, L))}</td></tr>`).join("")}
+${r.others.length ? `<h2>${esc(t.othersTitle)}</h2><table><thead><tr><th>${esc(t.colPlatform)}</th><th>${esc(t.colKind)}</th><th>${esc(t.colLevel)}</th>${o.showLinks ? `<th>${esc(t.colAddress)}</th>` : ""}<th>${esc(t.colFound)}</th></tr></thead><tbody>
+${r.others.map((x) => `<tr><td>${esc(x.platform || t.standalone)}</td><td>${esc(t.kinds[x.kind])}</td><td>${esc(t.levelLabel[x.level])}</td>${o.showLinks ? `<td class="u">${urlHtml(x.url)}</td>` : ""}<td>${esc(dateL(x.firstSeen, L))}</td></tr>`).join("")}
 </tbody></table>${more > 0 ? `<p class="more">${esc(t.moreHidden(more))}</p>` : ""}` : ""}
 ${r.pending ? `<div class="pending"><b>${r.pending}</b><div><strong>${esc(t.pendingTitle(r.pending))}</strong><p>${esc(t.pendingBody(r.brand))}</p></div></div>` : ""}
 </section>` : ""}
@@ -875,7 +1044,7 @@ ${r.pending ? `<div class="pending"><b>${r.pending}</b><div><strong>${esc(t.pend
 <h2>${esc(t.serviceTitle)}</h2><p class="sub">${esc(t.serviceIntro)}</p>
 <div class="steps">${t.steps.map(([h, p]) => `<div class="step"><b>${esc(h)}</b>${esc(p)}</div>`).join("")}</div>
 <p class="fine">${esc(t.noGuarantee)}</p>
-<h4 style="margin-top:22px">${esc(t.limitsTitle)}</h4><p class="fine" style="margin-top:0">${esc(t.limits(scopeSources))}</p>
+<h4 style="margin-top:22px">${esc(t.limitsTitle)}</h4><p class="fine" style="margin-top:0">${esc(t.limits(scopeArea))}</p>
 </section>
 <section class="cta">
 <h2>${esc(t.ctaTitle)}</h2><p>${esc(t.ctaBody)}</p>

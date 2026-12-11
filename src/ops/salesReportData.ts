@@ -5,9 +5,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { mapLimit } from "../discovery/net";
 import type { Database } from "../lib/database.types";
 import { COMPANY } from "../lib/site";
+import { authorizationValid } from "./caseFlow";
 import { REVIEW_SCORE } from "./dashboard";
 import { fetchReportImage, toDataUri } from "./reportImage";
-import { buildSalesReport, type Lang, type ReportImages, renderSalesReport, type SalesFindingRow, type SalesReport, sourcesOf } from "./salesReport";
+import { buildSalesReport, type Lang, type ReportImages, renderSalesReport, type SalesFindingRow, type SalesReport, searchedCountries } from "./salesReport";
 
 let fontCss: Promise<string> | undefined;
 /** Inter (latin 400–800) inlined as data URIs, so screen, download and PDF (server Chromium) use the same font. */
@@ -33,24 +34,24 @@ export interface SalesReportRequest {
 /**
  * Loads one brand's findings (RLS-scoped staff client) and renders the sales report HTML.
  * Confirmed = review_status confirmed_threat; watch and unreviewed (score >= REVIEW_SCORE) are only counted.
+ * Takedowns are only recommended when the brand has a valid authorisation on file.
  */
 export async function loadSalesReport(db: SupabaseClient<Database>, brandId: string, req: SalesReportRequest) {
   const { data: brand } = await db.from("brands").select("id, name, official_domains, countries").eq("id", brandId).maybeSingle();
   if (!brand) return undefined;
-  const [{ data: rows }, { count: watch }, { count: pending }, { data: prov }, { data: lastScan }] = await Promise.all([
-    db
-      .from("findings")
-      .select("id, url, normalized_url, registrable_domain, first_seen, last_seen, category, score, facts, assessment, review_note, reviewed_at")
-      .eq("brand_id", brandId)
-      .eq("review_status", "confirmed_threat")
-      .order("score", { ascending: false })
-      .limit(1000),
+  const base = "id, url, normalized_url, registrable_domain, first_seen, last_seen, category, score, facts, assessment, review_note, reviewed_at";
+  const confirmedRows = (cols: string) =>
+    db.from("findings").select(cols).eq("brand_id", brandId).eq("review_status", "confirmed_threat").order("score", { ascending: false }).limit(1000);
+  const [first, { count: watch }, { count: pending }, { data: auths }, { data: lastScan }] = await Promise.all([
+    confirmedRows(`${base}, report_note, report_sources, report_conclusion`),
     db.from("findings").select("id", { count: "exact", head: true }).eq("brand_id", brandId).eq("review_status", "watch"),
     db.from("findings").select("id", { count: "exact", head: true }).eq("brand_id", brandId).eq("review_status", "new").gte("score", REVIEW_SCORE),
-    db.from("findings").select("facts->provenance").eq("brand_id", brandId).limit(5000),
+    db.from("authorizations").select("valid_from, valid_until, revoked_at").eq("brand_id", brandId),
     db.from("scans").select("finished_at").eq("brand_id", brandId).eq("status", "done").order("finished_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const confirmed = (rows ?? []) as SalesFindingRow[];
+  // Before migration 20261211120000_report_fields the report columns do not exist: report without them.
+  const rows = first.error ? (await confirmedRows(base)).data : first.data;
+  const confirmed = (rows ?? []) as unknown as SalesFindingRow[];
   const ids = confirmed.map((r) => r.id);
   const { data: shots } = ids.length
     ? await db.from("evidence").select("finding_id, storage_path, captured_at, created_at").eq("kind", "screenshot").in("finding_id", ids).order("created_at", { ascending: false })
@@ -65,10 +66,10 @@ export async function loadSalesReport(db: SupabaseClient<Database>, brandId: str
     watch: watch ?? 0,
     pending: pending ?? 0,
     withScreenshot: new Set(latestShot.keys()),
+    authorised: (auths ?? []).some((a) => authorizationValid(a)),
     scope: {
       officialDomains: brand.official_domains,
-      countries: brand.countries,
-      sources: sourcesOf((prov ?? []).map((p) => ({ facts: { provenance: (p as { provenance: unknown }).provenance ?? [] } as never }))),
+      countries: searchedCountries(brand.countries),
       lastScanAt: lastScan?.finished_at ?? undefined,
     },
   });
@@ -81,13 +82,19 @@ export async function loadSalesReport(db: SupabaseClient<Database>, brandId: str
       const uri = blob ? await toDataUri(new Uint8Array(await blob.arrayBuffer()), { width: 1200, maxHeightRatio: 0.75 }) : undefined;
       if (uri) images.screenshots.set(x.id, { uri, capturedAt: shot.at });
     }
-    if (!images.screenshots.has(x.id) && x.platformKind !== "webshop") {
-      const uri = await fetchReportImage(x.imageUrls);
-      if (uri) images.photos.set(x.id, uri);
-    }
     if (x.officialPhotoUrl) {
       const uri = await fetchReportImage([x.officialPhotoUrl]);
       if (uri) images.officialPhotos.set(x.id, uri);
+    }
+    // The detected photo: shown next to the official one (also beside a screenshot), or for listings without a
+    // screenshot as the main picture.
+    const detected = [
+      ...(x.detectedPhotoUrl && images.officialPhotos.has(x.id) ? [x.detectedPhotoUrl] : []),
+      ...(!images.screenshots.has(x.id) && x.platformKind !== "webshop" ? x.imageUrls : []),
+    ];
+    if (detected.length) {
+      const uri = await fetchReportImage([...new Set(detected)]);
+      if (uri) images.photos.set(x.id, uri);
     }
   });
   const missingShots = report.featured.filter((x) => x.platformKind === "webshop" && !images.screenshots.has(x.id)).length;

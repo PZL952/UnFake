@@ -5,8 +5,9 @@ import { requireStaff } from "@/lib/auth";
 import { caseRef, platformOf, queueGroupKey } from "@/lib/threats";
 import { authorizationValid } from "@/ops/caseFlow";
 import { priorityBand } from "@/ops/queue";
+import { externalSourcesOf } from "@/ops/salesReport";
 import { statusTone } from "@/portal/view";
-import { createCase, decideFinding, linkFindingToCase } from "../actions";
+import { createCase, decideFinding, linkFindingToCase, saveReportFields } from "../actions";
 
 type FindingRow = {
   id: string;
@@ -19,6 +20,9 @@ type FindingRow = {
   human_category: string | null;
   review_status: string;
   review_note: string | null;
+  report_note?: string | null;
+  report_sources?: unknown;
+  report_conclusion?: string | null;
   visible_to_customer: boolean;
   case_id: string | null;
   merged_into: string | null;
@@ -135,6 +139,28 @@ export async function DecisionPanel({ f, back }: { f: FindingRow; back: string }
                 <Btn size="sm">{f.visible_to_customer ? "Hide from customer" : "Share with customer"}</Btn>
               </form>
             </div>
+          </details>
+          <details className="rounded-lg border border-line">
+            <summary className="cursor-pointer px-3 py-2 text-[13px] font-[540] text-muted hover:text-ink">Report (PDF) · conclusion, note for the brand, external sources</summary>
+            <form action={saveReportFields} className="space-y-2.5 border-t border-line p-3">
+              {hidden}
+              <label className="block">Conclusion in the report
+                <select name="report_conclusion" defaultValue={f.report_conclusion ?? ""}>
+                  <option value="">Automatic (from the evidence)</option>
+                  <option value="observation">Confirmed observation</option>
+                  <option value="infringement">Confirmed infringement</option>
+                  <option value="suspected_fraud">Suspected fraud</option>
+                </select>
+              </label>
+              <p className="text-[12px] text-muted">An image-search match with nothing else is always shown as an observation. Takedowns are only recommended for infringement or fraud with a valid authorisation.</p>
+              <label className="block">Note for the brand <span className="font-normal text-muted">(shown as the analyst&apos;s assessment; empty = the confirm reason)</span>
+                <textarea name="report_note" rows={3} maxLength={1500} defaultValue={f.report_note ?? ""} />
+              </label>
+              <label className="block">External sources <span className="font-normal text-muted">(max 5, one per line: label | https://…)</span>
+                <textarea name="report_sources" rows={3} defaultValue={externalSourcesOf(f.report_sources as never).map((x) => (x.url ? `${x.label} | ${x.url}` : x.label)).join("\n")} />
+              </label>
+              <Btn size="sm">Save report fields</Btn>
+            </form>
           </details>
           {f.review_note && <p className="text-[12.5px] text-muted">Note: {f.review_note}</p>}
         </div>

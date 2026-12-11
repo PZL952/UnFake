@@ -1,7 +1,7 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { toDataUri } from "../src/ops/reportImage";
-import { buildSalesReport, platformOf, renderSalesReport, type SalesFindingRow } from "../src/ops/salesReport";
+import { buildSalesReport, parseExternalSources, platformOf, renderSalesReport, reportLevel, type SalesFindingRow, searchedCountries } from "../src/ops/salesReport";
 
 const row = (id: string, domain: string, url: string, facts: Record<string, unknown>, extra: Partial<SalesFindingRow> = {}): SalesFindingRow => ({
   id,
@@ -69,7 +69,9 @@ describe("sales report", () => {
     const html = renderSalesReport(r, img(), opts);
     for (const secret of ["fixture-secret-listing", "FixtureSecretSeller", "fixture-brand-outlet", "fixture_secret_handle", "Fixture Secret Advertiser", "alicdn", "Fixture ad text", "70% korting"])
       expect(html).not.toContain(secret);
-    expect(html).toContain("We vonden 5 plekken");
+    // Only b (suspected fake shop) is more than an observation: the other four have no observed reasons.
+    expect(html).toContain("We vonden een plek waar Fixture Brand wordt misbruikt.");
+    expect(r.levels).toEqual({ infringement: 0, fraud: 1, observation: 4 });
     expect(html).toContain("37 mogelijke dreigingen wachten nog op onderzoek");
     expect(html).not.toMatch(/−\d+%/);
   });
@@ -97,6 +99,82 @@ describe("sales report", () => {
     const tall = await sharp({ create: { width: 1600, height: 6000, channels: 3, background: "#fff" } }).png().toBuffer();
     const shot = await sharp(Buffer.from((await toDataUri(tall, { width: 1200, maxHeightRatio: 0.75 }))?.split(",")[1] as string, "base64")).metadata();
     expect([shot.width, shot.height]).toEqual([1200, 900]);
+  });
+});
+
+describe("evidence levels, takedown advice and report fields", () => {
+  const photoOnly = row("p", "aliexpress.com", "https://www.aliexpress.com/item/1.html", {
+    imageUrl: "https://fixture-cdn.example/p.jpg",
+    provenance: [{ source: "dataforseo_search_by_image", query: "https://fixture-brand.example/official.jpg", at: "" }],
+  }, { assessment: { signals: ["found via Google image search; its images could not be checked (similar picture only until verified; no points)"] } as never });
+
+  it("never presents a search-engine image match alone as confirmed infringement", () => {
+    for (const report_conclusion of [null, "infringement"]) {
+      const r = buildSalesReport({ brand: "Fixture Brand", confirmed: [{ ...photoOnly, report_conclusion }] });
+      expect(r.featured[0]).toMatchObject({ level: "observation", photoVerified: false, officialPhotoUrl: "https://fixture-brand.example/official.jpg", detectedPhotoUrl: "https://fixture-cdn.example/p.jpg" });
+      expect(r.featured[0]?.reasons.map((x) => x.key)).toEqual(["officialPhoto"]);
+    }
+    // Our own comparison, an analyst note or another observed reason can support the analyst's conclusion.
+    expect(reportLevel({ conclusion: "infringement", kind: "listing", reasons: [{ key: "officialPhoto" }], photoVerified: true, hasNote: false, sources: 0 })).toBe("infringement");
+    expect(reportLevel({ conclusion: "infringement", kind: "listing", reasons: [], photoVerified: false, hasNote: false, sources: 1 })).toBe("infringement");
+    expect(reportLevel({ kind: "listing", reasons: [{ key: "listingTitle" }], photoVerified: false, hasNote: false, sources: 0 })).toBe("infringement");
+    expect(reportLevel({ kind: "webshop", reasons: [{ key: "domainTypo" }], photoVerified: false, hasNote: false, sources: 0 })).toBe("fraud");
+    expect(reportLevel({ conclusion: "observation", kind: "webshop", reasons: [{ key: "domainTypo" }], photoVerified: false, hasNote: true, sources: 0 })).toBe("observation");
+    const html = renderSalesReport(buildSalesReport({ brand: "Fixture Brand", confirmed: [photoOnly] }), img(), opts);
+    expect(html).toContain("Bevestigde waarneming");
+    expect(html).not.toContain('class="badge infringement"');
+    expect(html).toContain("Nog geen verwijderverzoek");
+  });
+
+  it("recommends a takedown only with enough evidence and the brand's authorisation", () => {
+    const listing = row("l", "bol.com", "https://www.bol.com/nl/nl/p/fixture/1/", { provenance: [] }, { assessment: { signals: ["brand name in listing title"] } as never });
+    const without = renderSalesReport(buildSalesReport({ brand: "Fixture Brand", confirmed: [listing] }), img(), opts);
+    expect(without).toContain("Bevestigde inbreuk");
+    expect(without).toContain("Na jouw machtiging en akkoord: notice-and-takedown bij bol");
+    expect(without).not.toContain("Aanbevolen actie");
+    const withAuth = renderSalesReport(buildSalesReport({ brand: "Fixture Brand", confirmed: [listing], authorised: true }), img(), opts);
+    expect(withAuth).toContain("Aanbevolen actie");
+    expect(withAuth).toContain("Notice-and-takedown bij bol");
+    const obs = renderSalesReport(buildSalesReport({ brand: "Fixture Brand", confirmed: [photoOnly], authorised: true }), img(), opts);
+    expect(obs).not.toContain("Aanbevolen actie");
+    expect(obs).not.toContain("IP-portaal");
+  });
+
+  it("shows report notes and external sources, never internal decision notes", () => {
+    const base = rows[1] as SalesFindingRow;
+    const internal = buildSalesReport({ brand: "Fixture Brand", confirmed: [{ ...base, review_note: "Reclassified: fixture internal reason" }] });
+    expect(internal.featured[0]?.analystNote).toBeUndefined();
+    const r = buildSalesReport({
+      brand: "Fixture Brand",
+      confirmed: [{ ...base, review_note: "Reclassified: x", report_note: "Fixture note for the brand", report_sources: [{ label: "Fixture consumer warning", url: "https://fixture-watch.example/w/1" }, { label: "", url: "javascript:alert(1)" }, { label: "Fixture customer complaint" }] as never }],
+    });
+    expect(r.featured[0]).toMatchObject({ analystNote: "Fixture note for the brand", externalSources: [{ label: "Fixture consumer warning", url: "https://fixture-watch.example/w/1" }, { label: "Fixture customer complaint" }] });
+    const teaser = renderSalesReport(r, img(), opts);
+    expect(teaser).toContain("Fixture consumer warning");
+    expect(teaser).toContain("Externe bronnen");
+    expect(teaser).not.toContain("fixture-watch.example");
+    expect(renderSalesReport(r, img(), { ...opts, showLinks: true })).toContain("fixture-watch.example/w/1");
+    expect(parseExternalSources("Fixture warning | https://fixture-watch.example/a\nhttps://fixture-watch.example/b\nFixture complaint")).toEqual({
+      sources: [{ label: "Fixture warning", url: "https://fixture-watch.example/a" }, { label: "fixture-watch.example/b", url: "https://fixture-watch.example/b" }, { label: "Fixture complaint" }],
+    });
+    expect(parseExternalSources("a\nb\nc\nd\ne\nf")).toEqual({ error: "at most 5 external sources" });
+  });
+
+  it("puts the official photo next to the screenshot and the detected photo", () => {
+    const r = buildSalesReport({ brand: "Fixture Brand", confirmed: [photoOnly] });
+    const shot = "data:image/jpeg;base64,U0hPVA==";
+    const html = renderSalesReport(r, { screenshots: new Map([["p", { uri: shot }]]), photos: new Map([["p", "data:image/jpeg;base64,Rk9VTkQ="]]), officialPhotos: new Map([["p", "data:image/jpeg;base64,T0ZG"]]) }, opts);
+    expect(html).toMatch(/<div class="compare"><div class="side"><figure><img src="data:image\/jpeg;base64,T0ZG"[\s\S]*Foto in het aanbod[\s\S]*nog niet door ons vergeleken[\s\S]*U0hPVA==/);
+  });
+
+  it("hides how findings were discovered and shows the searched countries", () => {
+    expect(searchedCountries(["NL", "BE", "ES"])).toEqual(["NL", "BE"]);
+    expect(searchedCountries([])).toEqual(["NL"]);
+    for (const lang of ["nl", "en"] as const) {
+      const html = renderSalesReport(buildSalesReport({ brand: "Fixture Brand", lang, confirmed: [...rows, photoOnly], scope: { countries: searchedCountries(["NL", "BE"]) } }), img(), opts);
+      for (const method of ["Google", "zoekmachines", "search engines", "image search", "afbeeldingen", "domeinregistraties", "domain registrations", "search search"]) expect(html).not.toContain(method);
+      expect(html).toContain(lang === "nl" ? "Nederland en België" : "Netherlands and Belgium");
+    }
   });
 });
 

@@ -8,7 +8,7 @@ import { resolve } from "@/discovery/sources/dns";
 import { rdapDomain, rdapIp } from "@/discovery/sources/rdap";
 import { UrlscanError, urlscanCapture, urlscanConfigured } from "@/discovery/sources/urlscan";
 import { requireStaff } from "@/lib/auth";
-import type { Database } from "@/lib/database.types";
+import type { Database, Json } from "@/lib/database.types";
 import { findOrInviteUser } from "@/lib/invite";
 import { describeSend, recipientsFor, sendMail } from "@/lib/mail";
 import { siteOrigin } from "@/lib/origin";
@@ -24,6 +24,7 @@ import { brandProfile, defaultDomainTokens, nameFromWebAddress } from "@/ops/map
 import { approvalNeededMail, newThreatMail, removedMail, takedownUpdateMail } from "@/ops/notifications";
 import { applyDecision, FINDING_DECISIONS, type FindingDecision, GROUP_DECISIONS } from "@/ops/queue";
 import { describeObservation, judgeTarget, observeTarget } from "@/ops/recheck";
+import { parseExternalSources, REPORT_CONCLUSIONS } from "@/ops/salesReport";
 import { renderedCheck } from "@/ops/urlscanFinding";
 
 const s = (f: FormData, k: string) => {
@@ -473,6 +474,25 @@ export async function decideFinding(form: FormData) {
   const err = await applyFindingDecision(db, user.id, [id, ...group], d, s(form, "reason"), { category: s(form, "category") || undefined, mergeTarget });
   if (err) fail(back, err);
   redirect(`${back}${back.includes("?") ? "&" : "?"}note=${encodeURIComponent(`Saved: ${d.replaceAll("_", " ")}`)}`);
+}
+
+/** Report fields for the sales/PDF report: the analyst's conclusion, a note for the brand and external sources. */
+export async function saveReportFields(form: FormData) {
+  const { db } = await requireStaff();
+  const id = s(form, "id");
+  const back = s(form, "back").startsWith("/ops/") ? s(form, "back") : `/ops/findings/${id}`;
+  const conclusion = s(form, "report_conclusion");
+  if (conclusion && !(REPORT_CONCLUSIONS as readonly string[]).includes(conclusion)) fail(back, "unknown report conclusion");
+  const note = s(form, "report_note");
+  if (note.length > 1500) fail(back, "the report note is longer than 1500 characters");
+  const parsed = parseExternalSources(s(form, "report_sources"));
+  if ("error" in parsed) fail(back, parsed.error);
+  const { error } = await db
+    .from("findings")
+    .update({ report_conclusion: conclusion || null, report_note: note || null, report_sources: parsed.sources as unknown as Json })
+    .eq("id", id);
+  if (error) fail(back, `report fields not saved: ${error.message}`);
+  redirect(`${back}${back.includes("?") ? "&" : "?"}note=${encodeURIComponent("Saved: report fields")}`);
 }
 
 // ------------------------------------------------------------------ cases
