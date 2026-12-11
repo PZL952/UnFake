@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { BtnLink } from "@/components/app/ui";
+import { BtnLink, btnClass } from "@/components/app/ui";
 import { Badge, Button, Card, fmtDate, Notice, StatusBadge } from "@/components/ui";
 import { requireStaff } from "@/lib/auth";
 import { batchCounts, bulkSourceTime, loadBatchRows, recentBatches } from "@/ops/bulkImport";
 import { authorizationValid } from "@/ops/caseFlow";
 import { REVIEW_SCORE } from "@/ops/dashboard";
+import { latestScanPerOrg } from "@/ops/scanReportFile";
 import { createOrg, importProspects } from "../actions";
 
 export const metadata = { title: "Organizations" };
@@ -35,6 +36,12 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ s
     if (st && !(b.authorizations ?? []).some((a) => authorizationValid(a))) st.noAuth++;
   }
   const customers = stage === "customer";
+  // Latest finished scan per organization, for the "download report" button.
+  const orgIds = (orgs ?? []).map((o) => o.id);
+  const { data: doneScans } = orgIds.length
+    ? await db.from("scans").select("id, org_id, finished_at, created_at").in("org_id", orgIds).eq("status", "done").order("finished_at", { ascending: false, nullsFirst: false }).limit(5000)
+    : { data: [] };
+  const latestScan = latestScanPerOrg(doneScans ?? []);
   // Progress of the latest bulk import while its scans are waiting or running.
   const latestBatch = stage === "prospect" ? (await recentBatches(db, 1))[0] : undefined;
   const batchRows = latestBatch ? await loadBatchRows(db, [latestBatch]) : [];
@@ -62,7 +69,7 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ s
       <Card>
         <table>
           <thead>
-            <tr><th>Name</th><th>Website</th><th>Brands</th>{customers ? <><th>To review</th><th>Open cases</th><th>Authorization</th></> : <><th>Contact</th><th>Source</th></>}<th>Stage</th></tr>
+            <tr><th>Name</th><th>Website</th><th>Brands</th>{customers ? <><th>To review</th><th>Open cases</th><th>Authorization</th></> : <><th>Contact</th><th>Source</th></>}<th>Latest scan</th><th>Stage</th></tr>
           </thead>
           <tbody>
             {(orgs ?? []).map((o) => (
@@ -82,10 +89,22 @@ export default async function Orgs({ searchParams }: { searchParams: Promise<{ s
                     <td className="text-xs text-stone-500">{o.source}</td>
                   </>
                 )}
+                <td className="whitespace-nowrap">
+                  {latestScan.get(o.id) ? (
+                    <span className="flex items-center gap-2">
+                      <a className={btnClass("secondary", "sm")} href={`/ops/orgs/${o.id}/latest-report`} download>
+                        Download HTML
+                      </a>
+                      <span className="text-xs text-stone-500">{fmtDate(latestScan.get(o.id)?.finished_at ?? latestScan.get(o.id)?.created_at)}</span>
+                    </span>
+                  ) : (
+                    <span className="text-xs text-stone-500">No scan yet</span>
+                  )}
+                </td>
                 <td><StatusBadge status={o.stage} /></td>
               </tr>
             ))}
-            {!orgs?.length && <tr><td colSpan={customers ? 7 : 6} className="text-stone-500">Nothing here yet.</td></tr>}
+            {!orgs?.length && <tr><td colSpan={customers ? 8 : 7} className="text-stone-500">Nothing here yet.</td></tr>}
           </tbody>
         </table>
       </Card>
