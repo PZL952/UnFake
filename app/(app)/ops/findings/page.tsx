@@ -7,10 +7,13 @@ import { SelectAll } from "@/components/SelectAll";
 import { CATEGORY_LABEL } from "@/components/ui";
 import { MARKETPLACE_DOMAINS, SOCIAL_DOMAINS } from "@/discovery/score";
 import { requireStaff } from "@/lib/auth";
+import type { Json } from "@/lib/database.types";
 import { platformOf, queueGroupKey } from "@/lib/threats";
 import { HIGH, REVIEW, WATCHLIST } from "@/ops/queue";
-import { reviewFinding } from "../actions";
+import { SITE_STATUS_LABEL, SITE_STATUSES } from "@/ops/siteAvailability";
+import { recheckWebsites, reviewFinding } from "../actions";
 import { FindingWorkspace } from "./FindingWorkspace";
+import { SiteStatusTag } from "./SiteAvailability";
 
 export const metadata = { title: "Review queue" };
 export const maxDuration = 180;
@@ -38,10 +41,19 @@ const SOURCE_LABEL: Record<string, string> = {
 const PAGE = 40;
 const BULK = "bulk-review";
 
-type SP = { org?: string; brand?: string; status?: string; prio?: string; category?: string; source?: string; platform?: string; avail?: string; evidence?: string; lane?: string; from?: string; to?: string; q?: string; page?: string; sel?: string; error?: string; note?: string; min?: string };
+type QueueRow = {
+  id: string; org_id: string; brand_id: string; url: string; registrable_domain: string; category: string | null; human_category: string | null; score: number;
+  review_status: string; first_seen: string; last_seen: string; retrieval: string; sources: string[] | null; visible_to_customer: boolean; case_id: string | null;
+  title: string | null; seller: string | null; availability: string | null; photo_matched: Json | null; cluster: Json | null; lane: string | null;
+  site_status?: string | null; site_check?: Json | null; brands: { name: string } | null; organizations: { name: string } | null;
+};
+
+type SP = { site?: string; org?: string; brand?: string; status?: string; prio?: string; category?: string; source?: string; platform?: string; avail?: string; evidence?: string; lane?: string; from?: string; to?: string; q?: string; page?: string; sel?: string; error?: string; note?: string; min?: string };
 
 const SELECT =
-  "id, org_id, brand_id, url, registrable_domain, category, human_category, score, review_status, first_seen, last_seen, retrieval, sources, visible_to_customer, case_id, title:facts->>title, seller:facts->>seller, availability:facts->>availability, photo_matched:facts->photoCheck->matched, cluster:facts->clusterHints, lane:assessment->>lane, brands(name), organizations(name)";
+  "id, org_id, brand_id, url, registrable_domain, category, human_category, score, review_status, first_seen, last_seen, retrieval, sources, visible_to_customer, case_id, title:facts->>title, seller:facts->>seller, availability:facts->>availability, photo_matched:facts->photoCheck->matched, cluster:facts->clusterHints, lane:assessment->>lane, site_status, site_check, brands(name), organizations(name)";
+// Before migration 20261211160000_site_availability the site_* columns do not exist: the queue then works without them.
+const SELECT_NO_SITE = SELECT.replace(", site_status, site_check", "");
 
 export default async function ReviewQueue({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -50,7 +62,10 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
   const prio = sp.prio === "high" || sp.prio === "review" || sp.prio === "watchlist" || sp.prio === "all" ? sp.prio : "queue";
   const page = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
 
-  let q = db.from("findings").select(SELECT).order("score", { ascending: false }).order("last_seen", { ascending: false }).limit(1000);
+  // Domain / URL search: letters, digits, dots and hyphens only (no PostgREST pattern characters from the URL).
+  const search = (sp.q ?? "").toLowerCase().replace(/[^a-z0-9.-]/g, "").slice(0, 100);
+  const build = (cols: string) => {
+  let q = db.from("findings").select(cols).order("score", { ascending: false }).order("last_seen", { ascending: false }).limit(1000);
   if (status !== "all") q = q.eq("review_status", status);
   if (prio === "high") q = q.gte("score", HIGH);
   else if (prio === "review") q = q.gte("score", REVIEW).lt("score", HIGH);
@@ -70,12 +85,17 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
   else if (sp.evidence === "shopkit") q = q.not("facts->clusterHints", "is", null);
   if (sp.from && /^\d{4}-\d{2}-\d{2}$/.test(sp.from)) q = q.gte("last_seen", sp.from);
   if (sp.to && /^\d{4}-\d{2}-\d{2}$/.test(sp.to)) q = q.lte("first_seen", `${sp.to}T23:59:59Z`);
-  // Domain / URL search: letters, digits, dots and hyphens only (no PostgREST pattern characters from the URL).
-  const search = (sp.q ?? "").toLowerCase().replace(/[^a-z0-9.-]/g, "").slice(0, 100);
   if (search) q = q.or(`registrable_domain.ilike.%${search}%,url.ilike.%${search}%`);
+  if (cols === SELECT && sp.site && (SITE_STATUSES as readonly string[]).includes(sp.site)) q = q.eq("site_status", sp.site);
+  else if (cols === SELECT && sp.site === "unchecked") q = q.is("site_status", null);
+  return q;
+  };
 
-  const [{ data: rows, error }, { data: orgs }] = await Promise.all([q, db.from("organizations").select("id, name, stage").in("stage", ["customer", "prospect"]).order("name")]);
-  type Row = NonNullable<typeof rows>[number];
+  const [first, { data: orgs }] = await Promise.all([build(SELECT), db.from("organizations").select("id, name, stage").in("stage", ["customer", "prospect"]).order("name")]);
+  const siteColumns = !first.error;
+  const { data: rawRows, error } = siteColumns ? first : await build(SELECT_NO_SITE);
+  const rows = rawRows as unknown as QueueRow[] | null;
+  type Row = QueueRow;
 
   // Groups: standalone sites per domain; marketplace and social items per seller (or per listing without a seller).
   // Confirming is per URL; group actions are limited to watch and dismiss.
@@ -94,7 +114,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
   const idx = sel ? leads.findIndex((f) => f.id === sel) : -1;
   const nextAfterSel = idx >= 0 ? (leads[idx + 1] ?? leads[idx - 1])?.id : undefined;
   const paneBack = `/ops/findings?${params({ sel: nextAfterSel })}`;
-  const filtered = Boolean(sp.org || sp.brand || sp.category || sp.source || sp.platform || sp.avail || sp.evidence || sp.lane || sp.from || sp.to || search || prio !== "queue" || status !== "new");
+  const filtered = Boolean(sp.org || sp.brand || sp.category || sp.source || sp.platform || sp.avail || sp.evidence || sp.lane || sp.site || sp.from || sp.to || search || prio !== "queue" || status !== "new");
 
   const select = (name: keyof SP, label: string, options: [string, string][], value?: string) => (
     <label className="w-[9.5rem] shrink-0">
@@ -113,6 +133,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
         actions={<BtnLink size="sm" variant="ghost" href={`/ops/findings?${params({ prio: "watchlist", category: "insufficient_evidence", page: undefined, sel: undefined })}`}>Watchlist (unreadable look-alikes)</BtnLink>}
       />
       {sp.error && <div className="mb-4"><Callout tone="error">{sp.error}</Callout></div>}
+      {sp.note && !sel && <div className="mb-4"><Callout tone="ok">{sp.note}</Callout></div>}
       {error && <div className="mb-4"><Callout tone="error">Query failed: {error.message}</Callout></div>}
 
       <form className="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-line bg-canvas p-3">
@@ -128,6 +149,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
         {select("platform", "Platform", [["", "Any"], ["website", "Standalone sites"], ["marketplace", "Marketplaces"], ["social", "Social"]])}
         {select("evidence", "Evidence", [["", "Any"], ["photo", "Verified photo copy"], ["shopkit", "Shop-kit / cluster"]])}
         {select("avail", "Availability", [["", "Any"], ["retrieved", "Readable"], ["unavailable", "Unavailable"], ["not_inspected", "Not inspected"]])}
+        {select("site", "Website", [["", "Any"], ...SITE_STATUSES.map((x) => [x, SITE_STATUS_LABEL[x]] as [string, string]), ["unchecked", "Not checked"]])}
         {select("lane", "Lane", [["", "Any"], ["active", "Active"], ["unverified", "Unverified"], ["historical", "Historical"]])}
         <label className="w-[8.5rem] shrink-0"><span className="text-[11.5px] font-[520] text-muted">Seen from</span><input type="date" name="from" defaultValue={sp.from} className="!mt-0.5 !py-1 text-[12.5px]" /></label>
         <label className="w-[8.5rem] shrink-0"><span className="text-[11.5px] font-[520] text-muted">Seen until</span><input type="date" name="to" defaultValue={sp.to} className="!mt-0.5 !py-1 text-[12.5px]" /></label>
@@ -147,6 +169,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
             </span>
             <span className="ml-auto flex flex-wrap items-center gap-1.5">
               <input name="reason" placeholder="Reason (required for 60+)" aria-label="Reason for bulk decision" className="!mt-0 !w-48 !py-1 text-[12px]" />
+              <Btn size="sm" formAction={recheckWebsites} title="Check whether the selected websites are still online (max 30 per click)">Recheck selected websites</Btn>
               <Btn size="sm" name="review_status" value="watch">Watch selected</Btn>
               <Btn size="sm" name="review_status" value="dismissed" variant="danger">Dismiss selected</Btn>
               {status !== "new" && <Btn size="sm" name="review_status" value="new" variant="ghost">Back to new</Btn>}
@@ -160,6 +183,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
                   <th>Priority</th>
                   <th>Candidate</th>
                   <th className={cx(sel && "hidden 2xl:table-cell")}>Assessment</th>
+                  <th className={cx("hidden lg:table-cell", sel && "lg:hidden")}>Website</th>
                   <th className={cx("hidden lg:table-cell", sel && "lg:hidden")}>Evidence</th>
                   <th className={cx("hidden xl:table-cell", sel && "xl:hidden")}>Sources</th>
                   <th className={cx("hidden md:table-cell", sel && "md:hidden")}>Seen</th>
@@ -196,6 +220,9 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
                         </div>
                       </td>
                       <td className={cx(sel && "hidden 2xl:table-cell")}><Tag>{CATEGORY_LABEL[f.human_category ?? f.category ?? ""] ?? f.category ?? "unassessed"}</Tag></td>
+                      <td className={cx("hidden text-[12px] whitespace-nowrap lg:table-cell", sel && "lg:hidden")}>
+                        {p.kind === "website" ? (siteColumns ? <SiteStatusTag status={f.site_status} check={f.site_check} /> : <span className="text-subtle">needs migration</span>) : <span className="text-subtle">n/a</span>}
+                      </td>
                       <td className={cx("hidden lg:table-cell", sel && "lg:hidden")}>
                         <div className="flex flex-wrap gap-1">
                           {photo && <Tag className="!bg-alert-soft !text-alert-ink">photo copy</Tag>}
@@ -242,7 +269,7 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
             </div>
             {sp.note && <div className="mb-3"><Callout tone="ok">{sp.note}</Callout></div>}
             <Suspense key={sel} fallback={<SkeletonRows rows={10} />}>
-              <FindingWorkspace id={sel} compact back={paneBack} />
+              <FindingWorkspace id={sel} compact back={paneBack} self={`/ops/findings?${params({ sel })}`} />
             </Suspense>
           </div>
         )}

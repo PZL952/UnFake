@@ -88,6 +88,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
               <span className="inline-flex items-center rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white opacity-50" aria-disabled="true">Sales report</span>
             )}
             <p className="mt-1 text-xs text-stone-500">For a prospect: the 2–4 strongest confirmed findings in detail (screenshot, reasons, facts, action), the rest as a list, and counts of watched and unreviewed findings. Run urlscan on featured websites first for screenshots. The report page also offers HTML, English and a version without links.{confirmed === 0 && " Confirm findings in the review queue first."}</p>
+            {confirmed > 0 && <p className="mt-1 text-xs text-stone-500">Websites are rechecked before the report is made. Offline, parked, suspended and unrelated redirected sites are left out of the active findings (the report page can list them as historical). Sites that could not be verified are flagged on the report page, so check there before sending a PDF.</p>}
           </div>
         </Card>
         <Card title="Authorization">

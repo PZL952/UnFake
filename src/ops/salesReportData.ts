@@ -9,6 +9,7 @@ import { authorizationValid } from "./caseFlow";
 import { REVIEW_SCORE } from "./dashboard";
 import { fetchReportImage, toDataUri } from "./reportImage";
 import { buildSalesReport, type Lang, type ReportImages, renderSalesReport, type SalesFindingRow, type SalesReport, searchedCountries } from "./salesReport";
+import { checkFindings, isWebsiteFinding } from "./siteAvailability";
 
 let fontCss: Promise<string> | undefined;
 /** Inter (latin 400–800) inlined as data URIs, so screen, download and PDF (server Chromium) use the same font. */
@@ -28,7 +29,21 @@ export function reportFonts(): Promise<string> {
 export interface SalesReportRequest {
   lang: Lang;
   showLinks: boolean;
-  toolbar?: (r: SalesReport, missingShots: number) => string;
+  toolbar?: (r: SalesReport, missingShots: number, recheck?: RecheckSummary) => string;
+  /** Add the historical (no longer active) websites as a separate section. */
+  includeHistorical?: boolean;
+  /**
+   * Recheck the report's websites first: those whose last availability check is older than `maxAgeMinutes`
+   * (0 = all). Checks that do not finish within `deadlineMs` are reported as not verified.
+   */
+  recheck?: { maxAgeMinutes: number; deadlineMs?: number };
+}
+
+export interface RecheckSummary {
+  checked: number;
+  failed: number;
+  /** The site_* columns are missing (migration not run): availability is not used. */
+  missingColumns?: boolean;
 }
 
 /**
@@ -42,15 +57,32 @@ export async function loadSalesReport(db: SupabaseClient<Database>, brandId: str
   const base = "id, url, normalized_url, registrable_domain, first_seen, last_seen, category, score, facts, assessment, review_note, reviewed_at";
   const confirmedRows = (cols: string) =>
     db.from("findings").select(cols).eq("brand_id", brandId).eq("review_status", "confirmed_threat").order("score", { ascending: false }).limit(1000);
+  // Recheck the websites in the report before it is built (availability only; nothing else changes).
+  let recheck: RecheckSummary | undefined;
+  if (req.recheck) {
+    const { data: sites, error } = await db.from("findings").select("id, url, site_checked_at").eq("brand_id", brandId).eq("review_status", "confirmed_threat").limit(1000);
+    if (error) recheck = { checked: 0, failed: 0, missingColumns: /site_checked_at/.test(error.message) };
+    else {
+      const cutoff = Date.now() - req.recheck.maxAgeMinutes * 60_000;
+      const due = (sites ?? []).filter((f) => isWebsiteFinding(f.url) && (!f.site_checked_at || Date.parse(f.site_checked_at) <= cutoff)).map((f) => f.id);
+      const r = await checkFindings(db, due.slice(0, 60), { concurrency: 6, deadlineMs: req.recheck.deadlineMs ?? 90_000, log: (m) => console.error(m) });
+      recheck = { checked: r.checked, failed: r.failed.length + Math.max(0, due.length - 60), missingColumns: r.missingColumns };
+    }
+  }
   const [first, { count: watch }, { count: pending }, { data: auths }, { data: lastScan }] = await Promise.all([
-    confirmedRows(`${base}, report_note, report_sources, report_conclusion`),
+    confirmedRows(`${base}, report_note, report_sources, report_conclusion, site_check`),
     db.from("findings").select("id", { count: "exact", head: true }).eq("brand_id", brandId).eq("review_status", "watch"),
     db.from("findings").select("id", { count: "exact", head: true }).eq("brand_id", brandId).eq("review_status", "new").gte("score", REVIEW_SCORE),
     db.from("authorizations").select("valid_from, valid_until, revoked_at").eq("brand_id", brandId),
     db.from("scans").select("finished_at").eq("brand_id", brandId).eq("status", "done").order("finished_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  // Before migration 20261211120000_report_fields the report columns do not exist: report without them.
-  const rows = first.error ? (await confirmedRows(base)).data : first.data;
+  // Before migrations 20261211120000_report_fields / 20261211160000_site_availability the columns do not exist:
+  // report without them.
+  let rows = first.data as unknown[] | null;
+  if (first.error) {
+    const second = await confirmedRows(`${base}, report_note, report_sources, report_conclusion`);
+    rows = second.error ? (await confirmedRows(base)).data : second.data;
+  }
   const confirmed = (rows ?? []) as unknown as SalesFindingRow[];
   const ids = confirmed.map((r) => r.id);
   const { data: shots } = ids.length
@@ -67,6 +99,7 @@ export async function loadSalesReport(db: SupabaseClient<Database>, brandId: str
     pending: pending ?? 0,
     withScreenshot: new Set(latestShot.keys()),
     authorised: (auths ?? []).some((a) => authorizationValid(a)),
+    includeHistorical: req.includeHistorical,
     scope: {
       officialDomains: brand.official_domains,
       countries: searchedCountries(brand.countries),
@@ -102,8 +135,8 @@ export async function loadSalesReport(db: SupabaseClient<Database>, brandId: str
     generatedAt: new Date(),
     fontCss: await reportFonts(),
     showLinks: req.showLinks,
-    toolbar: req.toolbar?.(report, missingShots),
+    toolbar: req.toolbar?.(report, missingShots, recheck),
     contact: { name: COMPANY.contactName, email: COMPANY.email, phone: COMPANY.phone, bookingUrl: COMPANY.bookingUrl, website: COMPANY.website, legalName: COMPANY.legalName, kvk: COMPANY.kvk },
   });
-  return { html, report, brandName: brand.name };
+  return { html, report, brandName: brand.name, recheck };
 }

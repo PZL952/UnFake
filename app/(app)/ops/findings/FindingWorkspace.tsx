@@ -12,6 +12,7 @@ import { adLibraryPageUrl } from "@/lib/portal";
 import { fetchReportImage } from "@/ops/reportImage";
 import { checkFindingViaUrlscan, evidenceLink } from "../actions";
 import { DecisionPanel, FindingHeader } from "./DecisionPanel";
+import { SiteAvailabilityCard } from "./SiteAvailability";
 
 const PHOTO_VERDICT: Record<string, string> = {
   exact_file: "identical file (copy of the official photo)",
@@ -43,7 +44,7 @@ const AUTH_LABEL: Record<string, string> = {
  * details, deterministic signals, AI opinion, decisions and case actions. Rendered as a full page and as the
  * right-hand pane of the review queue (`compact`).
  */
-export async function FindingWorkspace({ id, error, note, compact, back }: { id: string; error?: string; note?: string; compact?: boolean; back?: string }) {
+export async function FindingWorkspace({ id, error, note, compact, back, self }: { id: string; error?: string; note?: string; compact?: boolean; back?: string; self?: string }) {
   const { db } = await requireStaff();
   const { data: f } = await db.from("findings").select("*, brands(id, name, official_domains, authorized_domains), organizations(id, name)").eq("id", id).maybeSingle();
   if (!f) notFound();
@@ -69,6 +70,7 @@ export async function FindingWorkspace({ id, error, note, compact, back }: { id:
       <DecisionPanel f={f} back={back ?? `/ops/findings/${f.id}`} />
       <div className={compact ? "grid gap-6" : "grid gap-6 xl:grid-cols-2"}>
         <div className="space-y-6">
+        <SiteAvailabilityCard f={f} back={self ?? `/ops/findings/${f.id}`} />
         <Card title="Observed facts">
           <Facts rows={[
             ["Found via", (c.provenance ?? []).map((pr) => `${pr.source}${pr.query ? `: ${pr.query}` : ""}`).join("; ")],
